@@ -1,4 +1,5 @@
 import Foundation
+import CoreText
 import Capacitor
 import SwiftUI
 import FamilyControls
@@ -61,6 +62,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "redHours", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardLabels", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListPick", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "weaponOpenPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryFromList", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListReset", returnType: CAPPluginReturnPromise)
     ]
@@ -962,22 +964,65 @@ extension ScreenTimePlugin {
             var saved = FamilyActivitySelection()
             if let old = (w.isEmpty ? nil : Weapons.targets(w)) ?? Weapons.targets("") { saved = old }
             let picker = WeaponListPickerView(selection: saved) { picked in
-                self.bridge?.viewController?.dismiss(animated: true)
-                guard let picked = picked else { call.resolve(["picked": false]); return }
-                if picked.applicationTokens.count > Weapons.listMax { call.resolve(["picked": false, "reason": "many"]); return }
+                guard let picked = picked else { self.bridge?.viewController?.dismiss(animated: true); call.resolve(["picked": false]); return }
+                if picked.applicationTokens.count > Weapons.listMax { self.bridge?.viewController?.dismiss(animated: true); call.resolve(["picked": false, "reason": "many"]); return }
                 if let data = try? JSONEncoder().encode(picked) { Weapons.d?.set(data, forKey: key) }
-                Self.work.async { Weapons.relockActive(); call.resolve(["picked": true, "apps": picked.applicationTokens.count, "cats": picked.categoryTokens.count, "webs": picked.webDomainTokens.count]) }
+                let result: [String: Any] = ["picked": true, "apps": picked.applicationTokens.count, "cats": picked.categoryTokens.count, "webs": picked.webDomainTokens.count]
+                // A whole group ticked: second step, the apps inside it to leave unlocked (Matthew 2026-11-28).
+                let openKey = key.replacingOccurrences(of: "wlist", with: "wlist-open")
+                if picked.categoryTokens.isEmpty {
+                    Weapons.d?.removeObject(forKey: openKey)
+                    self.bridge?.viewController?.dismiss(animated: true)
+                    Self.work.async { Weapons.relockActive(); call.resolve(result) }
+                    return
+                }
+                self.bridge?.viewController?.dismiss(animated: true) {
+                    self.presentLeaveOpen(openKey) { Self.work.async { Weapons.relockActive(); call.resolve(result) } }
+                }
             }
             let host = UIHostingController(rootView: picker)
             host.overrideUserInterfaceStyle = .dark
             self.bridge?.viewController?.present(host, animated: true)
         }
     }
+    // Step two of a list with whole groups: Apple's list again, for the apps to keep open. Cancel keeps what was there.
+    private static let playfair: Void = {   // so SwiftUI can draw the Playfair heading (the page's copy lives in public/fonts)
+        if let url = Bundle.main.url(forResource: "PlayfairDisplay-Bold", withExtension: "ttf", subdirectory: "public/fonts") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+    }()
+    private func presentLeaveOpen(_ openKey: String, then: @escaping () -> Void) {
+        _ = Self.playfair
+        var old = FamilyActivitySelection()
+        if let data = Weapons.d?.data(forKey: openKey), let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) { old = s }
+        let listKey = openKey.replacingOccurrences(of: "wlist-open", with: "wlist")
+        let groups = Weapons.d?.data(forKey: listKey).flatMap { try? JSONDecoder().decode(FamilyActivitySelection.self, from: $0) }?.categoryTokens ?? []
+        let view = LeaveOpenPickerView(selection: old, groups: GuardOrder.cats(FamilyActivitySelection.with(groups))) { picked in
+            self.bridge?.viewController?.dismiss(animated: true)
+            // "Skip, lock them all" (nil) or nothing ticked: no exceptions.
+            if let picked = picked, !picked.applicationTokens.isEmpty {
+                var apps = FamilyActivitySelection(); apps.applicationTokens = picked.applicationTokens   // single apps only
+                if let data = try? JSONEncoder().encode(apps) { Weapons.d?.set(data, forKey: openKey) }
+            } else { Weapons.d?.removeObject(forKey: openKey) }
+            then()
+        }
+        let host = UIHostingController(rootView: view)
+        host.overrideUserInterfaceStyle = .dark
+        self.bridge?.viewController?.present(host, animated: true)
+    }
+    // Edit only the "leave these unlocked" apps of a list (weapon: nil or "" = the shared list).
+    @objc func weaponOpenPick(_ call: CAPPluginCall) {
+        let w = call.getString("weapon") ?? ""
+        guard let key = Weapons.listKey(w) else { call.resolve(["picked": false]); return }
+        DispatchQueue.main.async {
+            self.presentLeaveOpen(key.replacingOccurrences(of: "wlist", with: "wlist-open")) { Self.work.async { Weapons.relockActive(); call.resolve(["picked": true]) } }
+        }
+    }
     // A weapon goes back to following the shared list.
     @objc func weaponListReset(_ call: CAPPluginCall) {
         let w = call.getString("weapon") ?? ""
         guard Weapons.weaponNames.contains(w) else { call.resolve(); return }
-        Weapons.d?.removeObject(forKey: "wlist-" + w)
+        Weapons.d?.removeObject(forKey: "wlist-" + w); Weapons.d?.removeObject(forKey: "wlist-open-" + w)
         Self.work.async { Weapons.relockActive(); call.resolve() }
     }
     // The Sentry's one app, chosen from the weapons list by its place in it (the order the page shows).
@@ -1127,6 +1172,7 @@ private final class GuardLayer: UIView {
         // "sentry" = the free Sentry's app, "list" = the shared list, "list-<weapon>" = what that weapon locks.
         var dkey = "wlist"
         if key == "sentry" { dkey = "sentry-sel" }
+        else if key == "open" || key.hasPrefix("open-") { dkey = (Weapons.listKey(key == "open" ? "" : String(key.dropFirst(5))) ?? "wlist").replacingOccurrences(of: "wlist", with: "wlist-open") }
         else if key.hasPrefix("list-"), Weapons.d?.data(forKey: "w" + key) != nil { dkey = "w" + key }
         guard let data = Weapons.d?.data(forKey: dkey) else { return [] }
         if cacheData[key] == data, let l = cacheItems[key] { return l }
@@ -1238,6 +1284,47 @@ private struct WeaponListPickerView: View {
             }
         }
     }
+}
+
+// Step two when a list ticks whole groups (handoff 28f): the apps inside them to keep open (Messages, WhatsApp...).
+private struct LeaveOpenPickerView: View {
+    @State var selection: FamilyActivitySelection
+    let groups: [ActivityCategoryToken]
+    let done: (FamilyActivitySelection?) -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("STEP 2 OF 2").font(.system(size: 13, weight: .semibold)).kerning(1.5).foregroundColor(ConquerStyle.dim)
+            Text("Leave these unlocked").font(.custom("PlayfairDisplay-Bold", size: 28)).foregroundColor(ConquerStyle.ink)
+            Text("You picked these groups. Tick any apps inside them that should stay open.").font(.system(size: 15)).foregroundColor(ConquerStyle.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(groups, id: \.self) { g in
+                        Label(g).labelStyle(.titleOnly).font(.system(size: 14, weight: .semibold)).foregroundColor(ConquerStyle.ink)
+                            .padding(.horizontal, 12).padding(.vertical, 6).background(ConquerStyle.card).clipShape(Capsule())
+                    }
+                }
+            }
+            Text("Messages, WhatsApp, Phone and Maps are good ones to leave open.").font(.system(size: 14)).foregroundColor(ConquerStyle.ink)
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .background(ConquerStyle.card).overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.1), lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            FamilyActivityPicker(selection: $selection)
+            Button { done(selection) } label: {
+                Text("Done").font(.system(size: 17, weight: .semibold)).foregroundColor(Color(red: 0x14/255, green: 0x12/255, blue: 0x10/255))
+                    .frame(maxWidth: .infinity).padding(.vertical, 15).background(ConquerStyle.ink).clipShape(RoundedRectangle(cornerRadius: 16))
+            }
+            Button { done(nil) } label: {
+                Text("Skip, lock them all").font(.system(size: 15, weight: .semibold)).foregroundColor(ConquerStyle.dim).frame(maxWidth: .infinity)
+            }.padding(.bottom, 6)
+        }
+        .padding(.horizontal, 16).padding(.top, 18)
+        .background(ConquerStyle.bg.ignoresSafeArea())
+        .interactiveDismissDisabled()
+    }
+}
+private extension FamilyActivitySelection {
+    static func with(_ cats: Set<ActivityCategoryToken>) -> FamilyActivitySelection { var s = FamilyActivitySelection(); s.categoryTokens = cats; return s }
 }
 
 private struct WeaponPickerView: View {

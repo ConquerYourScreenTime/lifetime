@@ -273,7 +273,8 @@ const fakeST = {
   _w(){ const d = this._d(); return d.w = d.w || {sentry:{mode:'off', apps:0, since:''}, banish:0, morning:420, cease:[], treasury:0, treasuryNow:0, herald:false, heraldAt:720}; },
   _list(){ return this._d().wlist || {apps:0, cats:0, webs:0, max:50}; },
   _lists(){ const d = this._d(), o = {}; for (const w of ['wall', 'cease', 'banish', 'treasury', 'sentry']) o[w] = (d.wl || {})[w] ? {...d.wl[w], own:true} : {...this._list(), own:false}; return o; },
-  async weaponListPick({weapon} = {}){ const d = this._d(); if (!weapon || !d.wlist) d.wlist = {apps:4, cats:1, webs:1, max:50}; else (d.wl = d.wl || {})[weapon] = {apps:3, cats:0, webs:0, max:50}; save(); return {picked:true}; },
+  async weaponListPick({weapon} = {}){ const d = this._d(); if (!weapon || !d.wlist) d.wlist = {apps:4, cats:1, webs:1, open:2, max:50}; else (d.wl = d.wl || {})[weapon] = {apps:3, cats:0, webs:0, max:50}; save(); return {picked:true}; },
+  async weaponOpenPick({weapon} = {}){ const d = this._d(), l = weapon && d.wl && d.wl[weapon] ? d.wl[weapon] : d.wlist; if (l && l.cats) l.open = l.open ? 0 : 2; save(); return {picked:true}; },
   async weaponListReset({weapon}){ const d = this._d(); if (d.wl) delete d.wl[weapon]; save(); return {}; },
   async sentryFromList({i}){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
   async weaponStatus(){ const w = this._w(); return {...w, list: this._list(), lists: this._lists(), fortress: this._d().wall > Date.now()/1000 ? this._d().wall : 0, ceasePending:false, ceaseOn:false, treasuryOut:false}; },
@@ -1172,7 +1173,9 @@ function guardRows(key, l, o){
       ${total > shown ? `<button class="link" style="padding:12px 0 0;background:none;border:0;border-top:1px solid var(--line);border-radius:0;width:100%;text-align:center;color:var(--ink)" onclick="sharedListAll()">Show all ${total}</button>` : ''}`;
   }
   const seg = `<div class="tabs gseg">${kinds.map(([k, t, m]) => [k, t + ' ' + m]).map(([k, t]) => `<button class="${k === kind ? 'on' : ''}" onclick="pageState.gkind='${k}';pageState.guardAll=false;repaint()">${t}</button>`).join('')}</div>`;
-  const row = i => `<div class="grow-g">${guardBox(key, base + i, 'icon')}<div class="grow" style="min-width:0">${guardBox(key, base + i, 'title', 'height:22px')}</div></div>`;
+  // A group's own exceptions can't be told apart (Apple's tokens are sealed), so a group says "Whole group" only when none are kept.
+  const note = kind === 'cats' && !(l.open > 0) ? '<span class="faint" style="white-space:nowrap">Whole group</span>' : '';
+  const row = i => `<div class="grow-g">${guardBox(key, base + i, 'icon')}<div class="grow" style="min-width:0">${guardBox(key, base + i, 'title', 'height:22px')}</div>${note}</div>`;
   return seg + `<div class="card glist" style="padding:2px 14px">${Array.from({length:shown}, (_, i) => row(i)).join('')}
     ${n > shown ? `<button class="link" style="padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:center;color:var(--ink)" onclick="pageState.guardAll=true;repaint()">Show all ${n} ${cur[4]}</button>` : ''}</div>`;
 }
@@ -1186,14 +1189,23 @@ function sharedListAll(){
   sheet(`<h2>Your shared list</h2>${part('Apps', a, 0)}${part('Categories', c, a)}${part('Websites', w, a + c)}
     <button class="link" style="width:100%;margin-top:8px" onclick="closeSheet()">Done</button>`);
 }
+// "Unlocked: N apps" (handoff 28f): apps kept open inside the list's whole groups; Edit reopens step 2.
+function openCard(wn, l){
+  const n = l.open || 0; if (!n || !(l.cats > 0)) return '';
+  const key = wn ? 'open-' + wn : 'open';
+  const icons = Array.from({length:Math.min(n, 4)}, (_, i) => guardBox(key, i, 'icon', `margin-left:${i ? -10 : 0}px;box-shadow:0 0 0 2px var(--card)`)).join('');
+  return `<div class="card row" style="gap:14px;margin-top:10px"><div class="row" style="gap:0">${icons}</div><div class="grow"><b class="s15">Unlocked: ${plural(n, 'app', 'apps')}</b><div class="faint">Kept open inside your groups</div></div>
+    <button class="link" style="padding:0;color:var(--ink)" onclick="pickOpen('${wn || ''}')">Edit</button></div>`;
+}
+async function pickOpen(wn){ await ST.weaponOpenPick(wn ? {weapon:wn} : {}).catch(() => {}); await loadWeapons(); repaint(); }
 function guardList(title, opts){
   const wn = WNAME[(opts || {}).weapon];
   if (!hasList()) return `<p class="lbl" style="margin:18px 0 8px">${title}</p>` + pickCard();
   const l = (W.lists && W.lists[wn]) || W.list, name = WLABEL[wn];
   if (l.own) return `<div class="spread" style="margin:18px 0 6px;align-items:center"><span class="row" style="gap:8px"><span class="lbl">${title}</span><span class="cpill">Custom list</span></span><button class="link" style="padding:0;color:var(--ink)" onclick="pickWeaponList('${wn}')">Edit</button></div>
-    ${guardRows('list-' + wn, l)}
+    ${guardRows('list-' + wn, l)}${openCard(wn, l)}
     <div style="text-align:center"><button class="link" style="color:var(--ink)" onclick="weaponListReset('${wn}')">Use my shared list again</button></div>`;
-  return `<p class="lbl" style="margin:18px 0 6px">${title}</p>${guardRows('list-' + wn, l)}
+  return `<p class="lbl" style="margin:18px 0 6px">${title}</p>${guardRows('list-' + wn, l)}${openCard(wn, l)}
     <p class="faint" style="margin:8px 0">Using your shared list</p>
     <div class="twobtn"><button onclick="pickWeaponList()">Edit shared list</button><button onclick="pickWeaponList('${wn}')">Change for ${name} only</button></div>
     <p class="faint">Editing the shared list changes every weapon that uses it.</p>`;
@@ -1208,7 +1220,7 @@ function listCount(l){
 function sharedListCard(){
   return `<div class="card" style="padding:20px 18px 16px"><div class="spread" style="align-items:baseline"><h2 style="margin:0;font-size:22px">Your shared list</h2><button class="link" style="padding:0;color:var(--ink)" onclick="pickWeaponList()">Edit</button></div>
     <p class="dim s15" style="margin:6px 0 12px">What your weapons lock. Your battle score still counts Red and Orange apps.</p>
-    ${guardRows('list', W.list, {max:3})}</div>
+    ${guardRows('list', W.list, {max:3})}</div>${openCard('', W.list)}
     <p class="faint">Open a weapon to give it a custom list.</p>`;
 }
 async function pickWeaponList(weapon, then){

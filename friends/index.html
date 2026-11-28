@@ -1050,6 +1050,8 @@ async function loadWeapons(){
   WH = await ST.redHours({days:15}).catch(() => WH);
   if (WH) missionsCheck();
   // Dynasty ended (or the test switch went off): the Sentry goes back to its one app.
+  // With Dynasty the Sentry is "every app on your list" or off; an old one-app guard becomes the whole list (it keeps the app saved).
+  if (W && W.sentry && W.sentry.mode === 'one' && dynasty()) { await ST.sentrySet({mode:'all'}).catch(()=>{}); W = await ST.weaponStatus().catch(() => W); }
   if (W && W.sentry && W.sentry.mode === 'all' && !dynasty()) { await ST.sentrySet({mode: W.sentry.apps ? 'one' : 'off'}).catch(()=>{}); W = await ST.weaponStatus().catch(() => W); }
 }
 async function openArmory(weapon){
@@ -1074,6 +1076,7 @@ function weaponLine(id){
   const today = WH && WH.days && WH.days[todayKey()] || {red:0};
   switch (id) {
     case 'sentry': return sen.mode === 'all' ? ['Guarding every app on your list', 'On', true]
+      : dy ? ['The Sentry is off', 'Off']
       : sen.mode === 'one' && sen.apps ? ['A 5-second pause before one app', 'On', true] : ['A 5-second pause before one app', 'Off'];
     case 'missions': { const m = missionsToday(); return ['Daily goals that earn medals', m.filter(x => x.state === 'done').length + ' of 3 today']; }
     case 'fortress': return s.fortress > nowSec() ? ['Your list is locked', 'Until ' + clock(s.fortress), true] : ['Lock your list for 1 to 4 hours', ''];
@@ -1283,16 +1286,17 @@ function weaponPage(id){
       const sen = s.sentry || {}, dy = dynasty();
       const since = sen.since ? 'Guarded since ' + weekday(sen.since) : '';
       return weaponHead('The Sentry', 'Before a guarded app opens, you see your points and pause for 5 seconds. Then you choose: stay, or enter for 15 minutes.', dy ? 'Dynasty' : 'For everyone')
+        // Dynasty (Matthew 2026-11-28): only "every app on your list", on or off. One app = a one-app custom list for the Sentry.
         + (dy ? `<div class="card" style="padding:4px 16px">
-            <div class="setrow"><div class="grow"><b class="s15">Every app on your list</b><div class="faint">The Sentry stands guard on all of them</div></div>${swt(sen.mode === 'all', "sentryMode(this.checked ? 'all' : (W.sentry.apps ? 'one' : 'off'))")}</div></div>` : '')
-        + (dy && sen.mode === 'all' ? guardList('What the Sentry guards', {weapon:'sentry'}) : '')
-        + (!hasList() ? `<p class="lbl" style="margin:18px 0 8px">First, your list</p>${pickCard()}` : '')
-        + `<p class="lbl" style="margin:18px 0 8px">${dy && sen.mode === 'all' ? 'Or guard just one app' : 'Your guarded app · free play gets one'}</p>
+            <div class="setrow"><div class="grow"><b class="s15">Every app on your list</b><div class="faint">${sen.mode === 'all' ? 'The Sentry stands guard on all of them' : 'The Sentry is off'}</div></div>${swt(sen.mode === 'all', "sentryMode(this.checked ? 'all' : 'off')")}</div></div>`
+            + guardList('What the Sentry guards', {weapon:'sentry'}) : '')
+        + (!hasList() && !dy ? `<p class="lbl" style="margin:18px 0 8px">First, your list</p>${pickCard()}` : '')
+        + (dy ? '' : `<p class="lbl" style="margin:18px 0 8px">Your guarded app · free play gets one</p>
         <div class="card"><div class="row">${sen.apps ? guardBox('sentry', 0, 'icon', 'width:44px;height:44px;border-radius:11px') : `<div class="wico">${WICON.shield}</div>`}<div class="grow" style="min-width:0">${sen.apps ? guardBox('sentry', 0, 'title', 'height:24px;font-size:17px') : '<b>No app yet</b>'}<div class="faint">${sen.apps ? since : 'Pick the one you open without thinking'}</div></div>
           ${sen.apps ? swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')", sen.mode === 'all') : ''}</div></div>
         <button onclick="sentryChoose()">${sen.apps ? 'Change' : 'Choose'} from your list</button>
         <p class="faint">Pick the one app you open without thinking.</p>
-        ${!dy ? `<button class="upsell" onclick="openGold('', 'sentry')"><div class="ib" style="background:none">${crown(24)}</div><div class="grow"><b class="s15">Guard every app on your list</b><div class="faint">Dynasty posts the Sentry on all of them.</div></div><span class="gold s15" style="font-weight:600">See</span></button>` : ''}`;
+        <button class="upsell" onclick="openGold('', 'sentry')"><div class="ib" style="background:none">${crown(24)}</div><div class="grow"><b class="s15">Guard every app on your list</b><div class="faint">Dynasty posts the Sentry on all of them.</div></div><span class="gold s15" style="font-weight:600">See</span></button>`);
     }
     case 'fortress': {
       if (s.fortress > nowSec()) {

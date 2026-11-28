@@ -164,7 +164,7 @@ class MonitorExtension: DeviceActivityMonitor {
             let key = "fmin-" + tier + "-" + today()
             let before = defaults?.integer(forKey: key) ?? 0
             guard m > before, possible(m, name: activity.rawValue) else { return }
-            defaults?.set(m, forKey: key)
+            defaults?.set(m, forKey: key); log(tier + " \(m)m")   // TestFlight check: when each step arrived
             Weapons.addHour(tier, m - before)   // Royal Advisor and Missions read these hours (on the phone only)
             let r = defaults?.integer(forKey: "fmin-red-" + today()) ?? 0, o = defaults?.integer(forKey: "fmin-orange-" + today()) ?? 0
             Weapons.scheduleHerald(points: Friends.points(red: r, orange: o))

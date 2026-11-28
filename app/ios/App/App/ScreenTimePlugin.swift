@@ -524,7 +524,9 @@ enum Friends {
                                               intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true)
         for t in tiers {
             let name = DeviceActivityName("tier-" + t)
-            guard let sel = selection(d, t), !(sel.applicationTokens.isEmpty && sel.categoryTokens.isEmpty) else { center.stopMonitoring([name]); continue }
+            guard let sel = selection(d, t), !(sel.applicationTokens.isEmpty && sel.categoryTokens.isEmpty) else { center.stopMonitoring([name]); d?.removeObject(forKey: "tier-since-" + t); continue }
+            // Missions need proof the counter was running for their whole window: when this run of the watcher began.
+            let wasOn = center.activities.contains(name)
             var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
             for m in stride(from: step, through: maxMinutes, by: step) {
                 let n = DeviceActivityEvent.Name("m\(m)")
@@ -537,6 +539,7 @@ enum Friends {
             // Same lesson as Blip's counter: replace without stopping first, stop+start only if iOS refuses.
             do { try center.startMonitoring(name, during: schedule, events: events) }
             catch { center.stopMonitoring([name]); try center.startMonitoring(name, during: schedule, events: events) }
+            if !wasOn || d?.object(forKey: "tier-since-" + t) == nil { d?.set(Date().timeIntervalSince1970, forKey: "tier-since-" + t) }
         }
         let clock = DeviceActivityName("fclock")
         do { try center.startMonitoring(clock, during: schedule) }
@@ -1073,7 +1076,10 @@ extension ScreenTimePlugin {
             out[day] = ["red": d?.integer(forKey: "fmin-red-" + day) ?? 0, "orange": d?.integer(forKey: "fmin-orange-" + day) ?? 0,
                         "hours": d?.dictionary(forKey: "fhour-red-" + day) ?? [:]] as [String: Any]
         }
-        call.resolve(["days": out, "redLast": d?.double(forKey: "fred-last") ?? 0])
+        // Proof for Missions: is the Red counter running now, and since when (seconds; 0 = unknown).
+        let on = DeviceActivityCenter().activities.contains(DeviceActivityName("tier-red"))
+        call.resolve(["days": out, "redLast": d?.double(forKey: "fred-last") ?? 0, "redOn": on, "redSince": on ? (d?.double(forKey: "tier-since-red") ?? 0) : 0,
+                      "readAt": Date().timeIntervalSince1970])
     }
 }
 

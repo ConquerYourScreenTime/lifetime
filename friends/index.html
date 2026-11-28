@@ -144,7 +144,7 @@ select.selrow,select.selmini{font:600 17px var(--text);color:var(--ink);backgrou
 select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align:right}
 .herald{background:linear-gradient(#2a2a31,#3a3226);padding:20px 14px}
 .herald .note{display:flex;gap:10px;background:rgba(20,18,16,.85);border-radius:16px;padding:12px;margin-top:12px}
-.mission.done b{text-decoration:line-through;color:var(--faint)} .mission.missed{opacity:.55}
+.mission.done b{text-decoration:line-through;color:var(--faint)} .mission.missed,.mission.cant{opacity:.55}
 .mdot{width:22px;height:22px;border-radius:11px;border:1.5px solid rgba(236,228,208,.35);display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:12px;color:#141210}.mdot.done{background:var(--accent);border-color:var(--accent)}.mdot.done svg{width:14px;height:14px}.mdot.missed{opacity:.4}
 .qw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qw button{background:var(--card);border-radius:16px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:13px}.qw svg{width:26px;height:26px;color:var(--dim)}
 .tabbar .badge{position:relative}.tabbar .badge::after{content:'';position:absolute;top:4px;left:calc(50% + 12px);width:8px;height:8px;border-radius:4px;background:#8a2433;box-shadow:0 0 0 2px #0d0d0f}
@@ -285,7 +285,7 @@ const fakeST = {
   async ceaseSet({list}){ const w = this._w(), first = !w.cease.length; w.cease = list; save(); return {tomorrow: !first}; },
   async treasurySet({minutes}){ const w = this._w(); w.treasury = minutes; if (!w.treasuryNow) w.treasuryNow = minutes; save(); return {tomorrow:false}; },
   async heraldSet({on, at}){ const w = this._w(); w.herald = on; if (at) w.heraldAt = at; save(); return {on}; },
-  async redHours({days}){ const out = {}; for (let i = 0; i < days; i++) { const d = addDays(today(), -i), m = this._d().min[d] || {}; out[d] = {red:m.red || (i ? 30 + (i * 17) % 60 : 0), orange:m.orange || 0, hours: i ? {[String(19 + i % 4)]: 30 + (i * 17) % 60} : {}}; } return {days:out, redLast:0}; },
+  async redHours({days}){ const out = {}; for (let i = 0; i < days; i++) { const d = addDays(today(), -i), m = this._d().min[d] || {}; out[d] = {red:m.red || (i ? 30 + (i * 17) % 60 : 0), orange:m.orange || 0, hours: i ? {[String(19 + i % 4)]: 30 + (i * 17) % 60} : {}}; } return {days:out, redLast:0, redOn:true, redSince:nowSec() - 86400 * 3, readAt:nowSec()}; },
 };
 const ST = nativePlugin('ScreenTime') || fakeST;
 const Prefs = nativePlugin('Preferences');
@@ -687,7 +687,7 @@ function todayView(){
 function todayMissions(){
   const list = missionsToday(), done = list.filter(m => m.state === 'done').length;
   return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">Today's missions</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory('missions')">${done} of ${list.length} done ›</button></div>
-    <div class="card lines" style="padding:4px 16px">${list.map(m => `<div style="padding:12px 0"><span class="mdot ${m.state}">${m.state === 'done' ? ICON.check : ''}</span><span class="grow" style="${m.state === 'done' ? 'color:var(--faint);text-decoration:line-through' : m.state === 'missed' ? 'opacity:.5' : ''}">${m.name}</span><span class="faint" style="white-space:nowrap">${m.state === 'open' ? m.note : m.state === 'missed' ? 'Not today' : ''}</span></div>`).join('')}</div>`;
+    <div class="card lines" style="padding:4px 16px">${list.map(m => `<div style="padding:12px 0"><span class="mdot ${m.state}">${m.state === 'done' ? ICON.check : ''}</span><span class="grow" style="${m.state === 'done' ? 'color:var(--faint);text-decoration:line-through' : m.state === 'missed' || m.state === 'cant' ? 'opacity:.5' : ''}">${m.name}</span><span class="faint" style="white-space:nowrap">${m.state === 'open' ? m.note : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : ''}</span></div>`).join('')}</div>`;
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
 function quickWeapon(id){ const w = WEAPONS.find(x => x.id === id); if (!w.free && !dynasty()) { openGold('', id); return; } openArmory(id); }
@@ -1468,25 +1468,47 @@ function pointsBy(d, hour){
   const share = x.red ? redBy / x.red : 0, orangeBy = Math.round((x.orange || 0) * share);
   return points({red:redBy, orange:orangeBy});
 }
+// A mission is only won with proof (Matthew 2026-11-28: medals were given while YouTube was on). The proof is the points counter
+// itself: the phone's Red counter was running for the whole window, the numbers were read in the last 5 minutes, and iOS has had
+// 15 minutes past the window to deliver late steps. Without it the mission says "Can't confirm" and gives no medal.
+const GRACE = 15 * 60;
+function redProof(from){ return !!(WH && WH.redOn && WH.redSince && WH.redSince <= from && WH.readAt && nowSec() - WH.readAt < 300); }
 function missionsToday(){
-  const d = today(), now = new Date(), hr = now.getHours(), x = (WH && WH.days[d]) || {red:0, orange:0, hours:{}};
+  const d = today(), now = new Date(), x = (WH && WH.days[d]) || null;
+  const at = h => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).getTime() / 1000, midnight = at(0);
   const rec = (S.missions = S.missions || {})[d] = (S.missions || {})[d] || {done:{}, best:0};
   return missionsFor(d).map(m => {
     let state = 'open', note = '', prog = null, sub = '';
+    const cant = () => { state = 'cant'; sub = 'Can\'t confirm. Screen Time didn\'t report in time.'; };
     if (rec.done[m.id]) { state = 'done'; sub = 'Done at ' + rec.done[m.id]; }
+    else if (!x || !(nowSec() - (WH.readAt || 0) < 300)) { sub = 'Checking…'; }   // old numbers: wait for a fresh read
     else if (m.until) {
+      // Steps can arrive late but never early, so Red booked before the deadline is sure; a clean pass needs no Red all day.
       const used = Object.entries(x.hours || {}).some(([h, v]) => +h < m.until && v > 0);
-      if (used) { state = 'missed'; sub = 'Not today'; } else if (hr >= m.until) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); } else note = 'Until ' + hhmm(m.until * 60);
+      if (used) { state = 'missed'; sub = 'Not today'; }
+      else if (nowSec() < at(m.until)) note = 'Until ' + hhmm(m.until * 60);
+      else if (nowSec() < at(m.until) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
+      else if (!(x.red > 0) && redProof(midnight)) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
+      else cant();
     } else if (m.gap) {
-      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 6).getTime() / 1000;
-      const since = Math.max(WH ? WH.redLast || 0 : 0, startOfDay), run = Math.max(0, Math.floor((nowSec() - since) / 60));
-      rec.best = Math.max(rec.best || 0, now.getHours() >= 6 ? run : 0);
-      if (rec.best >= m.gap) { state = 'done'; sub = 'Done at ' + clock(nowSec()); }
-      else { prog = rec.best / m.gap; note = (m.gap - rec.best) + ' min to go'; sub = hm(rec.best) + ' so far'; }
+      // The run starts at the last Red step (or 6 AM), less 15 minutes for steps iOS hasn't delivered yet.
+      const start = Math.max(WH.redLast || 0, at(6));
+      if (nowSec() < at(6)) { note = 'From 6 AM'; }
+      else if (!redProof(start)) cant();
+      else {
+        const run = Math.max(0, Math.floor((nowSec() - start - GRACE) / 60));
+        rec.best = Math.max(rec.best || 0, run);
+        if (rec.best >= m.gap) { state = 'done'; sub = 'Done at ' + clock(nowSec()); }
+        else { prog = rec.best / m.gap; note = (m.gap - rec.best) + ' min to go'; sub = hm(rec.best) + ' so far'; }
+      }
     } else if (m.keep) {
-      const pts = hr >= m.by ? pointsBy(d, m.by) : todayMin.points;
-      if (pts < m.keep) { state = 'missed'; sub = 'Not today'; } else if (hr >= m.by) { state = 'done'; sub = 'Done at ' + hhmm2(m.by * 60); }
-      else { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(pts) + ' now'; }
+      // Points only go down, so points now (same counter as Today) at or above the mark after the deadline prove it.
+      const now_ = todayMin.points;
+      if (pointsBy(d, m.by) < m.keep || (nowSec() < at(m.by) && now_ < m.keep)) { state = 'missed'; sub = 'Not today'; }
+      else if (nowSec() < at(m.by)) { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(now_) + ' now'; }
+      else if (nowSec() < at(m.by) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
+      else if (now_ >= m.keep && redProof(midnight)) { state = 'done'; sub = 'Done at ' + hhmm2(m.by * 60); }
+      else cant();
     }
     if (state === 'done' && !rec.done[m.id]) rec.done[m.id] = sub.replace('Done at ', '');
     return {...m, state, note, prog, sub};

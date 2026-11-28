@@ -1491,12 +1491,13 @@ function missionsToday(){
       else if (!(x.red > 0) && redProof(midnight)) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
       else cant();
     } else if (m.gap) {
-      // The run starts at the last Red step (or 6 AM), less 15 minutes for steps iOS hasn't delivered yet.
+      // The run starts at the last Red step (or 6 AM). Steps can reach the phone late (Nov 28: overnight YouTube showed up
+      // hours later), so the run only counts once it is an hour old: a late step lands first and pushes the start forward.
       const start = Math.max(WH.redLast || 0, at(6));
       if (nowSec() < at(6)) { note = 'From 6 AM'; }
       else if (!redProof(start)) cant();
       else {
-        const run = Math.max(0, Math.floor((nowSec() - start - GRACE) / 60));
+        const run = Math.max(0, Math.floor((nowSec() - start - 4 * GRACE) / 60));
         rec.best = Math.max(rec.best || 0, run);
         if (rec.best >= m.gap) { state = 'done'; sub = 'Done at ' + clock(nowSec()); }
         else { prog = rec.best / m.gap; note = (m.gap - rec.best) + ' min to go'; sub = hm(rec.best) + ' so far'; }

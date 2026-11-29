@@ -1,5 +1,7 @@
 import WidgetKit
 import SwiftUI
+import ActivityKit
+import UIKit
 
 // Conquer Your Screen Time widgets (design handoff 2026-11-25, Widgets board; build 4).
 //  - Lock Screen: a line above the clock ("Leading 4 of 6 this week"), a ring with points left, and a wide widget
@@ -412,9 +414,130 @@ struct BlipWidget: Widget {
     }
 }
 
+// ---------- Fortress mode Live Activity (handoff 35, Matthew 2026-11-29). Status only: no soldiers, prices or upsell. ----------
+// Keep FortressAttributes identical to the copy in ScreenTimePlugin.swift.
+struct FortressAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var start: Date
+        var end: Date
+        var won: Bool
+    }
+}
+
+private let copper = Color(hex: "#C47A3D")
+private let oxblood = Color(hex: "#6A1A26")
+
+// The forged fortress, drawn by the app into the App Group when the Fortress is raised.
+private struct FortressArt: View {
+    let size: CGFloat
+    var body: some View {
+        if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
+           let img = UIImage(contentsOfFile: dir.appendingPathComponent("fortress-art.png").path) {
+            Image(uiImage: img).resizable().scaledToFit().frame(width: size, height: size * 70 / 64)
+        } else {
+            Crown().frame(width: size * 0.8)
+        }
+    }
+}
+private func clockText(_ d: Date) -> String {
+    let f = DateFormatter(); f.locale = Locale(identifier: "en_US"); f.dateFormat = "h:mm a"; return f.string(from: d)
+}
+private func heldText(_ s: FortressAttributes.ContentState) -> String {
+    let h = max(1, Int((s.end.timeIntervalSince(s.start) / 3600).rounded()))
+    return "\(h) \(h == 1 ? "hour" : "hours") behind the walls. Well fought."
+}
+private struct FortressHeader: View {
+    let won: Bool
+    var crown: CGFloat = 18
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 7) {
+                Crown().frame(width: crown)
+                Text("Conquer").font(Display.font(15)).foregroundColor(ink)
+                Spacer(minLength: 6)
+                Text(won ? "VICTORY" : "FORTRESS MODE").font(.system(size: 11, weight: .semibold)).kerning(1.6).foregroundColor(won ? gold : faint)
+            }
+            LinearGradient(colors: [gold.opacity(0), gold.opacity(0.45), gold.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(height: 1)
+        }
+    }
+}
+private struct FortressBar: View {
+    let s: FortressAttributes.ContentState
+    var body: some View {
+        ZStack {
+            Capsule().fill(oxblood.opacity(0.55))
+            ProgressView(timerInterval: s.start...s.end, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
+                .progressViewStyle(.linear).tint(copper).labelsHidden()
+        }
+        .frame(height: 4).clipShape(Capsule())
+    }
+}
+private struct FortressBody: View {
+    let s: FortressAttributes.ContentState
+    let won: Bool
+    var art: CGFloat = 42, title: CGFloat = 21, timer: CGFloat = 30
+    var body: some View {
+        HStack(spacing: 12) {
+            FortressArt(size: art)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(won ? "The Fortress held" : "Fortress holds").font(Display.font(title)).foregroundColor(won ? gold : ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text(won ? heldText(s) : "Walls down at \(clockText(s.end))").font(.system(size: 13)).foregroundColor(faint).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 4)
+            if !won {
+                Text(timerInterval: s.start...s.end, countsDown: true).font(Display.font(timer)).monospacedDigit().foregroundColor(ink)
+                    .multilineTextAlignment(.trailing).frame(width: timer * 3.6, alignment: .trailing)
+            }
+        }
+    }
+}
+
+struct FortressLive: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: FortressAttributes.self) { ctx in
+            let won = ctx.state.won || ctx.isStale
+            VStack(alignment: .leading, spacing: 12) {
+                FortressHeader(won: won)
+                FortressBody(s: ctx.state, won: won)
+                if !won {
+                    FortressBar(s: ctx.state)
+                    Text("Leaving early takes 30 seconds.").font(.system(size: 12.5)).foregroundColor(faint)
+                }
+            }
+            .padding(16)
+            .background(LinearGradient(colors: [Color(hex: "#141216"), Color(hex: "#0C0B0E")], startPoint: .top, endPoint: .bottom))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(gold.opacity(won ? 0.55 : 0.28), lineWidth: 1))
+            .activityBackgroundTint(Color(hex: "#0C0B0E"))
+            .activitySystemActionForegroundColor(ink)
+        } dynamicIsland: { ctx in
+            let won = ctx.state.won || ctx.isStale
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        FortressHeader(won: won, crown: 16)
+                        FortressBody(s: ctx.state, won: won, art: 38, title: 19, timer: 28)
+                        if !won { FortressBar(s: ctx.state) }
+                    }
+                }
+            } compactLeading: {
+                Crown().frame(width: 20)
+            } compactTrailing: {
+                if won { Text("Held").font(.system(size: 14, weight: .semibold)).foregroundColor(gold) }
+                else {
+                    Text(timerInterval: ctx.state.start...ctx.state.end, countsDown: true).font(.system(size: 14, weight: .semibold)).monospacedDigit()
+                        .foregroundColor(ink).multilineTextAlignment(.trailing).frame(width: 62)
+                }
+            } minimal: {
+                Crown().frame(width: 18)
+            }
+        }
+    }
+}
+
 @main
 struct ConquerWidgets: WidgetBundle {
     var body: some Widget {
         BlipWidget()
+        FortressLive()
     }
 }

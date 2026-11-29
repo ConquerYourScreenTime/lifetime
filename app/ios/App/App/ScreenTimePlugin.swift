@@ -407,6 +407,15 @@ private struct PickerView: View {
     }
 }
 
+// Fortress mode Live Activity. Keep FortressAttributes identical to the copy in BlipWidget.swift.
+struct FortressAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var start: Date
+        var end: Date
+        var won: Bool
+    }
+}
+
 // ---------- Blip Nomad: the lock-screen countdown (Live Activity), started from the app ----------
 // Keep BlipTripAttributes identical to the copy in BlipWidget.swift.
 struct BlipTripAttributes: ActivityAttributes {
@@ -802,17 +811,25 @@ extension ScreenTimePlugin {
         let center = DeviceActivityCenter(), name = DeviceActivityName("wall")
         center.stopMonitoring([name])
         do { try center.startMonitoring(name, during: schedule) } catch { /* the app also lowers it when opened after the end */ }
+        // The forged fortress (drawn by the page) for the Lock Screen card, then the Live Activity itself (handoff 35).
+        if let b64 = call.getString("art"), let data = Data(base64Encoded: b64),
+           let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group) {
+            try? data.write(to: dir.appendingPathComponent("fortress-art.png"), options: .atomic)
+        }
+        Conquer.fortressLiveStart(start: now, end: end)
         call.resolve(["until": end.timeIntervalSince1970])
     }
     // Leaving early (after the 30-second wait in the app) or when time is up.
     @objc func wallStop(_ call: CAPPluginCall) {
         Conquer.lowerWall(UserDefaults(suiteName: Self.group))
+        Conquer.fortressLiveSettle(early: true)
         call.resolve()
     }
     @objc func wallStatus(_ call: CAPPluginCall) {
         let d = UserDefaults(suiteName: Self.group)
         let until = d?.double(forKey: "wall-until") ?? 0
-        if until > 0 && until <= Date().timeIntervalSince1970 { Conquer.lowerWall(d); call.resolve(["until": 0]); return }
+        if until > 0 && until <= Date().timeIntervalSince1970 { Conquer.lowerWall(d); Conquer.fortressLiveSettle(early: false); call.resolve(["until": 0]); return }
+        if until == 0 { Conquer.fortressLiveSettle(early: false) }
         call.resolve(["until": until])
     }
 
@@ -850,6 +867,28 @@ enum Conquer {
         UNUserNotificationCenter.current().add(req) { _ in done() }
     }
 
+    // ---------- Fortress mode Live Activity (handoff 35): started from the app, so iOS allows it ----------
+    static func fortressLiveStart(start: Date, end: Date) {
+        guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let state = FortressAttributes.ContentState(start: start, end: end, won: false)
+        Task {
+            for a in Activity<FortressAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+            // Stale at the end time: the card turns gold ("The Fortress held") by itself, even if the app is closed.
+            _ = try? Activity.request(attributes: FortressAttributes(), content: ActivityContent(state: state, staleDate: end), pushType: nil)
+        }
+    }
+    // Ends the card once the Fortress is down: leaving early clears it at once; a full hold shows the gold win for a while.
+    static func fortressLiveSettle(early: Bool) {
+        guard #available(iOS 16.2, *) else { return }
+        Task {
+            for a in Activity<FortressAttributes>.activities {
+                let st = a.content.state
+                if early || st.end > Date().addingTimeInterval(5) { await a.end(nil, dismissalPolicy: .immediate); continue }
+                let won = FortressAttributes.ContentState(start: st.start, end: st.end, won: true)
+                await a.end(ActivityContent(state: won, staleDate: nil), dismissalPolicy: .after(max(Date(), st.end).addingTimeInterval(15 * 60)))
+            }
+        }
+    }
     static func lowerWall(_ d: UserDefaults?) {
         ManagedSettingsStore(named: ManagedSettingsStore.Name("wall")).clearAllSettings()
         DeviceActivityCenter().stopMonitoring([DeviceActivityName("wall")])
@@ -940,6 +979,7 @@ extension ScreenTimePlugin {
             if Weapons.applyTreasuryPending() { Weapons.startTreasury() }
             if (Weapons.d?.double(forKey: "banish-until") ?? 0) > 0 && Weapons.banishUntil == 0 { Weapons.endBanish() }
             if (Weapons.d?.double(forKey: "wall-until") ?? 0) > 0 && Weapons.fortressUntil == 0 { Conquer.lowerWall(Weapons.d) }
+            if (Weapons.d?.double(forKey: "wall-until") ?? 0) == 0 { Conquer.fortressLiveSettle(early: false) }
             if Weapons.d?.string(forKey: "treasury-out").map({ $0 != Weapons.dayString() }) == true { Weapons.treasuryNewDay() }
             if Weapons.ceaseActive && Weapons.ceaseEndsAt() == nil { Weapons.d?.removeObject(forKey: "cease-on"); Weapons.unlock("cease") }
             Weapons.applySentry()

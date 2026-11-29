@@ -276,18 +276,22 @@ struct GoldMedium: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label11(text: "Yesterday", color: e.won ? gold : faint)
                 Text("\(e.held) of \(e.of)").font(Display.font(34)).foregroundColor(e.won ? gold : ink)
-                Text("\(fmt(e.me)) soldiers").font(.system(size: 11)).foregroundColor(dim)
+                Text("Your army: \(fmt(e.me))").font(.system(size: 11)).foregroundColor(dim).lineLimit(1)
             }
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
+            .fixedSize(horizontal: true, vertical: false)
+            // One column (up to 6 rivals): names get the room they need, and a margin never wraps onto two lines.
+            VStack(alignment: .leading, spacing: e.rows.count > 4 ? 2 : 5) {
                 ForEach(e.rows, id: \.self) { r in
-                    HStack(spacing: 4) {
+                    HStack(spacing: 5) {
                         if r.diff > 0 { Crown().frame(width: 13) } else { Crown(fills: crownPewter).frame(width: 13) }
-                        Text(r.name).font(.system(size: 11)).foregroundColor(r.diff > 0 ? ink : faint).lineLimit(1)
-                        Spacer(minLength: 2)
-                        Text((r.diff > 0 ? "+" : r.diff < 0 ? "−" : "") + fmt(abs(r.diff))).font(.system(size: 11)).monospacedDigit().foregroundColor(r.diff > 0 ? gold : faint)
+                        Text(r.name).font(.system(size: 12)).foregroundColor(r.diff > 0 ? ink : faint).lineLimit(1).minimumScaleFactor(0.8)
+                        Spacer(minLength: 4)
+                        Text((r.diff > 0 ? "+" : r.diff < 0 ? "−" : "") + fmt(abs(r.diff))).font(.system(size: 12)).monospacedDigit()
+                            .foregroundColor(r.diff > 0 ? gold : faint).lineLimit(1).fixedSize().layoutPriority(1)
                     }
                 }
             }
+            .frame(maxWidth: .infinity)
         }
     }
 }

@@ -3,7 +3,8 @@ rules_version = '2';
 // matches/{code}: a = inviter's anonymous ID, b = joiner's ('' until someone joins), startDay, ended, created.
 // App Review demo battles (demo: true, a: 'conquer-demo') are made only in the Firebase console; players can't
 // create one, because create allows only the keys above.
-// matches/{code}/days/{day}_{uid}: one player's points total for one finished day. Nothing else is stored.
+// matches/{code}/days/{day}_{uid}: one player's points total for one finished day.
+// matches/{code}/salutes/{day}_{uid}: the loser saluted the winner of that day's battle (uid, day, at). Nothing else is stored.
 service cloud.firestore {
   match /databases/{db}/documents {
     match /matches/{code} {
@@ -37,6 +38,19 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && id == request.resource.data.day + '_' + request.auth.uid
           && request.resource.data.points is int && request.resource.data.points >= 0 && request.resource.data.points <= 1000;
+        allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      }
+
+      match /salutes/{id} {
+        function sm() { return get(/databases/$(db)/documents/matches/$(code)).data; }
+        function sMember() { return request.auth != null && (sm().a == request.auth.uid || sm().b == request.auth.uid); }
+        allow read: if sMember();
+        // One salute per battle: create only, never changed.
+        allow create: if sMember() && sm().ended == false
+          && request.resource.data.keys().hasOnly(['uid', 'day', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.day is string && request.resource.data.day.size() == 10
+          && id == request.resource.data.day + '_' + request.auth.uid;
         allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
       }
     }

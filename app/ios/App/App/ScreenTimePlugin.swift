@@ -10,6 +10,7 @@ import WidgetKit
 import ActivityKit
 import AVFoundation
 import UIKit
+import MessageUI
 
 // Bridge between the game (index.html) and Apple's Screen Time API.
 // Only "the day's total passed N minutes" comes back; never which apps were used.
@@ -66,7 +67,8 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "sentryCheck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryClosePasses", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryFromList", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "weaponListReset", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "weaponListReset", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "messageCompose", returnType: CAPPluginReturnPromise)
     ]
 
     static let group = "group.io.github.gamesbyvidal.lifetime"
@@ -835,6 +837,39 @@ extension ScreenTimePlugin {
     }
 
     // Handoff section 13: seal = one firm tap; win = success haptic + one short chime; loss = one soft tap. Nothing else.
+    // Victory scroll and salute message (handoff 38/38a): opens Messages with the To field empty, never sends by itself.
+    // png (base64, no prefix) is attached as the only content when given; text fills the body when given.
+    // If this phone can't send messages, the share sheet opens instead.
+    private var composeDelegate: ComposeDelegate?
+    @objc func messageCompose(_ call: CAPPluginCall) {
+        let text = call.getString("text") ?? ""
+        let png = call.getString("png").flatMap { Data(base64Encoded: $0) }
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else { call.resolve(["sent": false]); return }
+            let top = vc.presentedViewController ?? vc
+            if MFMessageComposeViewController.canSendText() && (png == nil || MFMessageComposeViewController.canSendAttachments()) {
+                let m = MFMessageComposeViewController()
+                if !text.isEmpty { m.body = text }
+                if let png = png { m.addAttachmentData(png, typeIdentifier: "public.png", filename: "Victory.png") }
+                let d = ComposeDelegate { result in
+                    self.composeDelegate = nil
+                    call.resolve(["sent": result == .sent, "via": "messages"])
+                }
+                self.composeDelegate = d
+                m.messageComposeDelegate = d
+                top.present(m, animated: true)
+            } else {
+                var items: [Any] = []
+                if let png = png, let img = UIImage(data: png) { items.append(img) }
+                if !text.isEmpty { items.append(text) }
+                let a = UIActivityViewController(activityItems: items, applicationActivities: nil)
+                a.popoverPresentationController?.sourceView = top.view
+                a.completionWithItemsHandler = { _, done, _, _ in call.resolve(["sent": done, "via": "share"]) }
+                top.present(a, animated: true)
+            }
+        }
+    }
+
     @objc func haptic(_ call: CAPPluginCall) {
         let kind = call.getString("kind") ?? ""
         DispatchQueue.main.async {
@@ -1449,5 +1484,13 @@ private struct WeaponPickerView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { done(selection) } }
             }
         }
+    }
+}
+
+final class ComposeDelegate: NSObject, MFMessageComposeViewControllerDelegate {
+    let done: (MessageComposeResult) -> Void
+    init(_ done: @escaping (MessageComposeResult) -> Void) { self.done = done }
+    func messageComposeViewController(_ controller: MFMessageComposeViewController, didFinishWith result: MessageComposeResult) {
+        controller.dismiss(animated: true) { self.done(result) }
     }
 }

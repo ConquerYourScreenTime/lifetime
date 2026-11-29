@@ -9,6 +9,7 @@
 /* Conquer Your Screen Time, design handoff 2026-11-25 (approved by Matthew). Two fonts only:
    Playfair Display Bold (bundled, SIL OFL, see fonts/OFL.txt) for display text 22px and up, SF Pro for everything else. No italics. */
 @font-face{font-family:'Playfair Display';src:url(fonts/PlayfairDisplay-Bold.ttf) format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Playfair Display';src:url(fonts/PlayfairDisplay-BoldItalic.ttf) format('truetype');font-weight:700;font-style:italic;font-display:swap}
 :root{
   --bg:#0d0d0f; --card:#1c1c21; --card2:#2a2a31; --ink:#f5f1e6; --dim:#b5ad99; --faint:#9a937f; --line:rgba(255,255,255,.08);
   --red:#c4505e; --redfill:#8a2433; --orange:#c47a3d; --free:#6fc29b; --accent:#ece4d0; --accent-ink:#141210; --gold:#c9a54a; --pewter:#b5ad99;
@@ -299,6 +300,7 @@ const fakeST = {
   async weaponsResume(){ return {}; },
   async sentryPick(){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
   async sentrySet({mode}){ this._w().sentry.mode = mode; save(); return {}; },
+  async messageCompose({png, text}){ toast(png ? 'Messages opens with the scroll.' : 'Messages opens: ' + text); return {sent:false}; },
   async sentryClosePasses(){ this._d().passes = []; save(); return {}; },
   async banishStart(){ const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(7, 0, 0, 0); this._w().banish = t / 1000; save(); return {until: t / 1000}; },
   async banishMorning({minutes}){ this._w().morning = minutes; save(); return {}; },
@@ -481,6 +483,8 @@ async function deleteAll(){
       if (m.role === 'p') continue;
       const list = await Net.call('GET', 'matches/' + m.code + '/days', null, 'pageSize=300').catch(() => null);
       for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (d.uid === S.me.uid) await Net.call('DELETE', doc.name.split('/documents/')[1]); }
+      const sal = await Net.call('GET', 'matches/' + m.code + '/salutes', null, 'pageSize=300').catch(() => null);
+      for (const doc of (sal && sal.documents) || []) { const d = Net.dec(doc); if (d.uid === S.me.uid) await Net.call('DELETE', doc.name.split('/documents/')[1]).catch(()=>{}); }
       const slot = m.role === 'a' ? 'a' : 'b';
       await Net.call('PATCH', 'matches/' + m.code, Net.enc({ended:true, [slot]:'deleted'}), Net.mask(['ended', slot])).catch(()=>{});
     }
@@ -502,10 +506,13 @@ async function trimOld(){
     if (m.role === 'p') continue;
     const list = await Net.call('GET', 'matches/' + m.code + '/days', null, 'pageSize=300').catch(() => null);
     for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (d.uid === S.me.uid && d.day < cutoff) await Net.call('DELETE', doc.name.split('/documents/')[1]).catch(()=>{}); }
+    const sal = await Net.call('GET', 'matches/' + m.code + '/salutes', null, 'pageSize=300').catch(() => null);
+    for (const doc of (sal && sal.documents) || []) { const d = Net.dec(doc); if (d.uid === S.me.uid && d.day < cutoff) await Net.call('DELETE', doc.name.split('/documents/')[1]).catch(()=>{}); }
   }
   for (const d in S.mine) if (d < cutoff) delete S.mine[d];
   for (const c in S.res) for (const d in S.res[c]) if (d < cutoff) delete S.res[c][d];
   for (const c in S.sentTo) for (const d in S.sentTo[c]) if (d < cutoff) delete S.sentTo[c][d];
+  for (const o of [S.saluted, S.salOffered, S.salSeen]) for (const k in o || {}) if (k.slice(-10) < cutoff) delete o[k];
   save();
 }
 
@@ -543,12 +550,14 @@ async function refresh(){
         if (missing && m.role !== 'p') await fetchRival(m).catch(() => { offline = true; });
       }
       trimOld().catch(()=>{});
+      await fetchSalutes().catch(()=>{});
     }
     save();
   } finally { busy = false; }
   render();
   pushWidget();
   maybeReveal();
+  showSalutes();
 }
 
 // ---------- screens ----------
@@ -1789,6 +1798,7 @@ function confetti(o){
 function showResult(day, rs, head){
   const o = $('#reveal'), me = S.mine[day];
   if (!o) return;
+  revealQ = crownQueue(day, rs); revealDay = day; revealSalutes = [];
   if (rs.length === 1) {
     const m = rs[0], b = them(m, day), diff = Math.abs(me - b), won = me > b, tie = me === b;
     const wk = totals(m, weekStart(day), day), wd = wk.a - wk.b;
@@ -1800,7 +1810,10 @@ function showResult(day, rs, head){
         <div class="${!won && !tie ? 'lost' : ''}"><div class="cr">${!won && !tie ? crown(28, 'pewter') : ''}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
       ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${wd > 0 ? 'Rivalry this week: you lead by ' + fmt(wd) + ' soldiers' : wd < 0 ? 'Rivalry this week: ' + esc(m.name) + ' leads by ' + fmt(-wd) + ' soldiers' : 'Rivalry this week: all square'}</p>` : ''}
       <p class="faint bf-up">New day, a fresh 1,000 soldiers for both of you.</p></div>
-      <div style="width:100%;max-width:400px" class="stack"><button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="closeReveal()">Done</button></div>`;
+      <div style="width:100%;max-width:400px" class="stack">${won ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>'
+        : tie ? `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`
+        : (sal => sal ? sal + `<button onclick="showReveal('${day}')">Watch again</button><button class="link" onclick="revealDone()">Done</button>`
+          : `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`)(saluteBlock(m, day))}</div>`;
     if (won) { confetti(o); fx('win'); } else fx('loss');
     return;
   }
@@ -1812,10 +1825,163 @@ function showResult(day, rs, head){
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
       return `<div class="mrow bf-up" style="animation-delay:${delay(i)}s">${crown(26, w ? 'gold' : 'pewter')}<div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b></div><span class="num faint">${fmt(me)} to ${fmt(r.b)}</span></div>`; }).join('')}</div>
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p></div>
-    <div style="width:100%;max-width:400px"><button class="main" onclick="closeReveal()">Done</button></div>`;
+    <div style="width:100%;max-width:400px" class="stack">${wins ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
 }
-function closeReveal(){ const r = $('#reveal'); if (r) r.remove(); render(); }
+function closeReveal(){
+  const r = $('#reveal'); if (r) r.remove();
+  if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
+  revealQ = []; render(); showSalutes();
+}
+
+// ---------- victory scroll, week and month crowns, the salute (handoff 38 and 38a) ----------
+// Same lines for free and Dynasty. No scores, no names, no month names on anything that leaves the phone.
+const VICTORY = {
+  day:   {line:'Victory is sweet. Rest up, soldier.', lines:['Victory is sweet.', 'Rest up, soldier.']},
+  week:  {line:'I came. I saw. I conquered.', lines:['I came. I saw.', 'I conquered.']},
+  month: {line:'We have met the enemy, and they are ours.', lines:['We have met the enemy,', 'and they are ours.'], small:true},
+};
+function victoryBtn(kind, day){
+  return `<button class="main row" style="justify-content:center;gap:10px" onclick="victorySheet('${kind}','${day}')">${crown(22, 'currentColor')}Send a victory message</button>
+    <p class="faint" style="font-style:italic;margin:2px 0 0;text-align:center">“${VICTORY[kind].line}”</p>`;
+}
+function svgImg(svg){
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  return img.decode().then(() => img);
+}
+// The scroll, 1080 wide on a transparent background, as a PNG data URL. Drawn on the phone.
+async function scrollPng(kind, day){
+  const W = 1080, H = 1500, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), X = 96, PW = W - 2 * X, TOP = 70, BOT = H - 70, cx = W / 2;
+  try { await Promise.all([document.fonts.load("italic 700 80px 'Playfair Display'"), document.fonts.load("700 30px 'Playfair Display'")]); } catch (e) {}
+  // parchment with a soft edge shade and fine grain
+  let gr = g.createLinearGradient(0, TOP, 0, BOT); gr.addColorStop(0, '#efe0bb'); gr.addColorStop(.5, '#f4e8c9'); gr.addColorStop(1, '#e6d2a2');
+  g.fillStyle = gr; g.fillRect(X, TOP, PW, BOT - TOP);
+  gr = g.createLinearGradient(X, 0, X + PW, 0); gr.addColorStop(0, 'rgba(120,80,30,.22)'); gr.addColorStop(.12, 'rgba(120,80,30,0)'); gr.addColorStop(.88, 'rgba(120,80,30,0)'); gr.addColorStop(1, 'rgba(120,80,30,.22)');
+  g.fillStyle = gr; g.fillRect(X, TOP, PW, BOT - TOP);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '90,60,20' : '255,250,235'},${.04 + rnd() * .07})`; g.fillRect(X + rnd() * PW, TOP + rnd() * (BOT - TOP), 1 + rnd() * 2, 1 + rnd() * 2); }
+  // wood rods with gold end caps, and their shadow on the parchment
+  const rod = y => {
+    let s = g.createLinearGradient(0, y + 30, 0, y + 70); s.addColorStop(0, 'rgba(60,35,10,.35)'); s.addColorStop(1, 'rgba(60,35,10,0)');
+    if (y < H / 2) { g.fillStyle = s; g.fillRect(X, y + 30, PW, 40); }
+    else { s = g.createLinearGradient(0, y - 10, 0, y - 50); s.addColorStop(0, 'rgba(60,35,10,.3)'); s.addColorStop(1, 'rgba(60,35,10,0)'); g.fillStyle = s; g.fillRect(X, y - 50, PW, 40); }
+    const w = g.createLinearGradient(0, y - 32, 0, y + 32); w.addColorStop(0, '#6b4424'); w.addColorStop(.35, '#4a2c14'); w.addColorStop(.7, '#2e1a0b'); w.addColorStop(1, '#1d1007');
+    g.fillStyle = w; g.beginPath(); g.roundRect(X - 30, y - 30, PW + 60, 60, 14); g.fill();
+    g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(X - 24, y - 24, PW + 48, 6);
+    for (const ex of [X - 42, X + PW + 42]) {
+      const cap = g.createLinearGradient(ex - 22, y - 40, ex + 22, y + 40); cap.addColorStop(0, '#fff2c8'); cap.addColorStop(.35, '#e6c56f'); cap.addColorStop(.7, '#b08a3a'); cap.addColorStop(1, '#7a5a1e');
+      g.fillStyle = cap; g.beginPath(); g.roundRect(ex - 22, y - 42, 44, 84, 18); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.roundRect(ex - 14, y - 34, 8, 60, 4); g.fill();
+    }
+  };
+  rod(TOP); rod(BOT);
+  // spaced capitals, drawn letter by letter so the spacing works everywhere
+  const caps = (t, y, size, sp, col, weight) => {
+    g.font = `${weight || 700} ${size}px 'Playfair Display', Georgia, serif`; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const ws = [...t].map(ch => g.measureText(ch).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+    let x = cx - tw / 2; [...t].forEach((ch, i) => { g.fillText(ch, x, y); x += ws[i] + sp; });
+  };
+  const star = (x, y, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * .32 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+  const rule = y => {
+    for (const [a, b] of [[cx - 230, cx - 26], [cx + 26, cx + 230]]) { const l = g.createLinearGradient(a, 0, b, 0); const out = a < cx;
+      l.addColorStop(0, out ? 'rgba(176,138,58,0)' : '#b08a3a'); l.addColorStop(1, out ? '#b08a3a' : 'rgba(176,138,58,0)'); g.fillStyle = l; g.fillRect(a, y - 1.5, b - a, 3); }
+    g.fillStyle = '#b08a3a'; star(cx, y, 11);
+  };
+  caps('BY ROYAL DECREE', 228, 32, 9, '#6A1A26');
+  rule(282);
+  const cr = await svgImg(crown(250)); g.drawImage(cr, cx - 125, 330, 250, Math.round(250 * 68 / 84));
+  const v = VICTORY[kind], fs = v.small ? 66 : 84;
+  g.font = `italic 700 ${fs}px 'Playfair Display', Georgia, serif`; g.fillStyle = '#24170b'; g.textAlign = 'center';
+  g.fillText(v.lines[0], cx, 690, PW - 90); g.fillText(v.lines[1], cx, 690 + fs * 1.16, PW - 90);
+  rule(870);
+  g.font = "italic 700 78px 'Playfair Display', Georgia, serif"; g.fillStyle = '#6A1A26'; g.textAlign = 'center'; g.fillText('The Victor', cx, 990);
+  caps(kind === 'day' ? 'OF ' + weekday(day).toUpperCase() + '’S BATTLE' : kind === 'week' ? 'OF THIS WEEK’S RIVALRY' : 'OF THIS MONTH’S RIVALRY', 1048, 24, 6, '#5a4630');
+  const sl = await svgImg(seal(210)); g.drawImage(sl, cx - 105, 1092, 210, 210);
+  caps('CONQUER YOUR SCREEN TIME', BOT - 82, 21, 7, 'rgba(70,52,30,.6)');
+  return c.toDataURL('image/png');
+}
+async function victorySheet(kind, day){
+  sheet(`<div class="stack" style="align-items:center"><p class="lbl" style="margin:4px 0 0;text-align:center">Your victory scroll</p>
+    <div id="scrollprev" style="width:100%;max-width:300px;margin:0 auto;aspect-ratio:1080/1500;display:flex;align-items:center;justify-content:center"><span class="faint">Unrolling…</span></div>
+    <button class="main" id="sendscroll" disabled>Send the scroll</button><button class="link" style="width:100%" onclick="closeSheet()">Not now</button></div>`);
+  $('#sheet').style.zIndex = 40;
+  let png = '';
+  try { png = await scrollPng(kind, day); } catch (e) {}
+  if (!$('#sendscroll')) return;
+  if (!png) { $('#scrollprev').innerHTML = '<span class="faint">The scroll could not be drawn.</span>'; return; }
+  $('#scrollprev').innerHTML = `<img src="${png}" alt="Victory scroll" style="width:100%;height:auto">`;
+  const b = $('#sendscroll'); b.disabled = false;
+  b.onclick = async () => { b.disabled = true; await ST.messageCompose({png: png.split(',')[1]}).catch(()=>{}); closeSheet(); };
+}
+// Week and month crown screens: on the morning after the last day of a week (or month) you won against that rival.
+function crownQueue(day, rs){
+  const next = addDays(day, 1), q = [];
+  if (weekStart(next) === next) for (const m of rs) { const t = totals(m, weekStart(day), day); if (t.n && t.a > t.b) q.push({kind:'week', m, t}); }
+  if (toDate(next).getDate() === 1) { const ms = day.slice(0, 8) + '01'; for (const m of rs) { const t = totals(m, ms, day); if (t.n && t.a > t.b) q.push({kind:'month', m, t}); } }
+  return q;
+}
+let revealQ = [], revealDay = '';
+function revealDone(){
+  const nx = revealQ.shift();
+  if (!nx) { closeReveal(); return; }
+  const o = $('#reveal'); if (!o) return;
+  const k = nx.kind, n = esc(nx.m.name), W = k === 'week' ? 'week' : 'month';
+  o.innerHTML = `<div class="stage"><p class="lbl">THIS ${W.toUpperCase()}'S RIVALRY · ${n.toUpperCase()}</p>
+    <div class="bf-pop" style="margin:10px 0 4px">${crown(72)}</div>
+    <div class="d bf-pop" style="font-size:46px;line-height:1.05;color:var(--gold)">You conquered the ${W}</div>
+    <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">against ${n}. ${fmt(nx.t.a)} to ${fmt(nx.t.b)}.</p>
+    <div class="vs bf-up"><div class="won"><div class="cr">${crown(28)}</div><div class="dim s15">Your ${W}</div><div class="score">${fmt(nx.t.a)}</div></div>
+      <div><div class="cr"></div><div class="dim s15">${n}'s ${W}</div><div class="score">${fmt(nx.t.b)}</div></div></div>
+    <p class="faint bf-up">A new ${W} of battles starts today.</p></div>
+    <div style="width:100%;max-width:400px" class="stack">${victoryBtn(k, revealDay)}<button class="link" onclick="revealDone()">Done</button></div>`;
+  confetti(o); fx('win');
+}
+// The salute: the loser may salute the winner once per battle, offered only on that battle's reveal. Never for stalemates.
+const salKey = (m, day) => m.code + '_' + day;
+function saluteOffer(m, day){ const k = salKey(m, day); return (S.saluted || {})[k] ? 'sent' : (S.salOffered || {})[k] ? '' : 'offer'; }
+function saluteBlock(m, day){
+  const st = saluteOffer(m, day), n = esc(m.name);
+  if (st === 'sent') return `<button disabled>Salute sent 🫡</button><button class="link" onclick="saluteMsg('${m.code}')">Add a message</button>`;
+  if (!st) return '';
+  revealSalutes.push(salKey(m, day));
+  return `<p class="faint" style="margin:0;text-align:center">${n} will see it in Conquer. You can add a message.</p><button class="main" id="salbtn" onclick="saluteSend('${m.code}','${day}')">Salute the victor</button>`;
+}
+let revealSalutes = [];
+async function saluteSend(code, day){
+  const m = S.matches.find(x => x.code === code), b = $('#salbtn'); if (!m || !b) return;
+  b.disabled = true;
+  try {
+    if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + code + '/salutes/' + day + '_' + S.me.uid, Net.enc({uid:S.me.uid, day, at:new Date()}));
+  } catch (e) { if (e.status !== 403) { b.disabled = false; toast('The salute did not go through. Try again.'); return; } }
+  (S.saluted = S.saluted || {})[salKey(m, day)] = true; save(); fx('tap');
+  const box = b.parentNode; const p = box.querySelector('p.faint'); if (p) p.remove();
+  b.outerHTML = `<button disabled>Salute sent 🫡</button><button class="link" onclick="saluteMsg('${code}')">Add a message</button>`;
+}
+function saluteMsg(code){
+  const m = S.matches.find(x => x.code === code); if (!m) return;
+  ST.messageCompose({text:`I salute you, ${m.name}. You won this battle, but I'll be back tomorrow.`}).catch(()=>{});
+}
+// The winner's side: salutes from rivals show when Conquer opens (no push yet). One read per rival, only after a recent win.
+let saluteNews = [];
+async function fetchSalutes(){
+  if (!Net.on() || !S.me || S.salChecked > Date.now() - 10 * 60 * 1000) return;
+  S.salChecked = Date.now(); const seen = S.salSeen = S.salSeen || {};
+  for (const m of rivals()) {
+    if (m.role === 'p' || !m.other) continue;
+    const wins = [1, 2, 3].map(i => addDays(today(), -i)).filter(d => { const p = pair(m, d); return p && p[0] > p[1] && !seen[salKey(m, d)]; });
+    if (!wins.length) continue;
+    const list = await Net.call('GET', 'matches/' + m.code + '/salutes', null, 'pageSize=50').catch(() => null);
+    for (const doc of (list && list.documents) || []) { const d = Net.dec(doc);
+      if (d && d.uid === m.other && wins.includes(d.day) && !seen[salKey(m, d.day)]) { seen[salKey(m, d.day)] = true; saluteNews.push(m.name); } }
+  }
+  save();
+}
+function showSalutes(){
+  if (!saluteNews.length || $('#reveal')) return;
+  const n = [...new Set(saluteNews)]; saluteNews = [];
+  toast(n.length === 1 ? n[0] + ' salutes your victory. 🫡' : listNames(n) + ' salute your victories. 🫡');
+}
 
 // ---------- Settings ----------
 function settingsView(){

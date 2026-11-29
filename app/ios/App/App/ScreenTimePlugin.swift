@@ -63,6 +63,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "guardLabels", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponOpenPick", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sentryCheck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryFromList", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListReset", returnType: CAPPluginReturnPromise)
     ]
@@ -1016,6 +1017,23 @@ extension ScreenTimePlugin {
         guard let key = Weapons.listKey(w) else { call.resolve(["picked": false]); return }
         DispatchQueue.main.async {
             self.presentLeaveOpen(key.replacingOccurrences(of: "wlist", with: "wlist-open")) { Self.work.async { Weapons.relockActive(); call.resolve(["picked": true]) } }
+        }
+    }
+    // TestFlight "Sentry check": what the phone is really guarding right now, and the end of today's log.
+    @objc func sentryCheck(_ call: CAPPluginCall) {
+        Self.work.async {
+            let d = Weapons.d, t = Weapons.sentryTarget(), st = ManagedSettingsStore(named: ManagedSettingsStore.Name("sentry"))
+            let cats = st.shield.applicationCategories != nil ? "on" : "none"
+            let passes = Weapons.passes().mapValues { Int(($0 - Weapons.now()) / 60) }
+            call.resolve([
+                "mode": d?.string(forKey: "sentry-mode") ?? "off",
+                "listKey": Weapons.listKey("sentry") ?? "none",
+                "target": ["apps": t?.applicationTokens.count ?? 0, "cats": t?.categoryTokens.count ?? 0, "webs": t?.webDomainTokens.count ?? 0],
+                "shield": ["apps": st.shield.applications?.count ?? 0, "cats": cats, "webs": st.shield.webDomains?.count ?? 0],
+                "passes": Array(passes.values),
+                "watching": DeviceActivityCenter().activities.map { $0.rawValue },
+                "log": Array((d?.stringArray(forKey: "log-" + Weapons.dayString()) ?? []).suffix(60))
+            ])
         }
     }
     // A weapon goes back to following the shared list.

@@ -1495,6 +1495,18 @@ async function sentryPick(){
   else if (r.picked) toast('The Sentry stands guard.');
   await loadWeapons(); repaint();
 }
+// TestFlight: the phone's own view of the Sentry, to screenshot when something looks wrong.
+async function sentryCheck(){
+  const r = await (ST.sentryCheck ? ST.sentryCheck() : Promise.resolve(null)).catch(e => ({error:String(e)}));
+  if (!r) { toast('Only on the phone.'); return; }
+  const line = (k, v) => `<div class="spread" style="padding:4px 0"><span class="faint">${k}</span><b class="s15">${esc(String(v))}</b></div>`;
+  sheet(`<div class="spread"><h2 style="margin:0">Sentry check</h2><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
+    <div class="card">${r.error ? line('Error', r.error) : line('Mode', r.mode) + line('List', r.listKey) + line('Picked', `${r.target.apps} apps · ${r.target.cats} groups · ${r.target.webs} sites`)
+      + line('Guarded now', `${r.shield.apps} apps · ${r.shield.cats} groups · ${r.shield.webs} sites`) + line('Passes', r.passes.length ? r.passes.map(m => m + ' min left').join(', ') : 'none')
+      + line('Watching', (r.watching || []).join(', ') || 'nothing')}</div>
+    <p class="lbl" style="margin:14px 0 6px">Today's log (newest last)</p>
+    <div class="card" style="font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:300px;overflow:auto">${esc((r.log || []).join('\n')) || 'Empty'}</div>`);
+}
 async function sentryMode(mode){ await ST.sentrySet({mode}).catch(()=>{}); await loadWeapons(); repaint(); }
 async function raiseWall(hours){
   if (!hasList()) { pickWeaponList(); return; }
@@ -1733,7 +1745,8 @@ function settingsView(){
       <div class="setrow"><div class="grow"><b class="s15">Sounds and haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
         <label class="sw"><input type="checkbox" id="fxon" ${S.fx !== false ? 'checked' : ''} onchange="S.fx=this.checked;save()"><i></i></label></div>
       ${testMode() ? `<div class="setrow"><div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
-        <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;save();render()"><i></i></label></div>` : ''}
+        <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;save();loadWeapons().then(render)"><i></i></label></div>
+      <button class="setrow plain" onclick="sentryCheck()"><div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>` : ''}
       <button class="setrow plain" onclick="changeTiers()"><div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>
       <div class="setrow"><div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
     </div>

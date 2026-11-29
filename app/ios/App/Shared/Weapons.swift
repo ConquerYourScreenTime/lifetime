@@ -274,7 +274,7 @@ enum Weapons {
         if when <= Date() { when = cal.date(byAdding: .day, value: 1, to: when) ?? when; pts = 1000 }
         let content = UNMutableNotificationContent()
         content.title = "Midday report from your Herald"
-        content.body = pts >= 1000 ? "You have all \(pts) points. Hold the line until dinner." : "You have \(pts) points left. Hold the line until dinner."
+        content.body = pts >= 1000 ? "You have all \(pts) soldiers. Hold the line until dinner." : "You have \(pts) soldiers left. Hold the line until dinner."
         content.sound = .default
         let trigger = UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: when), repeats: false)
         c.add(UNNotificationRequest(identifier: heraldID, content: content, trigger: trigger))

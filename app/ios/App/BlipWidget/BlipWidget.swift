@@ -16,8 +16,8 @@ private let ivory = Color(red: 0.925, green: 0.894, blue: 0.816)   // #ece4d0
 private let dim = Color(red: 0.710, green: 0.678, blue: 0.600)     // #b5ad99
 private let faint = Color(red: 0.604, green: 0.576, blue: 0.498)   // #9a937f
 private let gold = Color(red: 0.788, green: 0.647, blue: 0.290)    // #c9a54a
-private let red = Color(red: 0.910, green: 0.416, blue: 0.455)     // #e86a74
-private let orange = Color(red: 0.863, green: 0.612, blue: 0.333)  // #dc9c55
+private let red = Color(red: 0.769, green: 0.314, blue: 0.369)     // #c4505e (handoff 30; readable on dark)
+private let orange = Color(red: 0.769, green: 0.478, blue: 0.239)  // #c47a3d copper (handoff 30)
 private let card = Color(red: 0.110, green: 0.110, blue: 0.129)    // #1c1c21
 
 // Playfair Display Bold (SIL OFL), bundled in this extension and listed under UIAppFonts. Fonts registered at
@@ -276,7 +276,7 @@ struct GoldMedium: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label11(text: "Yesterday", color: e.won ? gold : faint)
                 Text("\(e.held) of \(e.of)").font(Display.font(34)).foregroundColor(e.won ? gold : ink)
-                Text("\(fmt(e.me)) points").font(.system(size: 11)).foregroundColor(dim)
+                Text("\(fmt(e.me)) soldiers").font(.system(size: 11)).foregroundColor(dim)
             }
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 6) {
                 ForEach(e.rows, id: \.self) { r in
@@ -341,7 +341,7 @@ struct LockRect: View {
             }
             LockBar(e: e)
             Group {
-                if e.gold && e.of > 0 { Text("Fresh 1,000 points today") }
+                if e.gold && e.of > 0 { Text("Fresh 1,000 soldiers today") }
                 else { Text("Red −\(fmt(e.redCost)) · Orange −\(fmt(e.orangeCost))") }
             }
             .font(.system(size: 12)).opacity(0.8).lineLimit(1).minimumScaleFactor(0.8)
@@ -356,7 +356,7 @@ struct LockLine: View {
         // No crown glyph here: the one-line widget can only draw Apple's SF Symbol crown, which isn't the approved icon crown.
         if e.gold { Text("\(e.held) of \(e.of) crowns yesterday") }
         else if e.weekOf > 0 { Text(e.weekLead > 0 ? "Leading \(e.weekLead) of \(e.weekOf) this week" : "Chasing \(e.weekOf) this week") }
-        else { Text("\(fmt(e.left)) points left") }
+        else { Text("\(fmt(e.left)) soldiers left") }
     }
 }
 

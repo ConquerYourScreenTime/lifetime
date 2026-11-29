@@ -63,14 +63,14 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let ready = waited > 0 && Weapons.now() - waited >= 5
             let first: String
             switch tier(token, category: category) {
-            case "red": first = "\(app) is a Red app. 15 minutes costs 40 points. Enter anyway?"
-            case "orange": first = "\(app) is an Orange app. 15 minutes costs 20 points. Enter anyway?"
+            case "red": first = "\(app) is a Red app. 15 minutes costs 40 soldiers. Enter anyway?"
+            case "orange": first = "\(app) is an Orange app. 15 minutes costs 20 soldiers. Enter anyway?"
             default: first = "The Sentry stands guard over \(app). Enter anyway?"
             }
             let sub = waited == 0 ? first
                 : ready ? "Still want it? You can go in for 15 minutes." : "Take a breath. Wait 5 seconds, then tap Enter."
             return ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
-                                       title: .init(text: "You have \(points()) points left today", color: ink),
+                                       title: .init(text: "You have \(points()) soldiers left today", color: ink),
                                        subtitle: .init(text: sub, color: dim),
                                        primaryButtonLabel: .init(text: "Hold the line", color: btnInk), primaryButtonBackgroundColor: btnBg,
                                        secondaryButtonLabel: .init(text: waited == 0 ? "Wait 5 seconds" : "Enter for 15 minutes", color: dim))

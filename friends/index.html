@@ -11,7 +11,7 @@
 @font-face{font-family:'Playfair Display';src:url(fonts/PlayfairDisplay-Bold.ttf) format('truetype');font-weight:700;font-style:normal;font-display:block}
 :root{
   --bg:#0d0d0f; --card:#1c1c21; --card2:#2a2a31; --ink:#f5f1e6; --dim:#b5ad99; --faint:#9a937f; --line:rgba(255,255,255,.08);
-  --red:#e86a74; --orange:#dc9c55; --free:#6fc29b; --accent:#ece4d0; --accent-ink:#141210; --gold:#c9a54a; --pewter:#b5ad99;
+  --red:#c4505e; --redfill:#8a2433; --orange:#c47a3d; --free:#6fc29b; --accent:#ece4d0; --accent-ink:#141210; --gold:#c9a54a; --pewter:#b5ad99;
   --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .07 0 0 0 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>"); --grain-card:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .1 0 0 0 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
   --display:'Playfair Display',Georgia,serif; --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",system-ui,sans-serif;
 }
@@ -146,7 +146,13 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .herald .note{display:flex;gap:10px;background:rgba(20,18,16,.85);border-radius:16px;padding:12px;margin-top:12px}
 .mission.done b{text-decoration:line-through;color:var(--faint)} .mission.missed,.mission.cant{opacity:.55}
 .mdot{width:22px;height:22px;border-radius:11px;border:1.5px solid rgba(236,228,208,.35);display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:12px;color:#141210}.mdot.done{background:var(--accent);border-color:var(--accent)}.mdot.done svg{width:14px;height:14px}.mdot.missed{opacity:.4}
-.qw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qw button{background:var(--card);border-radius:16px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:13px}.qw svg{width:26px;height:26px;color:var(--dim)}
+.qw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wtile{background:var(--card);border:1px solid rgba(236,228,208,.06);border-radius:16px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font-weight:600;font-size:14px}
+.wtile span{font-size:12px;font-weight:500;color:var(--faint);display:flex;align-items:center;gap:5px}
+.wtile.on{border-color:rgba(236,228,208,.55);box-shadow:0 0 14px rgba(236,228,208,.16);background:linear-gradient(180deg,#2a2824,var(--card))}
+.wtile.on span{color:var(--ink);font-weight:600} .wtile.on span i{width:6px;height:6px;border-radius:3px;background:var(--ink);box-shadow:0 0 6px rgba(236,228,208,.8)}
+.tierrow{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line)} .tierrow:first-child{border-top:0} .tierrow .chev{margin-left:2px}
+.wico.forge{background:none;width:40px;height:44px}
 .tabbar .badge{position:relative}.tabbar .badge::after{content:'';position:absolute;top:4px;left:calc(50% + 12px);width:8px;height:8px;border-radius:4px;background:#8a2433;box-shadow:0 0 0 2px #0d0d0f}
 .mission .tick{width:26px;height:26px;border-radius:13px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
 .grow-row b{font-size:15px;font-weight:600} .grow-row .faint{font-size:13px}
@@ -204,8 +210,8 @@ const IS_APP = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.is
 const CFG = window.FRIENDS_CONFIG || {};
 const BANK = 1000, STEP = 15, REVEAL_HOUR = 8, MAX_RIVALS = 6, KEEP_DAYS = 40;
 const TIERS = [
-  {id:'red', name:'Red', cost:40, color:'var(--red)', ticks:['Social','Entertainment'], note:'Social media, short video and streaming.'},
-  {id:'orange', name:'Orange', cost:20, color:'var(--orange)', ticks:['Games','Shopping & Food','Safari'], note:'Games, shopping and web browsing.'},
+  {id:'red', name:'Red', cost:40, color:'var(--red)', fill:'var(--redfill)', ticks:['Social','Entertainment'], note:'Social media, short video and streaming.'},
+  {id:'orange', name:'Orange', cost:20, color:'var(--orange)', fill:'var(--orange)', ticks:['Games','Shopping & Food','Safari'], note:'Games, shopping and web browsing.'},
 ];
 // How many of each Apple should report back: Safari is an app, the rest are categories.
 TIERS[0].want = {categories:2, apps:0}; TIERS[1].want = {categories:2, apps:1};
@@ -552,7 +558,7 @@ function setupView(){
     <div style="display:flex;align-items:center;gap:10px;margin-top:40px">${crown(30)}<span class="d" style="font-size:22px">Conquer Your Screen Time</span></div>
     <h1 style="font-size:40px;margin:44px 0 22px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
     <div class="dim s15" style="line-height:1.45">
-      <p>You and your friends each start the day with <b style="color:var(--ink)">1,000 points</b>.</p>
+      <p>You and your friends each start the day with an army of <b style="color:var(--ink)">1,000 soldiers</b>.</p>
       <p>Every 15 minutes on your phone costs you a few. Social apps cost the most. Texting, calls and Maps are free.</p>
       <p>At 8 AM, you'll see who kept more.</p></div>
     <div class="stack" style="margin-top:44px">
@@ -567,7 +573,7 @@ function setupView(){
   if (st === 'invited') return invitedView();
   if (st === 'connect') return `
     <h1 style="margin-top:40px">Connect Screen Time</h1>
-    <p class="dim s15">Conquer uses Apple's Screen Time to count your time in each color. Your minutes and apps stay on this phone. Only your daily points total is ever shared, and only with the friends you play.</p>
+    <p class="dim s15">Conquer uses Apple's Screen Time to count your time in each color. Your minutes and apps stay on this phone. Only your daily army total is ever shared, and only with the friends you play.</p>
     <div style="height:24px"></div>
     <button class="main" onclick="connectST()">Connect Screen Time</button>
     ${S.stDenied ? '<p class="faint">Screen Time wasn\'t allowed. You can turn it on in Settings › Screen Time, then try again.</p>' : ''}`;
@@ -576,13 +582,13 @@ function setupView(){
     return `
     <p class="lbl" style="margin-top:32px">Step ${setupTier+1} of ${TIERS.length}</p>
     <h1>Pick your ${t.name} apps</h1>
-    ${setupTier === 0 ? '<p class="dim s15">Only two kinds of apps cost points. Everything else is free. Everyone plays with the same costs.</p>' : ''}
+    ${setupTier === 0 ? '<p class="dim s15">Only two kinds of apps cost soldiers. Everything else is free. Everyone plays with the same costs.</p>' : ''}
     <div class="card">
-      <div class="spread"><div class="row"><span class="dot" style="background:${t.color}"></span><b>${t.name}</b></div><div><b class="num" style="color:${t.color}">−${t.cost}</b> <span class="faint">per 15 min</span></div></div>
+      <div class="spread"><div class="row"><span class="dot" style="background:${t.fill}"></span><b>${t.name}</b></div><div><b class="num" style="color:${t.color}">−${t.cost}</b> <span class="faint">per 15 min</span></div></div>
       <p class="faint" style="margin-top:12px">In Apple's list, tick:</p>
       <div>${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div>
     </div>
-    ${next ? `<div class="card" style="opacity:.6"><div class="spread"><div class="row"><span class="dot" style="background:${next.color}"></span><b>${next.name} · next</b></div><div><b class="num">−${next.cost}</b> <span class="faint">per 15 min</span></div></div>
+    ${next ? `<div class="card" style="opacity:.6"><div class="spread"><div class="row"><span class="dot" style="background:${next.fill}"></span><b>${next.name} · next</b></div><div><b class="num">−${next.cost}</b> <span class="faint">per 15 min</span></div></div>
       <div style="margin-top:10px">${next.ticks.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div></div>` : ''}
     <p class="faint"><b style="color:var(--free)">Free:</b> texts, calls, Maps, work, school, reading, fitness and everything else.</p>
     <p class="faint">What to tick stays at the top of Apple's list, so there's nothing to remember.</p>
@@ -609,7 +615,7 @@ function invitedView(){
       <p class="lbl gold" style="margin-top:28px">A friend challenged you</p>
       <h1 style="font-size:40px">Challenge accepted?</h1>
     </div>
-    <p class="dim s15">Each day you both start with 1,000 points. Time on social and video apps costs the most.</p>
+    <p class="dim s15">Each day you both start with 1,000 soldiers. Time on social and video apps costs the most.</p>
     <p class="dim s15">At 8 AM the seal breaks, and you see who kept more. Win the day, take the crown.</p>
     <div class="card"><p class="lbl" style="margin-top:0">What you get</p>
       <div class="perk"><span>◆</span><div>A battle with the friend who challenged you</div></div>
@@ -664,27 +670,33 @@ async function pickTier(){
 function finishSetup(){ S.setup = true; delete S.setupStep; save(); askNotify(); refresh(); }
 
 // ---------- Today ----------
+// Today (handoff section 30): My army in soldiers, Red and Orange rows that open their category, then weapons, then missions.
 function todayView(){
   const m = todayMin, pts = m.points;
   const spent = TIERS.map(t => ({t, min:m[t.id]||0, pts:Math.floor((m[t.id]||0)/STEP)*t.cost}));
   return `
-  <div class="top"><span class="lbl" style="color:var(--dim)">${weekday(today())}</span>
-    <div class="crest" aria-hidden="true">${crown(24)}<span>Conquer</span></div></div>
-  <div style="margin-top:12px"><span class="lbl">Points left today</span>
+  <div class="top"><span></span><div class="crest" aria-hidden="true">${crown(24)}<span>Conquer</span></div></div>
+  <div style="margin-top:12px"><span class="lbl">My army</span>
     <div class="big">${fmt(pts)}</div>
-    <div class="rule"><i></i><b></b><span class="s15">of ${fmt(BANK)} · renews at midnight</span></div></div>
-  <div class="bar"><i style="width:${pts/BANK*100}%;background:var(--accent)"></i>${spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.color}"></i>`).join('')}</div>
-  <div class="whatcounts"><button onclick="openCounts()">${ICON.info} What counts?</button></div>
-  <div class="card lines" style="margin-top:8px">
-    ${spent.map(s => `<div><span class="dot" style="background:${s.t.color}"></span><span class="grow">${s.t.name} apps · ${hm(s.min)}</span><span class="num" style="color:${s.t.color}">${s.pts ? '−' + fmt(s.pts) : '0'}</span></div>`).join('')}
-    <div><span class="dot" style="background:var(--free)"></span><span class="grow">Everything else · free</span><span class="num" style="color:var(--free)">0</span></div>
+    <div class="rule"><i></i><b></b><span class="s15">of ${fmt(BANK)} soldiers</span></div></div>
+  <div class="bar"><i style="width:${pts/BANK*100}%;background:var(--accent)"></i>${spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.fill}"></i>`).join('')}</div>
+  <div class="card lines" style="margin-top:14px;padding:2px 16px">
+    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hm(s.min)}</span><span class="num" style="color:${s.t.color}">${s.pts ? '−' + fmt(s.pts) : '0'} soldiers</span><span class="chev">›</span></button>`).join('')}
   </div>
   ${tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''}
-  ${todayMissions()}
   ${todayWeapons()}
+  ${todayMissions()}
   ${!IS_APP ? demoTools() : ''}`;
 }
-// Today v2 (handoff section 25): no battles card. Missions and weapons sit under the points.
+// A color's sheet: what it costs, which groups it holds, and today's time in it.
+function openTier(id){
+  const t = TIERS.find(x => x.id === id), min = todayMin[id] || 0, cost = Math.floor(min / STEP) * t.cost;
+  sheet(`<div class="spread"><div class="row" style="gap:12px"><span class="dot" style="background:${t.fill};width:12px;height:12px"></span><h2 style="margin:0">${t.name} apps</h2></div><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
+    <p class="dim s15">Each 15 minutes costs <b style="color:var(--ink)">${t.cost} soldiers</b>.</p>
+    <div class="card"><p class="lbl" style="margin:0 0 10px">This category holds</p><div>${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint" style="margin:6px 0 0">${esc(t.note)}</p></div>
+    <div class="card spread"><span class="s15">Today</span><b class="s15">${hm(min)} · ${cost ? '−' + fmt(cost) : '0'} soldiers</b></div>
+    <p class="faint">The same for every player, so every battle is fair. Change your app colors in Settings.</p>`);
+}
 function todayMissions(){
   const list = missionsToday(), done = list.filter(m => m.state === 'done').length;
   return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">Today's missions</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory('missions')">${done} of ${list.length} done ›</button></div>
@@ -692,11 +704,32 @@ function todayMissions(){
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
 function quickWeapon(id){ const w = WEAPONS.find(x => x.id === id); if (!w.free && !dynasty()) { openGold('', id); return; } openArmory(id); }
+// A weapon tile's status (handoff 30): lit with a glowing dot when in use, "Ready" in faint text when idle.
+function weaponState(id){
+  const s = W || {}, line = W ? weaponLine(id) : ['', '', false], open = WEAPONS.find(w => w.id === id).free || dynasty();
+  if (!open) return {on:false, text:'Dynasty'};
+  switch (id) {
+    case 'sentry': return line[2] ? {on:true, text:'On guard'} : {on:false, text:'Ready'};
+    case 'ceasefire': return s.ceaseOn ? {on:true, text:'On now'} : (s.cease || []).some(c => c.on) ? {on:true, text:line[1]} : {on:false, text:'Ready'};
+    case 'treasury': return s.treasuryNow ? {on:true, text:s.treasuryOut ? 'Spent' : line[1]} : {on:false, text:'Ready'};
+    case 'missions': { const n = missionsToday().filter(x => x.state === 'done').length; return n ? {on:true, text:n + ' of 3 won'} : {on:false, text:'Ready'}; }
+    case 'advisor': return {on:true, text:'Report Sunday'};
+    case 'herald': return s.herald ? {on:true, text:hhmm(s.heraldAt) + ' check-in'} : {on:false, text:'Ready'};
+    default: return line[2] ? {on:true, text:line[1]} : {on:false, text:'Ready'};
+  }
+}
+const SHORT = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury', advisor:'Advisor', herald:'Herald', missions:'Missions'};
+function weaponTile(id){
+  const st = weaponState(id);
+  return `<button class="wtile ${st.on ? 'on' : ''}" onclick="quickWeapon('${id}')">${forged(id, st.on, 40)}<b>${SHORT[id]}</b><span>${st.on ? '<i></i>' : ''}${esc(st.text)}</span></button>`;
+}
+// My weapons: anything in use first, then the Sentry, Fortress and Banish, three to a row.
 function todayWeapons(){
-  const act = W ? WEAPONS.filter(w => w.id !== 'missions' && weaponLine(w.id)[2]) : [];
-  const quick = ['sentry', 'fortress', 'banish'].map(id => WEAPONS.find(w => w.id === id));
-  return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">${act.length ? 'Weapons active now' : 'Your weapons'}</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory()">Armory ›</button></div>
-    ${act.length ? act.map(w => wrow(w)).join('') : `<div class="qw">${quick.map(w => `<button onclick="quickWeapon('${w.id}')">${WICON[w.icon]}<span>${w.id === 'sentry' ? 'Sentry' : w.id === 'fortress' ? 'Fortress' : 'Banish'}</span></button>`).join('')}</div>`}`;
+  const lit = W ? WEAPONS.filter(w => !['missions', 'advisor'].includes(w.id) && weaponState(w.id).on).map(w => w.id) : [];
+  const ids = [...lit, ...['sentry', 'fortress', 'banish'].filter(x => !lit.includes(x))];
+  const show = ids.slice(0, Math.max(3, Math.ceil(lit.length / 3) * 3));
+  return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">My weapons</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory()">Armory ›</button></div>
+    <div class="qw">${show.map(weaponTile).join('')}</div>`;
 }
 function matchCard(){
   const rs = rivals(), w = waiting();
@@ -778,7 +811,7 @@ function nameSheet(title, action, fn){
 function openCounts(){
   sheet(`<div class="spread"><h2 style="margin:0">What counts</h2><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
     <p class="dim s15">The same for every player, so every battle is fair.</p>
-    ${TIERS.map(t => `<div class="card"><div class="spread"><div class="row"><span class="dot" style="background:${t.color}"></span><b>${t.name}</b></div><div><b class="num" style="color:${t.color}">−${t.cost}</b> <span class="faint">per 15 min</span></div></div>
+    ${TIERS.map(t => `<div class="card"><div class="spread"><div class="row"><span class="dot" style="background:${t.fill}"></span><b>${t.name}</b></div><div><b class="num" style="color:${t.color}">−${t.cost}</b> <span class="faint">per 15 min</span></div></div>
       <div style="margin-top:10px">${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint" style="margin:2px 0 0">${esc(t.note)}</p></div>`).join('')}
     <div class="card"><div class="spread"><div class="row"><span class="dot" style="background:var(--free)"></span><b>Free</b></div><b class="num" style="color:var(--free)">0</b></div>
       <p class="faint" style="margin:8px 0 0">Everything else: texts, calls, Maps, music, work, school, reading and fitness.</p></div>
@@ -797,9 +830,9 @@ function matchesView(){
     const rows = rs.map(m => ({m, ...totals(m, from, open)}));
     const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b), behind = has.filter(r => r.a <= r.b), none = rows.filter(r => !r.n);
     const left = 6 - ((toDate(open).getDay()+6)%7);
-    const rule = tab === 'day' ? 'Daily crown: most points left at midnight.'
-      : tab === 'week' ? 'Weekly crown: most total points, Monday to Sunday.' + (left > 0 ? ' ' + left + (left === 1 ? ' day' : ' days') + ' left.' : ' Final.')
-      : '30-Day Champion: most total points over the last 30 days. Updates every night.';
+    const rule = tab === 'day' ? 'Daily crown: most soldiers left at midnight.'
+      : tab === 'week' ? 'Weekly crown: most total soldiers, Monday to Sunday.' + (left > 0 ? ' ' + left + (left === 1 ? ' day' : ' days') + ' left.' : ' Final.')
+      : '30-Day Champion: most total soldiers over the last 30 days. Updates every night.';
     const head = tab === 'day' ? `You won ${ahead.length} of ${has.length}` : tab === 'week' ? `Leading ${ahead.length} of ${has.length}` : `Champion in ${ahead.length} of ${has.length}`;
     const won = tab === 'day';
     const row = r => { const d = Math.abs(r.a - r.b), up = r.a > r.b;
@@ -860,7 +893,7 @@ function rivalView(){
     <p class="dim s15" style="margin-top:0">The last 30 days</p>
     ${t30.n ? `<div class="champ ${up > 0 ? 'win' : ''}"><div>${crown(40, up > 0 ? 'gold' : 'pewter')}</div><div><p class="lbl gold" style="margin:0">30-Day Champion</p>
       <h2 style="margin:4px 0">${up > 0 ? 'You hold the title' : up < 0 ? esc(m.name) + ' holds the title' : 'All square'}</h2>
-      <p class="faint" style="margin:0">${up ? (up > 0 ? 'Up ' : 'Down ') + fmt(Math.abs(up)) + ' points over 30 days.' : 'Level on points over 30 days.'} It's decided again every night.</p></div></div>` : ''}
+      <p class="faint" style="margin:0">${up ? (up > 0 ? 'Up ' : 'Down ') + fmt(Math.abs(up)) + ' soldiers over 30 days.' : 'Level on soldiers over 30 days.'} It's decided again every night.</p></div></div>` : ''}
     <div class="tiles">${tile('Yesterday', y ? Math.sign(y[0] - y[1]) : null)}${tile('This week', sign(wk), true)}${tile('Last week', sign(lw))}</div>
     <div class="card"><div class="spread"><b class="s15">${st ? 'Crown held ' + st + (st === 1 ? ' day' : ' days') : 'Your crown calendar'}</b><span class="faint">Gold = days you won</span></div>
       <div class="cal">${cells}</div>
@@ -902,7 +935,7 @@ const PRIVACY_URL = 'https://conqueryourscreentime.github.io/lifetime/privacy.ht
 function openGold(from, weapon){
   if (from !== undefined) { goldFrom = from || ''; goldWeapon = weapon || ''; }
   const rec = goldFrom === 'record';
-  const row = r => `<div class="grow-row${r[0] === goldWeapon ? ' hot' : ''}"><div class="grow"><b>${r[1]}</b><div class="faint">${r[2]}</div></div>${r[3] ? '<span class="newpill">NEW</span>' : ''}</div>`;
+  const row = r => `<div class="grow-row${r[0] === goldWeapon ? ' hot' : ''}">${FORGE_ART[r[0]] ? `<div style="flex:none;display:flex">${forged(r[0], false, 26)}</div>` : ''}<div class="grow"><b>${r[1]}</b><div class="faint">${r[2]}</div></div>${r[3] ? '<span class="newpill">NEW</span>' : ''}</div>`;
   const weapons = [...GOLD_WEAPONS].sort((a, b) => (b[0] === goldWeapon) - (a[0] === goldWeapon));
   const wBox = `<div class="gbox"><p class="lbl gold">Weapons against screen time</p>${weapons.map(row).join('')}
     <div class="grow-row"><span class="dim" style="font-size:14px">Plus Treasury, Banish, Royal Advisor and Herald</span></div></div>`;
@@ -967,7 +1000,7 @@ function addPractice(){
   const used = S.matches.filter(m => m.role === 'p').map(m => m.name);
   const name = PRACTICE_NAMES.find(n => !used.includes(n)) || 'Pat';
   S.matches.push({code:'P' + Date.now().toString(36).toUpperCase(), name, role:'p', practice:true, active:true, startDay:today(), made:today()});
-  save(); toast(name + ' is a pretend rival who usually keeps 600 to 900 points.'); askNotify(); repaint(); refresh();
+  save(); toast(name + ' is a pretend rival who usually keeps 600 to 900 soldiers.'); askNotify(); repaint(); refresh();
 }
 
 // ---------- morning notification: 8 AM for everyone, the moment results open ----------
@@ -1031,6 +1064,72 @@ const WICON = {
   scroll: SW + '<path d="M8 3h10v15a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-1h11v1a3 3 0 0 0 3 3M8 3a2 2 0 0 0-2 2v12M10 8h5M10 12h5"/></svg>',
   horn: SW + '<path d="M3 6.5v3M3 8h11"/><path d="M14 7.2 21 4v8l-7-3.2"/><path d="M6 8.5v8.5l3.5-2.2L13 17V8.5"/></svg>',
 };
+// ---------- Forged-metal weapon art (handoff section 30; Designer's weapons-forged-art.js): on = polished ivory, off = pewter ----------
+// Forged-metal weapon art. on=true polished ivory, false = pewter idle.
+let FORGE_N=0;
+function forgeDefs(on){const id='w'+(++FORGE_N);
+ const m=on?'<stop offset="0" stop-color="#fbf6e8"/><stop offset=".45" stop-color="#d9d0b8"/><stop offset=".56" stop-color="#b4aa92"/><stop offset="1" stop-color="#857c68"/>':'<stop offset="0" stop-color="#7a746c"/><stop offset=".5" stop-color="#57524b"/><stop offset="1" stop-color="#36332f"/>';
+ const e=on?'<stop offset="0" stop-color="#fbf6e8"/><stop offset="1" stop-color="#a89f88"/>':'<stop offset="0" stop-color="#6d6862"/><stop offset="1" stop-color="#45413d"/>';
+ return {id, d:`<defs><linearGradient id="m${id}" x1="0" y1="0" x2="1" y2="1">${m}</linearGradient>
+ <linearGradient id="v${id}" x1="0" y1="0" x2="0" y2="1">${m}</linearGradient>
+ <radialGradient id="f${id}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="${on?'#2c2830':'#1f1e22'}"/><stop offset="1" stop-color="#0e0d10"/></radialGradient>
+ <linearGradient id="e${id}" x1="0" y1="0" x2="0" y2="1">${e}</linearGradient>
+ <radialGradient id="s${id}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="${on?'#8a2433':'#4a2a2e'}"/><stop offset="1" stop-color="${on?'#3a0b12':'#241517'}"/></radialGradient></defs>`,
+ M:`url(#m${id})`,V:`url(#v${id})`,F:`url(#f${id})`,E:`url(#e${id})`,S:`url(#s${id})`,hi:on?.55:.15,on};}
+const FORGE_OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"';
+const FORGE_ART={
+sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', in_='M32 9.5 L52.5 16.2 V31.5 C52.5 45.5 43.5 54.8 32 60.5 C20.5 54.8 11.5 45.5 11.5 31.5 V16.2 Z';
+ return `<path d="${sh}" fill="${g.M}" ${FORGE_OL}/><path d="${in_}" fill="${g.F}" stroke="${g.E}" stroke-width=".9" stroke-opacity=".8"/>
+ <circle cx="32" cy="31" r="10" fill="${g.F}" stroke="${g.E}" stroke-width=".8" stroke-opacity=".6"/><circle cx="32" cy="31" r="7.6" fill="${g.M}" ${FORGE_OL}/>
+ <ellipse cx="29.6" cy="28.4" rx="3.2" ry="1.8" fill="#fff" opacity="${g.hi}" transform="rotate(-35 29.6 28.4)"/>
+ ${[[16,19.5],[48,19.5],[32,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${g.M}"/>`).join('')}
+ <path d="M10 13.5 L32 6.4" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" stroke-linecap="round"/>`;},
+missions(g){return `<path d="M20 4 H30 L36 26 H26 Z" fill="${g.F}" stroke="${g.E}" stroke-width=".9"/><path d="M44 4 H34 L28 26 H38 Z" fill="${g.F}" stroke="${g.E}" stroke-width=".9"/>
+ <path d="M23.5 4 L29.5 26 M40.5 4 L34.5 26" stroke="${g.S}" stroke-width="2.4"/>
+ <circle cx="32" cy="44" r="18" fill="${g.M}" ${FORGE_OL}/><circle cx="32" cy="44" r="13.5" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
+ <path d="M32 34.5 l2.8 5.9 6.4.8 -4.7 4.4 1.2 6.4 -5.7-3.1 -5.7 3.1 1.2-6.4 -4.7-4.4 6.4-.8 Z" fill="${g.M}" ${FORGE_OL}/>
+ <path d="M18.5 36 A16 16 0 0 1 28 27.6" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;},
+fortress(g){return `<path d="M6 64 V22 H9 V17 H13 V22 H16 V17 H20 V22 H23 V64 Z" fill="${g.V}" ${FORGE_OL}/>
+ <path d="M41 64 V22 H44 V17 H48 V22 H51 V17 H55 V22 H58 V64 Z" fill="${g.V}" ${FORGE_OL}/>
+ <path d="M23 64 V32 H26 V28 H30 V32 H34 V28 H38 V32 H41 V64 Z" fill="${g.M}" ${FORGE_OL}/>
+ <path d="M26.5 64 V50 A5.5 5.5 0 0 1 37.5 50 V64 Z" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
+ <path d="M29.5 64V49.5M32 64V46.8M34.5 64V49.5M27 54H37M27 58.5H37" stroke="${g.E}" stroke-width=".7" opacity=".7"/>
+ <rect x="13.2" y="30" width="2.6" height="8" rx="1.3" fill="${g.F}"/><rect x="48.2" y="30" width="2.6" height="8" rx="1.3" fill="${g.F}"/>
+ <path d="M6 44H23M41 44H58M6 54H23M41 54H58" stroke="#000" stroke-opacity=".22" stroke-width=".8"/>
+ <path d="M7.5 23.5 V40" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" stroke-linecap="round"/>`;},
+ceasefire(g){return `<rect x="12" y="8" width="3.6" height="58" rx="1.8" fill="${g.V}" ${FORGE_OL}/><circle cx="13.8" cy="7" r="4" fill="${g.M}" ${FORGE_OL}/>
+ <path d="M15.6 11 C26 7 34 15 44 11 C49 9 53 9 57 10 V36 C53 35 49 35 44 37 C34 41 26 33 15.6 37 Z" fill="${g.M}" ${FORGE_OL}/>
+ <path d="M15.6 11 C26 7 34 15 44 11 C49 9 53 9 57 10" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" fill="none"/>
+ <path d="M24 17 C30 19 36 22 42 19 M24 25 C30 27 36 30 42 27" stroke="#000" stroke-opacity=".18" stroke-width="1"/>
+`;},
+banish(g){return `<path d="M6 66 V32 A26 26 0 0 1 58 32 V66 H51 V32 A19 19 0 0 0 13 32 V66 Z" fill="${g.M}" ${FORGE_OL}/>
+ <path d="M13 66 V32 A19 19 0 0 1 51 32 V66 Z" fill="${g.F}"/>
+ <path d="M20 17.5V62M26.5 13.6V62M32 13V62M37.5 13.6V62M44 17.5V62M13.5 28H50.5M13 40H51M13 52H51" stroke="${g.M}" stroke-width="2.2"/>
+ <path d="M20 62l-1.6 3h3.2zM26.5 62l-1.6 3h3.2zM32 62l-1.6 3h3.2zM37.5 62l-1.6 3h3.2zM44 62l-1.6 3h3.2z" fill="${g.M}"/>
+ ${[20,26.5,32,37.5,44].flatMap(x=>[28,40,52].map(y=>`<circle cx="${x}" cy="${y}" r="1.4" fill="${g.E}"/>`)).join('')}
+ <path d="M9.5 30 A22.5 22.5 0 0 1 22 10.5" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;},
+treasury(g){const coin=(y)=>`<path d="M14 ${y} v5 a18 5.5 0 0 0 36 0 v-5" fill="${g.V}" ${FORGE_OL}/><ellipse cx="32" cy="${y}" rx="18" ry="5.5" fill="${g.M}" ${FORGE_OL}/>`;
+ return `${coin(52)}${coin(45)}${coin(38)}
+ <circle cx="40" cy="26" r="15" fill="${g.M}" ${FORGE_OL}/><circle cx="40" cy="26" r="11.5" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".9"/>
+ <path d="M40 18 L45.5 26 L40 34 L34.5 26 Z" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
+ ${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6;return `<circle cx="${(40+13.3*Math.cos(a)).toFixed(1)}" cy="${(26+13.3*Math.sin(a)).toFixed(1)}" r=".7" fill="#000" opacity=".3"/>`}).join('')}
+ <path d="M28.5 20 A13 13 0 0 1 37 13.3" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;},
+advisor(g){return `<path d="M14 12 H50 V56 H14 Z" fill="${g.M}" ${FORGE_OL}/>
+ <rect x="9" y="6" width="46" height="9" rx="4.5" fill="${g.V}" ${FORGE_OL}/><rect x="9" y="53" width="46" height="9" rx="4.5" fill="${g.V}" ${FORGE_OL}/>
+ <circle cx="9" cy="10.5" r="3.2" fill="${g.F}" stroke="${g.E}" stroke-width=".7"/><circle cx="55" cy="10.5" r="3.2" fill="${g.F}" stroke="${g.E}" stroke-width=".7"/>
+ <circle cx="9" cy="57.5" r="3.2" fill="${g.F}" stroke="${g.E}" stroke-width=".7"/><circle cx="55" cy="57.5" r="3.2" fill="${g.F}" stroke="${g.E}" stroke-width=".7"/>
+ <path d="M20 22H44M20 28H44M20 34H38M20 40H34" stroke="#000" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round"/>
+ <circle cx="42" cy="44" r="7" fill="${g.S}" stroke="#2a080d" stroke-width=".8"/><circle cx="42" cy="44" r="4.6" fill="none" stroke="#a8404d" stroke-opacity="${g.on?.7:.3}" stroke-width=".8"/>
+ <path d="M12 8.5 H40" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" stroke-linecap="round"/>`;},
+herald(g){return `<path d="M6 22 V34 L13 32 V24 Z" fill="${g.V}" ${FORGE_OL}/>
+ <path d="M12 25 H34 L58 12 V44 L34 31 H12 Z" fill="${g.M}" ${FORGE_OL}/>
+ <ellipse cx="58" cy="28" rx="3" ry="16" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
+ <path d="M18 31 V56 L25 51 L32 56 V31 Z" fill="${g.S}" stroke="#2a080d" stroke-width=".8"/>
+ <path d="M21 35 H29" stroke="#a8404d" stroke-opacity="${g.on?.7:.3}" stroke-width="1"/>
+ <rect x="22" y="23.5" width="3" height="9" rx="1.2" fill="${g.V}" ${FORGE_OL}/>
+ <path d="M14 26.3 H33.5 L56 14.4" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;}
+};
+function forged(k,on,w){const g=forgeDefs(on);return `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70">${g.d}${FORGE_ART[k](g)}</svg>`;}
 const WEAPONS = [
   {id:'sentry', name:'The Sentry', icon:'shield', free:true},
   {id:'missions', name:'Missions', icon:'medal', free:true},
@@ -1089,7 +1188,7 @@ function weaponLine(id){
     case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your list locks after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - today.red) + ' min left'])
       : ['A daily allowance for your list', 'Off'];
     case 'advisor': return ['Your week in review', 'Sunday'];
-    case 'herald': return ['A midday check-in on your points', s.herald ? hhmm(s.heraldAt) : 'Off'];
+    case 'herald': return ['A midday check-in on your army', s.herald ? hhmm(s.heraldAt) : 'Off'];
   }
 }
 function todayKey(){ return today(); }
@@ -1101,7 +1200,7 @@ function nextCease(on){
 function wrow(w, opts){
   const [sub, right, active] = weaponLine(w.id);
   const locked = opts && opts.locked;
-  return `<button class="wrow ${!locked && active ? 'active' : ''}" onclick="openWeapon('${w.id}')"><div class="wico">${WICON[w.icon]}</div>
+  return `<button class="wrow ${!locked && active ? 'active' : ''}" onclick="openWeapon('${w.id}')"><div class="wico forge">${forged(w.id, !locked && weaponState(w.id).on, 34)}</div>
     <div class="grow"><b>${locked && w.id === 'sentry' ? 'The Sentry, everywhere' : w.name}</b><div class="faint">${locked && w.id === 'sentry' ? 'Guard every app on your list' : sub}</div>${locked || !(opts && opts.lists) ? '' : locksLine(w.id)}</div>
     ${locked ? `<span class="dyn">${crown(12)} DYNASTY</span>` : `<span class="wright ${active ? 'gold' : ''}">${right}</span>`}</button>`;
 }
@@ -1130,7 +1229,9 @@ function armoryView(){
     + `<p class="lbl" style="margin:18px 0 8px">Ready</p>${rest.map(w => wrow(w, {lists:true})).join('')}` + bottom;
 }
 function weaponHead(title, desc, tag){
-  return `<button class="back" onclick="armoryBack()">‹ Armory</button>
+  const w = WEAPONS.find(x => x.name === title || (x.id === 'fortress' && title === 'Fortress mode') || (x.id === 'advisor' && title === 'Royal Advisor'));
+  const pic = w ? `<div style="margin:4px 0 6px">${forged(w.id, weaponState(w.id).on, 52)}</div>` : '';
+  return `<button class="back" onclick="armoryBack()">‹ Armory</button>${pic}
     <div class="spread" style="align-items:baseline"><h1>${title}</h1><span class="lbl gold">${tag || 'Dynasty'}</span></div>
     <p class="dim s15" style="margin-top:0">${desc}</p>`;
 }
@@ -1285,14 +1386,14 @@ function weaponPage(id){
     case 'sentry': {
       const sen = s.sentry || {}, dy = dynasty();
       const since = sen.since ? 'Guarded since ' + weekday(sen.since) : '';
-      return weaponHead('The Sentry', 'Before a guarded app opens, you see your points and pause for 5 seconds. Then you choose: stay, or enter for 15 minutes.', dy ? 'Dynasty' : 'For everyone')
+      return weaponHead('The Sentry', 'Before a guarded app opens, you see your army and pause for 5 seconds. Then you choose: stay, or enter for 15 minutes.', dy ? 'Dynasty' : 'For everyone')
         // Dynasty (Matthew 2026-11-28): only "every app on your list", on or off. One app = a one-app custom list for the Sentry.
         + (dy ? `<div class="card" style="padding:4px 16px">
             <div class="setrow"><div class="grow"><b class="s15">Every app on your list</b><div class="faint">${sen.mode === 'all' ? 'The Sentry stands guard on all of them' : 'The Sentry is off'}</div></div>${swt(sen.mode === 'all', "sentryMode(this.checked ? 'all' : 'off')")}</div></div>`
             + guardList('What the Sentry guards', {weapon:'sentry'}) : '')
         + (!hasList() && !dy ? `<p class="lbl" style="margin:18px 0 8px">First, your list</p>${pickCard()}` : '')
         + (dy ? '' : `<p class="lbl" style="margin:18px 0 8px">Your guarded app · free play gets one</p>
-        <div class="card"><div class="row">${sen.apps ? guardBox('sentry', 0, 'icon', 'width:44px;height:44px;border-radius:11px') : `<div class="wico">${WICON.shield}</div>`}<div class="grow" style="min-width:0">${sen.apps ? guardBox('sentry', 0, 'title', 'height:24px;font-size:17px') : '<b>No app yet</b>'}<div class="faint">${sen.apps ? since : 'Pick the one you open without thinking'}</div></div>
+        <div class="card"><div class="row">${sen.apps ? guardBox('sentry', 0, 'icon', 'width:44px;height:44px;border-radius:11px') : `<div class="wico forge">${forged('sentry', false, 36)}</div>`}<div class="grow" style="min-width:0">${sen.apps ? guardBox('sentry', 0, 'title', 'height:24px;font-size:17px') : '<b>No app yet</b>'}<div class="faint">${sen.apps ? since : 'Pick the one you open without thinking'}</div></div>
           ${sen.apps ? swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')", sen.mode === 'all') : ''}</div></div>
         <button onclick="sentryChoose()">${sen.apps ? 'Change' : 'Choose'} from your list</button>
         <p class="faint">Pick the one app you open without thinking.</p>
@@ -1330,11 +1431,11 @@ function weaponPage(id){
     }
     case 'banish': {
       if (s.banish > nowSec()) return weaponHead('Banish', 'One tap, and everything on your list is gone until morning.')
-        + `<div class="card" style="text-align:center;padding:28px 18px"><div style="color:var(--dim)">${WICON.door}</div><h2 style="margin-top:10px">Banished until ${clock(s.banish)}</h2>
+        + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banished until ${clock(s.banish)}</h2>
           <p class="dim s15" style="margin:0">Everything on your list is locked. It comes back in the morning.</p></div>${guardList('What it locks', {weapon:'banish'})}${foot('Anything you didn\'t pick stays open. Emergency calls always work.')}`;
       const mm = s.morning || 420;
       return weaponHead('Banish', 'One tap, and everything on your list is gone until morning.')
-        + `<div class="card" style="text-align:center;padding:28px 18px"><div style="color:var(--dim)">${WICON.door}</div><h2 style="margin-top:10px">Banish until ${hhmm(mm)}?</h2>
+        + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banish until ${hhmm(mm)}?</h2>
           <p class="dim s15" style="margin:0">Everything on your list locks now and stays locked until morning. You can't undo it tonight.</p></div>
         ${guardList('What it locks', {weapon:'banish'})}
         <p class="lbl" style="margin:18px 0 8px">Morning starts at</p>
@@ -1359,11 +1460,11 @@ function weaponPage(id){
     case 'herald': return weaponHead('Herald', "A short check-in at midday, so the afternoon doesn't get away from you.")
       + `<div class="card herald"><div class="d" style="font-size:52px;text-align:center;color:var(--ink)">${hhmm2(s.heraldAt || 720).replace(/ [AP]M/, '')}</div>
         <div class="note"><div class="ib" style="width:36px;height:36px;border-radius:9px;background:#141210">${crown(20)}</div><div class="grow"><div class="spread"><b class="s15">Conquer</b><span class="faint">${hhmm2(s.heraldAt || 720)}</span></div>
-        <b class="s15">Midday report from your Herald</b><div class="s15">You have ${fmt(todayMin.points)} points left. Hold the line until dinner.</div></div></div></div>
+        <b class="s15">Midday report from your Herald</b><div class="s15">You have ${fmt(todayMin.points)} soldiers left. Hold the line until dinner.</div></div></div></div>
       <p class="lbl" style="margin:18px 0 8px">Settings</p>
       <div class="card" style="padding:4px 16px"><div class="setrow"><b class="s15 grow">Midday check-in</b>${swt(s.herald, 'heraldSet(this.checked)')}</div>
         <div class="setrow"><b class="s15 grow">Time</b><select class="selmini" onchange="heraldSet(true, +this.value)">${[600, 660, 720, 780, 840, 900, 960].map(v => `<option value="${v}" ${v === (s.heraldAt || 720) ? 'selected' : ''}>${hhmm2(v)}</option>`).join('')}</select></div></div>
-      ${foot('The Herald only reports your own points. It never mentions a rival or a result.')}`;
+      ${foot('The Herald only reports your own army. It never mentions a rival or a result.')}`;
     case 'missions': return missionsPage();
   }
 }
@@ -1437,8 +1538,8 @@ function advisorPage(){
     const got = Array.from({length:7}, (_, k) => addDays(wk, k)).map(d => !!since && d >= since && d <= today());
     const n = got.filter(Boolean).length;
     const sunTxt = late ? 'Sunday, ' + toDate(addDays(wk, 6)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'Sunday';
-    return head + `<div class="card" style="padding:20px"><div style="color:var(--ink)">${WICON.scroll}</div>
-      <h2 style="margin:10px 0 6px">Your first report arrives ${sunTxt}</h2>
+    return head + `<div class="card" style="padding:20px">
+      <h2 style="margin:0 0 6px">Your first report arrives ${sunTxt}</h2>
       <p class="dim s15" style="margin:0 0 14px">Your Advisor is watching this week. A full report needs a full week, Monday to Sunday.</p>
       <div class="advbars">${'MTWTFSS'.split('').map((l, k) => `<div><i class="${got[k] ? 'on' : ''}"></i><span>${l}</span></div>`).join('')}</div>
       <p class="faint" style="margin:10px 0 0">${late ? 'Your first full week starts Monday' : n + ' of 7 days gathered'}</p></div>
@@ -1473,7 +1574,7 @@ function shortDate(d){ return toDate(d).toLocaleDateString('en-US', {month:'shor
 const MISSION_POOL = [
   [{id:'early9', name:'No Red apps before 9 AM', until:9}, {id:'early10', name:'No Red apps before 10 AM', until:10}],
   [{id:'gap2', name:'Two hours in a row with no Red apps', gap:120}, {id:'gap3', name:'Three hours in a row with no Red apps', gap:180}],
-  [{id:'keep800', name:'Keep 800 points until 6 PM', keep:800, by:18}, {id:'keep900', name:'Keep 900 points until noon', keep:900, by:12}],
+  [{id:'keep800', name:'Keep 800 soldiers until 6 PM', keep:800, by:18}, {id:'keep900', name:'Keep 900 soldiers until noon', keep:900, by:12}],
 ];
 function dayHash(d){ let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 function missionsFor(d){ const h = dayHash(d); return MISSION_POOL.map((pair, i) => pair[(h >> i) & 1]); }
@@ -1546,13 +1647,13 @@ function missionStreak(){
 function missionsPage(){
   const list = missionsToday(), st = missionStreak();
   return weaponHead('Missions', 'Three small missions a day. Each one you finish earns a medal.', 'For everyone')
-    + `<div class="card row"><div class="wico" style="background:none">${WICON.medal}</div><div class="grow"><div class="lbl">Your medals</div><div class="d" style="font-size:28px">${medals()}</div></div>
+    + `<div class="card row"><div class="wico forge">${forged('missions', medals() > 0, 34)}</div><div class="grow"><div class="lbl">Your medals</div><div class="d" style="font-size:28px">${medals()}</div></div>
       ${st ? `<div class="faint" style="text-align:right">${st}-day<br>mission streak</div>` : ''}</div>
     <p class="lbl" style="margin:18px 0 8px">Today's missions</p>
     ${list.map(m => `<div class="card mission ${m.state}"><div class="row"><div class="grow"><b class="s15">${m.name}</b><div class="faint">${m.sub}</div></div>
       ${m.state === 'done' ? `<span class="tick">${ICON.check}</span>` : `<span class="faint" style="color:var(--dim)">${m.note}</span>`}</div>
       ${m.prog !== null && m.state === 'open' ? `<div class="bar" style="height:6px;margin:10px 0 0;background:var(--card2)"><i style="width:${m.prog * 100}%;background:var(--accent)"></i></div>` : ''}</div>`).join('')}
-    ${foot('New missions every morning. Medals never change your points or who wins.')}`;
+    ${foot('New missions every morning. Medals never change your army or who wins.')}`;
 }
 
 // ---------- haptics and sound (handoff section 13): seal, win and loss only ----------
@@ -1599,11 +1700,11 @@ function showResult(day, rs, head){
     o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>
       <div class="bf-pop" style="margin:10px 0 4px">${crown(72, won ? 'gold' : 'pewter')}</div>
       <div class="d bf-pop" style="font-size:64px;line-height:1.05;color:${won ? 'var(--gold)' : 'var(--ink)'}">${won ? 'You won!' : tie ? 'A tie' : esc(m.name) + ' won'}</div>
-      <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${tie ? 'Same points' : 'by ' + fmt(diff) + ' points'}</p>
+      <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${tie ? 'Same army' : 'by ' + fmt(diff) + ' soldiers'}</p>
       <div class="vs bf-up"><div class="${won ? 'won' : ''}"><div class="cr">${won ? crown(28) : ''}</div><div class="dim s15">You</div><div class="score">${fmt(me)}</div></div>
         <div class="${!won && !tie ? 'lost' : ''}"><div class="cr">${!won && !tie ? crown(28, 'pewter') : ''}</div><div class="dim s15">${esc(m.name)}</div><div class="score">${fmt(b)}</div></div></div>
-      ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${wd > 0 ? 'You\'re ' + fmt(wd) + ' points ahead this week' : wd < 0 ? esc(m.name) + ' is ' + fmt(-wd) + ' points ahead this week' : 'Level on points this week'}</p>` : ''}
-      <p class="faint bf-up">New day, new 1,000 points for both of you.</p></div>
+      ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${wd > 0 ? 'You\'re ' + fmt(wd) + ' soldiers ahead this week' : wd < 0 ? esc(m.name) + ' is ' + fmt(-wd) + ' soldiers ahead this week' : 'Level on points this week'}</p>` : ''}
+      <p class="faint bf-up">New day, a fresh 1,000 soldiers for both of you.</p></div>
       <div style="width:100%;max-width:400px" class="stack"><button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="closeReveal()">Done</button></div>`;
     if (won) { confetti(o); fx('win'); } else fx('loss');
     return;
@@ -1615,7 +1716,7 @@ function showResult(day, rs, head){
     <p class="dim s15">You hold ${wins} of ${res.length} crowns today. Your ${fmt(me)} counted in every battle.</p>
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
       return `<div class="mrow bf-up" style="animation-delay:${delay(i)}s">${crown(26, w ? 'gold' : 'pewter')}<div class="grow"><b>${w ? 'You beat ' + esc(r.m.name) : t ? 'You tied ' + esc(r.m.name) : esc(r.m.name) + ' won'}</b></div><span class="num faint">${fmt(me)} to ${fmt(r.b)}</span></div>`; }).join('')}</div>
-    <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, new 1,000 points.' : 'A clean sweep. New day, new 1,000 points.'}</p></div>
+    <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p></div>
     <div style="width:100%;max-width:400px"><button class="main" onclick="closeReveal()">Done</button></div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
 }
@@ -1641,18 +1742,18 @@ function settingsView(){
       ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End battle</button>`}</div>`).join('')
       : `<div class="mrow"><div class="grow"><b class="s15">No battle right now</b></div><button class="small" onclick="openPage('invites')">Invite a friend</button></div>`}</div>
     <p class="lbl" style="margin-top:18px">What we share</p>
-    <div class="card"><p class="faint" style="margin:0">Just your point total for the day. Never how long you were on your phone, which apps you used, or anyone's name. Scores are deleted after ${KEEP_DAYS} days.</p></div>
+    <div class="card"><p class="faint" style="margin:0">Just your army total for the day. Never how long you were on your phone, which apps you used, or anyone's name. Scores are deleted after ${KEEP_DAYS} days.</p></div>
     <div class="card" style="padding:4px 16px">
       <button class="setrow plain" onclick="toast('Nothing to restore yet.')"><span class="grow s15">Restore purchases</span><span class="chev">›</span></button>
       <button class="setrow plain" style="color:var(--red)" onclick="confirmDelete()"><span class="grow s15">Delete my data</span></button>
     </div>
-    <p class="faint" style="text-align:center">Points come from the app's own count, which may not match iPhone Screen Time. It's the same for every player.</p>`;
+    <p class="faint" style="text-align:center">Soldiers come from the app's own count, which may not match iPhone Screen Time. It's the same for every player.</p>`;
 }
 async function setNotify(){ S.notify = {on:$('#non').checked}; save(); await applyNotify(); }
 async function changeTiers(){
   for (const t of TIERS) {
     const ok = await new Promise(res => {
-      sheet(`<div class="stack"><h2>${t.name}: ${t.cost} points per 15 min</h2><div>${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint">This list stays on screen while you tick. Changes start tomorrow.</p><button class="main" id="ok">Open Apple's list</button><button class="link" id="no">Stop</button></div>`);
+      sheet(`<div class="stack"><h2>${t.name}: ${t.cost} soldiers per 15 min</h2><div>${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint">This list stays on screen while you tick. Changes start tomorrow.</p><button class="main" id="ok">Open Apple's list</button><button class="link" id="no">Stop</button></div>`);
       $('#ok').onclick = () => res(true); $('#no').onclick = () => res(false);
     });
     closeSheet(); if (!ok) break;

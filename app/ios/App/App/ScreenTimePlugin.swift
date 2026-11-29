@@ -641,7 +641,7 @@ extension ScreenTimePlugin {
         let tier = call.getString("tier") ?? ""
         guard Friends.tiers.contains(tier) else { call.reject("Unknown tier"); return }
         let d = UserDefaults(suiteName: Self.group)
-        let titles = ["red": "Red: 40 points per 15 min", "orange": "Orange: 20 points per 15 min"]
+        let titles = ["red": "Red: 40 soldiers per 15 min", "orange": "Orange: 20 soldiers per 15 min"]
         let ticks = (call.getArray("ticks", String.self) ?? []).filter { !$0.isEmpty }
         let wantCategories = call.getInt("categories") ?? 0, wantApps = call.getInt("apps") ?? 0
         DispatchQueue.main.async {

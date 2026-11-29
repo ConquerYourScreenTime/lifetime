@@ -8,7 +8,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private let dim = UIColor(white: 1, alpha: 0.62)
     private let bg = UIColor(red: 13 / 255, green: 13 / 255, blue: 15 / 255, alpha: 1)            // #0D0D0F
     private let btnInk = UIColor(red: 236 / 255, green: 228 / 255, blue: 208 / 255, alpha: 1)       // ivory label (iOS drew a dark one white)
-    private let btnBg = UIColor(red: 43 / 255, green: 39 / 255, blue: 34 / 255, alpha: 1)          // #2B2722
+    private let btnBg = UIColor(red: 106 / 255, green: 26 / 255, blue: 38 / 255, alpha: 1)         // #6A1A26 deep oxblood (Matthew 2026-11-28)
     private let gold = UIColor(red: 0.79, green: 0.65, blue: 0.29, alpha: 1)
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {

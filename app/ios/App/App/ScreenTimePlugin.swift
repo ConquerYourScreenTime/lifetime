@@ -1231,12 +1231,14 @@ private final class GuardLayer: UIView {
             guard i >= 0, i < l.count, rect.width > 0, rect.height > 0 else { continue }
             let id = g.key + ":" + String(i) + ":" + g.part
             keep.insert(id)
-            let view = GuardLabelView(item: l[i], part: g.part, color: color, size: size)
             if let h = hosts[id] {
-                if h.rootView.item != l[i] || h.rootView.size != size || h.rootView.color != color { h.rootView = view }
-                h.view.frame = rect
+                // Leave an unchanged label alone: re-setting it makes Apple redraw the name, which flickers.
+                if h.rootView.item != l[i] || h.rootView.size != size || h.rootView.color != color || h.rootView.part != g.part {
+                    h.rootView = GuardLabelView(item: l[i], part: g.part, color: color, size: size)
+                }
+                if h.view.frame != rect { h.view.frame = rect }
             } else {
-                let h = UIHostingController(rootView: view)
+                let h = UIHostingController(rootView: GuardLabelView(item: l[i], part: g.part, color: color, size: size))
                 h.view.backgroundColor = .clear
                 h.view.isUserInteractionEnabled = false
                 h.view.frame = rect

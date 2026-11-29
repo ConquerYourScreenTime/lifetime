@@ -731,7 +731,9 @@ async function closePasses(){
 setInterval(() => {
   const els = document.querySelectorAll('[data-until]'); if (!els.length) return;
   let ended = false;
-  els.forEach(el => { const l = +el.dataset.until - nowSec(); if (l <= 0) ended = true; el.textContent = mmss(l); });
+  // Only the text node's value changes, so the page doesn't redraw Apple's app labels every second (they flickered).
+  els.forEach(el => { const l = +el.dataset.until - nowSec(), t = mmss(l); if (l <= 0) ended = true;
+    if (el.firstChild && el.firstChild.nodeType === 3) { if (el.firstChild.nodeValue !== t) el.firstChild.nodeValue = t; } else el.textContent = t; });
   document.querySelectorAll('[data-bar]').forEach(el => { el.style.width = passPct({until: +el.dataset.bar}) + '%'; });
   if (ended && !closePasses.busy) { closePasses.busy = true; loadWeapons().then(() => { closePasses.busy = false; render(); }); }
 }, 1000);

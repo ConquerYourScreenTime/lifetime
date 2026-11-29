@@ -156,7 +156,21 @@ enum Weapons {
         if list.count > 1500 { list.removeFirst(list.count - 1500) }
         d.set(list, forKey: key)
     }
+    // About 5 seconds after "Wait 5 seconds" (handoff 33, Matthew 2026-11-29): a quiet banner says the wait is over.
+    // No sound. It only shows if the player allowed Conquer's notifications.
+    static let readyID = "conquer-sentry-ready"
+    static func sentryReadyNote() {
+        let c = UNMutableNotificationContent()
+        c.title = "The Sentry awaits your orders"
+        c.body = "Enter for 15 minutes, or hold the line."
+        c.sound = nil
+        if #available(iOS 15.0, *) { c.interruptionLevel = .active }
+        let center = UNUserNotificationCenter.current()
+        center.removeDeliveredNotifications(withIdentifiers: [readyID])
+        center.add(UNNotificationRequest(identifier: readyID, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5.2, repeats: false)))
+    }
     static func sentryPass(_ key: String) {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [readyID])
         log("sentry pass 15 min (" + String(key.prefix(1)) + ")")
         var w = d?.dictionary(forKey: "sentry-wait") as? [String: Double] ?? [:]
         w.removeValue(forKey: key); d?.set(w, forKey: "sentry-wait")

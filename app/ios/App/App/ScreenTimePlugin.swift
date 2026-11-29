@@ -1073,13 +1073,17 @@ extension ScreenTimePlugin {
         Weapons.d?.set(Weapons.dayString(), forKey: "sentry-since")
         if Weapons.d?.string(forKey: "sentry-mode") == nil || Weapons.d?.string(forKey: "sentry-mode") == "off" { Weapons.d?.set("one", forKey: "sentry-mode") }
         Weapons.applySentry()
+        Self.askReadyNote()
         call.resolve(["picked": true])
     }
+    // The Sentry's "ready" banner needs notifications; iOS asks once, the first time the Sentry goes on guard.
+    static func askReadyNote() { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
     // mode: "off", "one" (the picked app) or "all" (every app on the weapons list; Dynasty).
     @objc func sentrySet(_ call: CAPPluginCall) {
         let mode = call.getString("mode") ?? "off"
         Weapons.d?.set(["one", "all"].contains(mode) ? mode : "off", forKey: "sentry-mode")
         Weapons.applySentry()
+        if mode != "off" { Self.askReadyNote() }
         call.resolve()
     }
     @objc func banishStart(_ call: CAPPluginCall) {

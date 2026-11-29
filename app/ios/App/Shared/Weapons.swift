@@ -177,7 +177,30 @@ enum Weapons {
         var p = passes(); let until = now() + passMinutes * 60
         p[key] = until; d?.set(p, forKey: "sentry-passes")
         applySentry()
-        startOnce("sentry-pass", until: Date(timeIntervalSince1970: (p.values.max() ?? until)))
+        watchPasses()
+    }
+    // Wakes the monitor when the next pass runs out, so the guard goes back up. The watcher STARTS at that moment
+    // (a start in the future is what iOS keeps best, as Ceasefire does); its end, 16 minutes later, is a second chance.
+    static func watchPasses() {
+        guard let next = passes().values.min() else { return }
+        let cal = Calendar.current, parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        let start = Date(timeIntervalSince1970: max(next, now() + 5)), stop = start.addingTimeInterval(16 * 60)
+        let center = DeviceActivityCenter(), n = DeviceActivityName("sentry-pass")
+        center.stopMonitoring([n])
+        do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start),
+                                                                          intervalEnd: cal.dateComponents(parts, from: stop), repeats: false)) }
+        catch { log("sentry pass watch failed: \(error.localizedDescription)") }
+    }
+    // The pass watcher ended. iOS can end it a little early (it rounds), and then the pass still looked open, the shield
+    // stayed off, and nothing woke us again (Matthew 2026-11-29). So passes within 2 minutes of running out are closed
+    // here, and any longer ones get a fresh watcher.
+    static func passWatchEnded() {
+        let soon = now() + 90
+        let keep = passes().filter { $0.value > soon }
+        log("sentry pass watch fired, \(passes().count - keep.count) closed, \(keep.count) still open")
+        d?.set(keep, forKey: "sentry-passes")
+        applySentry()
+        if !keep.isEmpty { watchPasses() }
     }
 
     // ---------- Fortress mode (Dynasty): Red apps locked for 1, 2 or 4 hours ----------

@@ -42,7 +42,7 @@ class MonitorExtension: DeviceActivityMonitor {
         // Other weapons (Shared/Weapons.swift).
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseEnded(activity.rawValue) }
         if activity == DeviceActivityName("banish") { Weapons.unlock("banish"); defaults?.removeObject(forKey: "banish-until") }
-        if activity == DeviceActivityName("sentry-pass") { Weapons.applySentry() }
+        if activity == DeviceActivityName("sentry-pass") { Weapons.passWatchEnded() }
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay() }
     }
 
@@ -56,7 +56,8 @@ class MonitorExtension: DeviceActivityMonitor {
         if activity == DeviceActivityName("wall") { return }
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseStarted(activity.rawValue); return }
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay(); return }
-        if ["banish", "sentry-pass"].contains(activity.rawValue) { return }
+        if activity == DeviceActivityName("sentry-pass") { Weapons.passWatchEnded(); return }
+        if activity == DeviceActivityName("banish") { return }
         if activity.rawValue.hasPrefix("tier-") { return }
         if activity != DeviceActivityName("daily"), !DeviceActivityCenter().activities.contains(DeviceActivityName("daily")) { restartDaily() }
         let key = "minutes-" + today()

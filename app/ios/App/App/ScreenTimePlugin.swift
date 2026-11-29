@@ -840,7 +840,6 @@ extension ScreenTimePlugin {
     // Victory scroll and salute message (handoff 38/38a): opens Messages with the To field empty, never sends by itself.
     // png (base64, no prefix) is attached as the only content when given; text fills the body when given.
     // If this phone can't send messages, the share sheet opens instead.
-    private var composeDelegate: ComposeDelegate?
     @objc func messageCompose(_ call: CAPPluginCall) {
         let text = call.getString("text") ?? ""
         let png = call.getString("png").flatMap { Data(base64Encoded: $0) }
@@ -852,10 +851,10 @@ extension ScreenTimePlugin {
                 if !text.isEmpty { m.body = text }
                 if let png = png { m.addAttachmentData(png, typeIdentifier: "public.png", filename: "Victory.png") }
                 let d = ComposeDelegate { result in
-                    self.composeDelegate = nil
+                    ComposeDelegate.current = nil
                     call.resolve(["sent": result == .sent, "via": "messages"])
                 }
-                self.composeDelegate = d
+                ComposeDelegate.current = d
                 m.messageComposeDelegate = d
                 top.present(m, animated: true)
             } else {
@@ -1488,6 +1487,7 @@ private struct WeaponPickerView: View {
 }
 
 final class ComposeDelegate: NSObject, MFMessageComposeViewControllerDelegate {
+    static var current: ComposeDelegate?   // kept alive while Messages is open
     let done: (MessageComposeResult) -> Void
     init(_ done: @escaping (MessageComposeResult) -> Void) { self.done = done }
     func messageComposeViewController(_ controller: MFMessageComposeViewController, didFinishWith result: MessageComposeResult) {

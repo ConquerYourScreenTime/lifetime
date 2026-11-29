@@ -701,7 +701,7 @@ function openTier(id){
 }
 function todayMissions(){
   const list = missionsToday(), done = list.filter(m => m.state === 'done').length;
-  return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">Today's missions</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory('missions')">${done} of ${list.length} done ›</button></div>
+  return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">Today's side quests</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory('missions')">${done} of ${list.length} done ›</button></div>
     <div class="card lines" style="padding:4px 16px">${list.map(m => `<div style="padding:12px 0"><span class="mdot ${m.state}">${m.state === 'done' ? ICON.check : ''}</span><span class="grow" style="${m.state === 'done' ? 'color:var(--faint);text-decoration:line-through' : m.state === 'missed' || m.state === 'cant' ? 'opacity:.5' : ''}">${m.name}</span><span class="faint" style="white-space:nowrap">${m.state === 'open' ? m.note : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : ''}</span></div>`).join('')}</div>`;
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
@@ -751,7 +751,7 @@ function weaponState(id){
     default: return line[2] ? {on:true, text:line[1]} : {on:false, text:'Ready'};
   }
 }
-const SHORT = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury', advisor:'Advisor', herald:'Herald', missions:'Missions'};
+const SHORT = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury', advisor:'Advisor', herald:'Herald', missions:'Side Quests'};
 function weaponTile(id){
   const st = weaponState(id);
   return `<button class="wtile ${st.on ? 'on' : ''}" onclick="quickWeapon('${id}')">${forged(id, st.on, 40)}<b>${SHORT[id]}</b><span>${st.on ? '<i></i>' : ''}${st.html || esc(st.text)}</span></button>`;
@@ -1170,7 +1170,7 @@ herald(g){return `<path d="M6 22 V34 L13 32 V24 Z" fill="${g.V}" ${FORGE_OL}/>
 function forged(k,on,w){const g=forgeDefs(on);return `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70">${g.d}${FORGE_ART[k](g)}</svg>`;}
 const WEAPONS = [
   {id:'sentry', name:'The Sentry', icon:'shield', free:true},
-  {id:'missions', name:'Missions', icon:'medal', free:true},
+  {id:'missions', name:'My Side Quests', icon:'medal', free:true},
   {id:'fortress', name:'Fortress mode', icon:'castle'},
   {id:'ceasefire', name:'Ceasefire', icon:'flag'},
   {id:'banish', name:'Banish', icon:'door'},
@@ -1700,14 +1700,14 @@ function missionStreak(){
 }
 function missionsPage(){
   const list = missionsToday(), st = missionStreak();
-  return weaponHead('Missions', 'Three small missions a day. Each one you finish earns a medal.', 'For everyone')
+  return weaponHead('My Side Quests', 'Three small side quests a day. Each side quest you finish earns a medal.', 'For everyone')
     + `<div class="card row"><div class="wico forge">${forged('missions', medals() > 0, 34)}</div><div class="grow"><div class="lbl">Your medals</div><div class="d" style="font-size:28px">${medals()}</div></div>
-      ${st ? `<div class="faint" style="text-align:right">${st}-day<br>mission streak</div>` : ''}</div>
-    <p class="lbl" style="margin:18px 0 8px">Today's missions</p>
+      ${st ? `<div class="faint" style="text-align:right">${st}-day<br>side quest streak</div>` : ''}</div>
+    <p class="lbl" style="margin:18px 0 8px">Today's side quests</p>
     ${list.map(m => `<div class="card mission ${m.state}"><div class="row"><div class="grow"><b class="s15">${m.name}</b><div class="faint">${m.sub}</div></div>
       ${m.state === 'done' ? `<span class="tick">${ICON.check}</span>` : `<span class="faint" style="color:var(--dim)">${m.note}</span>`}</div>
       ${m.prog !== null && m.state === 'open' ? `<div class="bar" style="height:6px;margin:10px 0 0;background:var(--card2)"><i style="width:${m.prog * 100}%;background:var(--accent)"></i></div>` : ''}</div>`).join('')}
-    ${foot('New missions every morning. Medals never change your army or who wins.')}`;
+    ${foot('New side quests every morning. Medals never change your army or who wins.')}`;
 }
 
 // ---------- haptics and sound (handoff section 13): seal, win and loss only ----------

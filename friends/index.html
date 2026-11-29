@@ -509,8 +509,10 @@ async function trimOld(){
     const sal = await Net.call('GET', 'matches/' + m.code + '/salutes', null, 'pageSize=300').catch(() => null);
     for (const doc of (sal && sal.documents) || []) { const d = Net.dec(doc); if (d.uid === S.me.uid && d.day < cutoff) await Net.call('DELETE', doc.name.split('/documents/')[1]).catch(()=>{}); }
   }
-  for (const d in S.mine) if (d < cutoff) delete S.mine[d];
-  for (const c in S.res) for (const d in S.res[c]) if (d < cutoff) delete S.res[c][d];
+  // Dynasty keeps its own history on this phone from the reign's first day (the server still keeps only 40 days).
+  const keep = dynasty() ? reignSince() : cutoff, lc = keep < cutoff ? keep : cutoff;
+  for (const d in S.mine) if (d < lc) delete S.mine[d];
+  for (const c in S.res) for (const d in S.res[c]) if (d < lc) delete S.res[c][d];
   for (const c in S.sentTo) for (const d in S.sentTo[c]) if (d < cutoff) delete S.sentTo[c][d];
   for (const o of [S.saluted, S.salOffered, S.salSeen]) for (const k in o || {}) if (k.slice(-10) < cutoff) delete o[k];
   save();
@@ -889,15 +891,16 @@ function matchesView(){
   const tab = pageState.tab, open = resultDay();
   const tabs = [['day','Yesterday'],['week','This week'],['m30','30 days'],['all','All time']];
   let body = '';
-  if (tab === 'all') body = goldPitch();
+  if (tab === 'all' && !dynasty()) body = goldPitch();
   else if (!rs.length) body = '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
   else {
     const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
-    const rows = rs.map(m => ({m, ...totals(m, from, open)}));
+    const rows = rs.map(m => ({m, ...totals(m, tab === 'all' ? reignFrom(m) : from, open)}));
     const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);
     const left = 6 - ((toDate(open).getDay() + 6) % 7);
     const what = tab === 'day' ? (ahead.length ? `You won ${plural(ahead.length, 'battle', 'battles')} yesterday.` : 'No battles won yesterday. A fresh 1,000 soldiers today.')
       : tab === 'week' ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + ' this week.' : 'No leads yet this week.'} ${left > 0 ? 'Crowns are decided Sunday night.' : 'The week is final.'}`
+      : tab === 'all' ? `You hold ${ahead.length} of ${has.length} all-time ${has.length === 1 ? 'crown' : 'crowns'}. Counting since ${longDate(reignSince())}.`
       : `You hold ${ahead.length} of ${has.length} 30-Day titles. They're decided again every night.`;
     const won = has.length && ahead.length * 2 >= has.length && ahead.length > 0;
     const head = `<div class="card row csum ${won ? 'win' : ''}"><div>${crown(52, ahead.length ? 'gold' : 'pewter')}</div><div class="grow">
@@ -909,7 +912,7 @@ function matchesView(){
       return `<button class="card rrow ${d > 0 ? 'lead' : ''}" onclick="pageState.rival='${r.m.code}';openPage('rival')"><div class="row" style="gap:12px">${avatar(r.m)}
         <div class="grow" style="min-width:0"><div class="spread"><b>${esc(r.m.name)}</b><b class="num ${d > 0 ? 'gold' : ''}">${d === 0 ? 'Level' : sign(d)}</b></div><div class="dim s15">${line}</div>${tug(r.a, r.b)}</div><span class="chev">›</span></div></button>`;
     };
-    body = `${head}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}`;
+    body = `${head}${tab === 'all' ? '' : todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'all' ? recordBook() : ''}`;
   }
   const n = rs.length + waiting().length;
   return `${backBar('Your rivals')}
@@ -972,13 +975,13 @@ function rivalView(){
     <div class="spread faint" style="margin-top:6px"><span>${shortDate(addDays(open, -29))}</span><span>${endLabel}</span></div>
     <div class="bkey">${crown(16, 'gold')} You won <span></span>${crown(16, 'pewter')} ${nm} won <span></span><i class="xs">${WICON.swords}</i> Stalemate <span></span>– No battle</div>
     <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
-    <button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>
+    ${dynasty() ? allTimeCard(m) + (rs.length === 1 ? recordBook() : '') : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
     <p class="faint" style="text-align:center;margin-top:18px">To end this rivalry, go to Settings.</p>`;
 }
 // Day 30 note: shown once, the first time a rival page opens after 30 days of play.
 function maybeDay30(){
   const first = S.matches.map(m => m.startDay).filter(Boolean).sort()[0];
-  if (S.day30 || !first || diffDays(first, resultDay()) < 29) return;
+  if (S.day30 || dynasty() || !first || diffDays(first, resultDay()) < 29) return;
   S.day30 = true; save();
   let days = 0, weeks = 0; const open = resultDay();
   for (const m of rivals()) {
@@ -1115,6 +1118,36 @@ function pushWidget(){
 // ---------- Dynasty tools. Purchases aren't live yet, so TestFlight builds have a test switch in Settings. ----------
 // Whether someone has Dynasty never leaves this phone, and no tool changes scoring.
 function dynasty(){ return testMode() && !!S.dynastyTest; }
+// Dynasty counts from the day it started, never earlier (Lawyer). Older test switches get today as their start.
+function reignSince(){ if (!S.dynastySince) { S.dynastySince = today(); save(); } return S.dynastySince; }
+function reignFrom(m){ return [reignSince(), m.startDay || reignSince()].sort().pop(); }
+const longDate = d => toDate(d).toLocaleDateString('en-US', {month:'long', day:'numeric'});
+// The record book: from the reign's first day, across every rival.
+function recordBook(){
+  const from = reignSince(), open = resultDay(); let big = 0, bigDay = '', best = 0, comeback = 0, won = 0, fought = 0;
+  for (const m of rivals()) { let run = 0;
+    for (let d = reignFrom(m); d <= open; d = addDays(d, 1)) { const p = pair(m, d); if (!p) { run = 0; continue; } fought++;
+      if (p[0] > p[1]) { won++; run++; best = Math.max(best, run); } else run = 0; } }
+  for (let d = from; d <= open; d = addDays(d, 1)) if (S.mine[d] != null && S.mine[d] > big && rivals().some(m => pair(m, d))) { big = S.mine[d]; bigDay = d; }
+  for (const m of rivals()) for (let w = weekStart(reignFrom(m)); w <= open; w = addDays(w, 7)) {
+    const end = addDays(w, 6) < open ? addDays(w, 6) : open, t = totals(m, w < reignFrom(m) ? reignFrom(m) : w, end);
+    if (!t.n || t.a <= t.b) continue; let low = 0, a = 0, b = 0;
+    for (let d = w; d <= end; d = addDays(d, 1)) { const p = pair(m, d); if (p && d >= reignFrom(m)) { a += p[0]; b += p[1]; low = Math.min(low, a - b); } }
+    comeback = Math.max(comeback, -low); }
+  return `<p class="lbl" style="margin:22px 0 8px">Your record book</p>
+    <div class="card" style="padding:4px 16px">
+      <div class="setrow"><div class="grow"><b class="s15">Largest army</b><div class="faint">${bigDay ? weekday(bigDay) + ', ' + longDate(bigDay) : 'Your first result opens at 8 AM.'}</div></div><b class="d" style="font-size:22px">${big ? fmt(big) : '–'}</b></div>
+      <div class="setrow"><div class="grow"><b class="s15">Longest streak</b><div class="faint">Battles won in a row</div></div><b class="d" style="font-size:22px">${best || '–'}</b></div>
+      <div class="setrow"><div class="grow"><b class="s15">Biggest comeback</b><div class="faint">Soldiers behind in a week you still won</div></div><b class="d" style="font-size:22px">${comeback ? fmt(comeback) : '–'}</b></div>
+      <div class="setrow"><div class="grow"><b class="s15">Battles won</b><div class="faint">Since ${longDate(from)}</div></div><b class="d" style="font-size:22px">${fought ? fmt(won) + ' of ' + fmt(fought) : '–'}</b></div></div>`;
+}
+function allTimeCard(m){
+  const t = totals(m, reignFrom(m), resultDay()), d = t.a - t.b, nm = esc(m.name);
+  return `<div class="card row ${t.n && d > 0 ? 'csum win' : 'csum'}" style="margin-top:18px">${crown(44, t.n && d > 0 ? 'gold' : 'pewter')}<div class="grow">
+    <p class="lbl gold" style="margin:0">All-time crown</p>
+    <b class="s15">${!t.n ? 'Counting since ' + longDate(reignFrom(m)) : d > 0 ? 'You hold it' : d < 0 ? nm + ' holds it' : 'Level'}</b>
+    <div class="dim s15">${!t.n ? 'The first result counts at 8 AM.' : (d ? (d > 0 ? 'You lead by ' : nm + ' leads by ') + fmt(Math.abs(d)) + '. ' : '') + fmt(t.a) + ' to ' + fmt(t.b) + ' since ' + longDate(reignFrom(m)) + '.'}</div></div></div>`;
+}
 // Fortress mode (formerly Shield Wall): one tap locks the Red apps for 1, 2 or 4 hours (Apple's shield). Leaving early takes a 30-second wait.
 function clock(sec){ return new Date(sec * 1000).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
 let wallTimer = null;
@@ -1994,7 +2027,7 @@ function settingsView(){
       <div class="setrow"><div class="grow"><b class="s15">Sounds and haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
         <label class="sw"><input type="checkbox" id="fxon" ${S.fx !== false ? 'checked' : ''} onchange="S.fx=this.checked;save()"><i></i></label></div>
       ${testMode() ? `<div class="setrow"><div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
-        <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;save();loadWeapons().then(render)"><i></i></label></div>
+        <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
       <button class="setrow plain" onclick="sentryCheck()"><div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>` : ''}
       <button class="setrow plain" onclick="changeTiers()"><div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>
       <div class="setrow"><div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>

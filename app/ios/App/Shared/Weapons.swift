@@ -122,6 +122,14 @@ enum Weapons {
         default: return nil
         }
     }
+    // Open passes, soonest to end first.
+    static func passList() -> [(String, Double)] { passes().sorted { $0.value < $1.value }.map { ($0.key, $0.value) } }
+    static func closePasses() {
+        log("sentry passes closed (\(passes().count))")
+        d?.set([String: Double](), forKey: "sentry-passes")
+        DeviceActivityCenter().stopMonitoring([DeviceActivityName("sentry-pass")])
+        applySentry()
+    }
     static func passes() -> [String: Double] { (d?.dictionary(forKey: "sentry-passes") as? [String: Double] ?? [:]).filter { $0.value > now() } }
     static func applySentry() {
         let live = passes()

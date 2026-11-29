@@ -64,6 +64,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "weaponListPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponOpenPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryCheck", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sentryClosePasses", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryFromList", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListReset", returnType: CAPPluginReturnPromise)
     ]
@@ -919,6 +920,8 @@ extension ScreenTimePlugin {
         let pend = d?.array(forKey: "cease-next")
         let out: [String: Any] = [
             "sentry": ["mode": d?.string(forKey: "sentry-mode") ?? "off", "apps": s?.applicationTokens.count ?? 0, "since": d?.string(forKey: "sentry-since") ?? ""] as [String: Any],
+            // Open Sentry passes, soonest first (the same order as the "pass" labels). Only end times, never which app.
+            "passes": Weapons.passList().map { ["until": $0.1] },
             "list": Weapons.listInfo(nil),
             "lists": Dictionary(uniqueKeysWithValues: Weapons.weaponNames.map { ($0, Weapons.listInfo($0)) }),
             "fortress": Weapons.fortressUntil,
@@ -1031,6 +1034,11 @@ extension ScreenTimePlugin {
         }
     }
     // TestFlight "Sentry check": what the phone is really guarding right now, and the end of today's log.
+    // "Close my passes now": every open pass ends and the Sentry stands guard again at once.
+    @objc func sentryClosePasses(_ call: CAPPluginCall) {
+        Weapons.closePasses()
+        call.resolve()
+    }
     @objc func sentryCheck(_ call: CAPPluginCall) {
         Self.work.async {
             let d = Weapons.d, t = Weapons.sentryTarget(), st = ManagedSettingsStore(named: ManagedSettingsStore.Name("sentry"))
@@ -1200,6 +1208,10 @@ private final class GuardLayer: UIView {
     private func list(_ key: String) -> [GuardItem] {
         // "sentry" = the free Sentry's app, "list" = the shared list, "list-<weapon>" = what that weapon locks.
         var dkey = "wlist"
+        // "pass" = the open Sentry passes, soonest first. They change every few minutes, so they're never cached.
+        if key == "pass" {
+            return Weapons.passList().compactMap { k, _ in Weapons.appToken(k).map { GuardItem.app($0) } ?? Weapons.catToken(k).map { GuardItem.cat($0) } }
+        }
         if key == "sentry" { dkey = "sentry-sel" }
         else if key == "open" || key.hasPrefix("open-") { dkey = (Weapons.listKey(key == "open" ? "" : String(key.dropFirst(5))) ?? "wlist").replacingOccurrences(of: "wlist", with: "wlist-open") }
         else if key.hasPrefix("list-"), Weapons.d?.data(forKey: "w" + key) != nil { dkey = "w" + key }

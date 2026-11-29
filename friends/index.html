@@ -150,6 +150,7 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .wtile{background:var(--card);border:1px solid rgba(236,228,208,.06);border-radius:16px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font-weight:600;font-size:14px}
 .wtile span{font-size:12px;font-weight:500;color:var(--faint);display:flex;align-items:center;gap:5px}
 .wtile.on{border-color:rgba(236,228,208,.55);box-shadow:0 0 14px rgba(236,228,208,.16);background:linear-gradient(180deg,#2a2824,var(--card))}
+.pbar{height:3px;border-radius:2px;background:rgba(236,228,208,.12);margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--ink);border-radius:2px}
 .wtile.on span{color:var(--ink);font-weight:600} .wtile.on span i{width:6px;height:6px;border-radius:3px;background:var(--ink);box-shadow:0 0 6px rgba(236,228,208,.8)}
 .tierrow{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line)} .tierrow:first-child{border-top:0} .tierrow .chev{margin-left:2px}
 .wico.forge{background:none;width:40px;height:44px}
@@ -283,10 +284,11 @@ const fakeST = {
   async weaponOpenPick({weapon} = {}){ const d = this._d(), l = weapon && d.wl && d.wl[weapon] ? d.wl[weapon] : d.wlist; if (l && l.cats) l.open = l.open ? 0 : 2; save(); return {picked:true}; },
   async weaponListReset({weapon}){ const d = this._d(); if (d.wl) delete d.wl[weapon]; save(); return {}; },
   async sentryFromList({i}){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
-  async weaponStatus(){ const w = this._w(); return {...w, list: this._list(), lists: this._lists(), fortress: this._d().wall > Date.now()/1000 ? this._d().wall : 0, ceasePending:false, ceaseOn:false, treasuryOut:false}; },
+  async weaponStatus(){ const w = this._w(); return {...w, passes: (this._d().passes || []).filter(p => p.until > nowSec()).sort((a, b) => a.until - b.until), list: this._list(), lists: this._lists(), fortress: this._d().wall > Date.now()/1000 ? this._d().wall : 0, ceasePending:false, ceaseOn:false, treasuryOut:false}; },
   async weaponsResume(){ return {}; },
   async sentryPick(){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
   async sentrySet({mode}){ this._w().sentry.mode = mode; save(); return {}; },
+  async sentryClosePasses(){ this._d().passes = []; save(); return {}; },
   async banishStart(){ const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(7, 0, 0, 0); this._w().banish = t / 1000; save(); return {until: t / 1000}; },
   async banishMorning({minutes}){ this._w().morning = minutes; save(); return {}; },
   async ceaseSet({list}){ const w = this._w(), first = !w.cease.length; w.cease = list; save(); return {tomorrow: !first}; },
@@ -705,9 +707,38 @@ function todayMissions(){
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
 function quickWeapon(id){ const w = WEAPONS.find(x => x.id === id); if (!w.free && !dynasty()) { openGold('', id); return; } openArmory(id); }
 // A weapon tile's status (handoff 30): lit with a glowing dot when in use, "Ready" in faint text when idle.
+// ---------- Sentry passes (handoff 32): a countdown while any 15-minute pass is open ----------
+const PASS_SEC = 15 * 60;
+function openPasses(){ return ((W && W.passes) || []).filter(p => p.until > nowSec()); }
+function mmss(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+const passPct = p => Math.max(0, Math.min(100, (p.until - nowSec()) / PASS_SEC * 100));
+const passLeft = p => `<span data-until="${p.until}">${mmss(p.until - nowSec())}</span>`;
+function passesCard(){
+  const ps = openPasses(); if (!ps.length) return '';
+  return `<div class="spread" style="margin:18px 0 8px"><span class="lbl">Open passes</span><span class="lbl">${ps.length}</span></div>
+    <div class="card lines" style="padding:2px 16px">${ps.map((p, i) => `<div class="row" style="padding:12px 0;gap:12px">${guardBox('pass', i, 'icon', 'width:40px;height:40px;border-radius:10px;flex:none')}
+      <div class="grow" style="min-width:0">${guardBox('pass', i, 'title', 'height:22px;font-size:16px')}<div class="faint">Guarded again at ${clock(p.until)}</div><div class="pbar"><i data-bar="${p.until}" style="width:${passPct(p)}%"></i></div></div>
+      <div class="d" style="font-size:26px;font-variant-numeric:lining-nums tabular-nums">${passLeft(p)}</div></div>`).join('')}</div>
+    <button style="margin-top:12px" onclick="closePasses()">Close my passes now</button>
+    <p class="faint" style="text-align:center">When a pass runs out, the Sentry stands guard again.</p>`;
+}
+async function closePasses(){
+  fx('tap');
+  await ST.sentryClosePasses().catch(() => {});
+  await loadWeapons(); render(); toast('The Sentry stands guard again.');
+}
+// Ticks the countdowns once a second. When a pass runs out, the weapons reload so the page shows the guard is back.
+setInterval(() => {
+  const els = document.querySelectorAll('[data-until]'); if (!els.length) return;
+  let ended = false;
+  els.forEach(el => { const l = +el.dataset.until - nowSec(); if (l <= 0) ended = true; el.textContent = mmss(l); });
+  document.querySelectorAll('[data-bar]').forEach(el => { el.style.width = passPct({until: +el.dataset.bar}) + '%'; });
+  if (ended && !closePasses.busy) { closePasses.busy = true; loadWeapons().then(() => { closePasses.busy = false; render(); }); }
+}, 1000);
 function weaponState(id){
   const s = W || {}, line = W ? weaponLine(id) : ['', '', false], open = WEAPONS.find(w => w.id === id).free || dynasty();
   if (!open) return {on:false, text:'Dynasty'};
+  if (id === 'sentry' && openPasses().length) { const p = openPasses()[0]; return {on:true, text:mmss(p.until - nowSec()) + ' left', html:passLeft(p) + ' left'}; }
   switch (id) {
     case 'sentry': return line[2] ? {on:true, text:'On guard'} : {on:false, text:'Ready'};
     case 'ceasefire': return s.ceaseOn ? {on:true, text:'On now'} : (s.cease || []).some(c => c.on) ? {on:true, text:line[1]} : {on:false, text:'Ready'};
@@ -721,7 +752,7 @@ function weaponState(id){
 const SHORT = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury', advisor:'Advisor', herald:'Herald', missions:'Missions'};
 function weaponTile(id){
   const st = weaponState(id);
-  return `<button class="wtile ${st.on ? 'on' : ''}" onclick="quickWeapon('${id}')">${forged(id, st.on, 40)}<b>${SHORT[id]}</b><span>${st.on ? '<i></i>' : ''}${esc(st.text)}</span></button>`;
+  return `<button class="wtile ${st.on ? 'on' : ''}" onclick="quickWeapon('${id}')">${forged(id, st.on, 40)}<b>${SHORT[id]}</b><span>${st.on ? '<i></i>' : ''}${st.html || esc(st.text)}</span></button>`;
 }
 // My weapons: anything in use first, then the Sentry, Fortress and Banish, three to a row.
 function todayWeapons(){
@@ -1178,6 +1209,8 @@ function openWeapon(id){
 function weaponLine(id){
   const s = W || {}, sen = s.sentry || {}, dy = dynasty();
   const today = WH && WH.days && WH.days[todayKey()] || {red:0};
+  const ps = openPasses();
+  if (id === 'sentry' && ps.length) return [`<span style="color:var(--ink)">Pass open · ${passLeft(ps[0])} left</span>`, ps.length > 1 ? ps.length + ' passes' : '1 pass', true];
   switch (id) {
     case 'sentry': return sen.mode === 'all' ? ['Guarding every app on your list', 'On', true]
       : dy ? ['The Sentry is off', 'Off']
@@ -1395,11 +1428,12 @@ function weaponPage(id){
         // Dynasty (Matthew 2026-11-28): only "every app on your list", on or off. One app = a one-app custom list for the Sentry.
         + (dy ? `<div class="card" style="padding:4px 16px">
             <div class="setrow"><div class="grow"><b class="s15">Every app on your list</b><div class="faint">${sen.mode === 'all' ? 'The Sentry stands guard on all of them' : 'The Sentry is off'}</div></div>${swt(sen.mode === 'all', "sentryMode(this.checked ? 'all' : 'off')")}</div></div>`
-            + guardList('What the Sentry guards', {weapon:'sentry'}) : '')
+            + passesCard() + guardList('What the Sentry guards', {weapon:'sentry'}) : '')
         + (!hasList() && !dy ? `<p class="lbl" style="margin:18px 0 8px">First, your list</p>${pickCard()}` : '')
         + (dy ? '' : `<p class="lbl" style="margin:18px 0 8px">Your guarded app · free play gets one</p>
         <div class="card"><div class="row">${sen.apps ? guardBox('sentry', 0, 'icon', 'width:44px;height:44px;border-radius:11px') : `<div class="wico forge">${forged('sentry', false, 36)}</div>`}<div class="grow" style="min-width:0">${sen.apps ? guardBox('sentry', 0, 'title', 'height:24px;font-size:17px') : '<b>No app yet</b>'}<div class="faint">${sen.apps ? since : 'Pick the one you open without thinking'}</div></div>
           ${sen.apps ? swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')", sen.mode === 'all') : ''}</div></div>
+        ${passesCard()}
         <button onclick="sentryChoose()">${sen.apps ? 'Change' : 'Choose'} from your list</button>
         <p class="faint">Pick the one app you open without thinking.</p>
         <button class="upsell" onclick="openGold('', 'sentry')"><div class="ib" style="background:none">${crown(24)}</div><div class="grow"><b class="s15">Guard every app on your list</b><div class="faint">Dynasty posts the Sentry on all of them.</div></div><span class="gold s15" style="font-weight:600">See</span></button>`);

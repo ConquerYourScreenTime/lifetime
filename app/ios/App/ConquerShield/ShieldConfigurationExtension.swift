@@ -11,10 +11,23 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private let gold = UIColor(red: 0.79, green: 0.65, blue: 0.29, alpha: 1)
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
-        make(application.token, category: nil, name: application.localizedDisplayName)
+        note("app " + (application.bundleIdentifier ?? "?"))
+        return make(application.token, category: nil, name: application.localizedDisplayName)
     }
     override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
-        make(application.token, category: category.token, name: application.localizedDisplayName)
+        note("app in group " + (application.bundleIdentifier ?? "?"))
+        return make(application.token, category: category.token, name: application.localizedDisplayName)
+    }
+    // TestFlight Screen Time check: a "shield ..." line each time iOS asks this extension for a shield, so a plain Apple
+    // "Restricted" screen with no line means iOS never called us (as with Safari on build 14).
+    private func note(_ what: String) {
+        guard let d = Weapons.d else { return }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
+        let key = "log-" + Weapons.dayString()
+        var list = d.stringArray(forKey: key) ?? []
+        list.append(f.string(from: Date()) + " shield " + what)
+        if list.count > 1500 { list.removeFirst(list.count - 1500) }
+        d.set(list, forKey: key)
     }
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration { locked("Locked for now", "This site is on your weapons list.") }
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration { locked("Locked for now", "This site is on your weapons list.") }

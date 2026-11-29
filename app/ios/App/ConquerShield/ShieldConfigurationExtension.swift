@@ -7,7 +7,8 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private let ink = UIColor(red: 236 / 255, green: 228 / 255, blue: 208 / 255, alpha: 1)        // ivory #ECE4D0
     private let dim = UIColor(white: 1, alpha: 0.62)
     private let bg = UIColor(red: 13 / 255, green: 13 / 255, blue: 15 / 255, alpha: 1)            // #0D0D0F
-    private let btnInk = UIColor(red: 20 / 255, green: 18 / 255, blue: 16 / 255, alpha: 1)         // #141210
+    private let btnInk = UIColor(red: 236 / 255, green: 228 / 255, blue: 208 / 255, alpha: 1)       // ivory label (iOS drew a dark one white)
+    private let btnBg = UIColor(red: 43 / 255, green: 39 / 255, blue: 34 / 255, alpha: 1)          // #2B2722
     private let gold = UIColor(red: 0.79, green: 0.65, blue: 0.29, alpha: 1)
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
@@ -19,16 +20,8 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return make(application.token, category: category.token, name: application.localizedDisplayName)
     }
     // TestFlight Screen Time check: a "shield ..." line each time iOS asks this extension for a shield, so a plain Apple
-    // "Restricted" screen with no line means iOS never called us (as with Safari on build 14).
-    private func note(_ what: String) {
-        guard let d = Weapons.d else { return }
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
-        let key = "log-" + Weapons.dayString()
-        var list = d.stringArray(forKey: key) ?? []
-        list.append(f.string(from: Date()) + " shield " + what)
-        if list.count > 1500 { list.removeFirst(list.count - 1500) }
-        d.set(list, forKey: key)
-    }
+    // "Restricted" alert with no line next to it means iOS never called us.
+    private func note(_ what: String) { Weapons.log("shield " + what) }
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration { locked("Locked for now", "This site is on your weapons list.") }
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration { locked("Locked for now", "This site is on your weapons list.") }
 
@@ -37,7 +30,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private func locked(_ title: String, _ sub: String) -> ShieldConfiguration {
         ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
                             title: .init(text: title, color: ink), subtitle: .init(text: sub + " Anything you didn't pick stays open. Emergency calls always work.", color: dim),
-                            primaryButtonLabel: .init(text: "Close", color: btnInk), primaryButtonBackgroundColor: ink)
+                            primaryButtonLabel: .init(text: "Close", color: btnInk), primaryButtonBackgroundColor: btnBg)
     }
     private func points() -> Int {
         let d = Weapons.d, day = Weapons.dayString()
@@ -79,7 +72,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             return ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
                                        title: .init(text: "You have \(points()) points left today", color: ink),
                                        subtitle: .init(text: sub, color: dim),
-                                       primaryButtonLabel: .init(text: "Hold the line", color: btnInk), primaryButtonBackgroundColor: ink,
+                                       primaryButtonLabel: .init(text: "Hold the line", color: btnInk), primaryButtonBackgroundColor: btnBg,
                                        secondaryButtonLabel: .init(text: waited == 0 ? "Wait 5 seconds" : "Enter for 15 minutes", color: dim))
         }
     }

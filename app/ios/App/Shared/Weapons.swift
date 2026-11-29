@@ -135,7 +135,18 @@ enum Weapons {
         var w = (d?.dictionary(forKey: "sentry-wait") as? [String: Double] ?? [:]).filter { $0.value > now() - 600 }
         w[key] = now(); d?.set(w, forKey: "sentry-wait")
     }
+    // TestFlight Screen Time check: one line in today's log ("log-<day>"), the same list BlipMonitor writes.
+    static func log(_ what: String) {
+        guard let d = d else { return }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
+        let key = "log-" + dayString()
+        var list = d.stringArray(forKey: key) ?? []
+        list.append(f.string(from: Date()) + " " + what)
+        if list.count > 1500 { list.removeFirst(list.count - 1500) }
+        d.set(list, forKey: key)
+    }
     static func sentryPass(_ key: String) {
+        log("sentry pass 15 min (" + String(key.prefix(1)) + ")")
         var w = d?.dictionary(forKey: "sentry-wait") as? [String: Double] ?? [:]
         w.removeValue(forKey: key); d?.set(w, forKey: "sentry-wait")
         var p = passes(); let until = now() + passMinutes * 60

@@ -14,6 +14,7 @@ class ShieldActionExtension: ShieldActionDelegate {
         completionHandler(respond(action, Weapons.tokenKey(category), Weapons.why(nil, category: category)))
     }
     private func respond(_ action: ShieldAction, _ key: String, _ why: Weapons.Why) -> ShieldActionResponse {
+        Weapons.log("shield tap " + (action == .primaryButtonPressed ? "hold" : "enter"))
         guard action == .secondaryButtonPressed, case .sentry = why else { return .close }
         let waited = Weapons.sentryWaitStarted(key)
         if waited == 0 { Weapons.sentryStartWait(key); return .defer }

@@ -718,7 +718,7 @@ function passesCard(){
   return `<div class="spread" style="margin:18px 0 8px"><span class="lbl">Open passes</span><span class="lbl">${ps.length}</span></div>
     <div class="card lines" style="padding:2px 16px">${ps.map((p, i) => `<div class="row" style="padding:12px 0;gap:12px">${guardBox('pass', i, 'icon', 'width:40px;height:40px;border-radius:10px;flex:none')}
       <div class="grow" style="min-width:0">${guardBox('pass', i, 'title', 'height:22px;font-size:16px')}<div class="faint">Guarded again at ${clock(p.until)}</div><div class="pbar"><i data-bar="${p.until}" style="width:${passPct(p)}%"></i></div></div>
-      <div class="d" style="font-size:26px;font-variant-numeric:lining-nums tabular-nums">${passLeft(p)}</div></div>`).join('')}</div>
+      <div class="d" style="font-size:26px;font-variant-numeric:lining-nums tabular-nums;width:76px;flex:none;text-align:right">${passLeft(p)}</div></div>`).join('')}</div>
     <button style="margin-top:12px" onclick="closePasses()">Close my passes now</button>
     <p class="faint" style="text-align:center">When a pass runs out, the Sentry stands guard again.</p>`;
 }

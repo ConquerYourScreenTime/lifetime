@@ -127,6 +127,9 @@ enum Weapons {
         let live = passes()
         d?.set(live, forKey: "sentry-passes")
         guard let t = sentryTarget() else { unlock("sentry"); return }
+        // Clear first, then set (Matthew 2026-11-28: after passes on Safari the guard silently stopped until the Sentry was
+        // switched off and on, which is exactly this). Re-setting the same shield on a store iOS has lost track of does nothing.
+        unlock("sentry")
         lock("sentry", t, except: Set(live.keys.compactMap(appToken)), exceptCats: Set(live.keys.compactMap(catToken)))
     }
     // A wait older than 10 minutes starts over.

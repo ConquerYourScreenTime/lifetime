@@ -71,6 +71,17 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .av{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#fff;flex:none}
 .mrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
+.tug{height:6px;border-radius:3px;background:rgba(236,228,208,.22);overflow:hidden;margin-top:8px}.tug i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.hero{padding:16px 18px;border-radius:20px}.hero.win,.rrow.lead,.csum.win{border-color:rgba(201,165,74,.5)}
+.csum{gap:14px;padding:18px}.tbattle{gap:14px;width:100%;text-align:left;font-weight:400}
+.rrow{display:block;width:100%;text-align:left;font-weight:400;padding:14px 16px;margin-bottom:10px}
+.tiles.stat>div{padding:14px 6px}.tiles.stat b{font-size:26px;margin:0 0 4px}
+.blog{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.blog button{aspect-ratio:1;border-radius:8px;background:var(--card);border:1px solid rgba(236,228,208,.07);display:flex;align-items:center;justify-content:center;padding:0;min-height:0}
+.blog button.e{background:transparent}.blog button.on{border:1.5px solid var(--ink)}
+.blog .dash{color:var(--faint)}.xs svg{width:16px;height:16px;color:var(--dim)}
+.bkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--dim);font-size:13px;margin-top:10px}.bkey span{width:8px}.bkey i{display:inline-flex}
+.dynrow{display:flex;gap:12px;align-items:center;width:100%;background:transparent;border-top:1px solid var(--line);border-radius:0;padding:16px 0;margin-top:18px;text-align:left;font-weight:400;color:var(--ink)}
 .ctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
 .ct{background:var(--card);border-radius:14px;padding:10px 2px;font-size:12px;font-weight:400;color:var(--dim);display:flex;flex-direction:column;align-items:center;border:1.5px solid transparent;width:auto}
 .ct.on{border-color:#ece4d0} .ct div{margin:6px 0 2px;display:flex;justify-content:center;height:20px;align-items:center} .ct b{font-size:15px;color:var(--ink)} .ct b.gold{color:var(--gold)}
@@ -851,44 +862,52 @@ function openCounts(){
     <p class="faint">Something not counting right? Fix it in Settings › My app colors. Changes start the next day.</p>`);
 }
 
-// ---------- Your matches (board 5) ----------
+// ---------- Rivals (handoff 37, Matthew 2026-11-29) ----------
+// One rival: the tab opens straight to the rivalry. Two or more: the list, with a crowns summary and one row per rival.
+function tug(a, b){ const t = a + b, w = t > 0 ? Math.round(a / t * 100) : 50; return `<div class="tug"><i style="width:${w}%"></i></div>`; }
+const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
+// Their run of wins up to the newest result (the mirror of streak()).
+function theirStreak(m){ let n = 0; for (let d = resultDay(); n < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || p[0] >= p[1]) break; n++; } return n; }
+function todaySeal(rs){
+  const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0, me = fmt(todayMin.points);
+  if (unseen) return `<button class="card row tbattle" onclick="showReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
+  return `<div class="card row tbattle"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Today\'s battle' : 'Today\'s battles'}</b>
+    <div class="dim s15">Your army stands ${me}. ${rs.length === 1 ? esc(rs[0].name) + '\'s is sealed until 8 AM.' : rs.length + ' results sealed until 8 AM.'}</div></div></div>`;
+}
 function matchesView(){
-  const tab = pageState.tab, open = resultDay(), rs = rivals();
-  const tabs = [['day','Yesterday'],['week','Week'],['m30','30 days'],['all','All time']];
+  const rs = rivals();
+  if (rs.length === 1) { pageState.rival = rs[0].code; return rivalView(); }
+  const tab = pageState.tab, open = resultDay();
+  const tabs = [['day','Yesterday'],['week','This week'],['m30','30 days'],['all','All time']];
   let body = '';
   if (tab === 'all') body = goldPitch();
   else if (!rs.length) body = '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
   else {
     const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
     const rows = rs.map(m => ({m, ...totals(m, from, open)}));
-    const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b), behind = has.filter(r => r.a <= r.b), none = rows.filter(r => !r.n);
-    const left = 6 - ((toDate(open).getDay()+6)%7);
-    const rule = tab === 'day' ? 'Daily crown: biggest army at midnight.'
-      : tab === 'week' ? 'Weekly crown: biggest army in total, Monday to Sunday.' + (left > 0 ? ' ' + left + (left === 1 ? ' day' : ' days') + ' left.' : ' Final.')
-      : '30-Day Champion: biggest army in total over the last 30 days. Updates every night.';
-    const head = tab === 'day' ? `You won ${ahead.length} of ${has.length}` : tab === 'week' ? `Leading ${ahead.length} of ${has.length}` : `Champion in ${ahead.length} of ${has.length}`;
-    const won = tab === 'day';
-    const row = r => { const d = Math.abs(r.a - r.b), up = r.a > r.b;
-      const v = up ? (won ? 'You won by ' : 'You lead by ') + fmt(d) : r.a === r.b ? 'All square' : esc(r.m.name) + (won ? ' won by ' : ' leads by ') + fmt(d);
-      const st = streak(r.m);
-      return `<button class="mrow rowbtn" onclick="pageState.rival='${r.m.code}';openPage('rival')">${avatar(r.m)}<div class="grow"><b>${esc(r.m.name)}</b><div class="faint" style="color:${up ? 'var(--gold)' : 'var(--dim)'}">${v}</div>${st > 1 ? `<div class="faint">Crown held ${st} days</div>` : ''}</div>
-        <div style="text-align:right;font-size:13px" class="num"><div style="color:${up ? 'var(--gold)' : 'var(--ink)'}">You ${fmt(r.a)}</div><div class="faint">${esc(r.m.name)} ${fmt(r.b)}</div></div><span class="chev">›</span></button>`; };
-    const group = (label, list, fn, win) => list.length ? `<p class="lbl" style="margin-top:18px">${label} · ${list.length}</p><div class="card ${win ? 'win' : ''}" style="padding:4px 16px;margin-top:6px">${list.map(fn).join('')}</div>` : '';
-    body = `<p class="faint" style="margin-top:0">${rule}</p>
-      ${group(won ? 'You won' : 'You lead', ahead, row, true)}${group(won ? 'They won' : 'You trail', behind, row)}
-      ${group('No result yet', none, r => `<div class="mrow">${avatar(r.m)}<div class="grow"><b>${esc(r.m.name)}</b><div class="faint">${r.m.startDay >= today() ? 'First battle day is today. Results at 8 AM tomorrow.' : 'Waiting for ' + esc(r.m.name) + '\'s phone to send its total.'}</div></div></div>`)}`;
+    const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);
+    const left = 6 - ((toDate(open).getDay() + 6) % 7);
+    const what = tab === 'day' ? (ahead.length ? `You won ${plural(ahead.length, 'battle', 'battles')} yesterday.` : 'No battles won yesterday. A fresh 1,000 soldiers today.')
+      : tab === 'week' ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + ' this week.' : 'No leads yet this week.'} ${left > 0 ? 'Crowns are decided Sunday night.' : 'The week is final.'}`
+      : `You hold ${ahead.length} of ${has.length} 30-Day titles. They're decided again every night.`;
+    const won = has.length && ahead.length * 2 >= has.length && ahead.length > 0;
+    const head = `<div class="card row csum ${won ? 'win' : ''}"><div>${crown(52, ahead.length ? 'gold' : 'pewter')}</div><div class="grow">
+      <div class="d" style="font-size:28px"><span class="${ahead.length ? 'gold' : ''}">${ahead.length} of ${has.length}</span> ${has.length === 1 ? 'crown' : 'crowns'}</div><div class="dim s15">${has.length ? what : 'No results yet. The first one opens at 8 AM after a full day together.'}</div></div></div>`;
+    const row = r => {
+      if (!r.n) return `<div class="card rrow"><div class="row" style="gap:12px">${avatar(r.m)}<div class="grow"><b>${esc(r.m.name)}</b><div class="faint">${r.m.startDay >= today() ? 'First battle day is today. Results at 8 AM tomorrow.' : 'Waiting for ' + esc(r.m.name) + '\'s phone to send its total.'}</div></div></div></div>`;
+      const d = r.a - r.b, mine = streak(r.m), theirs = theirStreak(r.m);
+      const line = mine ? `Crown held ${plural(mine, 'day', 'days')}` : theirs ? `${esc(r.m.name)} took ${theirs === 1 ? 'yesterday' : 'the last ' + theirs + ' days'}` : 'Level yesterday';
+      return `<button class="card rrow ${d > 0 ? 'lead' : ''}" onclick="pageState.rival='${r.m.code}';openPage('rival')"><div class="row" style="gap:12px">${avatar(r.m)}
+        <div class="grow" style="min-width:0"><div class="spread"><b>${esc(r.m.name)}</b><b class="num ${d > 0 ? 'gold' : ''}">${d === 0 ? 'Level' : sign(d)}</b></div><div class="dim s15">${line}</div>${tug(r.a, r.b)}</div><span class="chev">›</span></div></button>`;
+    };
+    body = `${head}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}`;
   }
-  const sum = (() => { if (!rs.length) return '';
-    const yd = rs.map(m => pair(m, open)).filter(Boolean), yw = yd.filter(p => p[0] > p[1]).length;
-    const wk = rs.map(m => totals(m, weekStart(open), open)).filter(t => t.n), ww = wk.filter(t => t.a > t.b).length;
-    const t3 = rs.map(m => totals(m, addDays(open, -29), open)).filter(t => t.n), w3 = t3.filter(t => t.a > t.b).length;
-    const tile = (id, l, w, n) => `<button class="ct ${tab === id ? 'on' : ''}" onclick="pageState.tab='${id}';repaint()">${l}<div>${id === 'all' ? crown(24, 'pewter') : n ? crown(24, w ? 'gold' : 'pewter') : '–'}</div><b class="${id !== 'all' && w ? 'gold' : ''}">${id === 'all' ? 'Dynasty' : n ? w + ' of ' + n : '–'}</b></button>`;
-    return `<div class="ctiles">${tile('day', 'Yesterday', yw, yd.length)}${tile('week', 'This week', ww, wk.length)}${tile('m30', '30 days', w3, t3.length)}${tile('all', 'All time', 0, 0)}</div>`; })();
+  const n = rs.length + waiting().length;
   return `${backBar('Your rivals')}
-    ${sum || `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
+    <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>
     ${body}
-    ${rs.length && Net.on() ? `<button style="margin-top:18px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
-    <p class="faint" style="text-align:center;margin-top:22px">One army counts in every rivalry. To end a rivalry, go to Settings.</p>`;
+    ${rs.length && Net.on() && tab !== 'all' ? `<button style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
+    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? `${n} of ${MAX_RIVALS} rivals. ` : ''}One army counts in every rivalry.</p>`;
 }
 function goldPitch(){
   return `<div class="card" style="text-align:center;padding:28px 20px">
@@ -909,31 +928,43 @@ function goldPitch(){
 function rivalView(){
   const rs = rivals();
   if (!rs.length) return matchesView();
-  const m = rs.find(x => x.code === pageState.rival) || rs[0], open = resultDay();
-  const t30 = totals(m, addDays(open, -29), open), wk = totals(m, weekStart(open), open), lw = totals(m, addDays(weekStart(open), -7), addDays(weekStart(open), -1));
-  const sign = t => t && t.n ? Math.sign(t.a - t.b) : null;
-  const y = pair(m, open);
-  const tile = (label, res, soFar) => `<div>${label}<div style="margin:6px 0 2px;display:flex;justify-content:center;height:20px;align-items:center">${res ? crown(24, res > 0 ? 'gold' : 'pewter') : '–'}</div><b style="color:${res > 0 ? 'var(--gold)' : 'var(--ink)'}">${res === null ? 'No result' : res === 0 ? 'Tied' : (res > 0 ? 'You' : esc(m.name)) + (soFar ? ', so far' : '')}</b></div>`;
-  let wins = 0, losses = 0, cells = '';
+  const m = rs.find(x => x.code === pageState.rival) || rs[0], open = resultDay(), nm = esc(m.name);
+  const wk = totals(m, weekStart(open), open), t30 = totals(m, addDays(open, -29), open), d = wk.a - wk.b;
+  const left = 6 - ((toDate(open).getDay() + 6) % 7);
+  // The last 30 days: wins, losses, the longest run of wins, and each day's mark for the battle log.
+  let wins = 0, losses = 0, run = 0, best = 0, cells = '';
+  const sel = pageState.logDay && pageState.logDay > addDays(open, -30) && pageState.logDay <= open ? pageState.logDay : null;
+  let shown = sel;
+  for (let i = 0; i < 30 && !shown; i++) if (pair(m, addDays(open, -i))) shown = addDays(open, -i);
   for (let i = 29; i >= 0; i--) {
-    const d = addDays(open, -i), p = pair(m, d);
-    if (p && p[0] > p[1]) wins++; else if (p && p[0] < p[1]) losses++;
-    cells += p ? (p[0] > p[1] ? `<i class="w">${crown(16, '#5a4318')}</i>` : '<i></i>') : '<i class="e"></i>';
+    const day = addDays(open, -i), p = pair(m, day);
+    if (p && p[0] > p[1]) { wins++; run++; best = Math.max(best, run); } else { run = 0; if (p && p[0] < p[1]) losses++; }
+    const mark = !p ? '<span class="dash">–</span>' : p[0] > p[1] ? crown(18, 'gold') : p[0] < p[1] ? crown(18, 'pewter') : `<span class="xs">${WICON.swords}</span>`;
+    cells += `<button class="${p ? '' : 'e'} ${day === shown ? 'on' : ''}" ${p ? `onclick="pageState.logDay='${day}';repaint()"` : 'disabled'} aria-label="${shortDate(day)}">${mark}</button>`;
   }
-  const up = t30.a - t30.b, st = streak(m);
-  return `<button class="back" onclick="openPage('matches')">‹ Rivals</button>
-    <div class="row" style="gap:12px;margin:6px 0 4px">${avatar(m)}<h1 style="margin:0">Rivalry with ${esc(m.name)}</h1></div>
-    <p class="dim s15" style="margin-top:0">The last 30 days</p>
-    ${t30.n ? `<div class="champ ${up > 0 ? 'win' : ''}"><div>${crown(40, up > 0 ? 'gold' : 'pewter')}</div><div><p class="lbl gold" style="margin:0">30-Day Champion</p>
-      <h2 style="margin:4px 0">${up > 0 ? 'You hold the title' : up < 0 ? esc(m.name) + ' holds the title' : 'All square'}</h2>
-      <p class="faint" style="margin:0">${up ? (up > 0 ? 'Up ' : 'Down ') + fmt(Math.abs(up)) + ' soldiers over 30 days.' : 'Level on soldiers over 30 days.'} It's decided again every night.</p></div></div>` : ''}
-    <div class="tiles">${tile('Yesterday', y ? Math.sign(y[0] - y[1]) : null)}${tile('This week', sign(wk), true)}${tile('Last week', sign(lw))}</div>
-    <div class="card"><div class="spread"><b class="s15">${st ? 'Crown held ' + st + (st === 1 ? ' day' : ' days') : 'Your crown calendar'}</b><span class="faint">Gold = days you won</span></div>
-      <div class="cal">${cells}</div>
-      <p class="faint" style="margin:0">You won ${wins} of the last 30 days. ${esc(m.name)} won ${losses}.</p></div>
-    <button class="upsell" onclick="openGold('record')"><div class="ib" style="opacity:.7">${crown(26, 'pewter')}</div>
-      <div class="grow"><b style="font-size:17px">Who holds the all-time crown?</b><div class="faint">Find out with Dynasty</div></div><span class="chev">›</span></button>
-    <p class="faint" style="text-align:center;margin-top:22px">To end this rivalry, go to Settings.</p>`;
+  const sp = shown && pair(m, shown);
+  const logHead = sp ? `${toDate(shown).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})} · ${fmt(sp[0])} to ${fmt(sp[1])}` : '';
+  const up = t30.a - t30.b;
+  const endLabel = open === addDays(today(), -1) ? 'Yesterday' : shortDate(open);
+  return `${rs.length > 1 ? `<button class="back" onclick="pageState.logDay=null;openPage('matches')">‹ Rivals</button>` : ''}
+    <div class="row" style="gap:12px;margin:6px 0 2px">${avatar(m)}<h1 style="margin:0">Rivalry with ${nm}</h1></div>
+    <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : ''}</p>
+    <div class="card hero ${wk.n && d > 0 ? 'win' : ''}">
+      <div class="spread lbl" style="margin:0"><span>You · this week</span><span>${nm}</span></div>
+      <div class="spread" style="align-items:center;margin:6px 0 10px"><span class="d ${d > 0 ? 'gold' : ''}" style="font-size:44px">${fmt(wk.a)}</span><span class="faint">vs</span><span class="d" style="font-size:44px;color:${d < 0 ? 'var(--ink)' : 'var(--dim)'}">${fmt(wk.b)}</span></div>
+      ${tug(wk.a, wk.b)}
+      <div class="spread" style="margin-top:10px"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? 'No battles yet this week' : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
+        <span class="dim s15">${left > 1 ? 'Weekly crown in ' + left + ' days' : left === 1 ? 'Weekly crown tomorrow' : 'Weekly crown decided'}</span></div></div>
+    ${todaySeal([m])}
+    <div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
+      <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>
+    <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
+    <div class="blog">${cells}</div>
+    <div class="spread faint" style="margin-top:6px"><span>${shortDate(addDays(open, -29))}</span><span>${endLabel}</span></div>
+    <div class="bkey">${crown(16, 'gold')} You won <span></span>${crown(16, 'pewter')} ${nm} won <span></span><i class="xs">${WICON.swords}</i> Stalemate <span></span>– No battle</div>
+    <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
+    <button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>
+    <p class="faint" style="text-align:center;margin-top:18px">To end this rivalry, go to Settings.</p>`;
 }
 // Day 30 note: shown once, the first time a rival page opens after 30 days of play.
 function maybeDay30(){

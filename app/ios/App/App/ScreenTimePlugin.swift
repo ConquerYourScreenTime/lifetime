@@ -740,8 +740,12 @@ extension ScreenTimePlugin {
         let hour = call.getInt("hour") ?? 8
         let items = (call.getArray("items", JSObject.self) ?? []).compactMap { o -> (String, String)? in
             guard let day = o["day"] as? String, let body = o["body"] as? String else { return nil }
+            // The words for that morning once tonight's army is known ("{n}" = the number). The midnight check fills them in.
+            let gd = UserDefaults(suiteName: Conquer.group)
+            if let army = o["army"] as? String { gd?.set(army, forKey: "morning-army-" + day) } else { gd?.removeObject(forKey: "morning-army-" + day) }
             return (day, body)
         }
+        Conquer.shareSeal()
         let center = UNUserNotificationCenter.current()
         Conquer.registerCategory()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
@@ -876,6 +880,13 @@ enum Conquer {
         return c
     }
     // The widgets use Playfair Display too: a copy of the app's bundled font goes into the shared App Group once.
+    // The seal picture goes into the shared App Group too, so the midnight check can attach it when it rewrites the morning words.
+    static func shareSeal() {
+        guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
+              let src = Bundle.main.url(forResource: "seal", withExtension: "png", subdirectory: "public") else { return }
+        let dst = dir.appendingPathComponent("seal.png")
+        if !FileManager.default.fileExists(atPath: dst.path) { try? FileManager.default.copyItem(at: src, to: dst) }
+    }
     static func shareFont() {
         guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
               let src = Bundle.main.url(forResource: "PlayfairDisplay-Bold", withExtension: "ttf", subdirectory: "public/fonts") else { return }

@@ -283,6 +283,31 @@ enum Weapons {
         c.add(UNNotificationRequest(identifier: heraldID, content: content, trigger: trigger))
     }
 
+    // ---------- 8 AM results notification: once the day's army is final (just after midnight), say how strong it stood ----------
+    // Only the player's own number. The rival's stays sealed until the player opens the app.
+    static func armyMorning(day: String, points: Int) {
+        guard let template = Weapons.d?.string(forKey: "morning-army-" + day) else { return }
+        let id = "conquer-morning-" + day
+        let c = UNUserNotificationCenter.current()
+        c.getPendingNotificationRequests { reqs in
+            guard let old = reqs.first(where: { $0.identifier == id }) else { return }
+            let f = NumberFormatter(); f.numberStyle = .decimal; f.locale = Locale(identifier: "en_US")
+            let content = UNMutableNotificationContent()
+            content.body = template.replacingOccurrences(of: "{n}", with: f.string(from: NSNumber(value: points)) ?? String(points))
+            content.sound = .default
+            content.categoryIdentifier = old.content.categoryIdentifier
+            if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Weapons.group) {
+                let src = dir.appendingPathComponent("seal.png"), dst = FileManager.default.temporaryDirectory.appendingPathComponent("seal-\(UUID().uuidString).png")
+                if (try? FileManager.default.copyItem(at: src, to: dst)) != nil,
+                   let a = try? UNNotificationAttachment(identifier: "seal", url: dst, options: nil) { content.attachments = [a] }
+            }
+            // Same identifier, so it replaces the sealed-words version in place.
+            c.add(UNNotificationRequest(identifier: id, content: content, trigger: old.trigger))
+            Weapons.d?.removeObject(forKey: "morning-army-" + day)
+            Weapons.log("morning words: army \(points)")
+        }
+    }
+
     // Records which hours Red minutes were used in ("fhour-red-2026-11-27" = {"14": 15}), for Royal Advisor and Missions.
     static func addHour(_ tier: String, _ gained: Int) {
         guard gained > 0 else { return }

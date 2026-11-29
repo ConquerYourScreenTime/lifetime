@@ -267,6 +267,8 @@ extension MonitorExtension {
         Weapons.scheduleHerald(points: Friends.bank)
         guard let y = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else { return }
         let day = Friends.dayString(y)
+        let mins = Friends.tiers.map { defaults?.integer(forKey: "fmin-" + $0 + "-" + day) ?? 0 }
+        Weapons.armyMorning(day: Friends.dayString(), points: Friends.points(red: mins[0], orange: mins[1]))
         guard let since = defaults?.string(forKey: "friends-since"), day >= since else { return }
         guard defaults?.bool(forKey: "fsent-" + day) != true, let s = defaults?.dictionary(forKey: "friends-sync") as? [String: String],
               let key = s["apiKey"], let project = s["projectId"], let refresh = s["refreshToken"], let uid = s["uid"], let match = s["match"] else { return }

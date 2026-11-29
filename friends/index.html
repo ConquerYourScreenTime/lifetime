@@ -618,8 +618,8 @@ function invitedView(){
     <p class="dim s15">Each day you both start with 1,000 soldiers. Time on social and video apps costs the most.</p>
     <p class="dim s15">At 8 AM the seal breaks, and you see who kept more. Win the day, take the crown.</p>
     <div class="card"><p class="lbl" style="margin-top:0">What you get</p>
-      <div class="perk"><span>◆</span><div>A battle with the friend who challenged you</div></div>
-      <div class="perk" style="padding-bottom:0"><span>◆</span><div>Invites of your own, free, for up to 6 battles</div></div></div>
+      <div class="perk"><span>◆</span><div>A rivalry with the friend who challenged you</div></div>
+      <div class="perk" style="padding-bottom:0"><span>◆</span><div>Invites of your own, free, for up to 6 rivalries</div></div></div>
     <button class="main" onclick="claimSeat()">Accept the challenge</button>
     <p class="faint" style="text-align:center">Free to play. Ages 13 and up.</p>`;
 }
@@ -681,7 +681,7 @@ function todayView(){
     <div class="rule"><i></i><b></b><span class="s15">of ${fmt(BANK)} soldiers</span></div></div>
   <div class="bar"><i style="width:${pts/BANK*100}%;background:var(--accent)"></i>${spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.fill}"></i>`).join('')}</div>
   <div class="card lines" style="margin-top:14px;padding:2px 16px">
-    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hm(s.min)}</span><span class="num" style="color:${s.t.color}">${s.pts ? '−' + fmt(s.pts) : '0'} soldiers</span><span class="chev">›</span></button>`).join('')}
+    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hm(s.min)}</span><span class="num" style="color:${s.t.color}">${fmt(s.pts)} captured</span><span class="chev">›</span></button>`).join('')}
   </div>
   ${tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''}
   ${todayWeapons()}
@@ -694,7 +694,7 @@ function openTier(id){
   sheet(`<div class="spread"><div class="row" style="gap:12px"><span class="dot" style="background:${t.fill};width:12px;height:12px"></span><h2 style="margin:0">${t.name} apps</h2></div><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
     <p class="dim s15">Each 15 minutes costs <b style="color:var(--ink)">${t.cost} soldiers</b>.</p>
     <div class="card"><p class="lbl" style="margin:0 0 10px">This category holds</p><div>${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint" style="margin:6px 0 0">${esc(t.note)}</p></div>
-    <div class="card spread"><span class="s15">Today</span><b class="s15">${hm(min)} · ${cost ? '−' + fmt(cost) : '0'} soldiers</b></div>
+    <div class="card spread"><span class="s15">Today</span><b class="s15">${hm(min)} · ${fmt(cost)} captured</b></div>
     <p class="faint">The same for every player, so every battle is fair. Change your app colors in Settings.</p>`);
 }
 function todayMissions(){
@@ -735,10 +735,10 @@ function matchCard(){
   const rs = rivals(), w = waiting();
   if (!rs.length) {
     if (w.length) return `<div class="card stack"><h2>Waiting for ${esc(listNames(w.map(m => m.name)))}</h2>
-      <p class="dim s15">Your battle starts the day they join with your code.</p><button class="main" onclick="openPage('invites')">See your challenges</button></div>`;
-    return `<div class="card stack"><p class="lbl" style="margin:0">No battle yet</p><h2>Who do you want to beat?</h2>
+      <p class="dim s15">Your rivalry starts the day they join with your code.</p><button class="main" onclick="openPage('invites')">See your challenges</button></div>`;
+    return `<div class="card stack"><p class="lbl" style="margin:0">No rival yet</p><h2>Who will you challenge?</h2>
       <p class="dim s15">Invites are free. Your first result arrives at 8 AM after a full day together.</p>
-      ${Net.on() ? `<button class="main" onclick="openPage('invites')">Challenge a friend</button>` : ''}
+      ${Net.on() ? `<button class="main" onclick="openPage('invites')">Challenge a rival</button>` : ''}
       ${Net.on() ? `<button onclick="openJoin()">I have a code</button>` : ''}
       ${testMode() ? `<button onclick="addPractice()">Add a pretend rival</button><p class="faint">Test builds only.</p>` : ''}</div>`;
   }
@@ -755,7 +755,7 @@ function matchCard(){
   }
   return `<button class="card row ${dc.of && !unseen && dc.won * 2 > dc.of ? 'win' : ''}" style="text-align:left;font-weight:400;padding:16px" onclick="${tap}">
     <div class="seals">${rs.slice(0, 4).map(() => seal(34)).join('')}</div>
-    <div class="grow"><b style="font-size:17px">${rs.length} battles</b><div class="faint">${unseen ? 'Results are in. Tap to break the seal.' : 'All sealed until 8 AM'}</div></div>
+    <div class="grow"><b style="font-size:17px">${rs.length} rivals</b><div class="faint">${unseen ? 'Results are in. Tap to break the seal.' : 'All sealed until 8 AM'}</div></div>
     ${dc.of && !unseen ? `<div style="text-align:right"><div class="lbl">Crowns held</div><div class="d gold" style="font-size:22px">${dc.won} of ${dc.of}</div></div>` : ''}
   </button>`;
 }
@@ -772,7 +772,7 @@ function openPage(view){
 }
 function closePage(){ const o = $('#page'); if (o) o.remove(); tabBar(); }
 // The bottom tab bar (handoff section 23). Shown once setup is done. Tab pages have no back link; the app opens on Today.
-const TABS = [['today', 'Today', () => ICON.clock.replace(/width="18" height="18"/, 'width="26" height="26"')], ['matches', 'Battles', () => crown(30, 'currentColor')],
+const TABS = [['today', 'Today', () => ICON.clock.replace(/width="18" height="18"/, 'width="26" height="26"')], ['matches', 'Rivals', () => crown(30, 'currentColor')],
   ['armory', 'Armory', () => WICON.swords], ['settings', 'Settings', () => ICON.sliders]];
 function curTab(){ const o = $('#page'); return o ? (o.dataset.view === 'invites' || o.dataset.view === 'rival' ? 'matches' : o.dataset.view) : 'today'; }
 function tabBar(){
@@ -824,15 +824,15 @@ function matchesView(){
   const tabs = [['day','Yesterday'],['week','Week'],['m30','30 days'],['all','All time']];
   let body = '';
   if (tab === 'all') body = goldPitch();
-  else if (!rs.length) body = '<p class="dim s15">No battles yet. Invite a friend to start one.</p>' + (Net.on() ? '<button class="main" onclick="openPage(\'invites\')">Challenge a friend</button>' : '');
+  else if (!rs.length) body = '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
   else {
     const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
     const rows = rs.map(m => ({m, ...totals(m, from, open)}));
     const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b), behind = has.filter(r => r.a <= r.b), none = rows.filter(r => !r.n);
     const left = 6 - ((toDate(open).getDay()+6)%7);
-    const rule = tab === 'day' ? 'Daily crown: most soldiers left at midnight.'
-      : tab === 'week' ? 'Weekly crown: most total soldiers, Monday to Sunday.' + (left > 0 ? ' ' + left + (left === 1 ? ' day' : ' days') + ' left.' : ' Final.')
-      : '30-Day Champion: most total soldiers over the last 30 days. Updates every night.';
+    const rule = tab === 'day' ? 'Daily crown: biggest army at midnight.'
+      : tab === 'week' ? 'Weekly crown: biggest army in total, Monday to Sunday.' + (left > 0 ? ' ' + left + (left === 1 ? ' day' : ' days') + ' left.' : ' Final.')
+      : '30-Day Champion: biggest army in total over the last 30 days. Updates every night.';
     const head = tab === 'day' ? `You won ${ahead.length} of ${has.length}` : tab === 'week' ? `Leading ${ahead.length} of ${has.length}` : `Champion in ${ahead.length} of ${has.length}`;
     const won = tab === 'day';
     const row = r => { const d = Math.abs(r.a - r.b), up = r.a > r.b;
@@ -851,11 +851,11 @@ function matchesView(){
     const t3 = rs.map(m => totals(m, addDays(open, -29), open)).filter(t => t.n), w3 = t3.filter(t => t.a > t.b).length;
     const tile = (id, l, w, n) => `<button class="ct ${tab === id ? 'on' : ''}" onclick="pageState.tab='${id}';repaint()">${l}<div>${id === 'all' ? crown(24, 'pewter') : n ? crown(24, w ? 'gold' : 'pewter') : '–'}</div><b class="${id !== 'all' && w ? 'gold' : ''}">${id === 'all' ? 'Dynasty' : n ? w + ' of ' + n : '–'}</b></button>`;
     return `<div class="ctiles">${tile('day', 'Yesterday', yw, yd.length)}${tile('week', 'This week', ww, wk.length)}${tile('m30', '30 days', w3, t3.length)}${tile('all', 'All time', 0, 0)}</div>`; })();
-  return `${backBar('Your battles')}
+  return `${backBar('Your rivals')}
     ${sum || `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
     ${body}
-    ${rs.length && Net.on() ? `<button style="margin-top:18px" onclick="openPage('invites')">Challenge a friend</button>` : ''}
-    <p class="faint" style="text-align:center;margin-top:22px">One score counts in every battle. To end a battle, go to Settings.</p>`;
+    ${rs.length && Net.on() ? `<button style="margin-top:18px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
+    <p class="faint" style="text-align:center;margin-top:22px">One army counts in every rivalry. To end a rivalry, go to Settings.</p>`;
 }
 function goldPitch(){
   return `<div class="card" style="text-align:center;padding:28px 20px">
@@ -888,8 +888,8 @@ function rivalView(){
     cells += p ? (p[0] > p[1] ? `<i class="w">${crown(16, '#5a4318')}</i>` : '<i></i>') : '<i class="e"></i>';
   }
   const up = t30.a - t30.b, st = streak(m);
-  return `<button class="back" onclick="openPage('matches')">‹ Battles</button>
-    <div class="row" style="gap:12px;margin:6px 0 4px">${avatar(m)}<h1 style="margin:0">You and ${esc(m.name)}</h1></div>
+  return `<button class="back" onclick="openPage('matches')">‹ Rivals</button>
+    <div class="row" style="gap:12px;margin:6px 0 4px">${avatar(m)}<h1 style="margin:0">Rivalry with ${esc(m.name)}</h1></div>
     <p class="dim s15" style="margin-top:0">The last 30 days</p>
     ${t30.n ? `<div class="champ ${up > 0 ? 'win' : ''}"><div>${crown(40, up > 0 ? 'gold' : 'pewter')}</div><div><p class="lbl gold" style="margin:0">30-Day Champion</p>
       <h2 style="margin:4px 0">${up > 0 ? 'You hold the title' : up < 0 ? esc(m.name) + ' holds the title' : 'All square'}</h2>
@@ -900,7 +900,7 @@ function rivalView(){
       <p class="faint" style="margin:0">You won ${wins} of the last 30 days. ${esc(m.name)} won ${losses}.</p></div>
     <button class="upsell" onclick="openGold('record')"><div class="ib" style="opacity:.7">${crown(26, 'pewter')}</div>
       <div class="grow"><b style="font-size:17px">Who holds the all-time crown?</b><div class="faint">Find out with Dynasty</div></div><span class="chev">›</span></button>
-    <p class="faint" style="text-align:center;margin-top:22px">To end this battle, go to Settings.</p>`;
+    <p class="faint" style="text-align:center;margin-top:22px">To end this rivalry, go to Settings.</p>`;
 }
 // Day 30 note: shown once, the first time a rival page opens after 30 days of play.
 function maybeDay30(){
@@ -928,8 +928,8 @@ const GOLD_WEAPONS = [
   ['ceasefire', 'Ceasefire', 'Your list locks at set times each day', true]];
 const GOLD_RECORD = [
   ['alltime', 'An all-time crown with every rival', 'Counts from the day you join', true],
-  ['history', 'Your full battle history', 'You see the last 30 days now', false],
-  ['book', 'Your record book', 'Best day, longest streak, biggest comeback', true]];
+  ['history', 'Your full rivalry history', 'You see the last 30 days now', false],
+  ['book', 'Your record book', 'Largest army, longest streak, biggest comeback', true]];
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY_URL = 'https://conqueryourscreentime.github.io/lifetime/privacy.html';
 function openGold(from, weapon){
@@ -960,9 +960,9 @@ function invitesView(){
     : `<div class="slot"><div class="ico">${ICON.clock}</div><div class="grow"><b>${esc(m.name)} · waiting</b><div class="faint">Sent ${m.made === today() ? 'today' : weekday(m.made)}. Nudge them?</div></div>
       <button class="small" onclick="shareInvite('${m.code}')">Nudge</button></div>`;
   const n = rivals().length + waiting().length, room = n < MAX_RIVALS;
-  return `<button class="back" onclick="openPage('matches')">‹ Battles</button><h1>Challenge friends</h1>
-    <p class="dim s15">Invite as many friends as you like. Each one who joins becomes a battle of its own, up to 6 at a time.</p>
-    ${Net.on() ? own().filter(m => !m.ended).map(row).join('') + `<p class="faint" style="text-align:center">${n} of ${MAX_RIVALS} battles · ${room ? 'room for ' + (MAX_RIVALS - n) + ' more' : 'all full'}</p>`
+  return `<button class="back" onclick="openPage('matches')">‹ Rivals</button><h1>Challenge friends</h1>
+    <p class="dim s15">Invite as many friends as you like. Each one who joins becomes a rivalry of its own, up to 6 at a time.</p>
+    ${Net.on() ? own().filter(m => !m.ended).map(row).join('') + `<p class="faint" style="text-align:center">${n} of ${MAX_RIVALS} rivalries · ${room ? 'room for ' + (MAX_RIVALS - n) + ' more' : 'all full'}</p>`
       + (room ? `<button class="main" onclick="newInvite()">Invite a friend</button>` : '') : '<p class="faint">Playing with friends isn\'t switched on in this build.</p>'}
     ${room && Net.on() ? `<div style="text-align:center"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>` : ''}
     ${testMode() && room ? `<div style="text-align:center"><button class="link" onclick="addPractice()">Test builds: add a pretend rival</button></div>` : ''}
@@ -1008,17 +1008,22 @@ function askNotify(){ if (!S.notify) { S.notify = {on:true}; save(); } return ap
 function notifyBody(day){
   const rs = rivals().filter(m => m.startDay && m.startDay < day);
   if (!rs.length) return null;
-  let body = rs.length === 1 ? 'Your result with ' + rs[0].name + ' is sealed. Break the seal to see who won.'
-    : 'Yesterday\'s crowns are sealed. ' + rs.length + ' results are in. Break the seal to see who won.';
-  if (toDate(day).getDay() === 1) body += ' Last week\'s crowns are sealed too.';
-  return body;
+  const tail = toDate(day).getDay() === 1 ? ' Last week\'s crowns are sealed too.' : '';
+  const see = rs.length === 1 ? 'Break the seal to see ' + rs[0].name + '\'s.' : 'Break the seal to see your rivals\'.';
+  const army = 'Your army stood {n} strong. ' + see + tail;
+  const mine = S.mine && S.mine[addDays(day, -1)];
+  // Before midnight the number isn't final, so the sealed words go out and the phone fills in the army just after midnight.
+  const body = mine != null ? army.replace('{n}', fmt(mine))
+    : (rs.length === 1 ? 'Your battle with ' + rs[0].name + ' is sealed. Break the seal to see who won.'
+      : 'Yesterday\'s battles are sealed. ' + rs.length + ' results are in. Break the seal to see who won.') + tail;
+  return {body, army};
 }
 // Schedules the next 7 mornings with the right words. It never names a winner or shows a score.
 async function applyNotify(){
   const n = S.notify;
   if (!n || !n.on || !rivals().length) return ST.remindOff().catch(()=>{});
   const items = [];
-  for (let i = new Date().getHours() >= REVEAL_HOUR ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), body = notifyBody(d); if (body) items.push({day:d, body}); }
+  for (let i = new Date().getHours() >= REVEAL_HOUR ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), nb = notifyBody(d); if (nb) items.push({day:d, body:nb.body, army:nb.army}); }
   if (!items.length) return ST.remindOff().catch(()=>{});
   const r = await ST.notifySchedule({hour:REVEAL_HOUR, items}).catch(() => ({granted:false}));
   if (!r.granted) { n.on = false; save(); toast('Notifications are off for Conquer in iPhone Settings.'); }
@@ -1259,7 +1264,7 @@ function pickCard(then){
     <p class="dim s15" style="margin:0 0 12px">Battles count whole groups, like Social and Entertainment. Your weapons lock only what you choose.</p>
     <div class="dim s15 picklist"><p>✦ Pick the apps that pull you in, like Instagram or TikTok</p><p>✦ Add a whole category or websites if you like</p><p>✦ Tip: leave Phone, Maps and Messages off</p></div>
     <button class="main" style="margin-top:14px" onclick="${then ? `closeSheet();pickWeaponList('', '${then}')` : 'pickWeaponList()'}">Pick my apps</button>
-    <p class="faint" style="text-align:center;margin:10px 0 0">Your choices never change your battle score.</p></div>`;
+    <p class="faint" style="text-align:center;margin:10px 0 0">Your choices never change how many soldiers you keep.</p></div>`;
 }
 const WLABEL = {wall:'Fortress', cease:'Ceasefire', banish:'Banish', treasury:'Treasury', sentry:'The Sentry'};
 // The rows of one list with Apps | Categories | Websites tabs; a tab with nothing in it is hidden. key: 'list' or 'list-<weapon>'.
@@ -1323,7 +1328,7 @@ function listCount(l){
 }
 function sharedListCard(){
   return `<div class="card" style="padding:20px 18px 16px"><div class="spread" style="align-items:baseline"><h2 style="margin:0;font-size:22px">Your shared list</h2><button class="link" style="padding:0;color:var(--ink)" onclick="pickWeaponList()">Edit</button></div>
-    <p class="dim s15" style="margin:6px 0 12px">What your weapons lock. Your battle score still counts Red and Orange apps.</p>
+    <p class="dim s15" style="margin:6px 0 12px">What your weapons lock. Red and Orange apps still capture soldiers either way.</p>
     ${guardRows('list', W.list, {max:3})}</div>${openCard('', W.list)}
     <p class="faint">Open a weapon to give it a custom list.</p>`;
 }
@@ -1573,7 +1578,8 @@ function advisorPage(){
   return head + `<p class="lbl" style="margin:8px 0">${shortDate(mon)} to ${shortDate(lastSun)}</p>
     <div class="card"><div class="faint">Time on Red apps</div><div class="row" style="align-items:baseline;gap:8px"><span class="d" style="font-size:32px">${hm(tot)}</span>
       ${diff ? `<span class="s15" style="font-weight:600;color:${diff < 0 ? 'var(--free)' : 'var(--red)'}">${diff < 0 ? '−' : '+'}${hm(Math.abs(diff)).replace(' min', '')}</span>` : ''}</div>
-      ${prev !== null ? `<p class="faint" style="margin:4px 0 0">${diff < 0 ? 'Down from ' : diff > 0 ? 'Up from ' : 'Same as '}${hm(prev)} the week before.</p>` : ''}</div>
+      ${prev !== null ? `<p class="faint" style="margin:4px 0 0">${diff < 0 ? 'Down from ' : diff > 0 ? 'Up from ' : 'Same as '}${hm(prev)} the week before.</p>` : ''}
+      <p class="faint" style="margin:4px 0 0">Red apps captured ${fmt(days.reduce((a, d) => a + Math.floor(((day(d) || {}).red || 0) / STEP) * TIERS[0].cost, 0))} soldiers this week.</p></div>
     <div class="tiles" style="grid-template-columns:1fr 1fr"><div style="text-align:left;padding:12px 14px">Best day<b class="d" style="font-size:20px">${weekday(best)}</b>${hm(day(best).red)} on Red apps</div>
       <div style="text-align:left;padding:12px 14px">Toughest hour<b class="d" style="font-size:20px">${anyHour ? hhmm(top * 60) : 'None'}</b>${anyHour ? 'Most Red time starts here' : 'No Red time to speak of'}</div></div>
     <div class="card"><p class="lbl" style="margin:0 0 6px">Your Advisor suggests</p><p class="s15" style="margin:0 0 12px">${tip[0]}</p>
@@ -1684,7 +1690,7 @@ function showReveal(day){
   closePage(); closeSheet();
   const old = $('#reveal'); if (old) old.remove();
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
-  const head = esc(weekday(day)).toUpperCase() + ' · ' + (rs.length === 1 ? 'YOU AND ' + esc(rs[0].name).toUpperCase() : rs.length + ' BATTLES');
+  const head = esc(weekday(day)).toUpperCase() + (rs.length === 1 ? '\'S BATTLE · ' + esc(rs[0].name).toUpperCase() : '\'S BATTLES · ' + rs.length + ' RIVALS');
   o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>
     <button class="sealwrap bf-bob" id="sealbtn" aria-label="Break the seal"><div class="bf-l">${seal(200)}</div><div class="bf-r">${seal(200)}</div></button>
     <h2 style="margin-top:28px">Tap to break the seal</h2><p class="dim s15" style="margin:0">${rs.length === 1 ? 'Both scores are in.' : 'All ' + rs.length + ' results are in.'}</p></div>`;
@@ -1711,11 +1717,11 @@ function showResult(day, rs, head){
     const wk = totals(m, weekStart(day), day), wd = wk.a - wk.b;
     o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>
       <div class="bf-pop" style="margin:10px 0 4px">${crown(72, won ? 'gold' : 'pewter')}</div>
-      <div class="d bf-pop" style="font-size:64px;line-height:1.05;color:${won ? 'var(--gold)' : 'var(--ink)'}">${won ? 'You won!' : tie ? 'A tie' : esc(m.name) + ' won'}</div>
-      <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${tie ? 'Same army' : 'by ' + fmt(diff) + ' soldiers'}</p>
-      <div class="vs bf-up"><div class="${won ? 'won' : ''}"><div class="cr">${won ? crown(28) : ''}</div><div class="dim s15">You</div><div class="score">${fmt(me)}</div></div>
-        <div class="${!won && !tie ? 'lost' : ''}"><div class="cr">${!won && !tie ? crown(28, 'pewter') : ''}</div><div class="dim s15">${esc(m.name)}</div><div class="score">${fmt(b)}</div></div></div>
-      ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${wd > 0 ? 'You\'re ' + fmt(wd) + ' soldiers ahead this week' : wd < 0 ? esc(m.name) + ' is ' + fmt(-wd) + ' soldiers ahead this week' : 'Level on points this week'}</p>` : ''}
+      <div class="d bf-pop" style="font-size:50px;line-height:1.05;color:${won ? 'var(--gold)' : 'var(--ink)'}">${won ? 'You defeated ' + esc(m.name) : tie ? 'Stalemate' : esc(m.name) + ' won this battle'}</div>
+      <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${tie ? 'Both armies stood ' + fmt(me) + ' strong.' : (won ? 'in battle. ' : '') + fmt(me) + ' to ' + fmt(b) + '.'}</p>
+      <div class="vs bf-up"><div class="${won ? 'won' : ''}"><div class="cr">${won ? crown(28) : ''}</div><div class="dim s15">Your army</div><div class="score">${fmt(me)}</div></div>
+        <div class="${!won && !tie ? 'lost' : ''}"><div class="cr">${!won && !tie ? crown(28, 'pewter') : ''}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
+      ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${wd > 0 ? 'Rivalry this week: you lead by ' + fmt(wd) + ' soldiers' : wd < 0 ? 'Rivalry this week: ' + esc(m.name) + ' leads by ' + fmt(-wd) + ' soldiers' : 'Rivalry this week: all square'}</p>` : ''}
       <p class="faint bf-up">New day, a fresh 1,000 soldiers for both of you.</p></div>
       <div style="width:100%;max-width:400px" class="stack"><button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="closeReveal()">Done</button></div>`;
     if (won) { confetti(o); fx('win'); } else fx('loss');
@@ -1725,9 +1731,9 @@ function showResult(day, rs, head){
   const delay = i => reduced() ? 0 : .35 + i * .45;
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;text-align:left;align-items:stretch;overflow:auto"><p class="lbl">${head}</p>
     <div class="d bf-pop" style="font-size:64px;line-height:1.05;color:var(--gold)">${wins} of ${res.length}</div>
-    <p class="dim s15">You hold ${wins} of ${res.length} crowns today. Your ${fmt(me)} counted in every battle.</p>
+    <p class="dim s15">You hold ${wins} of ${res.length} crowns today. Your army of ${fmt(me)} counted in every rivalry.</p>
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
-      return `<div class="mrow bf-up" style="animation-delay:${delay(i)}s">${crown(26, w ? 'gold' : 'pewter')}<div class="grow"><b>${w ? 'You beat ' + esc(r.m.name) : t ? 'You tied ' + esc(r.m.name) : esc(r.m.name) + ' won'}</b></div><span class="num faint">${fmt(me)} to ${fmt(r.b)}</span></div>`; }).join('')}</div>
+      return `<div class="mrow bf-up" style="animation-delay:${delay(i)}s">${crown(26, w ? 'gold' : 'pewter')}<div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b></div><span class="num faint">${fmt(me)} to ${fmt(r.b)}</span></div>`; }).join('')}</div>
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p></div>
     <div style="width:100%;max-width:400px"><button class="main" onclick="closeReveal()">Done</button></div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
@@ -1750,10 +1756,10 @@ function settingsView(){
       <button class="setrow plain" onclick="changeTiers()"><div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>
       <div class="setrow"><div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
     </div>
-    <p class="lbl" style="margin-top:18px">Your battles</p>
-    <div class="card" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${avatar(m)}<div class="grow"><b class="s15">${m.ended ? 'Your battle with ' + esc(m.name) + ' has ended' : 'Battle with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div></div>
-      ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End battle</button>`}</div>`).join('')
-      : `<div class="mrow"><div class="grow"><b class="s15">No battle right now</b></div><button class="small" onclick="openPage('invites')">Invite a friend</button></div>`}</div>
+    <p class="lbl" style="margin-top:18px">Your rivalries</p>
+    <div class="card" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${avatar(m)}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div></div>
+      ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')
+      : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
     <p class="lbl" style="margin-top:18px">What we share</p>
     <div class="card"><p class="faint" style="margin:0">Just your army total for the day. Never how long you were on your phone, which apps you used, or anyone's name. Scores are deleted after ${KEEP_DAYS} days.</p></div>
     <div class="card" style="padding:4px 16px">
@@ -1784,15 +1790,15 @@ async function changeTiers(){
 }
 function confirmEnd(code){
   const m = S.matches.find(x => x.code === code); if (!m) return;
-  sheet(`<div class="stack"><h2>End your battle with ${esc(m.name)}?</h2><p class="dim s15">Are you sure? Your scores and history with ${esc(m.name)} will be cleared, and ${esc(m.name)} will see that the battle ended. You can't undo this.</p>
-    <button class="danger" id="yes">Yes, end the battle</button><button class="link" onclick="closeSheet()">Keep playing</button></div>`);
+  sheet(`<div class="stack"><h2>End your rivalry with ${esc(m.name)}?</h2><p class="dim s15">Are you sure? Your scores and history with ${esc(m.name)} will be cleared, and ${esc(m.name)} will see that the rivalry ended. You can't undo this.</p>
+    <button class="danger" id="yes">Yes, end the rivalry</button><button class="link" onclick="closeSheet()">Keep playing</button></div>`);
   $('#yes').onclick = async () => { try { await endMatch(m); closeSheet(); render(); } catch(e) { toast('Couldn\'t reach the server. Try again.'); } };
 }
 function removeEnded(code){ const m = S.matches.find(x => x.code === code); if (m) { S.matches = S.matches.filter(x => x !== m); delete S.res[m.code]; delete S.sentTo[m.code]; save(); } render(); }
 function confirmDelete(){
   const names = rivals().map(m => m.name);
   sheet(`<div class="stack"><h2>Delete my data?</h2><p class="dim s15">This deletes your account and all your daily scores from our server, and clears the app on this phone.</p>
-    <ul class="dim s15" style="padding-left:20px;margin:0">${names.length ? `<li>Your ${names.length === 1 ? 'battle' : 'battles'} with ${esc(listNames(names))} will end.</li>` : ''}<li>Your wins and history will be gone.</li></ul>
+    <ul class="dim s15" style="padding-left:20px;margin:0">${names.length ? `<li>Your ${names.length === 1 ? 'rivalry' : 'rivalries'} with ${esc(listNames(names))} will end.</li>` : ''}<li>Your wins and history will be gone.</li></ul>
     <button class="danger" id="del" onclick="doDelete()">Delete everything</button><button class="link" onclick="closeSheet()">Cancel</button></div>`);
 }
 async function doDelete(){

@@ -70,7 +70,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let sub = waited == 0 ? first
                 : ready ? "Still want it? You can go in for 15 minutes." : "Take a breath. Wait 5 seconds, then tap Enter."
             return ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
-                                       title: .init(text: "You have \(points()) soldiers left today", color: ink),
+                                       title: .init(text: points() <= 0 ? "Your army is spent for today" : "You have \(points()) soldiers left today", color: ink),
                                        subtitle: .init(text: sub, color: dim),
                                        primaryButtonLabel: .init(text: "Hold the line", color: btnInk), primaryButtonBackgroundColor: btnBg,
                                        secondaryButtonLabel: .init(text: waited == 0 ? "Wait 5 seconds" : "Enter for 15 minutes", color: dim))

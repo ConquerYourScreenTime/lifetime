@@ -241,7 +241,7 @@ struct MediumView: View {
                         Text("\(e.rivals == 1 ? "Your battle" : "\(e.rivals) battles") sealed till 8 AM").font(.system(size: 11)).foregroundColor(dim).lineLimit(2)
                     }
                 } else {
-                    Text("Invite a friend to start a battle.").font(.system(size: 11)).foregroundColor(dim)
+                    Text("Challenge a friend to start a rivalry.").font(.system(size: 11)).foregroundColor(dim)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -336,13 +336,13 @@ struct LockRect: View {
                     Text("\(e.held) of \(e.of)").font(Display.font(15)).lineLimit(1)
                     Text("CROWNS WON YESTERDAY").font(.system(size: 9, weight: .semibold)).kerning(1.1).lineLimit(1).minimumScaleFactor(0.7)
                 } else {
-                    Text(e.left == 0 ? "ALL SPENT · BACK AT MIDNIGHT" : "WHERE POINTS WENT").font(.system(size: 10, weight: .semibold)).kerning(1.2).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(e.left == 0 ? "ARMY SPENT · BACK AT MIDNIGHT" : "CAPTURED TODAY").font(.system(size: 10, weight: .semibold)).kerning(1.2).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
             LockBar(e: e)
             Group {
                 if e.gold && e.of > 0 { Text("Fresh 1,000 soldiers today") }
-                else { Text("Red −\(fmt(e.redCost)) · Orange −\(fmt(e.orangeCost))") }
+                else { Text("Red \(fmt(e.redCost)) · Orange \(fmt(e.orangeCost))") }
             }
             .font(.system(size: 12)).opacity(0.8).lineLimit(1).minimumScaleFactor(0.8)
         }
@@ -402,7 +402,7 @@ struct BlipWidget: Widget {
             ConquerWidgetView(e: e)
         }
         .configurationDisplayName("Conquer")
-        .description("Points left today, where they went, and your crowns once you break the seal.")
+        .description("Your army today, what screen time captured, and your crowns once you break the seal.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
         .disfavoredLocations([.iPhoneWidgetsOnMac], for: [.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
     }

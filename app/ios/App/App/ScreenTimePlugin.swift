@@ -413,6 +413,7 @@ struct FortressAttributes: ActivityAttributes {
         var start: Date
         var end: Date
         var won: Bool
+        var kind: String   // "fortress" or "banish"
     }
 }
 
@@ -816,20 +817,20 @@ extension ScreenTimePlugin {
            let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group) {
             try? data.write(to: dir.appendingPathComponent("fortress-art.png"), options: .atomic)
         }
-        Conquer.fortressLiveStart(start: now, end: end)
+        Conquer.fortressLiveStart(start: now, end: end, kind: "fortress")
         call.resolve(["until": end.timeIntervalSince1970])
     }
     // Leaving early (after the 30-second wait in the app) or when time is up.
     @objc func wallStop(_ call: CAPPluginCall) {
         Conquer.lowerWall(UserDefaults(suiteName: Self.group))
-        Conquer.fortressLiveSettle(early: true)
+        Conquer.fortressLiveSettle(kind: "fortress", early: true)
         call.resolve()
     }
     @objc func wallStatus(_ call: CAPPluginCall) {
         let d = UserDefaults(suiteName: Self.group)
         let until = d?.double(forKey: "wall-until") ?? 0
-        if until > 0 && until <= Date().timeIntervalSince1970 { Conquer.lowerWall(d); Conquer.fortressLiveSettle(early: false); call.resolve(["until": 0]); return }
-        if until == 0 { Conquer.fortressLiveSettle(early: false) }
+        if until > 0 && until <= Date().timeIntervalSince1970 { Conquer.lowerWall(d); Conquer.fortressLiveSettle(kind: "fortress", early: false); call.resolve(["until": 0]); return }
+        if until == 0 { Conquer.fortressLiveSettle(kind: "fortress", early: false) }
         call.resolve(["until": until])
     }
 
@@ -868,24 +869,35 @@ enum Conquer {
     }
 
     // ---------- Fortress mode Live Activity (handoff 35): started from the app, so iOS allows it ----------
-    static func fortressLiveStart(start: Date, end: Date) {
+    // Fortress and Banish share one card design (handoff 35, 36); one card per weapon.
+    static func fortressLiveStart(start: Date, end: Date, kind: String) {
         guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        let state = FortressAttributes.ContentState(start: start, end: end, won: false)
+        let state = FortressAttributes.ContentState(start: start, end: end, won: false, kind: kind)
         Task {
-            for a in Activity<FortressAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+            for a in Activity<FortressAttributes>.activities where a.content.state.kind == kind { await a.end(nil, dismissalPolicy: .immediate) }
             // Stale at the end time: the card turns gold ("The Fortress held") by itself, even if the app is closed.
             _ = try? Activity.request(attributes: FortressAttributes(), content: ActivityContent(state: state, staleDate: end), pushType: nil)
         }
     }
     // Ends the card once the Fortress is down: leaving early clears it at once; a full hold shows the gold win for a while.
-    static func fortressLiveSettle(early: Bool) {
+    static func fortressLiveSettle(kind: String, early: Bool) {
         guard #available(iOS 16.2, *) else { return }
         Task {
-            for a in Activity<FortressAttributes>.activities {
+            for a in Activity<FortressAttributes>.activities where a.content.state.kind == kind {
                 let st = a.content.state
                 if early || st.end > Date().addingTimeInterval(5) { await a.end(nil, dismissalPolicy: .immediate); continue }
-                let won = FortressAttributes.ContentState(start: st.start, end: st.end, won: true)
+                let won = FortressAttributes.ContentState(start: st.start, end: st.end, won: true, kind: kind)
                 await a.end(ActivityContent(state: won, staleDate: nil), dismissalPolicy: .after(max(Date(), st.end).addingTimeInterval(15 * 60)))
+            }
+        }
+    }
+    // Banish's island shows "7 AM" overnight and a countdown in the last hour. The card redraws when it's updated,
+    // so opening Conquer in that hour nudges it.
+    static func banishLastHour() {
+        guard #available(iOS 16.2, *) else { return }
+        Task {
+            for a in Activity<FortressAttributes>.activities where a.content.state.kind == "banish" && a.content.state.end.timeIntervalSinceNow < 3600 {
+                await a.update(ActivityContent(state: a.content.state, staleDate: a.content.state.end))
             }
         }
     }
@@ -979,7 +991,8 @@ extension ScreenTimePlugin {
             if Weapons.applyTreasuryPending() { Weapons.startTreasury() }
             if (Weapons.d?.double(forKey: "banish-until") ?? 0) > 0 && Weapons.banishUntil == 0 { Weapons.endBanish() }
             if (Weapons.d?.double(forKey: "wall-until") ?? 0) > 0 && Weapons.fortressUntil == 0 { Conquer.lowerWall(Weapons.d) }
-            if (Weapons.d?.double(forKey: "wall-until") ?? 0) == 0 { Conquer.fortressLiveSettle(early: false) }
+            if (Weapons.d?.double(forKey: "wall-until") ?? 0) == 0 { Conquer.fortressLiveSettle(kind: "fortress", early: false) }
+            if Weapons.banishUntil == 0 { Conquer.fortressLiveSettle(kind: "banish", early: false) } else { Conquer.banishLastHour() }
             if Weapons.d?.string(forKey: "treasury-out").map({ $0 != Weapons.dayString() }) == true { Weapons.treasuryNewDay() }
             if Weapons.ceaseActive && Weapons.ceaseEndsAt() == nil { Weapons.d?.removeObject(forKey: "cease-on"); Weapons.unlock("cease") }
             Weapons.applySentry()
@@ -1129,6 +1142,11 @@ extension ScreenTimePlugin {
     @objc func banishStart(_ call: CAPPluginCall) {
         let until = Weapons.banish()
         if until == 0 { call.reject("No Red apps picked"); return }
+        if let b64 = call.getString("art"), let data = Data(base64Encoded: b64),
+           let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group) {
+            try? data.write(to: dir.appendingPathComponent("banish-art.png"), options: .atomic)
+        }
+        Conquer.fortressLiveStart(start: Date(), end: Date(timeIntervalSince1970: until), kind: "banish")
         call.resolve(["until": until])
     }
     @objc func banishMorning(_ call: CAPPluginCall) {

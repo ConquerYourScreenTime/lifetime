@@ -2,6 +2,7 @@ import WidgetKit
 import SwiftUI
 import ActivityKit
 import UIKit
+import CoreText
 
 // Conquer Your Screen Time widgets (design handoff 2026-11-25, Widgets board; build 4).
 //  - Lock Screen: a line above the clock ("Leading 4 of 6 this week"), a ring with points left, and a wide widget
@@ -26,6 +27,13 @@ private let card = Color(red: 0.110, green: 0.110, blue: 0.129)    // #1c1c21
 // run time from the App Group don't reach the Home Screen renderer, which left the Home widgets blank in build 4.
 private enum Display {
     static func font(_ size: CGFloat) -> Font { .custom("PlayfairDisplay-Bold", size: size) }
+    // Lining numerals ("7 AM", "1:24:05"): Playfair's default figures are old-style.
+    static func lining(_ size: CGFloat) -> Font {
+        guard let base = UIFont(name: "PlayfairDisplay-Bold", size: size) else { return font(size) }
+        let desc = base.fontDescriptor.addingAttributes([.featureSettings: [[UIFontDescriptor.FeatureKey.type: kNumberCaseType,
+                                                                             UIFontDescriptor.FeatureKey.selector: kUpperCaseNumbersSelector]]])
+        return Font(UIFont(descriptor: desc, size: size) as CTFont)
+    }
 }
 
 private func fmt(_ n: Int) -> String {
@@ -421,6 +429,7 @@ struct FortressAttributes: ActivityAttributes {
         var start: Date
         var end: Date
         var won: Bool
+        var kind: String   // "fortress" or "banish"
     }
 }
 
@@ -430,9 +439,10 @@ private let oxblood = Color(hex: "#6A1A26")
 // The forged fortress, drawn by the app into the App Group when the Fortress is raised.
 private struct FortressArt: View {
     let size: CGFloat
+    var kind = "fortress"
     var body: some View {
         if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
-           let img = UIImage(contentsOfFile: dir.appendingPathComponent("fortress-art.png").path) {
+           let img = UIImage(contentsOfFile: dir.appendingPathComponent(kind + "-art.png").path) {
             Image(uiImage: img).resizable().scaledToFit().frame(width: size, height: size * 70 / 64)
         } else {
             Crown().frame(width: size * 0.8)
@@ -442,12 +452,18 @@ private struct FortressArt: View {
 private func clockText(_ d: Date) -> String {
     let f = DateFormatter(); f.locale = Locale(identifier: "en_US"); f.dateFormat = "h:mm a"; return f.string(from: d)
 }
+// "7 AM", or "6:30 AM" when the morning isn't on the hour.
+private func hourText(_ d: Date) -> String {
+    let f = DateFormatter(); f.locale = Locale(identifier: "en_US")
+    f.dateFormat = Calendar.current.component(.minute, from: d) == 0 ? "h a" : "h:mm a"; return f.string(from: d)
+}
 private func heldText(_ s: FortressAttributes.ContentState) -> String {
     let h = max(1, Int((s.end.timeIntervalSince(s.start) / 3600).rounded()))
     return "\(h) \(h == 1 ? "hour" : "hours") behind the walls. Well fought."
 }
 private struct FortressHeader: View {
     let won: Bool
+    var kind = "fortress"
     var crown: CGFloat = 18
     var body: some View {
         VStack(spacing: 8) {
@@ -455,7 +471,7 @@ private struct FortressHeader: View {
                 Crown().frame(width: crown)
                 Text("Conquer").font(Display.font(15)).foregroundColor(ink)
                 Spacer(minLength: 6)
-                Text(won ? "VICTORY" : "FORTRESS MODE").font(.system(size: 11, weight: .semibold)).kerning(1.6).foregroundColor(won ? gold : faint)
+                Text(won ? "VICTORY" : kind == "banish" ? "BANISH" : "FORTRESS MODE").font(.system(size: 11, weight: .semibold)).kerning(1.6).foregroundColor(won ? gold : faint)
             }
             LinearGradient(colors: [gold.opacity(0), gold.opacity(0.45), gold.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(height: 1)
         }
@@ -475,17 +491,21 @@ private struct FortressBar: View {
 private struct FortressBody: View {
     let s: FortressAttributes.ContentState
     let won: Bool
-    var art: CGFloat = 42, title: CGFloat = 21, timer: CGFloat = 30
+    var art: CGFloat = 42, title: CGFloat = 21, timer: CGFloat = 30, short = false
     var body: some View {
+        let banish = s.kind == "banish"
+        let head = banish ? (won ? "The night is conquered" : "Banished until \(hourText(s.end))") : (won ? "The Fortress held" : "Fortress holds")
+        let sub = banish ? (won ? "Your apps are back. Well fought." : short ? "Your list stays locked tonight" : "Everything on your list stays locked tonight.")
+            : (won ? heldText(s) : "Walls down at \(clockText(s.end))")
         HStack(spacing: 12) {
-            FortressArt(size: art)
+            FortressArt(size: art, kind: s.kind)
             VStack(alignment: .leading, spacing: 3) {
-                Text(won ? "The Fortress held" : "Fortress holds").font(Display.font(title)).foregroundColor(won ? gold : ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text(won ? heldText(s) : "Walls down at \(clockText(s.end))").font(.system(size: 13)).foregroundColor(faint).lineLimit(1).minimumScaleFactor(0.8)
+                Text(head).font(Display.lining(title)).foregroundColor(won ? gold : ink).lineLimit(1).minimumScaleFactor(0.75)
+                Text(sub).font(.system(size: 13)).foregroundColor(faint).lineLimit(2).minimumScaleFactor(0.8)
             }
             Spacer(minLength: 4)
-            if !won {
-                Text(timerInterval: s.start...s.end, countsDown: true).font(Display.font(timer)).monospacedDigit().foregroundColor(ink)
+            if !won && !banish {
+                Text(timerInterval: s.start...s.end, countsDown: true).font(Display.lining(timer)).monospacedDigit().foregroundColor(ink)
                     .multilineTextAlignment(.trailing).frame(width: timer * 3.6, alignment: .trailing)
             }
         }
@@ -497,9 +517,11 @@ struct FortressLive: Widget {
         ActivityConfiguration(for: FortressAttributes.self) { ctx in
             let won = ctx.state.won || ctx.isStale
             VStack(alignment: .leading, spacing: 12) {
-                FortressHeader(won: won)
+                FortressHeader(won: won, kind: ctx.state.kind)
                 FortressBody(s: ctx.state, won: won)
-                if !won {
+                if !won && ctx.state.kind == "banish" {
+                    Text("Your apps return in the morning.").font(.system(size: 12.5)).foregroundColor(faint)
+                } else if !won {
                     FortressBar(s: ctx.state)
                     Text("Leaving early takes 30 seconds.").font(.system(size: 12.5)).foregroundColor(faint)
                 }
@@ -514,16 +536,19 @@ struct FortressLive: Widget {
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 10) {
-                        FortressHeader(won: won, crown: 16)
-                        FortressBody(s: ctx.state, won: won, art: 38, title: 19, timer: 28)
-                        if !won { FortressBar(s: ctx.state) }
+                        FortressHeader(won: won, kind: ctx.state.kind, crown: 16)
+                        FortressBody(s: ctx.state, won: won, art: 38, title: 19, timer: 28, short: true)
+                        if !won && ctx.state.kind != "banish" { FortressBar(s: ctx.state) }
                     }
                 }
             } compactLeading: {
                 Crown().frame(width: 20)
             } compactTrailing: {
                 if won { Text("Held").font(.system(size: 14, weight: .semibold)).foregroundColor(gold) }
-                else {
+                else if ctx.state.kind == "banish" && ctx.state.end.timeIntervalSinceNow > 3600 {
+                    // Overnight: just the morning time. In the last hour, the countdown (see banishLastHour in the app).
+                    Text(hourText(ctx.state.end)).font(.system(size: 14, weight: .semibold)).foregroundColor(ink)
+                } else {
                     Text(timerInterval: ctx.state.start...ctx.state.end, countsDown: true).font(.system(size: 14, weight: .semibold)).monospacedDigit()
                         .foregroundColor(ink).multilineTextAlignment(.trailing).frame(width: 62)
                 }

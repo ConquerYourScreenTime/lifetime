@@ -1568,7 +1568,7 @@ async function raiseWall(hours){
 async function banishMorning(min){ await ST.banishMorning({minutes:min}).catch(()=>{}); await loadWeapons(); repaint(); }
 async function banishNow(){
   if (!hasList()) { pickWeaponList(); return; }
-  try { const r = await ST.banishStart(); toast('Banished until ' + clock(r.until) + '.'); }
+  try { const r = await ST.banishStart({art: await forgedPng('banish', 126)}); toast('Banished until ' + clock(r.until) + '.'); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons(); repaint();
 }

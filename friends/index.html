@@ -2217,7 +2217,7 @@ function showResult(day, rs, head){
   const delay = i => reduced() ? 0 : .35 + i * .45;
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;text-align:left;align-items:stretch;overflow:auto"><p class="lbl">${head}</p>
     <div class="spread bf-pop" style="align-items:center"><div class="d" style="font-size:64px;line-height:1.05;color:var(--gold)">${wins} of ${res.length}</div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 56)}</span></div>
-    <p class="dim s15">You hold ${wins} of ${res.length} crowns today. Your army of ${fmt(me)} counted in every rivalry.</p>
+    <p class="dim s15">You hold ${wins} of ${res.length} crowns today. Your army of ${fmt(me)} marched into every battle.</p>
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
       return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(r.m), initial(r.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b><div class="num faint">${fmt(me)} to ${fmt(r.b)}</div></div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p></div>

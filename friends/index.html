@@ -2686,7 +2686,12 @@ async function victorySheet(kind, day){
 // Week and month crown screens: on the morning after the last day of a week (or month) you won against that rival.
 function crownQueue(day, rs){
   const next = addDays(day, 1), q = [];
-  if (weekStart(next) === next) for (const m of rs) { const t = totals(m, weekStart(day), day); if (t.n && t.a > t.b) q.push({kind:'week', m, t}); }
+  if (weekStart(next) === next) {
+    const all = rs.map(m => ({m, t:totals(m, weekStart(day), day)})).filter(x => x.t.n);
+    for (const x of all) if (x.t.a > x.t.b) q.push({kind:'week', m:x.m, t:x.t});
+    // Not every week won (or none): a short summary of every rivalry's week, so Monday never reveals nothing about the week.
+    if (all.some(x => x.t.a <= x.t.b)) q.push({kind:'weeksum', rows:all});
+  }
   if (toDate(next).getDate() === 1) { const ms = day.slice(0, 8) + '01'; for (const m of rs) { const t = totals(m, ms, day); if (t.n && t.a > t.b) q.push({kind:'month', m, t}); } }
   return q;
 }
@@ -2695,6 +2700,18 @@ function revealDone(){
   const nx = revealQ.shift();
   if (!nx) { closeReveal(); return; }
   const o = $('#reveal'); if (!o) return;
+  if (nx.kind === 'weeksum') {
+    const won = nx.rows.filter(x => x.t.a > x.t.b).length;
+    o.innerHTML = `<div class="stage"><p class="lbl">LAST WEEK'S BATTLES</p>
+      <div class="bf-pop" style="margin:10px 0 4px">${crown(64, won ? 'gold' : 'pewter')}</div>
+      <div class="d bf-pop" style="font-size:36px;line-height:1.1">${won ? 'You took ' + plural(won, 'weekly crown', 'weekly crowns') : 'The week went to your rivals'}</div>
+      <div class="card bf-up" style="width:100%;max-width:400px;padding:4px 16px;margin-top:14px;text-align:left">${nx.rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
+        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You conquered the week against ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
+      <p class="faint bf-up">A new week of battles starts today.</p></div>
+      <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="revealDone()">Done</button></div>`;
+    fx(won ? 'win' : 'loss');
+    return;
+  }
   const k = nx.kind, n = esc(nx.m.name), W = k === 'week' ? 'week' : 'month';
   o.innerHTML = `<div class="stage"><p class="lbl">THIS ${W.toUpperCase()}'S RIVALRY · ${n.toUpperCase()}</p>
     <div class="bf-pop" style="margin:10px 0 4px">${crown(72)}</div>

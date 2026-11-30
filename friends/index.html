@@ -155,6 +155,14 @@ a.ul{color:inherit;text-decoration:underline}
 .picks button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;background:var(--card);border:1px solid rgba(255,255,255,.08);font-weight:400}
 .picks button b{font-size:30px} .picks button span{font-size:13px;color:var(--faint)}
 .picks button.on{border:1.5px solid var(--accent)}
+.quest{display:flex;gap:14px;align-items:center;margin:0 0 8px;padding:14px 16px}.quest .qname{font-size:18px;line-height:1.2;display:block}.quest.won .qname{color:var(--gold)}.quest.off .qname,.quest.off .qmedal{opacity:.5}
+.qmedal{flex:none;display:flex}.qmedal.glow{filter:drop-shadow(0 0 10px rgba(201,165,74,.55))}.qstamp{animation:qstamp .45s ease-out}
+@keyframes qstamp{0%{transform:scale(1.2);filter:drop-shadow(0 0 22px rgba(242,220,151,.9)) brightness(1.4)}100%{transform:scale(1);filter:drop-shadow(0 0 10px rgba(201,165,74,.55))}}
+.qpill{display:inline-block;margin-top:6px;background:var(--card2);color:var(--ink);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
+.qbar{flex:1;height:5px;border-radius:3px;background:var(--card2);overflow:hidden}.qbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.qpips{display:flex;gap:4px;align-items:center}
+.mcase>div{display:flex;flex-direction:column;align-items:center;padding:14px 4px;margin:0}.mcase b.d{font-size:26px;margin:6px 0 0}
+.qweek{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:14px 8px}.qweek>div{display:flex;flex-direction:column;align-items:center;gap:5px}.qweek i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}.qweek i.on{background:var(--gold)}
 .crow{cursor:pointer;gap:10px}.cdot{width:9px;height:9px;border-radius:50%;flex:none;align-self:center}
 .cname input{background:none;border:0;color:var(--ink);font-weight:700;text-align:right;font-size:15px;padding:0;width:55%}
 .ctimes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctimes button{margin:0;text-align:left;display:flex;flex-direction:column;gap:4px;font-weight:400;padding:14px}.ctimes button .lbl{margin:0}.ctimes button b{font-size:24px;opacity:.6}.ctimes button.on{box-shadow:inset 0 0 0 2px var(--ink)}.ctimes button.on b{opacity:1}
@@ -738,9 +746,9 @@ function openTier(id){
     <p class="faint">The same for every player, so every battle is fair. Change your app colors in Settings.</p>`);
 }
 function todayMissions(){
-  const list = missionsToday(), done = list.filter(m => m.state === 'done').length;
-  return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">Today's side quests</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory('missions')">${done} of ${list.length} done ›</button></div>
-    <div class="card lines" style="padding:4px 16px">${list.map(m => `<div style="padding:12px 0"><span class="mdot ${m.state}">${m.state === 'done' ? ICON.check : ''}</span><span class="grow" style="${m.state === 'done' ? 'color:var(--faint);text-decoration:line-through' : m.state === 'missed' || m.state === 'cant' ? 'opacity:.5' : ''}">${m.name}</span><span class="faint" style="white-space:nowrap">${m.state === 'open' ? m.note : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : ''}</span></div>`).join('')}</div>`;
+  const list = missionsToday();
+  return `<div class="spread" style="margin:22px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><button class="link qpips" style="padding:0;color:var(--dim)" onclick="openArmory('missions')" aria-label="My Side Quests">${questPips(list)}<span class="chev">›</span></button></div>
+    ${list.map(questCard).join('')}`;
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
 function quickWeapon(id){ const w = WEAPONS.find(x => x.id === id); if (!w.free && !dynasty()) { openGold('', id); return; } openArmory(id); }
@@ -1933,7 +1941,8 @@ const MISSION_POOL = [
   [{id:'keep800', name:'Keep 800 soldiers until 6 PM', keep:800, by:18}, {id:'keep900', name:'Keep 900 soldiers until noon', keep:900, by:12}],
 ];
 function dayHash(d){ let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
-function missionsFor(d){ const h = dayHash(d); return MISSION_POOL.map((pair, i) => pair[(h >> i) & 1]); }
+// Handoff 44.7 (Matthew 2026-11-29): the same three every day.
+function missionsFor(d){ return [MISSION_POOL[0][1], {...MISSION_POOL[1][0], name:'Two hours with no Red apps'}, MISSION_POOL[2][0]]; }
 // Points by the end of an hour, from the hours the phone recorded (Red 40 and Orange 20 per 15 minutes).
 function pointsBy(d, hour){
   const x = WH && WH.days[d]; if (!x) return BANK;
@@ -1951,7 +1960,7 @@ function missionsToday(){
   const at = h => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).getTime() / 1000, midnight = at(0);
   const rec = (S.missions = S.missions || {})[d] = (S.missions || {})[d] || {done:{}, best:0};
   return missionsFor(d).map(m => {
-    let state = 'open', note = '', prog = null, sub = '';
+    let state = 'open', note = '', prog = null, sub = '', pill = '', bar = null, barText = '';
     const cant = () => { state = 'cant'; sub = 'Can\'t confirm. Screen Time didn\'t report in time.'; };
     if (rec.done[m.id]) { state = 'done'; sub = 'Done at ' + rec.done[m.id]; }
     else if (!x || !(nowSec() - (WH.readAt || 0) < 300)) { sub = 'Checking…'; }   // old numbers: wait for a fresh read
@@ -1959,7 +1968,7 @@ function missionsToday(){
       // Steps can arrive late but never early, so Red booked before the deadline is sure; a clean pass needs no Red all day.
       const used = Object.entries(x.hours || {}).some(([h, v]) => +h < m.until && v > 0);
       if (used) { state = 'missed'; sub = 'Not today'; }
-      else if (nowSec() < at(m.until)) note = 'Until ' + hhmm(m.until * 60);
+      else if (nowSec() < at(m.until)) { note = 'Until ' + hhmm(m.until * 60); pill = note; }
       else if (nowSec() < at(m.until) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
       else if (!(x.red > 0) && redProof(midnight)) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
       else cant();
@@ -1973,19 +1982,19 @@ function missionsToday(){
         const run = Math.max(0, Math.floor((nowSec() - start - 4 * GRACE) / 60));
         rec.best = Math.max(rec.best || 0, run);
         if (rec.best >= m.gap) { state = 'done'; sub = 'Done at ' + clock(nowSec()); }
-        else { prog = rec.best / m.gap; note = (m.gap - rec.best) + ' min to go'; sub = hm(rec.best) + ' so far'; }
+        else { prog = rec.best / m.gap; note = (m.gap - rec.best) + ' min to go'; sub = hm(rec.best) + ' so far'; pill = 'In a row · since ' + clock(start); bar = prog; barText = hmm(rec.best) + ' of ' + hmm(m.gap); }
       }
     } else if (m.keep) {
       // Points only go down, so points now (same counter as Today) at or above the mark after the deadline prove it.
       const now_ = todayMin.points;
       if (pointsBy(d, m.by) < m.keep || (nowSec() < at(m.by) && now_ < m.keep)) { state = 'missed'; sub = 'Not today'; }
-      else if (nowSec() < at(m.by)) { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(now_) + ' now'; }
+      else if (nowSec() < at(m.by)) { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(now_) + ' now'; pill = note; bar = now_ >= m.keep ? 1 : now_ / m.keep; barText = fmt(now_) + ' held'; }
       else if (nowSec() < at(m.by) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
       else if (now_ >= m.keep && redProof(midnight)) { state = 'done'; sub = 'Done at ' + hhmm2(m.by * 60); }
       else cant();
     }
     if (state === 'done' && !rec.done[m.id]) rec.done[m.id] = sub.replace('Done at ', '');
-    return {...m, state, note, prog, sub};
+    return {...m, state, note, prog, sub, pill, bar, barText, wonAt: rec.done[m.id] || ''};
   });
 }
 function missionsCheck(){
@@ -2001,15 +2010,65 @@ function missionStreak(){
   return n;
 }
 function missionsPage(){
-  const list = missionsToday(), st = missionStreak();
+  const list = missionsToday();
   return weaponHead('My Side Quests', 'Three small side quests a day. Each side quest you finish earns a medal.', 'For everyone')
-    + `<div class="card row"><div class="wico forge">${forged('missions', medals() > 0, 34)}</div><div class="grow"><div class="lbl">Your medals</div><div class="d" style="font-size:28px">${medals()}</div></div>
-      ${st ? `<div class="faint" style="text-align:right">${st}-day<br>side quest streak</div>` : ''}</div>
-    <p class="lbl" style="margin:18px 0 8px">Today's side quests</p>
-    ${list.map(m => `<div class="card mission ${m.state}"><div class="row"><div class="grow"><b class="s15">${m.name}</b><div class="faint">${m.sub}</div></div>
-      ${m.state === 'done' ? `<span class="tick">${ICON.check}</span>` : `<span class="faint" style="color:var(--dim)">${m.note}</span>`}</div>
-      ${m.prog !== null && m.state === 'open' ? `<div class="bar" style="height:6px;margin:10px 0 0;background:var(--card2)"><i style="width:${m.prog * 100}%;background:var(--accent)"></i></div>` : ''}</div>`).join('')}
-    ${foot('New side quests every morning. Medals never change your army or who wins.')}`;
+    + medalCase()
+    + `<div class="spread" style="margin:18px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><span class="qpips">${questPips(list)}</span></div>
+    ${list.map(questCard).join('')}
+    ${foot('The same three side quests every morning. Medals never change your army or who wins.')}`;
+}
+let MN=0;
+function medal(kind,state,w){ // state: 'iron'|'gold'
+ const id='md'+(++MN), g=state==='gold';
+ const m=g?'<stop offset="0" stop-color="#fff1c2"/><stop offset=".35" stop-color="#e8cd7e"/><stop offset=".6" stop-color="#c9a54a"/><stop offset="1" stop-color="#7d5f22"/>':'<stop offset="0" stop-color="#b3ac9f"/><stop offset=".5" stop-color="#77716a"/><stop offset="1" stop-color="#46423d"/>';
+ const f=g?'<stop offset="0" stop-color="#e2c271"/><stop offset="1" stop-color="#8f6d27"/>':'<stop offset="0" stop-color="#3a3733"/><stop offset="1" stop-color="#1d1c1f"/>';
+ const rib=g?['#8a2433','#5e1520']:['#3a2a2c','#261b1d'];
+ const ink=g?'#5a4316':'#a39d92';
+ const em={
+  dawn:`<path d="M19 45 H45" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M23.5 45 A8.5 8.5 0 0 1 40.5 45 Z" fill="${ink}"/>${[-60,-30,0,30,60].map(a=>{const r=Math.PI*(a-90)/180;return `<line x1="${32+Math.cos(r)*11.5}" y1="${45+Math.sin(r)*11.5}" x2="${32+Math.cos(r)*15}" y2="${45+Math.sin(r)*15}" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`}).join('')}`,
+  vigil:`<path d="M25 30 H39 M25 54 H39" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M26.5 31 H37.5 L32 42 Z M32 42 L37.5 53 H26.5 Z" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/><path d="M29 51.5 H35 L32 46.5 Z" fill="${ink}"/>`,
+  hold:`<path d="M32 30 L42 33.5 V41 C42 47.5 37.8 51.8 32 54.5 C26.2 51.8 22 47.5 22 41 V33.5 Z" fill="none" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><path d="M32 34 V50.5 M25.5 41 H38.5" stroke="${ink}" stroke-width="1.6"/>`};
+ return `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70"><defs><linearGradient id="m${id}" x1="0" y1="0" x2="1" y2="1">${m}</linearGradient><radialGradient id="f${id}" cx="40%" cy="35%" r="75%">${f}</radialGradient></defs>
+  <path d="M20 2 H30 L36 22 H26 Z" fill="${rib[0]}"/><path d="M44 2 H34 L28 22 H38 Z" fill="${rib[1]}"/>
+  <circle cx="32" cy="42" r="24" fill="url(#m${id})" stroke="#000" stroke-opacity=".4" stroke-width=".9"/>
+  ${Array.from({length:24},(_,i)=>{const r=Math.PI*2*i/24;return `<circle cx="${32+Math.cos(r)*21.3}" cy="${42+Math.sin(r)*21.3}" r=".9" fill="${g?'#fff6d6':'#8a847a'}" opacity="${g?.7:.5}"/>`}).join('')}
+  <circle cx="32" cy="42" r="18.5" fill="url(#f${id})" stroke="#000" stroke-opacity=".35" stroke-width=".8"/>
+  ${em[kind]}
+  <ellipse cx="24" cy="31" rx="7" ry="3" fill="#fff" opacity="${g?.45:.1}" transform="rotate(-35 24 31)"/></svg>`;}
+
+// ---------- Premium side quests (handoff 44): forged medals, one card per quest, the stamp, the medal case ----------
+const QUEST_KIND = {early9:'dawn', early10:'dawn', gap2:'vigil', gap3:'vigil', keep800:'hold', keep900:'hold'};
+const MEDAL_NAME = {dawn:'Dawn', vigil:'Vigil', hold:'Stronghold'}, MEDAL_SUB = {dawn:'Quiet mornings', vigil:'Hours held', hold:'Soldiers kept'};
+const hmm = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + ' h ' + m + ' m' : h ? h + ' h' : m + ' m'; };
+let stampShown = {};
+function questCard(m){
+  const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', off = m.state === 'missed' || m.state === 'cant';
+  const rec = (S.missions || {})[today()] || {}, key = today() + m.id;
+  let stamp = false;
+  if (won && !(rec.stamped || {})[m.id]) { (rec.stamped = rec.stamped || {})[m.id] = true; save(); stampShown[key] = Date.now(); fx('tap'); }
+  if (won && stampShown[key] && Date.now() - stampShown[key] < 1500) { stamp = true; setTimeout(() => { if ($('#page')) repaint(); else render(); }, 1600); }
+  const line = won ? (stamp ? 'Side quest won' : 'Won at ' + (m.wonAt || '') + ' · ' + MEDAL_NAME[k] + ' medal')
+    : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : '';
+  return `<div class="card quest ${won ? 'won gb' : ''} ${off ? 'off' : ''}"><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
+    <div class="grow" style="min-width:0"><b class="d qname">${m.name}</b>
+      ${line ? `<div class="s15 ${won ? 'gold' : 'faint'}" style="margin-top:4px">${line}</div>` : (m.pill || (m.note && m.note !== 'Checking…' ? m.note : '')) ? `<span class="qpill">${m.pill || m.note}</span>` : ''}
+      ${!won && !off && m.bar != null ? `<div class="spread" style="gap:10px;margin-top:10px;align-items:center"><div class="qbar"><i style="width:${Math.round(m.bar * 100)}%"></i></div><span class="faint" style="white-space:nowrap">${m.barText}</span></div>` : ''}
+      ${!won && !off && m.note === 'Checking…' ? '<div class="faint" style="margin-top:4px">Waiting for Screen Time</div>' : ''}</div></div>`;
+}
+function questPips(list){ return list.map(m => medal(QUEST_KIND[m.id] || 'dawn', m.state === 'done' ? 'gold' : 'iron', 18)).join(''); }
+function medalCounts(){
+  const c = {dawn:0, vigil:0, hold:0};
+  for (const r of Object.values(S.missions || {})) for (const id in (r.done || {})) if (QUEST_KIND[id]) c[QUEST_KIND[id]]++;
+  return c;
+}
+function medalCase(){
+  const c = medalCounts(), ws = weekStart(today());
+  const week = CHIP_DAYS.map(([n, l], i) => { const d = addDays(ws, i), r = (S.missions || {})[d] || {}, done = Object.keys(r.done || {}).length;
+    return `<div><span class="faint">${l}</span>${[0,1,2].map(j => `<i class="${j < done ? 'on' : ''}"></i>`).join('')}</div>`; }).join('');
+  return `<div class="card gb" style="text-align:center;padding:22px 16px"><p class="lbl gold" style="margin:0">Medal case</p>
+      <div class="d gold" style="font-size:56px;line-height:1.1">${medals()}</div><div class="dim s15">${medals() === 1 ? 'medal won' : 'medals won'}</div></div>
+    <div class="tiles mcase">${['dawn', 'vigil', 'hold'].map(k => `<div class="card">${medal(k, c[k] ? 'gold' : 'iron', 54)}<b class="d">×${c[k]}</b><div class="s15" style="color:var(--ink);font-weight:600">${MEDAL_NAME[k]}</div><div class="faint">${MEDAL_SUB[k]}</div></div>`).join('')}</div>
+    <p class="lbl" style="margin:18px 0 8px">This week</p><div class="card qweek">${week}</div>`;
 }
 
 // ---------- haptics and sound (handoff section 13): seal, win and loss only ----------

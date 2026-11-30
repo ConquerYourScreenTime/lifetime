@@ -1773,7 +1773,17 @@ async function sentryCheck(){
       + line('Guarded now', `${r.shield.apps} apps · ${r.shield.cats} groups · ${r.shield.webs} sites`) + line('Passes', r.passes.length ? r.passes.map(m => m + ' min left').join(', ') : 'none')
       + line('Watching', (r.watching || []).join(', ') || 'nothing')}</div>
     <p class="lbl" style="margin:14px 0 6px">Today's log (newest last)</p>
-    <div class="card" style="font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:300px;overflow:auto">${esc((r.log || []).join('\n')) || 'Empty'}</div>`);
+    <div class="card" style="font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:300px;overflow:auto">${esc((r.log || []).join('\n')) || 'Empty'}</div>
+    <button onclick="copyLog()">Copy today's log</button>`);
+  checkLogText = (r.log || []).join('\n');
+}
+let checkLogText = '';
+async function copyLog(){
+  const text = 'Conquer log ' + today() + '\n' + checkLogText;
+  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message.'); return; } catch(e) {}
+  const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+  const ok = document.execCommand && document.execCommand('copy'); t.remove();
+  toast(ok ? 'Copied. Paste it into a message.' : 'Copying didn\'t work. Take screenshots instead.');
 }
 async function sentryMode(mode){ await ST.sentrySet({mode}).catch(()=>{}); await loadWeapons(); repaint(); }
 // ---------- Fortress length (handoff 39): 1, 2 or 4 hours, or a custom "hold for" / "hold until" (30 min to 8 h) ----------

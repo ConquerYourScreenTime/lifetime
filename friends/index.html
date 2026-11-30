@@ -1098,7 +1098,7 @@ function rivalView(){
   return `${rs.length > 1 ? `<button class="back" onclick="pageState.logDay=null;openPage('matches')">‹ Rivals</button>` : ''}
     <div class="spread" style="align-items:center;gap:12px"><h1 style="margin:6px 0 2px">Rivalry with ${nm}</h1><button class="crestbtn" aria-label="Change ${nm}'s crest" onclick="crestSheet('${m.code}')">${rivalCrest(m, 48)}</button></div>
     <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : ''}</p>
-    ${early && m.startDay && m.startDay <= addDays(today(), -1) ? `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(addDays(today(), -1)).toUpperCase()}'S BATTLE</p><b class="s15">Both armies are sealed.</b>
+    ${early && m.startDay && m.startDay <= addDays(today(), -1) ? `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(addDays(today(), -1)).toUpperCase()}'S BATTLE</p><b class="s15">The battle is over. The victor is sealed.</b>
       <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ' It decides the weekly crown.' : ''}</div></div></div>` : ''}
     <div class="card hero ${wk.n && d > 0 ? 'win' : ''}">
       <div class="spread lbl" style="margin:0"><span>You · ${weekStart(open) < weekStart(today()) && left > 0 ? 'last week' : 'this week'}</span><span>${nm}</span></div>

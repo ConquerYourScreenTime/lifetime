@@ -7,8 +7,9 @@ class ShieldActionExtension: ShieldActionDelegate {
     override func handle(action: ShieldAction, for application: ApplicationToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
         completionHandler(respond(action, Weapons.tokenKey(application), Weapons.why(application)))
     }
+    // Websites get the same Sentry wait and pass as apps, kept per site ("w:...").
     override func handle(action: ShieldAction, for webDomain: WebDomainToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
-        completionHandler(.close)
+        completionHandler(respond(action, Weapons.tokenKey(webDomain), Weapons.why(nil, web: webDomain)))
     }
     override func handle(action: ShieldAction, for category: ActivityCategoryToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
         completionHandler(respond(action, Weapons.tokenKey(category), Weapons.why(nil, category: category)))

@@ -22,8 +22,13 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     // TestFlight Screen Time check: a "shield ..." line each time iOS asks this extension for a shield, so a plain Apple
     // "Restricted" alert with no line next to it means iOS never called us.
     private func note(_ what: String) { Weapons.log("shield " + what) }
-    override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration { locked("Locked for now", "This site is on your weapons list.") }
-    override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration { locked("Locked for now", "This site is on your weapons list.") }
+    // Websites in Safari: the same shields as apps, named by the site (Matthew 2026-11-30).
+    override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
+        note("site"); return make(nil, category: nil, name: webDomain.domain, web: webDomain.token)
+    }
+    override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
+        note("site in group"); return make(nil, category: category.token, name: webDomain.domain, web: webDomain.token)
+    }
 
     // The app icon crown with its gold glow (handoff section 21). Every shield uses it.
     private func crown() -> UIImage? { UIImage(named: "SentryCrown") ?? UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal) }
@@ -39,32 +44,34 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     }
 
     // The app's real color, from the player's picks: "red", "orange", or "" for an app with no color.
-    private func tier(_ token: ApplicationToken?, category: ActivityCategoryToken?) -> String {
+    private func tier(_ token: ApplicationToken?, category: ActivityCategoryToken?, web: WebDomainToken? = nil) -> String {
         for t in ["red", "orange"] {
             guard let s = Weapons.selection("tier-" + t) else { continue }
             if let a = token, s.applicationTokens.contains(a) { return t }
             if let c = category, s.categoryTokens.contains(c) { return t }
+            if let w = web, s.webDomainTokens.contains(w) { return t }
         }
         return ""
     }
 
-    private func make(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?) -> ShieldConfiguration {
-        switch Weapons.why(token, category: category) {
+    private func make(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
+        switch Weapons.why(token, category: category, web: web) {
         case .fortress(let u): return locked("Fortress mode", "Everything on your list is locked until \(Weapons.clock(u)).")
         case .banish(let u): return locked("Banished", "Everything on your list is gone until \(Weapons.clock(u)).")
         case .ceasefire(let u): return locked("Ceasefire", u.map { "Everything on your list is locked until \(Weapons.clock($0))." } ?? "Everything on your list is locked for now.")
         case .treasury: return locked("Treasury is empty", "Everything on your list is locked until midnight.")
         case .sentry:
-            let app = name ?? "This app"
+            let app = name ?? (web == nil ? "This app" : "This site")
             // A whole-category lock reports the category to the button handler, so the pause is kept per category then.
             let byApp = token.map { Weapons.sentryTarget()?.applicationTokens.contains($0) ?? false } ?? false
-            let key = byApp ? Weapons.tokenKey(token!) : category.map { Weapons.tokenKey($0) } ?? token.map { Weapons.tokenKey($0) } ?? ""
+            // A site always keeps its own key: the button handler only ever hears which site, never its category.
+            let key = web.map { Weapons.tokenKey($0) } ?? (byApp ? Weapons.tokenKey(token!) : category.map { Weapons.tokenKey($0) } ?? token.map { Weapons.tokenKey($0) } ?? "")
             let waited = Weapons.sentryWaitStarted(key)
             let ready = waited > 0 && Weapons.now() - waited >= 5
             let first: String
-            switch tier(token, category: category) {
-            case "red": first = "\(app) is a Red app. 15 minutes costs 40 soldiers. Enter anyway?"
-            case "orange": first = "\(app) is an Orange app. 15 minutes costs 20 soldiers. Enter anyway?"
+            switch tier(token, category: category, web: web) {
+            case "red": first = "\(app) is \(web == nil ? "a Red app" : "on your Red list"). 15 minutes costs 40 soldiers. Enter anyway?"
+            case "orange": first = "\(app) is \(web == nil ? "an Orange app" : "on your Orange list"). 15 minutes costs 20 soldiers. Enter anyway?"
             default: first = "The Sentry stands guard over \(app). Enter anyway?"
             }
             let sub = waited == 0 ? first

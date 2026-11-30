@@ -66,21 +66,29 @@ enum Weapons {
     }
     static func store(_ name: String) -> ManagedSettingsStore { ManagedSettingsStore(named: ManagedSettingsStore.Name(name)) }
 
-    static func lock(_ name: String, _ s: FamilyActivitySelection, except: Set<ApplicationToken> = [], exceptCats: Set<ActivityCategoryToken> = []) {
+    static func lock(_ name: String, _ s: FamilyActivitySelection, except: Set<ApplicationToken> = [], exceptCats: Set<ActivityCategoryToken> = [], exceptWebs: Set<WebDomainToken> = []) {
         let st = store(name)
         // The one-app Sentry has no groups; every other lock keeps its list's "leave these unlocked" apps open.
         let except = name == "sentry" && d?.string(forKey: "sentry-mode") == "one" ? except : except.union(leftOpen(name))
         let apps = s.applicationTokens.subtracting(except), cats = s.categoryTokens.subtracting(exceptCats)
         st.shield.applications = apps.isEmpty ? nil : apps
         st.shield.applicationCategories = cats.isEmpty ? nil : .specific(cats, except: except)
-        st.shield.webDomainCategories = s.categoryTokens.isEmpty ? nil : .specific(s.categoryTokens)
-        st.shield.webDomains = s.webDomainTokens.isEmpty ? nil : s.webDomainTokens
+        // Websites (Safari) follow the same passes: a site with an open pass is left out, whether it was picked itself or
+        // through a category (Matthew 2026-11-30: guarded sites only got a plain "Locked" screen with no way in).
+        let webs = s.webDomainTokens.subtracting(exceptWebs)
+        st.shield.webDomainCategories = cats.isEmpty ? nil : .specific(cats, except: exceptWebs)
+        st.shield.webDomains = webs.isEmpty ? nil : webs
     }
     static func unlock(_ name: String) { store(name).clearAllSettings() }
 
     // Sentry waits and passes are kept per app ("a:...") or, when the lock came from a whole category, per category ("c:...").
     static func tokenKey(_ t: ApplicationToken) -> String { "a:" + ((try? JSONEncoder().encode(t))?.base64EncodedString() ?? "") }
     static func tokenKey(_ t: ActivityCategoryToken) -> String { "c:" + ((try? JSONEncoder().encode(t))?.base64EncodedString() ?? "") }
+    static func tokenKey(_ t: WebDomainToken) -> String { "w:" + ((try? JSONEncoder().encode(t))?.base64EncodedString() ?? "") }
+    static func webToken(_ key: String) -> WebDomainToken? {
+        guard key.hasPrefix("w:"), let data = Data(base64Encoded: String(key.dropFirst(2))) else { return nil }
+        return try? JSONDecoder().decode(WebDomainToken.self, from: data)
+    }
     static func appToken(_ key: String) -> ApplicationToken? {
         guard key.hasPrefix("a:"), let data = Data(base64Encoded: String(key.dropFirst(2))) else { return nil }
         return try? JSONDecoder().decode(ApplicationToken.self, from: data)
@@ -145,7 +153,7 @@ enum Weapons {
         // Clear first, then set (Matthew 2026-11-28: after passes on Safari the guard silently stopped until the Sentry was
         // switched off and on, which is exactly this). Re-setting the same shield on a store iOS has lost track of does nothing.
         unlock("sentry")
-        lock("sentry", t, except: Set(live.keys.compactMap(appToken)), exceptCats: Set(live.keys.compactMap(catToken)))
+        lock("sentry", t, except: Set(live.keys.compactMap(appToken)), exceptCats: Set(live.keys.compactMap(catToken)), exceptWebs: Set(live.keys.compactMap(webToken)))
     }
     // A wait older than 10 minutes starts over.
     static func sentryWaitStarted(_ key: String) -> Double { let t = (d?.dictionary(forKey: "sentry-wait") as? [String: Double])?[key] ?? 0; return t > now() - 600 ? t : 0 }
@@ -206,12 +214,12 @@ enum Weapons {
     // NOW and fires after 15 minutes of use of the passed apps, which is exactly "stayed in the app past the pass".
     // Its own start does nothing; its event and its end sweep the passes.
     static func watchPassUse() {
-        let live = passes(), apps = Set(live.keys.compactMap(appToken)), cats = Set(live.keys.compactMap(catToken))
+        let live = passes(), apps = Set(live.keys.compactMap(appToken)), cats = Set(live.keys.compactMap(catToken)), webs = Set(live.keys.compactMap(webToken))
         let center = DeviceActivityCenter(), n = DeviceActivityName("sentry-use")
-        guard !(apps.isEmpty && cats.isEmpty), let last = live.values.max() else { center.stopMonitoring([n]); return }
+        guard !(apps.isEmpty && cats.isEmpty && webs.isEmpty), let last = live.values.max() else { center.stopMonitoring([n]); return }
         let cal = Calendar.current, parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
         let start = Date().addingTimeInterval(-60), stop = max(Date(timeIntervalSince1970: last + 180), start.addingTimeInterval(16 * 60))
-        let ev = DeviceActivityEvent(applications: apps, categories: cats, webDomains: [], threshold: DateComponents(minute: Int(passMinutes)))
+        let ev = DeviceActivityEvent(applications: apps, categories: cats, webDomains: webs, threshold: DateComponents(minute: Int(passMinutes)))
         center.stopMonitoring([n])
         do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start),
                                                                           intervalEnd: cal.dateComponents(parts, from: stop), repeats: false),
@@ -416,8 +424,8 @@ enum Weapons {
 
     // Which lock is showing on an app right now, for the shield's words. Hard locks come before the Sentry.
     enum Why { case fortress(Double), ceasefire(Double?), banish(Double), treasury, sentry }
-    static func why(_ app: ApplicationToken?, category: ActivityCategoryToken? = nil) -> Why {
-        let onRed: Bool = { guard let r = targets("wall") ?? targets("banish") else { return false }; return (app.map { r.applicationTokens.contains($0) } ?? false) || (category.map { r.categoryTokens.contains($0) } ?? false) }()
+    static func why(_ app: ApplicationToken?, category: ActivityCategoryToken? = nil, web: WebDomainToken? = nil) -> Why {
+        let onRed: Bool = { guard let r = targets("wall") ?? targets("banish") else { return false }; return (app.map { r.applicationTokens.contains($0) } ?? false) || (category.map { r.categoryTokens.contains($0) } ?? false) || (web.map { r.webDomainTokens.contains($0) } ?? false) }()
         if onRed {
             if fortressUntil > 0 { return .fortress(fortressUntil) }
             if banishUntil > 0 { return .banish(banishUntil) }

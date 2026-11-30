@@ -808,7 +808,7 @@ function todayView(){
     <div class="rule"><i></i><b></b><span class="s15">of ${fmt(BANK)} soldiers</span></div></div>
   <div class="bar"><i style="width:${pts/BANK*100}%;background:var(--accent)"></i>${spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.fill}"></i>`).join('')}</div>
   <div class="card lines" style="margin-top:14px;padding:2px 16px">
-    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hm(s.min)}</span><span class="num" style="color:${s.t.color}">${fmt(s.pts)} captured</span><span class="chev">›</span></button>`).join('')}
+    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hm(s.min)}</span><span class="num" style="color:${s.t.color};font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:lining-nums">${fmt(s.pts)} captured</span><span class="chev">›</span></button>`).join('')}
   </div>
   ${tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''}
   ${todayWeapons()}

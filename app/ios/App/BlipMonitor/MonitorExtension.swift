@@ -54,7 +54,13 @@ class MonitorExtension: DeviceActivityMonitor {
         // Safety net: if the counter isn't running when another watcher starts (midnight or a restart), start it again here,
         // so a day still counts even if Blip isn't opened (Nov 15: daily was missing from midnight until Blip was opened).
         // Blip friends game: "fclock" wakes us at midnight to send yesterday's points total. Its watchers never restart Classic's counter.
-        if activity == DeviceActivityName("fclock") { friendsMidnight(); return }
+        // The app restarts fclock with the tier watchers (at most every 10 minutes on open), so the midnight work runs once a day.
+        // Before this, every app open re-ran it, and its Treasury reset opened a spent Treasury again.
+        if activity == DeviceActivityName("fclock") {
+            let day = Friends.dayString()
+            if defaults?.string(forKey: "fclock-ran") == day { return }
+            defaults?.set(day, forKey: "fclock-ran"); friendsMidnight(); return
+        }
         if activity == DeviceActivityName("wall") { return }
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseStarted(activity.rawValue); return }
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay(); return }
@@ -223,7 +229,10 @@ enum Friends {
         let center = DeviceActivityCenter()
         // Blip Classic / Nomad watchers are not used by this game: stop them (iOS allows only 20 at once).
         let mine = Set((tiers.map { "tier-" + $0 } + ["fclock", "wall"]).map { DeviceActivityName($0) })  // "wall" = Fortress mode
-        center.stopMonitoring(center.activities.filter { !mine.contains($0) && !Weapons.keeps($0) })
+        // Never call stopMonitoring with an empty list: iOS reads [] as "stop everything" (Matthew's log 2026-11-29: every
+        // app open ended the Sentry pass watchers, Banish and the other weapons' monitors).
+        let stale = center.activities.filter { !mine.contains($0) && !Weapons.keeps($0) }
+        if !stale.isEmpty { center.stopMonitoring(stale) }
         let schedule = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0),
                                               intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true)
         for t in tiers {

@@ -268,7 +268,8 @@ enum Weapons {
     // One repeating interval per piece: a window past midnight is split in two, a weekday window gets one per weekday.
     static func startCeasefires() {
         let center = DeviceActivityCenter()
-        center.stopMonitoring(center.activities.filter { $0.rawValue.hasPrefix("cease-") })
+        let old = center.activities.filter { $0.rawValue.hasPrefix("cease-") }
+        if !old.isEmpty { center.stopMonitoring(old) }  // [] would stop every monitor
         for (i, w) in ceaseList().enumerated() where (w["on"] as? Bool) == true {
             guard let s = w["start"] as? Int, let e = w["end"] as? Int, s != e else { continue }
             let pieces = s < e ? [(s, e)] : [(s, 24 * 60), (0, e)]

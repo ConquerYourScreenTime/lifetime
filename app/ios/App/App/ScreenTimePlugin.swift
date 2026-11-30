@@ -539,7 +539,10 @@ enum Friends {
         let center = DeviceActivityCenter()
         // Blip Classic / Nomad watchers are not used by this game: stop them (iOS allows only 20 at once).
         let mine = Set((tiers.map { "tier-" + $0 } + ["fclock", "wall"]).map { DeviceActivityName($0) })  // "wall" = Fortress mode
-        center.stopMonitoring(center.activities.filter { !mine.contains($0) && !Weapons.keeps($0) })
+        // Never call stopMonitoring with an empty list: iOS reads [] as "stop everything" (Matthew's log 2026-11-29: every
+        // app open ended the Sentry pass watchers, Banish and the other weapons' monitors).
+        let stale = center.activities.filter { !mine.contains($0) && !Weapons.keeps($0) }
+        if !stale.isEmpty { center.stopMonitoring(stale) }
         let schedule = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0),
                                               intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true)
         for t in tiers {

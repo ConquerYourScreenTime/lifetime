@@ -69,6 +69,7 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .tabs{display:flex;background:var(--card);border-radius:12px;padding:3px;margin:10px 0 14px}
 .tabs button{flex:1;padding:9px 4px;font-size:13px;background:transparent;color:var(--dim);border-radius:10px}
 .tabs button.on{background:var(--accent);color:var(--accent-ink)}
+button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
 .crestav{display:inline-flex;flex:none;line-height:0}.crestav svg{overflow:visible}.crestav.glow svg{filter:drop-shadow(0 0 7px rgba(232,205,126,.45))}
 button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
 .cprev{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0}
@@ -1024,8 +1025,8 @@ function matchesView(){
   return `${backBar('Your rivals')}
     <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>
     ${body}
-    ${rs.length && Net.on() && tab !== 'all' ? `<button style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
-    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? `${n} of ${MAX_RIVALS} rivals. ` : ''}One army counts in every rivalry.</p>`;
+    ${rs.length && Net.on() && tab !== 'all' ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
+    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? `${rs.length} of ${MAX_RIVALS} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. ` : ''}One army counts in every rivalry.</p>`;
 }
 function goldPitch(){
   return `<div class="card" style="text-align:center;padding:28px 20px">
@@ -1292,8 +1293,10 @@ function reignView(rs){
       <div class="s15 ${d > 0 ? 'gold' : 'dim'}">${!r.n ? 'Counting since ' + longDate(r.from) : d > 0 ? 'You lead by ' + fmt(d) + ' soldiers' : d < 0 ? nm + ' leads by ' + fmt(-d) + ' soldiers' : 'All square'}</div>
       ${r.n ? `<div class="faint">${plural(r.won, 'battle', 'battles')} won, ${r.lost} lost</div>${tug(r.a, r.b)}` : ''}</div><span class="chev">›</span></div></button>`; };
   return `<div class="card reign gb">${crown(64)}<p class="lbl gold" style="margin:14px 0 4px">Your reign</p>
-      <div class="d" style="font-size:30px;line-height:1.15"><span class="gold">${ahead.length} of ${has.length}</span> all-time ${has.length === 1 ? 'crown' : 'crowns'}</div>
-      <p class="dim s15" style="margin:6px 0 0">Day ${day} of your reign. Counting since ${longDate(reignSince())}.</p></div>
+      ${has.length ? `<div class="d" style="font-size:30px;line-height:1.15"><span class="gold">${ahead.length} of ${has.length}</span> all-time ${has.length === 1 ? 'crown' : 'crowns'}</div>
+      <p class="dim s15" style="margin:6px 0 0">Day ${day} of your reign. Counting since ${longDate(reignSince())}.</p>`
+      : `<div class="d" style="font-size:30px;line-height:1.15">Your reign begins</div>
+      <p class="dim s15" style="margin:6px 0 0">${rs.length ? 'Your first crown is decided at 8 AM.' : 'Challenge a rival to fight for your first crown.'}</p>`}</div>
     <p class="lbl" style="margin:18px 0 8px">All-time rivalries</p>${rows.map(row).join('')}${reignExtras()}`;
 }
 function allTimeCard(m){

@@ -14,11 +14,11 @@ class ShieldActionExtension: ShieldActionDelegate {
         completionHandler(respond(action, Weapons.tokenKey(category), Weapons.why(nil, category: category)))
     }
     private func respond(_ action: ShieldAction, _ key: String, _ why: Weapons.Why) -> ShieldActionResponse {
-        Weapons.log("shield tap " + (action == .primaryButtonPressed ? "hold" : "enter"))
-        guard action == .secondaryButtonPressed, case .sentry = why else { return .close }
+        guard action == .secondaryButtonPressed, case .sentry = why else { Weapons.log("shield tap " + (action == .primaryButtonPressed ? "hold" : "enter")); return .close }
         let waited = Weapons.sentryWaitStarted(key)
-        if waited == 0 { Weapons.sentryStartWait(key); Weapons.sentryReadyNote(); return .defer }
-        if Weapons.now() - waited < 5 { return .defer }
+        if waited == 0 { Weapons.log("shield tap enter, wait started"); Weapons.sentryStartWait(key); Weapons.sentryReadyNote(); return .defer }
+        if Weapons.now() - waited < 5 { Weapons.log("shield tap enter, still waiting"); return .defer }
+        Weapons.log("shield tap enter, pass")
         Weapons.sentryPass(key)
         return .defer
     }

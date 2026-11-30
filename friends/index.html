@@ -69,6 +69,11 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .tabs{display:flex;background:var(--card);border-radius:12px;padding:3px;margin:10px 0 14px}
 .tabs button{flex:1;padding:9px 4px;font-size:13px;background:transparent;color:var(--dim);border-radius:10px}
 .tabs button.on{background:var(--accent);color:var(--accent-ink)}
+.gbanner{border:1px solid rgba(201,165,74,.45);background:radial-gradient(120% 60% at 50% 0,rgba(201,165,74,.14),transparent 70%),var(--card);margin-bottom:14px}
+.gslots{display:flex;justify-content:center;gap:8px}.gslots>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:56px;font-size:13px}.gslots .faint{max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gweap{display:flex;justify-content:center;gap:12px;opacity:.45}
+.garc{position:relative;width:100%;height:210px;margin:12px 0 6px}.garc .crestav{position:absolute}.garc .gme{left:calc(50% - 60px);top:58px}
+.gunlock{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;width:100%}.gunlock>div{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.5;transition:opacity .3s}.gunlock>div.on{opacity:1}.gunlock>div.on .faint{color:var(--gold)}.gunlock i{display:flex}
 button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
 .crestav{display:inline-flex;flex:none;line-height:0}.crestav svg{overflow:visible}.crestav.glow svg{filter:drop-shadow(0 0 7px rgba(232,205,126,.45))}
 button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
@@ -667,6 +672,7 @@ async function refresh(){
   pushWidget();
   maybeReveal();
   showSalutes();
+  await grantEndCheck(); grantNote(); grantCheck(); grantRecapCheck();
 }
 
 // ---------- screens ----------
@@ -1000,7 +1006,7 @@ function matchesView(){
   let body = '';
   if (tab === 'all' && !dynasty()) body = goldPitch();
   else if (tab === 'all' && rs.length) body = reignView(rs);
-  else if (!rs.length) body = '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
+  else if (!rs.length) body = '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() && S.grantClaimed ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
   else {
     const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
     const rows = rs.map(m => ({m, ...totals(m, from, open)}));
@@ -1023,9 +1029,10 @@ function matchesView(){
   }
   const n = rs.length + waiting().length;
   return `${backBar('Your rivals')}
+    ${grantBanner()}
     <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>
     ${body}
-    ${rs.length && Net.on() && tab !== 'all' ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
+    ${rs.length && Net.on() && tab !== 'all' && S.grantClaimed ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
     <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? `${rs.length} of ${MAX_RIVALS} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. ` : ''}One army counts in every rivalry.</p>`;
 }
 function goldPitch(){
@@ -1075,6 +1082,7 @@ function rivalView(){
       <div class="spread" style="margin-top:10px"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? 'No battles yet this week' : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
         <span class="dim s15">${left > 1 ? 'Weekly crown in ' + left + ' days' : left === 1 ? 'Weekly crown tomorrow' : 'Weekly crown decided'}</span></div></div>
     ${todaySeal([m])}
+    ${grantBanner()}
     <div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
       <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>
     ${dynasty() ? allTimeCard(m) : ''}
@@ -1127,6 +1135,7 @@ function openGold(from, weapon){
   sheet(`<div class="spread"><span></span><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
     <div style="text-align:center">${crown(48)}<p class="lbl gold" style="margin-top:12px">Dynasty</p>
     <h1 style="margin-top:2px;font-size:28px;letter-spacing:-.6px">${rec ? 'Keep your whole record.' : 'Arm yourself.'}</h1>
+    ${grantLine()}
     <p class="dim s15">${rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'Every weapon against screen time, ready when you need it. Your full record comes too.'}</p></div>
     ${rec ? rBox + wBox : wBox + rBox}
     <div class="plans">
@@ -1225,7 +1234,134 @@ function pushWidget(){
 
 // ---------- Dynasty tools. Purchases aren't live yet, so TestFlight builds have a test switch in Settings. ----------
 // Whether someone has Dynasty never leaves this phone, and no tool changes scoring.
-function dynasty(){ return testMode() && !!S.dynastyTest; }
+// ---------- Five rivals earn a free week of Dynasty (handoff 49) ----------
+// Matthew's rule: whoever pays for Dynasty chooses it on purpose. The week is an in-app grant with an end time, kept on this
+// phone. It is NOT an Apple free trial or introductory offer, so nothing can renew into a paid plan. When it ends, the
+// player is back on the free weapons. Paying only ever starts from "Keep your Dynasty" and Apple's own purchase sheet.
+const GRANT_NEED = 5, GRANT_MS = 7 * 86400000, GRANT_WEAPONS = [['fortress','Fortress mode'],['ceasefire','Ceasefire'],['banish','Banish'],['treasury','Treasury'],['advisor','Royal Advisor'],['herald','Herald']];
+function subscribed(){ return testMode() && !!S.dynastyTest; }   // the paid plan (the test switch until Dynasty is on sale)
+function grantActive(){ return !!(S.grant && S.grant.end > Date.now()); }
+function dynasty(){ return subscribed() || grantActive(); }
+// A rival counts once they accepted and finished a first battle. Pretend rivals never count.
+function grantRivals(){ return S.matches.filter(m => m.role !== 'p' && m.startDay && Object.keys(S.res[m.code] || {}).some(d => pair(m, d))); }
+function grantDate(t){ return new Date(t).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}); }
+function startGrant(){
+  S.grant = {start: Date.now(), end: Date.now() + GRANT_MS}; S.grantBanked = false; S.grantEnded = false;
+  if (!S.dynastySince) S.dynastySince = today();
+  save(); loadWeapons().then(() => { render(); if ($('#page')) repaint(); });
+}
+function emptySlot(w){ return `<svg width="${w}" height="${Math.round(w*72/64)}" viewBox="0 0 64 72"><path d="M32 3 L59 9 V32 C59 50 47 62 32 69 C17 62 5 50 5 32 V9 Z" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M32 28 V46 M23 37 H41" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-linecap="round"/></svg>`; }
+function grantSlots(w){
+  const got = grantRivals().slice(0, GRANT_NEED);
+  return `<div class="gslots">${Array.from({length:GRANT_NEED}, (_, i) => { const m = got[i];
+    return m ? `<div><span class="crestav">${crestSvg(crestOf(m), initial(m.name), 'gold', w)}</span><span class="faint">${esc(m.name)}</span></div>`
+             : `<div>${emptySlot(w)}<span class="faint">Open</span></div>`; }).join('')}</div>`;
+}
+function challengeBtn(){ return Net.on() ? `<button class="oxbtn" onclick="closeReveal();openPage('invites')">Challenge a rival</button>` : ''; }
+// 1. Rivals tab: until the week is claimed.
+function grantBanner(){
+  if (S.grantClaimed) return '';
+  const n = Math.min(grantRivals().length, GRANT_NEED), left = GRANT_NEED - n;
+  return `<div class="card gbanner"><p class="lbl gold" style="text-align:center;margin:0 0 12px">Raise your banner</p>${grantSlots(46)}
+    <div class="d" style="font-size:26px;text-align:center;margin-top:10px">${n} of ${GRANT_NEED} rivals</div>
+    <p class="dim s15" style="text-align:center;margin:4px 0 12px">Recruit ${left} more to claim a week of Dynasty.</p>
+    <div class="gweap">${GRANT_WEAPONS.map(w => forged(w[0], false, 28)).join('')}</div>
+    <p class="faint" style="text-align:center;margin:8px 0 14px">Fortress, Ceasefire, Banish, Treasury, Royal Advisor, Herald, and The Sentry on every app</p>
+    ${Net.on() ? `<button class="oxbtn" onclick="openPage('invites')">Challenge a rival</button>` : ''}
+    <p class="faint" style="text-align:center;font-size:12px;margin:10px 0 0">A rival counts after their first battle. Once per player. No cash value.</p></div>`;
+}
+// 2. The 8 AM results, at 3 or 4 rivals.
+function grantNudge(day, res, me){
+  const n = grantRivals().length;
+  if (S.grantClaimed || n < 3 || n >= GRANT_NEED) return '';
+  const left = GRANT_NEED - n, fallen = res.find(r => me > r.b && grantRivals().includes(r.m));
+  return `<div class="card gbanner bf-up" style="margin-top:14px">${grantSlots(34)}
+    <div class="d" style="font-size:22px;text-align:center;margin-top:8px">${left === 1 ? 'One rival' : 'Two rivals'} from the Dynasty</div>
+    <p class="dim s15" style="text-align:center;margin:4px 0 12px">${fallen ? esc(fallen.m.name) + ' has fallen. ' : ''}Recruit ${left} more ${left === 1 ? 'rival' : 'rivals'} to claim a week of Dynasty.</p>${challengeBtn()}</div>`;
+}
+// 3. The unlock moment, the first time the fifth rival finishes a battle.
+function grantCheck(){
+  if (S.grantClaimed || $('#reveal')) return;
+  const got = grantRivals(); if (got.length < GRANT_NEED) return;
+  S.grantClaimed = Date.now();
+  if (subscribed()) S.grantBanked = true; else { S.grant = {start: Date.now(), end: Date.now() + GRANT_MS}; if (!S.dynastySince) S.dynastySince = today(); }
+  save();
+  const last = got.slice().sort((a, b) => (a.startDay || '').localeCompare(b.startDay || '')).pop();
+  showGrant(got.slice(0, GRANT_NEED), last);
+  loadWeapons().catch(()=>{});
+}
+function showGrant(got, last){
+  closePage(); closeSheet();
+  const banked = !grantActive(), o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
+  const pos = [[-118,52],[-64,4],[0,-14],[64,4],[118,52]];
+  o.innerHTML = `<div class="stage" style="justify-content:flex-start"><p class="lbl gold">${esc(last.name).toUpperCase()} ANSWERED THE CHALLENGE</p>
+    <div class="garc">${got.map((m, i) => `<span class="crestav bf-pop" style="left:calc(50% + ${pos[i][0]}px - 21px);top:${pos[i][1]}px;animation-delay:${reduced() ? 0 : .1 * i}s">${crestSvg(crestOf(m), initial(m.name), 'iron', 42)}</span>`).join('')}
+      <span class="crestav glow gme">${crestSvg(myCrest(), 'Y', 'gold', 120)}</span></div>
+    <div class="d gold" style="font-size:36px;line-height:1.1">The Dynasty is yours</div><div class="d" style="font-size:22px;margin:2px 0 10px">for 7 days</div>
+    <p class="dim s15" style="margin:0 0 18px">${banked ? 'You\'ve earned 1 free week of Dynasty. It\'s saved for later and starts only if your Dynasty subscription ends. Your subscription and billing don\'t change.'
+      : 'Five rivals answered your call. You\'ve earned 1 free week of Dynasty, and every weapon is now in your hands.'}</p>
+    <div class="gunlock">${GRANT_WEAPONS.map((w, i) => `<div id="gu${i}"><i>${forged(w[0], false, 40)}</i><b class="s15">${w[1]}</b><span class="faint">Unlocking…</span></div>`).join('')}</div></div>
+    <div style="width:100%;max-width:400px" class="stack">${banked ? '<button class="main" onclick="closeReveal()">Done</button>'
+      : `<button class="main" onclick="closeReveal();openArmory('sentry')">Send The Sentry to guard every app</button>
+         <p class="faint" style="text-align:center;margin:0">It ends on ${grantDate(S.grant.end)}. Nothing to pay, and no subscription starts.</p>`}</div>`;
+  document.body.appendChild(o);
+  GRANT_WEAPONS.forEach((w, i) => setTimeout(() => { const el = $('#gu' + i); if (!el) return;
+    el.querySelector('i').innerHTML = forged(w[0], true, 40); el.classList.add('on'); el.querySelector('span').textContent = 'Unlocked'; if (!reduced()) fx('tap'); }, reduced() ? 0 : 900 + i * 250));
+  fx('win');
+}
+// When the week runs out: back to the free weapons. Dynasty-only weapons that would keep running on their own are switched off.
+async function grantEndCheck(){
+  if (!S.grant || grantActive() || S.grantEnded || subscribed()) return;
+  S.grantEnded = true; save();
+  if (W && Array.isArray(W.cease) && W.cease.some(w => w.on)) await ST.ceaseSet({list: W.cease.map(w => ({...w, on:false}))}).catch(()=>{});
+  if (W && (W.treasury || W.treasuryNow)) await ST.treasurySet({minutes:0}).catch(()=>{});
+  if (W && W.herald) await ST.heraldSet({on:false}).catch(()=>{});
+  await loadWeapons(); render();
+}
+// 5. Last-day recap: only if the player turned it on (Settings). Not an upsell.
+function grantRecapCheck(){
+  if (!grantActive() || !S.grantRecap || S.grantRecapShown || $('#reveal')) return;
+  if (S.grant.end - Date.now() > 86400000) return;
+  S.grantRecapShown = true; save(); showRecap();
+}
+function grantDays(){ const out = []; for (let d = dayStr(new Date(S.grant.start)); d <= today(); d = addDays(d, 1)) out.push(d); return out; }
+function showRecap(){
+  const days = grantDays(), holds = (W && W.holds) || {};
+  const turn = days.reduce((a, d) => a + (holds[d] || 0), 0);
+  const fort = Math.round(Object.entries(S.fortLog || {}).filter(([d]) => days.includes(d)).reduce((a, [, m]) => a + m, 0) / 60);
+  const nights = days.filter(d => (S.ceaseNights || {})[d]).length;
+  const under = days.filter(d => (S.treasuryDays || {})[d]).length;
+  let won = 0, of = 0; days.forEach(d => { const c = dayCrowns(d); won += c.won; of += c.of; });
+  const row = (k, big, small) => `<div class="mrow">${forged(k, true, 30)}<div class="grow"><b class="d" style="font-size:22px">${big}</b><div class="faint">${small}</div></div></div>`;
+  const rows = [turn && row('sentry', plural(turn, 'time', 'times'), 'The Sentry turned back a Red app'), fort && row('fortress', plural(fort, 'hour', 'hours'), 'held inside Fortress mode'),
+    nights && row('ceasefire', `${nights} of ${days.length} nights`, 'Ceasefire held until morning'), under && row('treasury', plural(under, 'day', 'days'), 'under your Treasury limit')].filter(Boolean);
+  closePage(); closeSheet();
+  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
+  o.innerHTML = `<div class="stage" style="justify-content:flex-start;text-align:left;align-items:stretch;overflow:auto"><p class="lbl gold">YOUR FREE WEEK ENDS ${grantDate(S.grant.end).toUpperCase()}</p>
+    <h1 style="margin:4px 0 6px">What you conquered this week</h1><p class="dim s15" style="margin:0 0 16px">${plural(days.length, 'day', 'days')} of Dynasty. Here's what your weapons won.</p>
+    ${rows.length ? `<div class="card" style="padding:4px 16px">${rows.join('')}</div>` : ''}
+    ${of ? `<div class="card row gb" style="gap:14px;margin-top:14px">${crown(40)}<div><b class="d gold" style="font-size:22px">${won} of ${of} ${of === 1 ? 'crown' : 'crowns'}</b><div class="faint">won this week</div></div></div>` : ''}</div>
+    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal()">Done</button>
+      <button class="link" onclick="closeReveal();openGold('keep')">Keep your Dynasty</button><p class="faint" style="text-align:center;margin:0">Your crowns stay yours either way.</p></div>`;
+  document.body.appendChild(o);
+}
+// What the recap counts, noted on this phone as the week goes.
+function grantNote(){
+  if (!grantActive() || !W) return;
+  const d = today();
+  if (W.ceaseOn) { S.ceaseNights = S.ceaseNights || {}; S.ceaseNights[d] = true; }
+  const lim = W.treasuryNow, red = WH && WH.days[d] && WH.days[d].red;
+  if (lim && red != null && red <= lim) { S.treasuryDays = S.treasuryDays || {}; S.treasuryDays[d] = true; }
+  save();
+}
+// 4 and 6. Lines on the Dynasty screen.
+function grantLine(){
+  if (grantActive()) return `<p class="gold s15" style="text-align:center;margin:4px 0 0">Your free week ends ${grantDate(S.grant.end)}.</p>`;
+  if (S.grantBanked && subscribed()) return `<p class="faint" style="text-align:center;margin:4px 0 0">1 free week of Dynasty · Kept until you use it.</p>`;
+  if (S.grantBanked) return `<button class="main" style="margin-top:10px" onclick="startBanked()">Start my free week</button>`;
+  return '';
+}
+function startBanked(){ startGrant(); closeSheet(); toast(`Your free week of Dynasty ends on ${grantDate(S.grant.end)}. Nothing to pay, and no subscription starts.`); }
 // Dynasty counts from the day it started, never earlier (Lawyer). Older test switches get today as their start.
 function reignSince(){ if (!S.dynastySince) { S.dynastySince = today(); save(); } return S.dynastySince; }
 function reignFrom(m){ return [reignSince(), m.startDay || reignSince()].sort().pop(); }
@@ -1946,7 +2082,7 @@ async function raiseWall(){
   if (!hasList()) { pickWeaponList(); return; }
   const minutes = fortMinutes();
   if (minutes < FORT_MIN || minutes > FORT_MAX) { fortSheet(); return; }
-  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); }
+  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; if (grantActive()) { S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; } save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons(); repaint();
 }
@@ -2223,14 +2359,14 @@ function showResult(day, rs, head){
     <p class="dim s15">You hold ${wins} of ${res.length} crowns today. Your army of ${fmt(me)} marched into every battle.</p>
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
       return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(r.m), initial(r.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b><div class="num faint">${fmt(me)} to ${fmt(r.b)}</div></div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
-    <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p></div>
+    <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p>${grantNudge(day, res, me)}</div>
     <div style="width:100%;max-width:400px" class="stack">${wins ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
 }
 function closeReveal(){
   const r = $('#reveal'); if (r) r.remove();
   if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
-  revealQ = []; render(); showSalutes();
+  revealQ = []; render(); showSalutes(); grantCheck(); grantRecapCheck();
 }
 
 // ---------- victory scroll, week and month crowns, the salute (handoff 38 and 38a) ----------
@@ -2397,6 +2533,8 @@ function settingsView(){
       ${testMode() ? `<div class="setrow"><div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
         <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
       <button class="setrow plain" onclick="sentryCheck()"><div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>` : ''}
+      ${grantActive() ? `<div class="setrow"><div class="grow"><b class="s15">Free week recap</b><div class="faint">On your last day, see what your weapons won.</div></div>
+        <label class="sw"><input type="checkbox" ${S.grantRecap ? 'checked' : ''} onchange="S.grantRecap=this.checked;save()"><i></i></label></div>` : ''}
       <button class="setrow plain" onclick="changeTiers()"><div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>
       <div class="setrow"><div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
     </div>
@@ -2404,6 +2542,7 @@ function settingsView(){
     <div class="card" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15" style="padding:4px 0 0;width:auto;margin:0" onclick="crestSheet('${m.code}')">Change crest</button>`}</div>
       ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')
       : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
+    <p class="faint" style="margin:14px 4px 0;font-size:13px">Free week of Dynasty for five rivals: once per player. A rival counts after accepting and finishing a first battle. No cash value. Can't be transferred.</p>
     <p class="lbl" style="margin-top:18px">What we share</p>
     <div class="card"><p class="faint" style="margin:0">Just your army total for the day. Never how long you were on your phone, which apps you used, or anyone's name. Scores are deleted after ${KEEP_DAYS} days.</p></div>
     <div class="card" style="padding:4px 16px">

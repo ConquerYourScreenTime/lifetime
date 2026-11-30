@@ -1015,6 +1015,7 @@ extension ScreenTimePlugin {
             "sentry": ["mode": d?.string(forKey: "sentry-mode") ?? "off", "apps": s?.applicationTokens.count ?? 0, "since": d?.string(forKey: "sentry-since") ?? ""] as [String: Any],
             // Open Sentry passes, soonest first (the same order as the "pass" labels). Only end times, never which app.
             "passes": Weapons.passList().map { ["until": $0.1] },
+            "holds": Weapons.holdsByDay(),
             "list": Weapons.listInfo(nil),
             "lists": Dictionary(uniqueKeysWithValues: Weapons.weaponNames.map { ($0, Weapons.listInfo($0)) }),
             "fortress": Weapons.fortressUntil,

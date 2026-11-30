@@ -77,6 +77,9 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .cgrid i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid transparent;box-sizing:border-box}.cgrid button.on i{border-color:var(--ink)}.cgrid button.on span{color:var(--ink)}
 .mycrest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px}
 .crestvs{display:flex;align-items:flex-start;justify-content:center;gap:18px;margin:14px 0 10px}.crestvs>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}.crestvs em{font-family:var(--display);font-style:italic;font-size:26px;color:var(--dim);margin-top:34px}
+.sealwrap.sm70{width:154px;height:154px}.sealwrap.sm70 .bf-l,.sealwrap.sm70 .bf-r{left:7px;top:7px}
+.crestvs.multi{flex-direction:column;align-items:center;gap:6px}.crestvs.multi em{margin:0}.crow6{display:flex;justify-content:center;gap:10px;flex-direction:row!important}.crow6>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:400;font-size:14px;width:50px}.crow6 .faint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:54px}
+.rlist .qrow{display:flex;align-items:center;gap:14px}.rlist .qrow .xs svg{width:26px;height:26px}
 .sealwrap.sm{width:176px;height:176px}.sealwrap.sm .bf-l,.sealwrap.sm .bf-r{left:8px;top:8px}
 .av{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#fff;flex:none}
 .mrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -2168,9 +2171,10 @@ function showReveal(day){
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
   const head = esc(weekday(day)).toUpperCase() + (rs.length === 1 ? '\'S BATTLE · ' + esc(rs[0].name).toUpperCase() : '\'S BATTLES · ' + rs.length + ' RIVALS');
   const mine = `<div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 72)}</span>You</div>`;
-  const vs = rs.length === 1 ? `<div class="crestvs">${mine}<em>vs</em><div>${rivalCrest(rs[0], 72)}${esc(rs[0].name)}</div></div>` : `<div class="crestvs">${mine}</div>`;
+  const vs = rs.length === 1 ? `<div class="crestvs">${mine}<em>vs</em><div>${rivalCrest(rs[0], 72)}${esc(rs[0].name)}</div></div>`
+    : `<div class="crestvs multi">${mine}<em>vs</em><div class="crow6">${rs.map(m => `<div><span class="crestav">${crestSvg(crestOf(m), initial(m.name), 'iron', 44)}</span><span class="faint">${esc(m.name)}</span></div>`).join('')}</div></div>`;
   o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>${vs}
-    <button class="sealwrap sm bf-bob" id="sealbtn" aria-label="Break the seal"><div class="bf-l">${seal(160)}</div><div class="bf-r">${seal(160)}</div></button>
+    <button class="sealwrap ${rs.length === 1 ? 'sm' : 'sm70'} bf-bob" id="sealbtn" aria-label="Break the seal"><div class="bf-l">${seal(rs.length === 1 ? 160 : 140)}</div><div class="bf-r">${seal(rs.length === 1 ? 160 : 140)}</div></button>
     <h2 style="margin-top:28px">Tap to break the seal</h2><p class="dim s15" style="margin:0">${rs.length === 1 ? 'Both scores are in.' : 'All ' + rs.length + ' results are in.'}</p></div>`;
   document.body.appendChild(o);
   $('#sealbtn').onclick = () => breakSeal(day, rs, head);
@@ -2212,10 +2216,10 @@ function showResult(day, rs, head){
   const res = rs.map(m => ({m, b:them(m, day)})), wins = res.filter(r => me > r.b).length, lost = res.filter(r => me < r.b);
   const delay = i => reduced() ? 0 : .35 + i * .45;
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;text-align:left;align-items:stretch;overflow:auto"><p class="lbl">${head}</p>
-    <div class="d bf-pop" style="font-size:64px;line-height:1.05;color:var(--gold)">${wins} of ${res.length}</div>
+    <div class="spread bf-pop" style="align-items:center"><div class="d" style="font-size:64px;line-height:1.05;color:var(--gold)">${wins} of ${res.length}</div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 56)}</span></div>
     <p class="dim s15">You hold ${wins} of ${res.length} crowns today. Your army of ${fmt(me)} counted in every rivalry.</p>
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
-      return `<div class="mrow bf-up" style="animation-delay:${delay(i)}s">${crown(26, w ? 'gold' : 'pewter')}<div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b></div><span class="num faint">${fmt(me)} to ${fmt(r.b)}</span></div>`; }).join('')}</div>
+      return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(r.m), initial(r.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b><div class="num faint">${fmt(me)} to ${fmt(r.b)}</div></div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p></div>
     <div style="width:100%;max-width:400px" class="stack">${wins ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');

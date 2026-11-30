@@ -45,6 +45,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "friendsWipe", returnType: CAPPluginReturnPromise),
         // Conquer Your Screen Time (build 4)
         CAPPluginMethod(name: "notifySchedule", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "grantRecapNote", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "conquerWidget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         // Dynasty tools (build 5)
@@ -756,6 +757,21 @@ extension ScreenTimePlugin {
     // The 8 AM notifications for the next 7 mornings, each with its own words (one rival, several, Monday).
     // items: [{day: "YYYY-MM-DD", body}]. Never a winner or a score. The wax seal is the picture; actions
     // "Break the seal" (opens the app, which shows the reveal) and "Remind me in an hour" (handled in AppDelegate).
+    // Free week of Dynasty (handoff 49.5): one reminder on the last day, only if the player turned the recap on.
+    // Lawyer wording, exactly: no price, nothing about subscribing.
+    @objc func grantRecapNote(_ call: CAPPluginCall) {
+        let id = "conquer-grant-recap", center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        let at = call.getDouble("at") ?? 0
+        guard call.getBool("on") == true, at > Date().timeIntervalSince1970 + 60 else { call.resolve(["scheduled": false]); return }
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            guard granted else { call.resolve(["scheduled": false]); return }
+            let c = UNMutableNotificationContent(); c.body = "Your free week ends today. See what you conquered."; c.sound = .default
+            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: at))
+            center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))) { _ in
+                call.resolve(["scheduled": true]) }
+        }
+    }
     @objc func notifySchedule(_ call: CAPPluginCall) {
         let hour = call.getInt("hour") ?? 8
         let items = (call.getArray("items", JSObject.self) ?? []).compactMap { o -> (String, String)? in

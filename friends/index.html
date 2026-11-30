@@ -352,7 +352,7 @@ const fakeST = {
   async friendsResync(){ return {resynced:false}; },
   async friendsMinutes({day}){ const m = this._d().min[day]; if (!m && day !== today()) return {red:0, orange:0, points:BANK, none:true}; const o = {red:(m||{}).red||0, orange:(m||{}).orange||0}; o.points = points(o); return o; },
   async friendsSync(){ return {}; }, async friendsWipe(){ delete S.demo; return {}; },
-  async notifySchedule(){ return {granted:true}; }, async remindOff(){ return {}; },
+  async notifySchedule(){ return {granted:true}; }, async grantRecapNote(){ return {scheduled:true}; }, async remindOff(){ return {}; },
   async conquerWidget(){ return {}; }, async haptic(){ return {}; },
   async wallStart({hours, minutes}){ const until = Date.now()/1000 + (minutes || hours*60)*60; this._d().wall = until; save(); return {until}; },
   async wallStop(){ delete this._d().wall; save(); return {}; },
@@ -1126,23 +1126,24 @@ const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stde
 const PRIVACY_URL = 'https://conqueryourscreentime.github.io/lifetime/privacy.html';
 function openGold(from, weapon){
   if (from !== undefined) { goldFrom = from || ''; goldWeapon = weapon || ''; }
-  const rec = goldFrom === 'record';
-  const row = r => `<div class="grow-row${r[0] === goldWeapon ? ' hot' : ''}">${FORGE_ART[r[0]] ? `<div style="flex:none;display:flex">${forged(r[0], false, 26)}</div>` : ''}<div class="grow"><b>${r[1]}</b><div class="faint">${r[2]}</div></div>${r[3] ? '<span class="newpill">NEW</span>' : ''}</div>`;
+  const rec = goldFrom === 'record', keep = goldFrom === 'keep';
+  if (keep && from !== undefined) goldPlan = 'year';   // 49.8: Yearly preselected
+  const row = r => `<div class="grow-row${r[0] === goldWeapon ? ' hot' : ''}">${FORGE_ART[r[0]] ? `<div style="flex:none;display:flex">${forged(r[0], false, 26)}</div>` : ''}<div class="grow"><b>${r[1]}</b><div class="faint">${keep && r[0] === 'sentry' ? 'Guarding every app on your list this week' : r[2]}</div></div>${r[3] && !keep ? '<span class="newpill">NEW</span>' : ''}</div>`;
   const weapons = [...GOLD_WEAPONS].sort((a, b) => (b[0] === goldWeapon) - (a[0] === goldWeapon));
   const wBox = `<div class="gbox"><p class="lbl gold">Weapons against screen time</p>${weapons.map(row).join('')}
     <div class="grow-row"><span class="dim" style="font-size:14px">Plus Treasury, Banish, Royal Advisor and Herald</span></div></div>`;
   const rBox = `<div class="gbox"><p class="lbl gold">Your record</p>${GOLD_RECORD.map(row).join('')}</div>`;
   sheet(`<div class="spread"><span></span><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
     <div style="text-align:center">${crown(48)}<p class="lbl gold" style="margin-top:12px">Dynasty</p>
-    <h1 style="margin-top:2px;font-size:28px;letter-spacing:-.6px">${rec ? 'Keep your whole record.' : 'Arm yourself.'}</h1>
-    ${grantLine()}
-    <p class="dim s15">${rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'Every weapon against screen time, ready when you need it. Your full record comes too.'}</p></div>
-    ${rec ? rBox + wBox : wBox + rBox}
+    <h1 style="margin-top:2px;font-size:28px;letter-spacing:-.6px">${keep ? 'Keep your Dynasty.' : rec ? 'Keep your whole record.' : 'Arm yourself.'}</h1>
+    ${keep ? '' : grantLine()}
+    <p class="dim s15">${keep ? `Every weapon you used this week stays in your hands after ${grantActive() ? new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'}) : 'this week'}.` : rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'Every weapon against screen time, ready when you need it. Your full record comes too.'}</p></div>
+    ${keep ? wBox : rec ? rBox + wBox : wBox + rBox}
     <div class="plans">
       <div class="plan ${goldPlan === 'year' ? 'on' : ''}" onclick="goldPlan='year';openGold()"><span class="save">Save 16%</span><span class="faint" style="color:var(--dim)">Yearly</span><b class="d" style="font-size:22px">$19.99</b><span class="faint">$1.67 a month</span></div>
       <div class="plan ${goldPlan === 'month' ? 'on' : ''}" onclick="goldPlan='month';openGold()"><span class="faint" style="color:var(--dim)">Monthly</span><b class="d" style="font-size:22px">$1.99</b><span class="faint">Cancel any time</span></div></div>
-    <button class="main gold-btn" onclick="toast('Dynasty isn\\'t on sale yet. It arrives in a later build.')">Start my dynasty</button>
-    <p class="faint" style="text-align:center;margin-bottom:4px">$1.99 a month or $19.99 a year. Renews until cancelled in Settings. Dynasty never changes who wins.</p>
+    <button class="main gold-btn" onclick="toast('Dynasty isn\\'t on sale yet. It arrives in a later build.')">${keep ? 'Keep my Dynasty' : 'Start my dynasty'}</button>
+    <p class="faint" style="text-align:center;margin-bottom:4px">${keep ? 'You pay only when you confirm with Apple. $19.99 a year or $1.99 a month, renews until cancelled in Settings. Dynasty never changes who wins.' : '$1.99 a month or $19.99 a year. Renews until cancelled in Settings. Dynasty never changes who wins.'}</p>
     <p class="faint" style="text-align:center;margin-top:0"><a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="toast('Nothing to restore yet.');return false">Restore purchases</a></p>`);
 }
 
@@ -1312,7 +1313,7 @@ function showGrant(got, last){
 // When the week runs out: back to the free weapons. Dynasty-only weapons that would keep running on their own are switched off.
 async function grantEndCheck(){
   if (!S.grant || grantActive() || S.grantEnded || subscribed()) return;
-  S.grantEnded = true; save();
+  S.grantEnded = true; save(); grantRecapNote();
   if (W && Array.isArray(W.cease) && W.cease.some(w => w.on)) await ST.ceaseSet({list: W.cease.map(w => ({...w, on:false}))}).catch(()=>{});
   if (W && (W.treasury || W.treasuryNow)) await ST.treasurySet({minutes:0}).catch(()=>{});
   if (W && W.herald) await ST.heraldSet({on:false}).catch(()=>{});
@@ -1360,6 +1361,25 @@ function grantLine(){
   if (S.grantBanked && subscribed()) return `<p class="faint" style="text-align:center;margin:4px 0 0">1 free week of Dynasty · Kept until you use it.</p>`;
   if (S.grantBanked) return `<button class="main" style="margin-top:10px" onclick="startBanked()">Start my free week</button>`;
   return '';
+}
+// The last-day reminder: 10 AM on the day the week ends (or 2 hours before the end if that's earlier).
+function grantRecapNote(){
+  if (!S.grant) return;
+  const end = S.grant.end, d = new Date(end); d.setHours(10, 0, 0, 0);
+  const at = Math.min(d.getTime(), end - 2 * 3600000);
+  return (ST.grantRecapNote ? ST.grantRecapNote({on: !!S.grantRecap && grantActive(), at: at / 1000}) : Promise.resolve()).catch(()=>{});
+}
+// 49.8 step 4: after Apple confirms. plan 'year'|'month', renews = ms. Not reachable until Dynasty goes on sale.
+function dynastyContinues(plan, renews){
+  closeSheet(); closePage();
+  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
+  o.innerHTML = `<div class="stage"><span class="crestav glow bf-pop">${crestSvg(myCrest(), 'Y', 'gold', 130)}</span><p class="lbl gold" style="margin-top:18px">Dynasty</p>
+    <div class="d gold" style="font-size:36px;line-height:1.1">Your Dynasty continues</div>
+    <p class="dim s15">Every weapon stays in your hands, and your all-time crowns keep counting.</p>
+    <div class="gweap" style="opacity:1">${['sentry', ...GRANT_WEAPONS.map(w => w[0])].map(k => forged(k, true, 30)).join('')}</div></div>
+    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal()">Back to battle</button>
+      <p class="faint" style="text-align:center;margin:0">${plan === 'month' ? 'Monthly' : 'Yearly'}, renews ${new Date(renews).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})}. Manage or cancel any time in your iPhone Settings.</p></div>`;
+  document.body.appendChild(o); fx('win');
 }
 function startBanked(){ startGrant(); closeSheet(); toast(`Your free week of Dynasty ends on ${grantDate(S.grant.end)}. Nothing to pay, and no subscription starts.`); }
 // Dynasty counts from the day it started, never earlier (Lawyer). Older test switches get today as their start.
@@ -2534,7 +2554,7 @@ function settingsView(){
         <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
       <button class="setrow plain" onclick="sentryCheck()"><div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>` : ''}
       ${grantActive() ? `<div class="setrow"><div class="grow"><b class="s15">Free week recap</b><div class="faint">On your last day, see what your weapons won.</div></div>
-        <label class="sw"><input type="checkbox" ${S.grantRecap ? 'checked' : ''} onchange="S.grantRecap=this.checked;save()"><i></i></label></div>` : ''}
+        <label class="sw"><input type="checkbox" ${S.grantRecap ? 'checked' : ''} onchange="S.grantRecap=this.checked;save();grantRecapNote()"><i></i></label></div>` : ''}
       <button class="setrow plain" onclick="changeTiers()"><div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>
       <div class="setrow"><div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
     </div>

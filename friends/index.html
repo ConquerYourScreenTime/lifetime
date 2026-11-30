@@ -1105,7 +1105,7 @@ function rivalView(){
       <div class="spread" style="align-items:center;margin:6px 0 10px"><span class="d ${d > 0 ? 'gold' : ''}" style="font-size:44px">${fmt(wk.a)}</span><span class="faint">vs</span><span class="d" style="font-size:44px;color:${d < 0 ? 'var(--ink)' : 'var(--dim)'}">${fmt(wk.b)}</span></div>
       ${tug(wk.a, wk.b)}${wkDays(m, open)}
       <div class="spread" style="margin-top:10px"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? 'No battles yet this week' : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
-        <span class="dim s15">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown at 8 AM' : 'Crown Monday 8 AM'}</span></div>
+        <span class="dim s15">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Crown Monday 8 AM'}</span></div>
 </div>
     ${early && m.startDay && m.startDay <= addDays(today(), -1) ? '' : todaySeal([m])}
     ${early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}

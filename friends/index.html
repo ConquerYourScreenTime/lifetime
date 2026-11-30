@@ -577,7 +577,7 @@ async function restoreArmy(){
   catch(e) { delete S.me; if (e.status === 400) await forgetArmy(uid); return false; }   // 400: that account was deleted
   if (a.myCrest && !S.myCrest) S.myCrest = a.myCrest;
   S.crests = {...(a.crests || {}), ...(S.crests || {})};
-  await rebuildMatches(a.names || {}).catch(()=>{});
+  await rebuildMatches(a.names || {}).catch(() => { S.rebuildLater = a.names || {}; });   // offline: try again on the next refresh
   S.restored = today(); save();
   return true;
 }
@@ -787,6 +787,7 @@ async function refresh(){
     wallUntil = dynasty() ? ((await ST.wallStatus().catch(() => ({until:0}))).until || 0) : 0;
     offline = false;
     await checkMatches().catch(() => { offline = true; });
+    if (S.rebuildLater && S.me) { const nm = S.rebuildLater; await rebuildMatches(nm).then(() => { delete S.rebuildLater; }).catch(()=>{}); }
     await checkScorer().catch(()=>{});
     const since = (tierInfo && tierInfo.since) || '';
     const first = rivals().map(m => m.startDay).filter(Boolean).sort()[0];

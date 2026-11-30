@@ -74,6 +74,10 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .gweap{display:flex;justify-content:center;gap:12px;opacity:.45}
 .garc{position:relative;width:100%;height:210px;margin:12px 0 6px}.garc .crestav{position:absolute}.garc .gme{left:calc(50% - 60px);top:58px}
 .gunlock{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;width:100%}.gunlock>div{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.5;transition:opacity .3s}.gunlock>div.on{opacity:1}.gunlock>div.on .faint{color:var(--gold)}.gunlock i{display:flex}
+.nprime{background:radial-gradient(120% 45% at 50% 0,rgba(138,36,51,.45),transparent 70%),var(--bg)}
+.nbar{display:flex;align-items:center;gap:6px;background:var(--redfill);border-radius:14px;padding:0 8px 0 0;margin-top:10px}.nbar>button.grow{display:flex;align-items:center;gap:10px;background:none;color:#fff;font-size:15px;font-weight:600;padding:12px 4px 12px 12px;text-align:left}.nbar .chev{color:#fff;margin-left:auto}
+.nbar .nx{width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:16px;flex:none}
+select.hsel{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px 10px;font:600 15px var(--text)}
 button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
 .crestav{display:inline-flex;flex:none;line-height:0}.crestav svg{overflow:visible}.crestav.glow svg{filter:drop-shadow(0 0 7px rgba(232,205,126,.45))}
 button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
@@ -352,7 +356,7 @@ const fakeST = {
   async friendsResync(){ return {resynced:false}; },
   async friendsMinutes({day}){ const m = this._d().min[day]; if (!m && day !== today()) return {red:0, orange:0, points:BANK, none:true}; const o = {red:(m||{}).red||0, orange:(m||{}).orange||0}; o.points = points(o); return o; },
   async friendsSync(){ return {}; }, async friendsWipe(){ delete S.demo; return {}; },
-  async notifySchedule(){ return {granted:true}; }, async grantRecapNote(){ return {scheduled:true}; }, async remindOff(){ return {}; },
+  async notifySchedule(){ return {granted:true}; }, async notifyStatus(){ return {status: S.notifyFake || 'unknown'}; }, async openAppSettings(){ toast('Opens iPhone Settings for Conquer.'); }, async grantRecapNote(){ return {scheduled:true}; }, async remindOff(){ return {}; },
   async conquerWidget(){ return {}; }, async haptic(){ return {}; },
   async wallStart({hours, minutes}){ const until = Date.now()/1000 + (minutes || hours*60)*60; this._d().wall = until; save(); return {until}; },
   async wallStop(){ delete this._d().wall; save(); return {}; },
@@ -569,7 +573,7 @@ async function checkMatches(){
     const doc = Net.dec(await Net.call('GET', 'matches/' + m.code));
     if (!doc) continue;
     if (doc.ended) { m.ended = true; m.active = false; save(); await syncNative(); continue; }
-    if (!m.active && doc.b) { Object.assign(m, {active:true, other:doc.b, startDay:doc.startDay}); save(); await syncNative(); applyNotify().catch(()=>{}); toast(m.name + ' joined. Your first battle day is ' + (doc.startDay === today() ? 'today' : weekday(doc.startDay)) + '.'); }
+    if (!m.active && doc.b) { Object.assign(m, {active:true, other:doc.b, startDay:doc.startDay}); save(); await syncNative(); applyNotify().catch(()=>{}); notifyMoment('accepted', m); toast(m.name + ' joined. Your first battle day is ' + (doc.startDay === today() ? 'today' : weekday(doc.startDay)) + '.'); }
     if (m.active) m.checked = today();
   }
 }
@@ -673,6 +677,7 @@ async function refresh(){
   maybeReveal();
   showSalutes();
   await grantEndCheck(); grantNote(); grantCheck(); grantRecapCheck();
+  const was = nStatus; await readNotify(); if (was !== nStatus) render(); notifyPending();
 }
 
 // ---------- screens ----------
@@ -804,7 +809,7 @@ async function pickTier(){
   if (setupTier < TIERS.length - 1) { setupTier++; render(); return; }
   try { await ST.friendsStart(); go('ready'); } catch(e) { toast('Screen Time didn\'t start. Try again.'); }
 }
-function finishSetup(){ S.setup = true; delete S.setupStep; save(); askNotify(); refresh(); }
+function finishSetup(){ S.setup = true; delete S.setupStep; save(); refresh(); }
 
 // ---------- Today ----------
 // Today (handoff section 30): My army in soldiers, Red and Orange rows that open their category, then weapons, then missions.
@@ -813,6 +818,7 @@ function todayView(){
   const spent = TIERS.map(t => ({t, min:m[t.id]||0, pts:Math.floor((m[t.id]||0)/STEP)*t.cost}));
   return `
   <div class="top"><span></span><div class="crest" aria-hidden="true">${crown(24)}<span>Conquer</span></div></div>
+  ${notifyBar()}
   <div style="margin-top:12px"><span class="lbl">My army</span>
     <div class="big">${fmt(pts)}</div>
     <div class="rule"><i></i><b></b><span class="s15">of ${fmt(BANK)} soldiers</span></div></div>
@@ -1172,8 +1178,9 @@ function newInvite(){
 const INVITE_URL = 'https://conqueryourscreentime.github.io/conquer/invite.html?c=';
 async function shareInvite(code){
   const text = 'I challenge you. Come take my crown.', url = INVITE_URL + code;
-  try { if (navigator.share) { await navigator.share({text, url}); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({text, url}); notifyMoment('sent'); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Paste it into a message.'); } catch(e) { toast('Your code is ' + code); }
+  notifyMoment('sent');
 }
 function openJoin(){
   if (!roomForOne()) return;
@@ -1198,7 +1205,47 @@ function addPractice(){
 }
 
 // ---------- morning notification: 8 AM for everyone, the moment results open ----------
-function askNotify(){ if (!S.notify) { S.notify = {on:true}; save(); } return applyNotify(); }
+function askNotify(){ return applyNotify(); }   // handoff 50: never asks by itself; the primer does
+// ---------- Notification opt-in (handoff 50) ----------
+// Never on first launch, never a reward, never a lock. Our own screen comes first, so Apple's one-time pop-up is only
+// spent on a "Notify me". At most two asks from our screen. If the player said Don't Allow, a small bar on Today points
+// to iPhone Settings while notifications stay off (back at most every 7 days after a dismiss).
+let nStatus = 'unknown';
+async function readNotify(){ nStatus = ((await (ST.notifyStatus ? ST.notifyStatus() : Promise.resolve({status: S.notifyFake || 'unknown'})).catch(() => ({}))).status) || nStatus; return nStatus; }
+// kind: 'sent' (first challenge sent), 'accepted' (a rival accepted; m), 'firstwin' (first 8 AM win).
+async function notifyMoment(kind, m){
+  if ((S.nAsks || 0) >= 2 || S.nAnswered) return;
+  if (kind !== 'sent' && !S.nAsks && kind !== 'firstwin') return;   // a rival accepting is only a second chance
+  if (await readNotify() !== 'unknown') { S.nAnswered = true; save(); return; }
+  if ($('#reveal')) { S.nPending = {kind, code: m && m.code}; save(); return; }
+  S.nAsks = (S.nAsks || 0) + 1; S.nPending = null; save();
+  notifyPrimer(kind, m);
+}
+function notifyPending(){ const p = S.nPending; if (!p || $('#reveal')) return; S.nPending = null; save(); notifyMoment(p.kind, S.matches.find(x => x.code === p.code)); }
+function notifyPrimer(kind, m){
+  closeSheet();
+  const o = document.createElement('div'); o.className = 'reveal nprime'; o.id = 'reveal';
+  const top = kind === 'accepted' && m
+    ? `<div class="crestvs">${`<span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 84)}</span>`}<em style="margin-top:30px">vs</em>${crestSvg(crestOf(m), initial(m.name), 'iron', 84)}</div><p class="lbl gold" style="margin-top:14px">${esc(m.name).toUpperCase()} ACCEPTED YOUR CHALLENGE</p>`
+    : `${seal(150)}<p class="lbl gold" style="margin-top:18px">${kind === 'firstwin' ? 'YOUR FIRST CROWN' : 'CHALLENGE SENT'}</p>`;
+  const h = kind === 'sent' ? 'Know the moment the seal breaks.' : 'Want to know who wins each morning?';
+  const sub = 'Your battle results are ready at 8 AM.';
+  o.innerHTML = `<div class="stage">${top}<div class="d" style="font-size:32px;line-height:1.15;margin:12px 0 10px">${h}</div><p class="dim s15" style="margin:0">${sub}</p><p class="faint" style="margin:6px 0 0">Choose when you're alerted in Settings.</p></div>
+    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="notifyYes()">Notify me</button><button class="link" onclick="closeReveal()">Not now</button></div>`;
+  document.body.appendChild(o);
+}
+async function notifyYes(){
+  const o = $('#reveal'); if (o) o.remove();
+  S.notify = {on:true}; S.nAnswered = true; save();
+  await applyNotify();   // Apple's own pop-up appears here, the first time
+  await readNotify(); render();
+}
+function notifyBar(){
+  if (nStatus !== 'off' || Date.now() - (S.nBarHid || 0) < 7 * 86400000) return '';
+  return `<div class="nbar"><button class="grow" onclick="ST.openAppSettings && ST.openAppSettings()">${seal(26)}<span>Turn on battle result alerts</span><span class="chev">›</span></button>
+    <button class="nx" aria-label="Dismiss" onclick="S.nBarHid=Date.now();save();render()">×</button></div>`;
+}
+
 function notifyBody(day){
   const rs = rivals().filter(m => m.startDay && m.startDay < day);
   if (!rs.length) return null;
@@ -1217,9 +1264,9 @@ async function applyNotify(){
   const n = S.notify;
   if (!n || !n.on || !rivals().length) return ST.remindOff().catch(()=>{});
   const items = [];
-  for (let i = new Date().getHours() >= REVEAL_HOUR ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), nb = notifyBody(d); if (nb) items.push({day:d, body:nb.body, army:nb.army}); }
+  for (let i = new Date().getHours() >= (S.notifyHour || REVEAL_HOUR) ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), nb = notifyBody(d); if (nb) items.push({day:d, body:nb.body, army:nb.army}); }
   if (!items.length) return ST.remindOff().catch(()=>{});
-  const r = await ST.notifySchedule({hour:REVEAL_HOUR, items}).catch(() => ({granted:false}));
+  const r = await ST.notifySchedule({hour:S.notifyHour || REVEAL_HOUR, items}).catch(() => ({granted:false}));
   if (!r.granted) { n.on = false; save(); toast('Notifications are off for Conquer in iPhone Settings.'); }
 }
 
@@ -2369,7 +2416,7 @@ function showResult(day, rs, head){
         : tie ? `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`
         : (sal => sal ? sal + `<button onclick="showReveal('${day}')">Watch again</button><button class="link" onclick="revealDone()">Done</button>`
           : `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`)(saluteBlock(m, day))}</div>`;
-    if (won) { confetti(o); fx('win'); } else fx('loss');
+    if (won) { confetti(o); fx('win'); if (!S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); } } else fx('loss');
     return;
   }
   const res = rs.map(m => ({m, b:them(m, day)})), wins = res.filter(r => me > r.b).length, lost = res.filter(r => me < r.b);
@@ -2382,11 +2429,12 @@ function showResult(day, rs, head){
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p>${grantNudge(day, res, me)}</div>
     <div style="width:100%;max-width:400px" class="stack">${wins ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
+  if (wins && !S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); }
 }
 function closeReveal(){
   const r = $('#reveal'); if (r) r.remove();
   if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
-  revealQ = []; render(); showSalutes(); grantCheck(); grantRecapCheck();
+  revealQ = []; render(); showSalutes(); grantCheck(); grantRecapCheck(); notifyPending();
 }
 
 // ---------- victory scroll, week and month crowns, the salute (handoff 38 and 38a) ----------
@@ -2548,6 +2596,8 @@ function settingsView(){
     <div class="card" style="padding:4px 16px">
       <div class="setrow"><div class="grow"><b class="s15">Tell me when results are in</b><div class="faint">Results open for everyone at 8 AM, your time.</div></div>
         <label class="sw"><input type="checkbox" id="non" ${n.on ? 'checked' : ''} onchange="setNotify()"><i></i></label></div>
+      ${n.on ? `<div class="setrow"><div class="grow"><b class="s15">Battle results alert</b><div class="faint">Results open at 8 AM for everyone. This only sets your alert.</div></div>
+        <select class="hsel" onchange="S.notifyHour=+this.value;save();applyNotify()">${[[8,'8 AM'],[9,'9 AM'],[10,'10 AM'],[12,'Noon']].map(h => `<option value="${h[0]}" ${(S.notifyHour || 8) === h[0] ? 'selected' : ''}>${h[1]}</option>`).join('')}</select></div>` : ''}
       <div class="setrow"><div class="grow"><b class="s15">Sounds and haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
         <label class="sw"><input type="checkbox" id="fxon" ${S.fx !== false ? 'checked' : ''} onchange="S.fx=this.checked;save()"><i></i></label></div>
       ${testMode() ? `<div class="setrow"><div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>

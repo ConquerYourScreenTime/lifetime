@@ -46,6 +46,8 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         // Conquer Your Screen Time (build 4)
         CAPPluginMethod(name: "notifySchedule", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "grantRecapNote", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notifyStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openAppSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "conquerWidget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         // Dynasty tools (build 5)
@@ -759,6 +761,22 @@ extension ScreenTimePlugin {
     // "Break the seal" (opens the app, which shows the reveal) and "Remind me in an hour" (handled in AppDelegate).
     // Free week of Dynasty (handoff 49.5): one reminder on the last day, only if the player turned the recap on.
     // Lawyer wording, exactly: no price, nothing about subscribing.
+    // Handoff 50: has the player answered Apple's notification pop-up? "unknown" = never asked, "off" = Don't Allow.
+    @objc func notifyStatus(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().getNotificationSettings { st in
+            switch st.authorizationStatus {
+            case .notDetermined: call.resolve(["status": "unknown"])
+            case .denied: call.resolve(["status": "off"])
+            default: call.resolve(["status": "on"])
+            }
+        }
+    }
+    @objc func openAppSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            call.resolve()
+        }
+    }
     @objc func grantRecapNote(_ call: CAPPluginCall) {
         let id = "conquer-grant-recap", center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])

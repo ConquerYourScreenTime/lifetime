@@ -1096,7 +1096,7 @@ extension ScreenTimePlugin {
             "fortress": Weapons.fortressUntil,
             "banish": Weapons.banishUntil, "morning": Weapons.morningMinutes,
             "cease": pend ?? (Weapons.ceaseList() as [Any]), "ceasePending": pend != nil, "ceaseOn": Weapons.ceaseActive, "ceaseEnds": Weapons.ceaseActive ? (Weapons.ceaseEndsAt() ?? 0) : 0,
-            "treasury": (d?.object(forKey: "treasury-next") as? Int) ?? Weapons.treasuryMinutes, "treasuryNow": Weapons.treasuryMinutes, "treasuryOut": Weapons.treasuryOut,
+            "treasury": (d?.object(forKey: "treasury-next") as? Int) ?? Weapons.treasuryMinutes, "treasuryNow": Weapons.treasuryMinutes, "treasuryOut": Weapons.treasuryOut, "treasuryUsed": Weapons.treasuryUsedToday,
             "herald": d?.bool(forKey: "herald-on") == true, "heraldAt": d?.object(forKey: "herald-at") as? Int ?? 720,
         ]
         call.resolve(out)
@@ -1244,17 +1244,15 @@ extension ScreenTimePlugin {
         Weapons.d?.set(Weapons.dayString(), forKey: "sentry-since")
         if Weapons.d?.string(forKey: "sentry-mode") == nil || Weapons.d?.string(forKey: "sentry-mode") == "off" { Weapons.d?.set("one", forKey: "sentry-mode") }
         Weapons.applySentry()
-        Self.askReadyNote()
         call.resolve(["picked": true])
     }
-    // The Sentry's "ready" banner needs notifications; iOS asks once, the first time the Sentry goes on guard.
-    static func askReadyNote() { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
+    // Playtest P1: the Sentry never asks for notifications itself. Only the app's own "Notify me" screen (handoff 50)
+    // spends Apple's one-time ask; if notifications are off, the Sentry ready banner simply doesn't show.
     // mode: "off", "one" (the picked app) or "all" (every app on the weapons list; Dynasty).
     @objc func sentrySet(_ call: CAPPluginCall) {
         let mode = call.getString("mode") ?? "off"
         Weapons.d?.set(["one", "all"].contains(mode) ? mode : "off", forKey: "sentry-mode")
         Weapons.applySentry()
-        if mode != "off" { Self.askReadyNote() }
         call.resolve()
     }
     @objc func banishStart(_ call: CAPPluginCall) {

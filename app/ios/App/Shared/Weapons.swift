@@ -348,21 +348,27 @@ enum Weapons {
         let center = DeviceActivityCenter(), n = DeviceActivityName("treasury")
         let m = treasuryMinutes
         guard m > 0, let r = targets("treasury") else { center.stopMonitoring([n]); unlock("treasury"); return }
-        let ev: DeviceActivityEvent
-        if #available(iOS 17.4, *) {
-            ev = DeviceActivityEvent(applications: r.applicationTokens, categories: r.categoryTokens, webDomains: r.webDomainTokens, threshold: DateComponents(minute: m), includesPastActivity: true)
-        } else {
-            ev = DeviceActivityEvent(applications: r.applicationTokens, categories: r.categoryTokens, webDomains: r.webDomainTokens, threshold: DateComponents(minute: m))
+        func ev(_ min: Int) -> DeviceActivityEvent {
+            if #available(iOS 17.4, *) {
+                return DeviceActivityEvent(applications: r.applicationTokens, categories: r.categoryTokens, webDomains: r.webDomainTokens, threshold: DateComponents(minute: min), includesPastActivity: true)
+            }
+            return DeviceActivityEvent(applications: r.applicationTokens, categories: r.categoryTokens, webDomains: r.webDomainTokens, threshold: DateComponents(minute: min))
         }
+        // Playtest P9: "used-N" every 5 minutes counts only the Treasury's own list, so "N min left" matches the list.
+        var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [DeviceActivityEvent.Name("spent"): ev(m)]
+        for t in stride(from: 5, to: m, by: 5) { events[DeviceActivityEvent.Name("used-\(t)")] = ev(t) }
         let schedule = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0), intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true)
-        do { try center.startMonitoring(n, during: schedule, events: [DeviceActivityEvent.Name("spent"): ev]) }
-        catch { center.stopMonitoring([n]); try? center.startMonitoring(n, during: schedule, events: [DeviceActivityEvent.Name("spent"): ev]) }
+        do { try center.startMonitoring(n, during: schedule, events: events) }
+        catch { center.stopMonitoring([n]); try? center.startMonitoring(n, during: schedule, events: events) }
     }
     static func treasurySpent() {
         guard treasuryMinutes > 0, d?.string(forKey: "treasury-open") != dayString(), let r = targets("treasury") else { return }
         lock("treasury", r); d?.set(dayString(), forKey: "treasury-out")
     }
     static func treasuryOpen() { log("treasury opened for today"); d?.set(dayString(), forKey: "treasury-open"); unlock("treasury"); d?.removeObject(forKey: "treasury-out") }
+    // Minutes used today on the Treasury's own list (5-minute steps; the full allowance once spent).
+    static func noteTreasuryUsed(_ m: Int) { let k = "treasury-used-" + dayString(); if m > (d?.integer(forKey: k) ?? 0) { d?.set(m, forKey: k) } }
+    static var treasuryUsedToday: Int { treasuryOut ? treasuryMinutes : (d?.integer(forKey: "treasury-used-" + dayString()) ?? 0) }
     static func treasuryNewDay() { unlock("treasury"); d?.removeObject(forKey: "treasury-out") }
     static var treasuryOut: Bool { d?.string(forKey: "treasury-out") == dayString() }
 
@@ -380,7 +386,7 @@ enum Weapons {
         if when <= Date() { when = cal.date(byAdding: .day, value: 1, to: when) ?? when; pts = 1000 }
         let content = UNMutableNotificationContent()
         content.title = "Midday report from your Herald"
-        content.body = pts >= 1000 ? "You have all \(pts) soldiers. Hold the line until dinner." : "You have \(pts) soldiers left. Hold the line until dinner."
+        content.body = "Your army stands \(NumberFormatter.localizedString(from: NSNumber(value: pts), number: .decimal)) strong. Hold the line until dinner."
         content.sound = .default
         let trigger = UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: when), repeats: false)
         c.add(UNNotificationRequest(identifier: heraldID, content: content, trigger: trigger))

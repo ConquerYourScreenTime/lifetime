@@ -286,7 +286,7 @@ struct GoldMedium: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label11(text: "Yesterday", color: e.won ? gold : faint)
                 Text("\(e.held) of \(e.of)").font(Display.font(34)).foregroundColor(e.won ? gold : ink)
-                Text("Your army: \(fmt(e.me))").font(.system(size: 11)).foregroundColor(dim).lineLimit(1)
+                Text("\(fmt(e.me)) strong").font(.system(size: 11)).foregroundColor(dim).lineLimit(1)
             }
             .fixedSize(horizontal: true, vertical: false)
             // One column (up to 6 rivals): names get the room they need, and a margin never wraps onto two lines.
@@ -370,7 +370,7 @@ struct LockLine: View {
         // No crown glyph here: the one-line widget can only draw Apple's SF Symbol crown, which isn't the approved icon crown.
         if e.gold { Text("\(e.held) of \(e.of) crowns yesterday") }
         else if e.weekOf > 0 { Text(e.weekLead > 0 ? "Leading \(e.weekLead) of \(e.weekOf) this week" : "Chasing \(e.weekOf) this week") }
-        else { Text("\(fmt(e.left)) soldiers left") }
+        else { Text("Your army stands \(fmt(e.left)) strong") }
     }
 }
 

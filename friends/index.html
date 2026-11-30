@@ -77,6 +77,8 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .nprime{background:radial-gradient(120% 45% at 50% 0,rgba(138,36,51,.45),transparent 70%),var(--bg)}
 .nbar{display:flex;align-items:center;gap:6px;background:var(--redfill);border-radius:14px;padding:0 8px 0 0;margin-top:10px}.nbar>button.grow{display:flex;align-items:center;gap:10px;background:none;color:#fff;font-size:15px;font-weight:600;padding:12px 4px 12px 12px;text-align:left}.nbar .chev{color:#fff;margin-left:auto}
 .scorebar{margin-top:10px;padding:14px 16px}
+.gchip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border:1px solid rgba(201,165,74,.55);border-radius:999px;color:var(--gold);font-size:15px;font-weight:600;background:rgba(201,165,74,.08)}
+.awaygrid .agrow{display:flex;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08));background:none;color:inherit;text-align:left}.awaygrid .agrow:last-child{border-bottom:0}.awaygrid .ahead{padding:4px 0}.awaygrid .agc{width:40px;flex:none;display:flex;justify-content:center;font-size:13px}
 .nbar .nx{width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:16px;flex:none}
 select.hsel{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px 10px;font:600 15px var(--text)}
 .sealedc{border:1px solid rgba(138,36,51,.55);background:radial-gradient(60% 120% at 0 50%,rgba(138,36,51,.28),transparent 70%),var(--card)}
@@ -843,7 +845,7 @@ function setupView(){
     <h1 style="font-size:40px;margin:44px 0 22px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
     <div class="dim s15" style="line-height:1.45">
       <p>You and your friends each start the day with an army of <b style="color:var(--ink)">1,000 soldiers</b>.</p>
-      <p>Every 15 minutes on your phone costs you a few. Social apps cost the most. Texting, calls and Maps are free.</p>
+      <p>Social and video apps capture your soldiers. Texts, calls and Maps never do.</p>
       <p>At 8 AM, you'll see who kept more.</p></div>
     <div class="stack" style="margin-top:44px">
       <button class="main" onclick="go('connect')">Start playing</button>
@@ -961,6 +963,7 @@ function todayView(){
   return `
   <div class="top"><span></span><div class="crest" aria-hidden="true">${crown(24)}<span>Conquer</span></div></div>
   ${notifyBar()}
+  ${grantChip()}
   ${scoreBanner()}
   <div style="margin-top:12px"><span class="lbl">My army</span>
     <div class="big">${fmt(pts)}</div>
@@ -984,6 +987,9 @@ function openTier(id){
     <p class="faint">The same for every player, so every battle is fair. Change your app colors in Settings.</p>`);
 }
 function todayMissions(){
+  // P8: counting starts at setup, so on the setup day the quests can't be judged yet.
+  if (tierInfo && tierInfo.since && tierInfo.since >= today()) return `<div class="spread" style="margin:22px 0 8px"><span class="lbl">Today's side quests</span></div>
+    <div class="card"><b class="s15">Your side quests start tomorrow.</b><div class="faint">Conquer counts from the moment you set it up, so the first full day is tomorrow.</div></div>`;
   const list = missionsToday();
   return `<div class="spread" style="margin:22px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><button class="link qpips" style="padding:0;color:var(--dim)" onclick="openArmory('missions')" aria-label="My Side Quests">${questPips(list)}<span class="chev">›</span></button></div>
     ${list.map(questCard).join('')}`;
@@ -1030,7 +1036,7 @@ function weaponState(id){
     case 'ceasefire': return s.ceaseOn ? {on:true, text:'On now'} : (s.cease || []).some(c => c.on) ? {on:true, text:line[1]} : {on:false, text:'Ready'};
     case 'treasury': return s.treasuryNow ? {on:true, text:s.treasuryOut ? 'Spent' : line[1]} : {on:false, text:'Ready'};
     case 'missions': { const n = missionsToday().filter(x => x.state === 'done').length; return n ? {on:true, text:n + ' of 3 won'} : {on:false, text:'Ready'}; }
-    case 'advisor': return {on:true, text:'Report Sunday'};
+    case 'advisor': return {on:true, text:'Report Monday'};
     case 'herald': return s.herald ? {on:true, text:hhmm(s.heraldAt) + ' check-in'} : {on:false, text:'Ready'};
     default: return line[2] ? {on:true, text:line[1]} : {on:false, text:'Ready'};
   }
@@ -1061,7 +1067,7 @@ function matchCard(){
   }
   const open = resultDay(), dc = dayCrowns(open);
   const unseen = (S.seen || '') < open && dc.of > 0;
-  const tap = unseen ? 'showReveal()' : 'openPage(\'matches\')';
+  const tap = unseen ? 'maybeReveal()' : 'openPage(\'matches\')';
   if (rs.length === 1) {
     const r = rs[0], wk = totals(r, weekStart(open), open), diff = wk.a - wk.b;
     return `<button class="card row ${wk.n && diff > 0 && !unseen ? 'win' : ''}" style="text-align:left;font-weight:400;padding:16px" onclick="${tap}">
@@ -1153,7 +1159,7 @@ function wkDays(m, open){
 }
 function todaySeal(rs){
   const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0, me = fmt(todayMin.points);
-  if (unseen) return `<button class="card row tbattle" onclick="showReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
+  if (unseen) return `<button class="card row tbattle" onclick="maybeReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
   // Before 8 AM yesterday's results are sealed. After 8 AM they're out: today's battle is on, and a rival whose phone
   // hasn't sent yesterday's total yet is named.
   const late = new Date().getHours() >= REVEAL_HOUR, wait = late ? rs.filter(m => m.startDay && m.startDay <= open && them(m, open) == null) : [];
@@ -1168,31 +1174,39 @@ function matchesView(){
   if (rs.length === 1) { pageState.rival = rs[0].code; return rivalView(); }
   const tab = pageState.tab, open = resultDay(), lastWk = weekStart(open) < weekStart(today());
   // Monday (and Tuesday before 8 AM): the newest results still belong to last week, so the tab says Last week.
-  const tabs = [['day','Yesterday'],['week', lastWk ? 'Last week' : 'This week'],['m30','30 days'],['all','All time']];
+  // Before 8 AM the newest revealed day is the day before yesterday: it's named by its weekday, never "yesterday" (P5).
+  const isYest = open === addDays(today(), -1), dayWord = isYest ? 'yesterday' : 'on ' + weekday(open);
+  const tabs = [['day', isYest ? 'Yesterday' : weekday(open)],['week', lastWk ? 'Last week' : 'This week'],['m30','30 days'],['all','All time']];
   let body = '';
   if (tab === 'all' && !dynasty()) body = goldPitch();
   else if (tab === 'all' && rs.length) body = reignView(rs);
-  else if (!rs.length) body = '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() && (S.grantClaimed || subscribed()) ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
+  else if (!rs.length) body = waiting().length ? matchCard()   // P22: a sent invite shows "Waiting for Sam"
+    : '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() && (S.grantClaimed || subscribed()) ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
   else {
     const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
     const rows = rs.map(m => ({m, ...totals(m, from, open)}));
     const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);
     const left = 6 - ((toDate(open).getDay() + 6) % 7);
-    const what = tab === 'day' ? (ahead.length ? `You won ${plural(ahead.length, 'battle', 'battles')} yesterday.` : 'No battles won yesterday. A fresh 1,000 soldiers today.')
-      : tab === 'week' ? (left > 0 ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + (lastWk ? ' going into Sunday.' : ' this week.') : lastWk ? 'No leads going into Sunday.' : 'No leads yet this week.'} ${lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Crowns are decided Sunday night.'}`
+    const what = tab === 'day' ? (ahead.length ? `You won ${plural(ahead.length, 'battle', 'battles')} ${dayWord}.` : `No battles won ${dayWord}. A fresh 1,000 soldiers today.`)
+      : tab === 'week' ? (left > 0 ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + (lastWk ? ' going into Sunday.' : ' this week.') : lastWk ? 'No leads going into Sunday.' : 'No leads yet this week.'} ${lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Weekly crowns: Monday 8 AM.'}`
         : `${ahead.length ? 'You took ' + plural(ahead.length, 'weekly crown', 'weekly crowns') + ' last week.' : 'No weekly crowns last week.'} ${lastWk ? 'A new week has begun. First results tomorrow at 8 AM.' : 'The week is final.'}`)
-      : `You hold ${ahead.length} of ${has.length} 30-Day titles. They're decided again every night.`;
+      : `You hold ${ahead.length} of ${has.length} 30-Day titles. Results open at 8 AM each morning.`;
     const won = has.length && ahead.length * 2 >= has.length && ahead.length > 0;
     const head = `<div class="card row csum ${won ? 'win' : ''}"><div>${crown(52, ahead.length ? 'gold' : 'pewter')}</div><div class="grow">
       <div class="d" style="font-size:28px"><span class="${ahead.length ? 'gold' : ''}">${ahead.length} of ${has.length}</span> ${has.length === 1 ? 'crown' : 'crowns'}</div><div class="dim s15">${has.length ? what : 'No results yet. The first one opens at 8 AM after a full day together.'}</div></div></div>`;
+    // P7: an established rivalry never shows "0 of 0": name whose army hasn't arrived.
+    const late = rs.filter(m => m.startDay && m.startDay < open && them(m, open) == null);
+    const headX = !has.length && late.length ? `<div class="card row csum"><div>${crown(52, 'pewter')}</div><div class="grow"><div class="d" style="font-size:26px">Waiting for results</div><div class="dim s15">Waiting for ${esc(listNames(late.map(m => m.name)))}${late.length === 1 ? '\'s army' : '\'s armies'}.</div></div></div>` : head;
     const row = r => {
-      if (!r.n) return `<div class="card rrow"><div class="row" style="gap:12px">${avatar(r.m)}<div class="grow"><b>${esc(r.m.name)}</b><div class="faint">${r.m.startDay >= today() ? 'First battle day is today. Results at 8 AM tomorrow.' : 'Waiting for ' + esc(r.m.name) + '\'s phone to send its total.'}</div></div></div></div>`;
+      if (!r.n) return `<div class="card rrow"><div class="row" style="gap:12px">${avatar(r.m)}<div class="grow"><b>${esc(r.m.name)}</b><div class="faint">${r.m.startDay >= today() ? 'First battle day is today. Results at 8 AM tomorrow.' : 'Waiting for ' + esc(r.m.name) + '\'s army.'}</div></div></div></div>`;
       const d = r.a - r.b, mine = streak(r.m), theirs = theirStreak(r.m);
-      const line = mine ? `Crown held ${plural(mine, 'day', 'days')}` : theirs ? `${esc(r.m.name)} took ${theirs === 1 ? 'yesterday' : 'the last ' + theirs + ' days'}` : 'Level yesterday';
+      const pp = pair(r.m, open);
+      const line = mine ? `Crown held ${plural(mine, 'day', 'days')}` : theirs ? `${esc(r.m.name)} took ${theirs === 1 ? (isYest ? 'yesterday' : weekday(open)) : 'the last ' + theirs + ' days'}`
+        : pp ? 'Level ' + dayWord.replace(/^on /, '') : 'Waiting for ' + esc(r.m.name) + '\'s army';
       return `<button class="card rrow ${d > 0 ? 'lead' : ''}" onclick="pageState.rival='${r.m.code}';openPage('rival')"><div class="row" style="gap:12px">${avatar(r.m)}
         <div class="grow" style="min-width:0"><div class="spread"><b>${esc(r.m.name)}</b><b class="num ${d > 0 ? 'gold' : ''}">${d === 0 ? 'Level' : sign(d)}</b></div><div class="dim s15">${line}</div>${tug(r.a, r.b)}</div><span class="chev">›</span></div></button>`;
     };
-    body = `${head}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}`;
+    body = `${headX}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}`;
   }
   const n = rs.length + waiting().length;
   return `${backBar('Your rivals')}
@@ -1211,7 +1225,7 @@ function goldPitch(){
     <div style="text-align:left;margin:12px 0">
       <div class="perk"><span>✦</span><div>An all-time crown with each rival</div></div>
       <div class="perk"><span>✦</span><div>Every weapon against screen time</div></div>
-      <div class="perk"><span>✦</span><div>Your record book and year in review</div></div></div>
+      <div class="perk"><span>✦</span><div>Your record book</div></div></div>
     <p class="faint">Counting starts the day you join. Dynasty never changes who wins.</p>
     <button class="main" style="margin-top:8px" onclick="openGold('record')">See Dynasty</button></div>`;
 }
@@ -1229,8 +1243,11 @@ function rivalView(){
   const sel = pageState.logDay && pageState.logDay > addDays(open, -30) && pageState.logDay <= open ? pageState.logDay : null;
   let shown = sel;
   for (let i = 0; i < 30 && !shown; i++) if (pair(m, addDays(open, -i))) shown = addDays(open, -i);
+  // Improvement 6: the log starts on the rivalry's first day, not 30 days of dashes.
+  const logFrom = m.startDay && m.startDay > addDays(open, -29) ? m.startDay : addDays(open, -29);
   for (let i = 29; i >= 0; i--) {
     const day = addDays(open, -i), p = pair(m, day);
+    if (day < logFrom) continue;
     if (p && p[0] > p[1]) { wins++; run++; best = Math.max(best, run); } else { run = 0; if (p && p[0] < p[1]) losses++; }
     const mark = !p ? '<span class="dash">–</span>' : p[0] > p[1] ? crown(18, 'gold') : p[0] < p[1] ? crown(18, 'pewter') : `<span class="xs">${WICON.swords}</span>`;
     cells += `<button class="${p ? '' : 'e'} ${day === shown ? 'on' : ''}" ${p ? `onclick="pageState.logDay='${day}';repaint()"` : 'disabled'} aria-label="${shortDate(day)}">${mark}</button>`;
@@ -1244,22 +1261,25 @@ function rivalView(){
     <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : ''}</p>
     ${early && m.startDay && m.startDay <= addDays(today(), -1) ? `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(addDays(today(), -1)).toUpperCase()}'S BATTLE</p><b class="s15">The battle is over. The victor is sealed.</b>
       <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ' It decides the weekly crown.' : ''}</div></div></div>` : ''}
-    <div class="card hero ${wk.n && d > 0 ? 'win' : ''}">
-      <div class="spread lbl" style="margin:0"><span>You · ${weekStart(open) < weekStart(today()) && left > 0 ? 'last week' : 'this week'}</span><span>${nm}</span></div>
+    ${!shown && m.startDay && m.startDay >= addDays(today(), -1) ? `<div class="card hero"><p class="lbl" style="margin:0 0 6px">Your first battle</p>
+      <div class="d" style="font-size:28px">${m.startDay >= today() ? 'First battle today' : 'First battle ' + weekday(m.startDay)}</div>
+      <div class="dim s15">Results ${addDays(m.startDay, 1) === today() ? 'today' : 'tomorrow'} at 8 AM.</div></div>` : ''}
+    <div class="card hero ${wk.n && d > 0 ? 'win' : ''}" ${!shown && m.startDay && m.startDay >= addDays(today(), -1) ? 'hidden' : ''}>
+      <div class="spread lbl" style="margin:0"><span>You · ${weekStart(open) < weekStart(today()) ? 'last week' : 'this week'}</span><span>${nm}</span></div>
       <div class="spread" style="align-items:center;margin:6px 0 10px"><span class="d ${d > 0 ? 'gold' : ''}" style="font-size:44px">${fmt(wk.a)}</span><span class="faint">vs</span><span class="d" style="font-size:44px;color:${d < 0 ? 'var(--ink)' : 'var(--dim)'}">${fmt(wk.b)}</span></div>
       ${tug(wk.a, wk.b)}${wkDays(m, open)}
-      <div class="spread" style="margin-top:10px"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? 'No battles yet this week' : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
-        <span class="dim s15">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Crown Monday 8 AM'}</span></div>
+      <div class="spread" style="margin-top:10px"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? (weekStart(open) < weekStart(today()) ? 'No battles last week' : 'No battles yet this week') : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
+        <span class="dim s15">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Weekly crowns: Monday 8 AM'}</span></div>
 </div>
     ${early && m.startDay && m.startDay <= addDays(today(), -1) ? '' : todaySeal([m])}
     ${early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}
-    ${grantBanner()}
+    ${grantBanner(true)}
     <div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
       <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>
     ${dynasty() ? allTimeCard(m) : ''}
     <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
     <div class="blog">${cells}</div>
-    <div class="spread faint" style="margin-top:6px"><span>${shortDate(addDays(open, -29))}</span><span>${endLabel}</span></div>
+    <div class="spread faint" style="margin-top:6px"><span>${shortDate(logFrom > open ? open : logFrom)}</span><span>${endLabel}</span></div>
     <div class="bkey">${crown(16, 'gold')} You won <span></span>${crown(16, 'pewter')} ${nm} won <span></span><i class="xs">${WICON.swords}</i> Stalemate <span></span>– No battle</div>
     <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
     ${dynasty() ? (rs.length === 1 ? reignExtras() : '') : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
@@ -1276,7 +1296,7 @@ function maybeDay30(){
     for (let w = addDays(weekStart(open), -7), k = 0; k < 4; k++, w = addDays(w, -7)) { const t = totals(m, w, addDays(w, 6)); if (t.n && t.a > t.b) weeks++; }
   }
   sheet(`<div style="text-align:center">${crown(64)}<p class="lbl gold" style="margin-top:14px">Day 30</p><h2 style="font-size:28px">Your first 30 days are in</h2>
-    <p class="dim s15">You won ${days} ${days === 1 ? 'day' : 'days'} and ${weeks} weekly ${weeks === 1 ? 'crown' : 'crowns'}. Free play keeps the last 30 days. Keep your full reign with Dynasty.</p>
+    <p class="dim s15">You won ${days} ${days === 1 ? 'day' : 'days'} and ${weeks} weekly ${weeks === 1 ? 'crown' : 'crowns'}. Free play keeps the last 30 days. Start your Dynasty: every crown from today, kept forever.</p>
     <button class="main" style="margin-top:12px" onclick="openGold('record')">See Dynasty</button><button class="link" onclick="closeSheet()">Not now</button>
     <p class="faint">We only show this once.</p></div>`);
 }
@@ -1287,7 +1307,7 @@ function maybeDay30(){
 let goldPlan = 'year', goldFrom = '', goldWeapon = '';
 const GOLD_WEAPONS = [
   ['fortress', 'Fortress mode', 'Lock your list for a few hours', true],
-  ['sentry', 'The Sentry on every app on your list', 'You have it on 1 app now', false],
+  ['sentry', 'The Sentry on every app on your list', 'SENTRY_NOW', false],
   ['ceasefire', 'Ceasefire', 'Your list locks at set times each day', true]];
 const GOLD_RECORD = [
   ['alltime', 'An all-time crown with every rival', 'Counts from the day you join', true],
@@ -1299,7 +1319,7 @@ function openGold(from, weapon){
   if (from !== undefined) { goldFrom = from || ''; goldWeapon = weapon || ''; }
   const rec = goldFrom === 'record', keep = goldFrom === 'keep';
   if (keep && from !== undefined) goldPlan = 'year';   // 49.8: Yearly preselected
-  const row = r => `<div class="grow-row${r[0] === goldWeapon ? ' hot' : ''}">${FORGE_ART[r[0]] ? `<div style="flex:none;display:flex">${forged(r[0], false, 26)}</div>` : ''}<div class="grow"><b>${r[1]}</b><div class="faint">${keep && r[0] === 'sentry' ? 'Guarding every app on your list this week' : r[2]}</div></div>${r[3] && !keep ? '<span class="newpill">NEW</span>' : ''}</div>`;
+  const row = r => `<div class="grow-row${r[0] === goldWeapon ? ' hot' : ''}">${FORGE_ART[r[0]] ? `<div style="flex:none;display:flex">${forged(r[0], false, 26)}</div>` : ''}<div class="grow"><b>${r[1]}</b><div class="faint">${keep && r[0] === 'sentry' ? 'Guarding every app on your list this week' : r[2] === 'SENTRY_NOW' ? (W && W.sentry && W.sentry.mode !== 'off' && W.sentry.apps ? 'You have it on 1 app now' : 'Free play guards one app') : r[2]}</div></div>${r[3] && !keep ? '<span class="newpill">NEW</span>' : ''}</div>`;
   const weapons = [...GOLD_WEAPONS].sort((a, b) => (b[0] === goldWeapon) - (a[0] === goldWeapon));
   const wBox = `<div class="gbox"><p class="lbl gold">Weapons against screen time</p>${weapons.map(row).join('')}
     <div class="grow-row"><span class="dim" style="font-size:14px">Plus Treasury, Banish, Royal Advisor and Herald</span></div></div>`;
@@ -1308,12 +1328,12 @@ function openGold(from, weapon){
     <div style="text-align:center">${crown(48)}<p class="lbl gold" style="margin-top:12px">Dynasty</p>
     <h1 style="margin-top:2px;font-size:28px;letter-spacing:-.6px">${keep ? 'Keep your Dynasty.' : rec ? 'Keep your whole record.' : 'Arm yourself.'}</h1>
     ${keep ? '' : grantLine()}
-    <p class="dim s15">${keep ? `Every weapon you used this week stays in your hands after ${grantActive() ? new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'}) : 'this week'}.` : rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'Every weapon against screen time, ready when you need it. Your full record comes too.'}</p></div>
+    <p class="dim s15">${keep ? `Keep every weapon after ${grantActive() ? new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'}) : 'this week'} with Dynasty.` : rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'Every weapon against screen time, ready when you need it. Your full record comes too.'}</p></div>
     ${keep ? wBox : rec ? rBox + wBox : wBox + rBox}
     <div class="plans">
       <div class="plan ${goldPlan === 'year' ? 'on' : ''}" onclick="goldPlan='year';openGold()"><span class="save">Save 16%</span><span class="faint" style="color:var(--dim)">Yearly</span><b class="d" style="font-size:22px">$19.99</b><span class="faint">$1.67 a month</span></div>
       <div class="plan ${goldPlan === 'month' ? 'on' : ''}" onclick="goldPlan='month';openGold()"><span class="faint" style="color:var(--dim)">Monthly</span><b class="d" style="font-size:22px">$1.99</b><span class="faint">Cancel any time</span></div></div>
-    <button class="main gold-btn" onclick="toast('Dynasty isn\\'t on sale yet. It arrives in a later build.')">${keep ? 'Keep my Dynasty' : 'Start my dynasty'}</button>
+    <button class="main gold-btn" onclick="toast('Dynasty isn\\'t on sale yet. It arrives in a later build.')">${keep ? 'Keep my Dynasty' : 'Start my Dynasty'}</button>
     <p class="faint" style="text-align:center;margin-bottom:4px">${keep ? 'You pay only when you confirm with Apple. $19.99 a year or $1.99 a month, renews until cancelled in Settings. Dynasty never changes who wins.' : '$1.99 a month or $19.99 a year. Renews until cancelled in Settings. Dynasty never changes who wins.'}</p>
     <p class="faint" style="text-align:center;margin-top:0"><a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="toast('Nothing to restore yet.');return false">Restore purchases</a></p>`);
 }
@@ -1323,7 +1343,7 @@ function invitesView(){
   const row = m => m.active
     ? `<div class="slot"><div class="ico" style="background:var(--free)">${ICON.check}</div><div class="grow"><b>${esc(m.name)}</b><div class="faint">Joined</div></div></div>`
     : `<div class="slot"><div class="ico">${ICON.clock}</div><div class="grow"><b>${esc(m.name)} · waiting</b><div class="faint">Sent ${m.made === today() ? 'today' : weekday(m.made)}. Nudge them?</div></div>
-      <button class="small" onclick="shareInvite('${m.code}')">Nudge</button></div>`;
+      <button class="small" onclick="shareInvite('${m.code}', true)">Nudge</button></div>`;
   const n = rivals().length + waiting().length, room = n < MAX_RIVALS;
   return `<button class="back" onclick="openPage('matches')">‹ Rivals</button><h1>Challenge friends</h1>
     <p class="dim s15">Invite as many friends as you like. Each one who joins becomes a rivalry of its own, up to 6 at a time.</p>
@@ -1341,11 +1361,12 @@ function newInvite(){
 // The suggested message and a link to the invite page, which Messages shows as the cream card with the wax seal.
 // The page has no names and no price; the code rides in the link. Wording: design handoff section 16.
 const INVITE_URL = 'https://conqueryourscreentime.github.io/conquer/invite.html?c=';
-async function shareInvite(code){
+// nudge: re-sending a waiting invite never brings the notification ask back (playtest P23).
+async function shareInvite(code, nudge){
   const text = 'I challenge you. Come take my crown.', url = INVITE_URL + code;
-  try { if (navigator.share) { await navigator.share({text, url}); notifyMoment('sent'); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({text, url}); if (!nudge) notifyMoment('sent'); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Paste it into a message.'); } catch(e) { toast('Your code is ' + code); }
-  notifyMoment('sent');
+  if (!nudge) notifyMoment('sent');
 }
 function openJoin(){
   if (!roomForOne()) return;
@@ -1402,7 +1423,9 @@ function notifyPrimer(kind, m){
 async function notifyYes(){
   const o = $('#reveal'); if (o) o.remove();
   S.notify = {on:true}; S.nAnswered = true; save();
-  await applyNotify();   // Apple's own pop-up appears here, the first time
+  // Apple's own pop-up appears here, the first time. With no rival yet there's nothing to schedule, so ask right away.
+  if (!rivals().length) { const r = await ST.notifySchedule({hour:S.notifyHour || REVEAL_HOUR, items:[]}).catch(() => ({granted:false})); if (!r.granted) { S.notify.on = false; save(); } }
+  else await applyNotify();
   await readNotify(); render();
 }
 function notifyBar(){
@@ -1473,9 +1496,13 @@ function grantSlots(w){
 }
 function challengeBtn(){ return Net.on() ? `<button class="oxbtn" onclick="closeReveal();openPage('invites')">Challenge a rival</button>` : ''; }
 // 1. Rivals tab: until the week is claimed.
-function grantBanner(){
+let bannerFull = false;   // full card for the rest of the visit it was first shown in
+function grantBanner(onRival){
   if (S.grantClaimed || subscribed()) return '';   // Dynasty players don't see the free-week card (the week still banks quietly)
   const n = Math.min(grantRivals().length, GRANT_NEED), left = GRANT_NEED - n;
+  // Improvement 7: on a rival's page the full card shows once, then folds into one line.
+  if (onRival && S.bannerSeen && !bannerFull) return `<button class="card row" style="width:100%;gap:12px;text-align:left;margin-top:12px" onclick="openPage('invites')">${crown(22, 'gold')}<span class="grow s15">${n} of ${GRANT_NEED} rivals · ${left} more to claim a free week of Dynasty</span><span class="chev">›</span></button>`;
+  if (onRival && !S.bannerSeen) { S.bannerSeen = true; bannerFull = true; save(); }
   return `<div class="card gbanner"><p class="lbl gold" style="text-align:center;margin:0 0 12px">Raise your banner</p>${grantSlots(46)}
     <div class="d" style="font-size:26px;text-align:center;margin-top:10px">${n} of ${GRANT_NEED} rivals</div>
     <p class="dim s15" style="text-align:center;margin:4px 0 12px">Recruit ${left} more to claim a week of Dynasty.</p>
@@ -1490,7 +1517,7 @@ function grantNudge(day, res, me){
   if (S.grantClaimed || subscribed() || n < 3 || n >= GRANT_NEED) return '';
   const left = GRANT_NEED - n, fallen = res.find(r => me > r.b && grantRivals().includes(r.m));
   return `<div class="card gbanner bf-up" style="margin-top:14px">${grantSlots(34)}
-    <div class="d" style="font-size:22px;text-align:center;margin-top:8px">${left === 1 ? 'One rival' : 'Two rivals'} from the Dynasty</div>
+    <div class="d" style="font-size:22px;text-align:center;margin-top:8px">${left === 1 ? 'One more rival' : 'Two more rivals'} to claim a free week of Dynasty</div>
     <p class="dim s15" style="text-align:center;margin:4px 0 12px">${fallen ? esc(fallen.m.name) + ' has fallen. ' : ''}Recruit ${left} more ${left === 1 ? 'rival' : 'rivals'} to claim a week of Dynasty.</p>${challengeBtn()}</div>`;
 }
 // 3. The unlock moment, the first time the fifth rival finishes a battle.
@@ -1516,7 +1543,7 @@ function showGrant(got, last){
       : 'Five rivals answered your call. You\'ve earned 1 free week of Dynasty, and every weapon is now in your hands.'}</p>
     <div class="gunlock">${GRANT_WEAPONS.map((w, i) => `<div id="gu${i}"><i>${forged(w[0], false, 40)}</i><b class="s15">${w[1]}</b><span class="faint">Unlocking…</span></div>`).join('')}</div></div>
     <div style="width:100%;max-width:400px" class="stack">${banked ? '<button class="main" onclick="closeReveal()">Done</button>'
-      : `<button class="main" onclick="closeReveal();openArmory('sentry')">Send The Sentry to guard every app</button>
+      : `<button class="main" onclick="closeReveal();openArmory('sentry')">Set up The Sentry</button>
          <p class="faint" style="text-align:center;margin:0">It ends on ${grantDate(S.grant.end)}. Nothing to pay, and no subscription starts.</p>`}</div>`;
   document.body.appendChild(o);
   GRANT_WEAPONS.forEach((w, i) => setTimeout(() => { const el = $('#gu' + i); if (!el) return;
@@ -1530,7 +1557,27 @@ async function grantEndCheck(){
   if (W && Array.isArray(W.cease) && W.cease.some(w => w.on)) await ST.ceaseSet({list: W.cease.map(w => ({...w, on:false}))}).catch(()=>{});
   if (W && (W.treasury || W.treasuryNow)) await ST.treasurySet({minutes:0}).catch(()=>{});
   if (W && W.herald) await ST.heraldSet({on:false}).catch(()=>{});
-  await loadWeapons(); render();
+  S.grantEndPending = true; save();
+  await loadWeapons(); render(); grantEndShow();
+}
+// Handoff 54.3 (P11): one quiet note when the free week ends. No price, no push; Keep your Dynasty opens the usual Dynasty screen.
+function grantEndShow(){
+  if (!S.grantEndPending || $('#reveal') || subscribed()) return;
+  S.grantEndPending = false; save();
+  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
+  o.innerHTML = `<div class="stage"><span class="crestav">${crestSvg(myCrest(), 'Y', 'iron', 120)}</span><p class="lbl" style="margin-top:22px">DYNASTY</p>
+    <div class="d" style="font-size:34px;line-height:1.12;margin:4px 0 12px">Your free week of Dynasty is over.</div>
+    <p class="dim s15" style="margin:0">Your battles go on. The Sentry still guards one app, and your side quests are still yours.</p>
+    <div class="gweap" style="margin-top:18px;opacity:.6">${GRANT_WEAPONS.map(w => forged(w[0], false, 28)).join('')}</div>
+    <p class="faint">Fortress, Ceasefire and the others wait in the Armory.</p></div>
+    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal()">Done</button><button class="link" onclick="closeReveal();openGold('', '')">Keep your Dynasty</button></div>`;
+  document.body.appendChild(o);
+}
+// Handoff 54.2: the free week's countdown on Today and the Armory.
+function grantChip(){
+  if (!grantActive() || subscribed()) return '';
+  const n = Math.max(1, Math.ceil((S.grant.end - Date.now()) / 86400000));
+  return `<div class="gchip">${crown(16)}<span>Dynasty · ${n === 1 ? 'last day' : n + ' days left'}</span></div>`;
 }
 // 5. Last-day recap: only if the player turned it on (Settings). Not an upsell.
 function grantRecapCheck(){
@@ -1564,8 +1611,9 @@ function grantNote(){
   if (!grantActive() || !W) return;
   const d = today();
   if (W.ceaseOn) { S.ceaseNights = S.ceaseNights || {}; S.ceaseNights[d] = true; }
-  const lim = W.treasuryNow, red = WH && WH.days[d] && WH.days[d].red;
-  if (lim && red != null && red <= lim) { S.treasuryDays = S.treasuryDays || {}; S.treasuryDays[d] = true; }
+  // P9: the Treasury's own list only. A day counts as under the limit if its allowance wasn't spent.
+  if (W.treasuryNow && !W.treasuryOut) { S.treasuryDays = S.treasuryDays || {}; S.treasuryDays[d] = true; }
+  else if (W.treasuryOut && S.treasuryDays) delete S.treasuryDays[d];
   save();
 }
 // 4 and 6. Lines on the Dynasty screen.
@@ -1650,8 +1698,7 @@ function reignExtras(){
   return `<p class="lbl" style="margin:22px 0 8px">Crowns by month</p><div class="mchips">${ms.map(mo => mo.done
       ? `<button class="card ${mo.won ? 'gb' : ''}" onclick="monthSheet('${mo.key}')">${crown(34, mo.won ? 'gold' : 'pewter')}<b class="${mo.won ? 'gold' : ''}">${mo.name}</b><span class="faint">${mo.won} of ${mo.res.length} ${mo.res.length === 1 ? 'crown' : 'crowns'}</span></button>`
       : `<div class="card"><i class="dash"></i><b>${mo.name}</b><span class="faint">In progress</span></div>`).join('')}</div>
-    ${recordBook()}
-    <div class="card row chron" style="margin-top:14px">${seal(46)}<div class="grow"><b class="s15">The chronicle of your reign</b><div class="faint">Unsealed December 31</div></div></div>`;
+    ${recordBook()}`;
 }
 function reignView(rs){
   const rows = rs.map(m => ({m, ...reignStats(m)})), has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);
@@ -1838,7 +1885,7 @@ function weaponLine(id){
       return [on.length ? on.map(c => c.name).join(' and ') + (on.length === 1 ? ' hours' : '') : 'Your list locks at set times', on.length ? 'Next ' + hhmm(nextCease(on)) : 'Off'];
     }
     case 'banish': return s.banish > nowSec() ? ['Your list is locked', 'Until ' + clock(s.banish), true] : ['Lock your list until morning', ''];
-    case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your list locks after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - today.red) + ' min left'])
+    case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your list locks after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - (s.treasuryUsed || 0)) + ' min left'])
       : ['A daily allowance for your list', 'Off'];
     case 'advisor': return ['Your week in review', 'Sunday'];
     case 'herald': return ['A midday check-in on your army', s.herald ? hhmm(s.heraldAt) : 'Off'];
@@ -1867,7 +1914,7 @@ function locksLine(id){
 }
 function armoryView(){
   if (pageState.weapon) return weaponPage(pageState.weapon);
-  let top = `${backBar('My Armory')}<p class="dim s15" style="margin-top:0">Your weapons against screen time.</p>`;
+  let top = `${backBar('My Armory')}${grantChip()}<p class="dim s15" style="margin-top:${grantActive() && !subscribed() ? 10 : 0}px">Your weapons against screen time.</p>`;
   if (!W) return top + '<p class="faint">Loading…</p>';
   // Weapons first (handoff 28e); the shared list sits underneath them.
   const bottom = `<div style="margin-top:26px">${hasList() ? sharedListCard() : pickCard()}</div>`;
@@ -2075,7 +2122,7 @@ function weaponPage(id){
       return weaponHead('Ceasefire', 'Everything on your list locks at set times, every day, without you lifting a finger.')
         + (s.ceaseOn ? `<div class="card" style="text-align:center;padding:22px 18px"><h2 style="margin-top:0">${cur ? esc(cur.name) + ' ceasefire' : 'Ceasefire'} until ${s.ceaseEnds ? clock(s.ceaseEnds) : hhmm2(cur ? cur.end : 0)}</h2>
           <p class="dim s15" style="margin:0">Everything on your list is locked for now.</p></div>
-          <button onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 30-second wait. Your schedule runs again tomorrow night.</p>` : '')
+          <button onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 30-second wait. ${ceaseAgain(list)}</p>` : '')
         + `<p class="lbl" style="margin:14px 0 6px">Your day</p><div class="daystrip">${strip}</div>
         <div class="spread faint" style="font-size:11px"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
         <p class="lbl" style="margin:18px 0 8px">Your ceasefires</p>
@@ -2121,7 +2168,7 @@ function weaponPage(id){
     case 'herald': return weaponHead('Herald', "A short check-in at midday, so the afternoon doesn't get away from you.")
       + `<div class="card herald"><div class="d" style="font-size:52px;text-align:center;color:var(--ink)">${hhmm2(s.heraldAt || 720).replace(/ [AP]M/, '')}</div>
         <div class="note"><div class="ib" style="width:36px;height:36px;border-radius:9px;background:#141210">${crown(20)}</div><div class="grow"><div class="spread"><b class="s15">Conquer</b><span class="faint">${hhmm2(s.heraldAt || 720)}</span></div>
-        <b class="s15">Midday report from your Herald</b><div class="s15">You have ${fmt(todayMin.points)} soldiers left. Hold the line until dinner.</div></div></div></div>
+        <b class="s15">Midday report from your Herald</b><div class="s15">Your army stands ${fmt(todayMin.points)} strong. Hold the line until dinner.</div></div></div></div>
       <p class="lbl" style="margin:18px 0 8px">Settings</p>
       <div class="card" style="padding:4px 16px"><div class="setrow"><b class="s15 grow">Midday check-in</b>${swt(s.herald, 'heraldSet(this.checked)')}</div>
         <div class="setrow"><b class="s15 grow">Time</b><select class="selmini" onchange="heraldSet(true, +this.value)">${[600, 660, 720, 780, 840, 900, 960].map(v => `<option value="${v}" ${v === (s.heraldAt || 720) ? 'selected' : ''}>${hhmm2(v)}</option>`).join('')}</select></div></div>
@@ -2150,6 +2197,11 @@ function ceaseDaysText(c){
 }
 const ceaseList = () => JSON.parse(JSON.stringify(W.cease && W.cease.length ? W.cease : CEASE_DEFAULT));
 let ceaseDraft = null;
+// Improvement 10: the Advisor's "Set a Ceasefire" opens a new ceasefire with its suggested time filled in.
+function advisorCease(start, end){
+  openWeapon('ceasefire');
+  setTimeout(() => { if (!W || pageState.weapon !== 'ceasefire') return; ceaseOpen(null); Object.assign(ceaseDraft, {start, end, name: start >= 1200 || start < 300 ? 'Night' : 'Evening'}); ceaseSheet(); }, 60);
+}
 function ceaseOpen(i){
   const list = ceaseList();
   ceaseDraft = i == null ? {i:null, name:'Ceasefire ' + (list.length + 1), start:780, end:840, days:[1,2,3,4,5,6,7], on:true, sel:'start'}
@@ -2205,9 +2257,22 @@ function earlyExit(title, line, btn, act){
     if (left <= 0) { clearInterval(exitTimer); b.disabled = false; b.onclick = async () => { b.disabled = true; await act().catch(()=>{}); closeSheet(); await loadWeapons(); repaint(); render(); }; } }, 1000);
 }
 const banishBack = () => earlyExit('Call them back early?', 'Take a breath first. Your apps return from exile… {t}', 'Call them back', () => ST.banishStop());
-const ceaseEndEarly = () => earlyExit('End this ceasefire early?', 'Take a breath first. The ceasefire ends in {t}. Your schedule runs again tomorrow night.', 'End it for tonight', () => ST.ceaseEndNow());
+const ceaseEndEarly = () => { const l = W.cease && W.cease.length ? W.cease : CEASE_DEFAULT, c = ceaseNow(l);
+  earlyExit('End this ceasefire early?', 'Take a breath first. The ceasefire ends in {t}. ' + ceaseAgain(l), c && c.start >= 1080 ? 'End it for tonight' : 'End it for now', () => ST.ceaseEndNow()); };
 const treasuryOpenEarly = () => earlyExit('Open the treasury for today?', 'Take a breath first. The treasury opens in {t} and stays open until midnight.', 'Open the treasury', () => ST.treasuryOpen());
 // The running ceasefire by the clock (for its name on the card).
+// P10: when the current ceasefire next starts, named ("Your Work ceasefire runs again tomorrow at 9 AM.").
+function ceaseAgain(list){
+  const c = ceaseNow(list); if (!c) return 'Your schedule runs again as set.';
+  const now = new Date();
+  for (let i = 0; i < 9; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 0, c.start);
+    if (d <= now || !ceaseDayList(c).includes(d.getDay() + 1)) continue;
+    const ds = dayStr(d), when = ds === today() ? (c.start >= 1080 ? 'tonight' : 'today') : ds === addDays(today(), 1) ? 'tomorrow' : 'on ' + weekday(ds);
+    return `Your ${c.name} ceasefire runs again ${when} at ${clock(d / 1000).replace(':00', '')}.`;
+  }
+  return 'Your schedule runs again as set.';
+}
 function ceaseNow(list){
   const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), wd = n.getDay() + 1, yd = wd === 1 ? 7 : wd - 1;
   return list.find(c => c.on && (c.start < c.end ? m >= c.start && m < c.end && ceaseDayList(c).includes(wd)
@@ -2340,7 +2405,7 @@ async function heraldSet(on, at){
 
 // ---------- Royal Advisor: the week in review, made on the phone ----------
 function advisorPage(){
-  const head = weaponHead('Royal Advisor', 'Your week in review, every Sunday.');
+  const head = weaponHead('Royal Advisor', 'Your week in review. Your report arrives each Monday.');
   if (!WH) return head + '<p class="faint">Loading…</p>';
   // The last full week, Monday to Sunday, compared with the week before it.
   const lastSun = addDays(weekStart(today()), -1), mon = addDays(lastSun, -6), prevMon = addDays(mon, -7);
@@ -2370,20 +2435,20 @@ function advisorPage(){
   const hours = Array(24).fill(0); days.forEach(d => Object.entries(day(d).hours || {}).forEach(([h, m]) => hours[+h] += m));
   const top = hours.indexOf(Math.max(...hours)), anyHour = Math.max(...hours) > 0;
   const tip = !anyHour ? ['You barely touched your Red apps. Keep your Sentry on guard.', 'Open the Sentry', 'sentry']
-    : top >= 20 || top < 5 ? [`Late nights are your weak spot. A Ceasefire from ${hhmm(Math.max(0, top - 1) * 60)} would cover most of it.`, 'Set a Ceasefire', 'ceasefire']
-    : top >= 17 ? [`Evenings are your weak spot. A Ceasefire from ${hhmm(top * 60)} would cover most of it.`, 'Set a Ceasefire', 'ceasefire']
+    : top >= 20 || top < 5 ? [`Late nights are your weak spot. A Ceasefire from ${hhmm(Math.max(0, top - 1) * 60)} would cover most of it.`, 'Set a Ceasefire', 'ceasefire', Math.max(0, top - 1) * 60, 420]
+    : top >= 17 ? [`Evenings are your weak spot. A Ceasefire from ${hhmm(top * 60)} would cover most of it.`, 'Set a Ceasefire', 'ceasefire', top * 60, (top * 60 + 120) % 1440]
     : top < 10 ? ['Mornings are your weak spot. A daily allowance would keep them in check.', 'Set up Treasury', 'treasury']
     : ['Afternoons are your weak spot. A Fortress for an hour or two would cover them.', 'Open Fortress mode', 'fortress'];
   const diff = prev === null ? null : tot - prev;
   return head + `<p class="lbl" style="margin:8px 0">${shortDate(mon)} to ${shortDate(lastSun)}</p>
     <div class="card"><div class="faint">Time on Red apps</div><div class="row" style="align-items:baseline;gap:8px"><span class="d" style="font-size:32px">${hm(tot)}</span>
-      ${diff ? `<span class="s15" style="font-weight:600;color:${diff < 0 ? 'var(--free)' : 'var(--red)'}">${diff < 0 ? '−' : '+'}${hm(Math.abs(diff)).replace(' min', '')}</span>` : ''}</div>
+      ${diff ? `<span class="s15" style="font-weight:600;color:${diff < 0 ? 'var(--free)' : 'var(--red)'}">${diff < 0 ? '−' : '+'}${hm(Math.abs(diff))}</span>` : ''}</div>
       ${prev !== null ? `<p class="faint" style="margin:4px 0 0">${diff < 0 ? 'Down from ' : diff > 0 ? 'Up from ' : 'Same as '}${hm(prev)} the week before.</p>` : ''}
       <p class="faint" style="margin:4px 0 0">Red apps captured ${fmt(days.reduce((a, d) => a + Math.floor(((day(d) || {}).red || 0) / STEP) * TIERS[0].cost, 0))} soldiers this week.</p></div>
     <div class="tiles" style="grid-template-columns:1fr 1fr"><div style="text-align:left;padding:12px 14px">Best day<b class="d" style="font-size:20px">${weekday(best)}</b>${hm(day(best).red)} on Red apps</div>
       <div style="text-align:left;padding:12px 14px">Toughest hour<b class="d" style="font-size:20px">${anyHour ? hhmm(top * 60) : 'None'}</b>${anyHour ? 'Most Red time starts here' : 'No Red time to speak of'}</div></div>
     <div class="card"><p class="lbl" style="margin:0 0 6px">Your Advisor suggests</p><p class="s15" style="margin:0 0 12px">${tip[0]}</p>
-      <button onclick="openWeapon('${tip[2]}')">${tip[1]}</button></div>
+      <button onclick="${tip[2] === 'ceasefire' ? `advisorCease(${tip[3]},${tip[4]})` : `openWeapon('${tip[2]}')`}">${tip[1]}</button></div>
     ${foot('Made on your phone. Nothing in this report leaves it.')}`;
 }
 function shortDate(d){ return toDate(d).toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
@@ -2529,11 +2594,51 @@ function medalCase(){
 function fx(kind){ if (S.fx !== false) ST.haptic({kind}).catch(()=>{}); }
 
 // ---------- the reveal: break the wax seal ----------
-function maybeReveal(){
-  const open = resultDay();
-  if ((S.seen || '') >= open || !dayCrowns(open).of || $('#reveal')) return;
-  showReveal();
+// Playtest P3: every unseen battle day since the last seal is revealed, oldest first (the last 7 days, which always
+// holds the latest Sunday, so Monday's weekly results are never skipped). Each seal leads to the next.
+function unseenDays(){
+  const open = resultDay(), seen = S.seen || '', out = [];
+  const lo = [seen ? addDays(seen, 1) : open, addDays(open, -6)].sort().pop();
+  for (let d = lo; d <= open; d = addDays(d, 1)) if (dayCrowns(d).of) out.push(d);
+  return out;
 }
+function maybeReveal(){
+  if ($('#reveal')) return;
+  const ds = unseenDays();
+  if (ds.length >= 2) showCatchup(ds); else if (ds.length) showReveal(ds[0]);
+}
+// Handoff 54: two or more missed seals open as one "While you were away" screen: a rival-by-day crown grid, and
+// last week's crowns when a week ended in those days.
+function showCatchup(ds){
+  closePage(); closeSheet();
+  const old = $('#reveal'); if (old) old.remove();
+  const rs = rivals().filter(m => ds.some(d => pair(m, d)));
+  let won = 0, of = 0;
+  for (const d of ds) { const c = dayCrowns(d); won += c.won; of += c.of; }
+  const short = d => toDate(d).toLocaleDateString('en-US', {weekday:'short'});
+  const span = weekday(ds[0]) + ' to ' + weekday(ds[ds.length - 1]) + '\u2019s battles, all at once.';
+  const cell = (m, d) => { const p = pair(m, d); return !p ? '<span class="dash">–</span>' : p[0] > p[1] ? crown(22, 'gold') : p[0] < p[1] ? crown(22, 'pewter') : `<span class="xs">${WICON.swords}</span>`; };
+  const grid = `<div class="card awaygrid" style="width:100%;max-width:400px;padding:8px 16px;text-align:left">
+    <div class="agrow ahead"><span class="grow"></span>${ds.map(d => `<span class="agc faint">${short(d)}</span>`).join('')}</div>
+    ${rs.map(m => `<button class="agrow plain" onclick="closeCatchup();pageState.rival='${m.code}';openPage('rival')">${rivalCrest(m, 34)}<b class="grow" style="margin-left:10px">${esc(m.name)}</b>${ds.map(d => `<span class="agc">${cell(m, d)}</span>`).join('')}</button>`).join('')}</div>`;
+  const sun = ds.filter(d => toDate(d).getDay() === 0).pop();
+  let week = '';
+  if (sun) {
+    const rows = rivals().map(m => ({m, t:totals(m, weekStart(sun), sun)})).filter(x => x.t.n);
+    if (rows.length) week = `<p class="lbl" style="width:100%;max-width:400px;text-align:left;margin:20px 0 8px">LAST WEEK\u2019S CROWNS</p>
+      <div class="card" style="width:100%;max-width:400px;padding:4px 16px;text-align:left">${rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
+        return `<div class="mrow"><div class="grow"><b>${w ? 'You took the week from ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>`;
+  }
+  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal'; o.style.overflowY = 'auto';
+  o.innerHTML = `<div class="stage" style="justify-content:flex-start;padding-top:20px;flex:none"><div style="width:100%;max-width:400px;text-align:left"><p class="lbl">WHILE YOU WERE AWAY · ${plural(ds.length, 'DAY', 'DAYS')}</p>
+      <div class="d" style="font-size:34px;line-height:1.1">You held <span class="${won ? 'gold' : ''}">${won} of ${of}</span> crowns</div><p class="dim s15" style="margin:6px 0 16px">${span}</p></div>
+    ${grid}${week}<p class="faint" style="width:100%;max-width:400px;text-align:left">Tap a rival to see each battle.</p></div>
+    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeCatchup()">Done</button></div>`;
+  document.body.appendChild(o);
+  S.seen = [S.seen || '', ds[ds.length - 1]].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar();
+  fx('seal');
+}
+function closeCatchup(){ revealQ = []; closeReveal(); }
 function reduced(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function showReveal(day){
   day = day || resultDay();
@@ -2576,7 +2681,7 @@ function showResult(day, rs, head){
       <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${tie ? 'Both armies stood ' + fmt(me) + ' strong.' : (won ? 'in battle. ' : '') + fmt(me) + ' to ' + fmt(b) + '.'}</p>
       <div class="vs bf-up"><div class="${won ? 'won' : ''}"><div class="cr">${won ? crown(28) : ''}</div><div class="dim s15">Your army</div><div class="score">${fmt(me)}</div></div>
         <div class="${!won && !tie ? 'lost' : ''}"><div class="cr">${!won && !tie ? crown(28, 'pewter') : ''}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
-      ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${wd > 0 ? 'Rivalry this week: you lead by ' + fmt(wd) + ' soldiers' : wd < 0 ? 'Rivalry this week: ' + esc(m.name) + ' leads by ' + fmt(-wd) + ' soldiers' : 'Rivalry this week: all square'}</p>` : ''}
+      ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${(wl => wd > 0 ? 'Rivalry ' + wl + ': you lead by ' + fmt(wd) + ' soldiers' : wd < 0 ? 'Rivalry ' + wl + ': ' + esc(m.name) + ' leads by ' + fmt(-wd) + ' soldiers' : 'Rivalry ' + wl + ': all square')(weekStart(day) < weekStart(today()) ? 'last week' : 'this week')}</p>` : ''}
       <p class="faint bf-up">New day, a fresh 1,000 soldiers for both of you.</p></div>
       <div style="width:100%;max-width:400px" class="stack">${won ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>'
         : tie ? `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`
@@ -2588,8 +2693,8 @@ function showResult(day, rs, head){
   const res = rs.map(m => ({m, b:them(m, day)})), wins = res.filter(r => me > r.b).length, lost = res.filter(r => me < r.b);
   const delay = i => reduced() ? 0 : .35 + i * .45;
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;text-align:left;align-items:stretch;overflow:auto"><p class="lbl">${head}</p>
-    <div class="spread bf-pop" style="align-items:center"><div class="d" style="font-size:64px;line-height:1.05;color:var(--gold)">${wins} of ${res.length}</div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 56)}</span></div>
-    <p class="dim s15">You hold ${wins} of ${res.length} crowns today. Your army of ${fmt(me)} marched into every battle.</p>
+    <div class="spread bf-pop" style="align-items:center"><div class="d" style="font-size:64px;line-height:1.05;color:${wins ? 'var(--gold)' : 'var(--ink)'}">${wins} of ${res.length}</div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 56)}</span></div>
+    <p class="dim s15">${wins ? `You hold ${wins} of ${res.length} crowns today.` : 'No crowns today. Tomorrow is a new battle.'} Your army of ${fmt(me)} marched into every battle.</p>
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
       return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(r.m), initial(r.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b><div class="num faint">${fmt(me)} to ${fmt(r.b)}</div></div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p>${grantNudge(day, res, me)}</div>
@@ -2600,7 +2705,9 @@ function showResult(day, rs, head){
 function closeReveal(){
   const r = $('#reveal'); if (r) r.remove();
   if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
-  revealQ = []; render(); showSalutes(); grantCheck(); grantRecapCheck(); notifyPending();
+  revealQ = []; render();
+  if (unseenDays().length) { maybeReveal(); return; }   // another missed day waits behind this one
+  showSalutes(); grantCheck(); grantRecapCheck(); grantEndShow(); notifyPending();
 }
 
 // ---------- victory scroll, week and month crowns, the salute (handoff 38 and 38a) ----------
@@ -2665,7 +2772,7 @@ async function scrollPng(kind, day){
   g.fillText(v.lines[0], cx, 690, PW - 90); g.fillText(v.lines[1], cx, 690 + fs * 1.16, PW - 90);
   rule(870);
   g.font = "italic 700 78px 'Playfair Display', Georgia, serif"; g.fillStyle = '#6A1A26'; g.textAlign = 'center'; g.fillText('The Victor', cx, 990);
-  caps(kind === 'day' ? 'OF ' + weekday(day).toUpperCase() + '’S BATTLE' : kind === 'week' ? 'OF THIS WEEK’S RIVALRY' : 'OF THIS MONTH’S RIVALRY', 1048, 24, 6, '#5a4630');
+  caps(kind === 'day' ? 'OF ' + weekday(day).toUpperCase() + '’S BATTLE' : kind === 'week' ? 'OF LAST WEEK’S RIVALRY' : 'OF LAST MONTH’S RIVALRY', 1048, 24, 6, '#5a4630');
   const sl = await svgImg(seal(210)); g.drawImage(sl, cx - 105, 1092, 210, 210);
   caps('CONQUER YOUR SCREEN TIME', BOT - 82, 21, 7, 'rgba(70,52,30,.6)');
   return c.toDataURL('image/png');
@@ -2718,7 +2825,7 @@ function revealDone(){
     return;
   }
   const k = nx.kind, n = esc(nx.m.name), W = k === 'week' ? 'week' : 'month';
-  o.innerHTML = `<div class="stage"><p class="lbl">THIS ${W.toUpperCase()}'S RIVALRY · ${n.toUpperCase()}</p>
+  o.innerHTML = `<div class="stage"><p class="lbl">LAST ${W.toUpperCase()}'S RIVALRY · ${n.toUpperCase()}</p>
     <div class="bf-pop" style="margin:10px 0 4px">${crown(72)}</div>
     <div class="d bf-pop" style="font-size:46px;line-height:1.05;color:var(--gold)">You conquered the ${W}</div>
     <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">against ${n}. ${fmt(nx.t.a)} to ${fmt(nx.t.b)}.</p>

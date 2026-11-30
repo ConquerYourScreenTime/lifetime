@@ -148,7 +148,10 @@ class MonitorExtension: DeviceActivityMonitor {
         if activity == DeviceActivityName("sentry-use") { Weapons.passSweep("used 15m"); return }
         Weapons.passSweep("step")
         // TestFlight check: per-category steps ("c3_45" = category #3 passed 45 minutes). Logged only, never counted.
-        if activity == DeviceActivityName("treasury") { Weapons.treasurySpent(); return }
+        if activity == DeviceActivityName("treasury") {
+            if event.rawValue.hasPrefix("used-"), let m = Int(event.rawValue.dropFirst(5)) { Weapons.noteTreasuryUsed(m); return }
+            Weapons.treasurySpent(); return
+        }
         if activity == DeviceActivityName("cats") { log("cat " + event.rawValue.dropFirst().replacingOccurrences(of: "_", with: ": ") + "m"); return }
         // TestFlight check: websites-only ("web45"), build 20 way ("picked45") and no-filter ("all45") watchers. Logged only, never counted.
         // TestFlight quick test ("qt-..." activities, "t7" = 7 minutes since the test started). New highs only.

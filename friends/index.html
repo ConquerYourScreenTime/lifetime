@@ -989,7 +989,7 @@ function todaySeal(rs){
   const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0, me = fmt(todayMin.points);
   if (unseen) return `<button class="card row tbattle" onclick="showReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
   return `<div class="card row tbattle"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Today\'s battle' : 'Today\'s battles'}</b>
-    <div class="dim s15">Your army stands ${me}. ${rs.length === 1 ? esc(rs[0].name) + '\'s is sealed until 8 AM.' : rs.length + ' results sealed until 8 AM.'}</div></div></div>`;
+    <div class="dim s15">Your army stands ${me} strong. ${rs.length === 1 ? esc(rs[0].name) + '\'s is sealed until 8 AM.' : rs.length + ' results sealed until 8 AM.'}</div></div></div>`;
 }
 function matchesView(){
   const rs = rivals();

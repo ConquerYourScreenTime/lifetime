@@ -68,7 +68,11 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "sentryClosePasses", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryFromList", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListReset", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "messageCompose", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "messageCompose", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "banishStop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ceaseEndNow", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "treasuryOpen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pendingLink", returnType: CAPPluginReturnPromise)
     ]
 
     static let group = "group.io.github.gamesbyvidal.lifetime"
@@ -1012,7 +1016,7 @@ extension ScreenTimePlugin {
             "lists": Dictionary(uniqueKeysWithValues: Weapons.weaponNames.map { ($0, Weapons.listInfo($0)) }),
             "fortress": Weapons.fortressUntil,
             "banish": Weapons.banishUntil, "morning": Weapons.morningMinutes,
-            "cease": pend ?? (Weapons.ceaseList() as [Any]), "ceasePending": pend != nil, "ceaseOn": Weapons.ceaseActive,
+            "cease": pend ?? (Weapons.ceaseList() as [Any]), "ceasePending": pend != nil, "ceaseOn": Weapons.ceaseActive, "ceaseEnds": Weapons.ceaseActive ? (Weapons.ceaseEndsAt() ?? 0) : 0,
             "treasury": (d?.object(forKey: "treasury-next") as? Int) ?? Weapons.treasuryMinutes, "treasuryNow": Weapons.treasuryMinutes, "treasuryOut": Weapons.treasuryOut,
             "herald": d?.bool(forKey: "herald-on") == true, "heraldAt": d?.object(forKey: "herald-at") as? Int ?? 720,
         ]
@@ -1189,13 +1193,34 @@ extension ScreenTimePlugin {
         call.resolve()
     }
     // A new ceasefire list. Before any ceasefire has been set it applies now; after that, from tomorrow.
+    // Early exits (handoff 43), each after the 30-second wait in the app. None of them changes soldiers.
+    @objc func banishStop(_ call: CAPPluginCall) {
+        Weapons.log("banish called back early")
+        Weapons.endBanish()
+        Conquer.fortressLiveSettle(kind: "banish", early: true)
+        call.resolve()
+    }
+    @objc func ceaseEndNow(_ call: CAPPluginCall) { Weapons.ceaseEndNow(); call.resolve() }
+    @objc func treasuryOpen(_ call: CAPPluginCall) { Weapons.treasuryOpen(); call.resolve() }
+    @objc func pendingLink(_ call: CAPPluginCall) {
+        let w = UserDefaults.standard.string(forKey: "conquer-open-weapon") ?? ""
+        UserDefaults.standard.removeObject(forKey: "conquer-open-weapon")
+        call.resolve(["weapon": w])
+    }
     @objc func ceaseSet(_ call: CAPPluginCall) {
         let list = (call.getArray("list", JSObject.self) ?? []).prefix(6).map { w -> [String: Any] in
-            ["name": (w["name"] as? String) ?? "", "start": (w["start"] as? Int) ?? 0, "end": (w["end"] as? Int) ?? 0,
-             "days": (w["days"] as? String) == "weekdays" ? "weekdays" : "all", "on": (w["on"] as? Bool) == true]
+            // days: "all", "weekdays", or a list of weekdays 1 (Sunday) to 7 (handoff 42).
+            let days: Any
+            if let arr = w["days"] as? [Any] {
+                days = Array(Set(arr.compactMap { ($0 as? NSNumber)?.intValue }.filter { (1...7).contains($0) })).sorted()
+            } else { days = (w["days"] as? String) == "weekdays" ? "weekdays" : "all" }
+            return ["name": (w["name"] as? String) ?? "", "start": (w["start"] as? Int) ?? 0, "end": (w["end"] as? Int) ?? 0,
+                    "days": days, "on": (w["on"] as? Bool) == true]
         }
         let d = Weapons.d
-        let first = d?.object(forKey: "cease-list") == nil
+        // Applies now, unless a ceasefire is holding right now: then from tomorrow (handoff 42.3).
+        let first = d?.object(forKey: "cease-list") == nil || !Weapons.ceaseActive
+        if first { d?.removeObject(forKey: "cease-next"); d?.removeObject(forKey: "cease-next-day") }
         Self.work.async {
             if first { d?.set(Array(list), forKey: "cease-list"); Weapons.startCeasefires() }
             else { d?.set(Array(list), forKey: "cease-next"); d?.set(Weapons.dayString(), forKey: "cease-next-day") }

@@ -155,6 +155,10 @@ a.ul{color:inherit;text-decoration:underline}
 .picks button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;background:var(--card);border:1px solid rgba(255,255,255,.08);font-weight:400}
 .picks button b{font-size:30px} .picks button span{font-size:13px;color:var(--faint)}
 .picks button.on{border:1.5px solid var(--accent)}
+.crow{cursor:pointer;gap:10px}.cdot{width:9px;height:9px;border-radius:50%;flex:none;align-self:center}
+.cname input{background:none;border:0;color:var(--ink);font-weight:700;text-align:right;font-size:15px;padding:0;width:55%}
+.ctimes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctimes button{margin:0;text-align:left;display:flex;flex-direction:column;gap:4px;font-weight:400;padding:14px}.ctimes button .lbl{margin:0}.ctimes button b{font-size:24px;opacity:.6}.ctimes button.on{box-shadow:inset 0 0 0 2px var(--ink)}.ctimes button.on b{opacity:1}
+.dchips{display:flex;justify-content:space-between;gap:4px}.dchips button{width:40px;height:40px;border-radius:50%;padding:0;background:var(--card2);color:var(--ink);font-weight:600}.dchips button.on{background:var(--accent);color:var(--accent-ink)}
 .picks.four{grid-template-columns:repeat(4,1fr);gap:8px}.picks.four button b{font-size:26px;white-space:nowrap}
 .fseg{display:grid;grid-template-columns:1fr 1fr}.fwheel{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0}
 .fwheel select{font:600 22px var(--display);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center;-webkit-appearance:none;appearance:none}
@@ -311,6 +315,8 @@ const fakeST = {
   async sentryPick(){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
   async sentrySet({mode}){ this._w().sentry.mode = mode; save(); return {}; },
   async messageCompose({png, text}){ toast(png ? 'Messages opens with the scroll.' : 'Messages opens: ' + text); return {sent:false}; },
+  async banishStop(){ this._w().banish = 0; save(); return {}; },
+  async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:''}; },
   async sentryClosePasses(){ this._d().passes = []; save(); return {}; },
   async banishStart(){ const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(7, 0, 0, 0); this._w().banish = t / 1000; save(); return {until: t / 1000}; },
   async banishMorning({minutes}){ this._w().morning = minutes; save(); return {}; },
@@ -1603,25 +1609,32 @@ function weaponPage(id){
     case 'ceasefire': {
       const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT;
       const strip = Array.from({length:48}, (_, i) => { const t = i * 30; const c = list.find(c => c.on && (c.start < c.end ? t >= c.start && t < c.end : t >= c.start || t < c.end)); return `<i style="background:${c ? (CEASE_COLOR[list.indexOf(c) % 3]) : 'transparent'}"></i>`; }).join('');
+      const cur = s.ceaseOn ? ceaseNow(list) : null;
       return weaponHead('Ceasefire', 'Everything on your list locks at set times, every day, without you lifting a finger.')
+        + (s.ceaseOn ? `<div class="card" style="text-align:center;padding:22px 18px"><h2 style="margin-top:0">${cur ? esc(cur.name) + ' ceasefire' : 'Ceasefire'} until ${s.ceaseEnds ? clock(s.ceaseEnds) : hhmm2(cur ? cur.end : 0)}</h2>
+          <p class="dim s15" style="margin:0">Everything on your list is locked for now.</p></div>
+          <button onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 30-second wait. Your schedule runs again tomorrow night.</p>` : '')
         + `<p class="lbl" style="margin:14px 0 6px">Your day</p><div class="daystrip">${strip}</div>
         <div class="spread faint" style="font-size:11px"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
-        <div class="card" style="padding:4px 16px;margin-top:14px">${list.map((c, i) => `<div class="setrow"><div class="grow"><b class="s15">${esc(c.name)}</b>
-          <div class="d" style="font-size:20px;${c.on ? '' : 'opacity:.5'}"><input class="tm" type="time" value="${hm24(c.start)}" onchange="ceaseEdit(${i},'start',this.value)"> to <input class="tm" type="time" value="${hm24(c.end)}" onchange="ceaseEdit(${i},'end',this.value)"></div>
-          <div class="faint">${c.days === 'weekdays' ? 'Monday to Friday' : 'Every day'}</div></div>${swt(c.on, `ceaseEdit(${i},'on',this.checked)`)}</div>`).join('')}</div>
-        ${list.length < 6 ? '<button class="link" style="color:var(--ink);padding-left:0" onclick="ceaseAdd()">+ Add a ceasefire</button>' : ''}
+        <p class="lbl" style="margin:18px 0 8px">Your ceasefires</p>
+        <div class="card" style="padding:4px 16px">${list.map((c, i) => `<div class="setrow crow" onclick="if(!event.target.closest('.sw'))ceaseOpen(${i})"><i class="cdot" style="background:${CEASE_COLOR[i % 3]};opacity:${c.on ? 1 : .4}"></i><div class="grow"><b class="s15">${esc(c.name)}</b>
+          <div class="d" style="font-size:20px;${c.on ? '' : 'opacity:.5'}">${hhmm2(c.start)} – ${hhmm2(c.end)}</div>
+          <div class="faint">${ceaseDaysText(c)}</div></div>${swt(c.on, `ceaseEdit(${i},'on',this.checked)`)}<span class="chev">›</span></div>`).join('')}</div>
+        <p class="faint" style="margin:6px 0 10px">Tap a ceasefire to change it.</p>
+        ${list.length < 6 ? '<button onclick="ceaseOpen(null)">+ Add a ceasefire</button>' : ''}
         ${s.ceasePending ? '<p class="faint">Your changes start tomorrow.</p>' : ''}
         ${guardList('What it locks', {weapon:'ceasefire'})}
         ${foot('Anything you didn\'t pick stays open. Emergency calls always work. Changes start the next day.')}`;
     }
     case 'banish': {
       if (s.banish > nowSec()) return weaponHead('Banish', 'One tap, and everything on your list is gone until morning.')
-        + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banished until ${clock(s.banish)}</h2>
-          <p class="dim s15" style="margin:0">Everything on your list is locked. It comes back in the morning.</p></div>${guardList('What it locks', {weapon:'banish'})}${foot('Anything you didn\'t pick stays open. Emergency calls always work.')}`;
+        + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banished until ${hhmm(Math.round((new Date(s.banish * 1000)).getHours() * 60 + (new Date(s.banish * 1000)).getMinutes()))}</h2>
+          <p class="dim s15" style="margin:0">You can call them back early with a 30-second wait.</p></div>${guardList('What it locks', {weapon:'banish'})}
+          <button style="margin-top:14px" onclick="banishBack()">Call them back early</button>${foot('Anything you didn\'t pick stays open. Emergency calls always work.')}`;
       const mm = s.morning || 420;
       return weaponHead('Banish', 'One tap, and everything on your list is gone until morning.')
         + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banish until ${hhmm(mm)}?</h2>
-          <p class="dim s15" style="margin:0">Everything on your list locks now and stays locked until morning. You can't undo it tonight.</p></div>
+          <p class="dim s15" style="margin:0">Everything on your list locks now and stays locked until morning. You can call them back early with a 30-second wait.</p></div>
         ${guardList('What it locks', {weapon:'banish'})}
         <p class="lbl" style="margin:18px 0 8px">Morning starts at</p>
         <div class="card" style="padding:0 16px"><select class="selrow" onchange="banishMorning(+this.value)">${[300, 330, 360, 390, 420, 450, 480, 510, 540, 600].map(v => `<option value="${v}" ${v === mm ? 'selected' : ''}>${hhmm2(v)}</option>`).join('')}</select></div>
@@ -1634,6 +1647,7 @@ function weaponPage(id){
       return weaponHead('Treasury', 'A daily allowance for everything on your list. When it runs out, it locks until midnight.')
         + (now ? `<div class="card"><p class="lbl" style="margin:0">Today</p><div class="row" style="align-items:baseline;gap:8px"><span class="big" style="font-size:44px">${s.treasuryOut ? 'Spent' : hm(now)}</span><span class="dim s15">${s.treasuryOut ? '' : 'a day'}</span></div>
           <p class="faint" style="margin:6px 0 0">${s.treasuryOut ? 'Your list is locked until midnight.' : 'When it runs out, your list locks until midnight.'}</p></div>` : '')
+        + (s.treasuryOut ? `<button onclick="treasuryOpenEarly()">Open the treasury for today</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 30-second wait. Your allowance is back tomorrow.</p>` : '')
         + `<p class="lbl" style="margin:18px 0 8px">Daily allowance</p>
         <div class="picks">${[[30, '30', 'min'], [60, '1', 'hour'], [120, '2', 'hours']].map(([v, n, u]) => `<button class="${v === (tm || 60) ? 'on' : ''}" onclick="treasurySet(${v}, true)"><b class="d">${n}</b><span>${u}</span></button>`).join('')}</div>
         <div class="card" style="padding:4px 16px"><div class="setrow"><div class="grow"><b class="s15">Treasury on</b><div class="faint">Counts only what's on your list</div></div>${swt(tm > 0, `treasurySet(this.checked ? ${tm || 60} : 0)`)}</div></div>
@@ -1661,17 +1675,86 @@ async function saveCease(list){
   catch(e) { toast('That didn\'t save. Try again.'); }
   await loadWeapons(); repaint();
 }
-function ceaseEdit(i, key, val){
-  const list = JSON.parse(JSON.stringify(W.cease && W.cease.length ? W.cease : CEASE_DEFAULT));
-  if (key === 'on') list[i].on = val;
-  else { const [h, m] = val.split(':').map(Number); if (isNaN(h)) return; list[i][key] = h * 60 + m; }
-  if (list[i].start === list[i].end) { toast('A ceasefire needs a start and an end.'); repaint(); return; }
-  saveCease(list);
+function ceaseEdit(i, key, val){ const list = ceaseList(); list[i][key] = val; saveCease(list); }
+// ---------- Ceasefire editor (handoff 42). days: 'all', 'weekdays' or a list of weekdays, 1 = Sunday ... 7 = Saturday ----------
+const CHIP_DAYS = [[2,'M','Monday'],[3,'T','Tuesday'],[4,'W','Wednesday'],[5,'T','Thursday'],[6,'F','Friday'],[7,'S','Saturday'],[1,'S','Sunday']];
+const ceaseDayList = c => Array.isArray(c.days) ? c.days : c.days === 'weekdays' ? [2,3,4,5,6] : [1,2,3,4,5,6,7];
+function ceaseDaysText(c){
+  const d = new Set(ceaseDayList(c));
+  if (d.size === 7) return 'Every day';
+  if (d.size === 5 && [2,3,4,5,6].every(x => d.has(x))) return 'Monday to Friday';
+  if (d.size === 2 && d.has(1) && d.has(7)) return 'Sat and Sun';
+  return CHIP_DAYS.filter(x => d.has(x[0])).map(x => x[2].slice(0, 3)).join(', ');
 }
-function ceaseAdd(){
-  const list = JSON.parse(JSON.stringify(W.cease && W.cease.length ? W.cease : CEASE_DEFAULT));
-  list.push({name:'Ceasefire ' + (list.length + 1), start:780, end:840, days:'all', on:true});
-  saveCease(list);
+const ceaseList = () => JSON.parse(JSON.stringify(W.cease && W.cease.length ? W.cease : CEASE_DEFAULT));
+let ceaseDraft = null;
+function ceaseOpen(i){
+  const list = ceaseList();
+  ceaseDraft = i == null ? {i:null, name:'Ceasefire ' + (list.length + 1), start:780, end:840, days:[1,2,3,4,5,6,7], on:true, sel:'start'}
+    : {...list[i], i, days:ceaseDayList(list[i]), sel:'start'};
+  ceaseSheet();
+}
+function ceaseSheet(){
+  const d = ceaseDraft, t = d[d.sel], opt = (v, txt, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${txt}</option>`;
+  const len = ((d.end - d.start) + 1440) % 1440, hrs = len % 60 ? hmLong(len) : plural(len / 60, 'hour', 'hours');
+  const dayTxt = ceaseDaysText(d) === 'Every day' ? 'every day' : ceaseDaysText(d) === 'Monday to Friday' ? 'Monday to Friday' : 'on ' + ceaseDaysText(d);
+  sheet(`<div class="stack">
+    <div class="spread" style="align-items:center"><button class="link" style="padding:6px 0" onclick="ceaseDraft=null;closeSheet()">Cancel</button><b class="s15">${d.i == null ? 'New ceasefire' : 'Edit ceasefire'}</b>
+      <button class="link" style="padding:6px 0;color:var(--ink);font-weight:700" onclick="ceaseSaveDraft()">Save</button></div>
+    <label class="card row cname" style="margin:0"><span class="grow dim">Name</span><input id="cn" maxlength="20" value="${esc(d.name)}" oninput="ceaseDraft.name=this.value"></label>
+    <div class="ctimes">${['start', 'end'].map(k => `<button class="card ${d.sel === k ? 'on' : ''}" onclick="ceaseDraft.sel='${k}';ceaseSheet()"><span class="lbl">${k === 'start' ? 'Starts' : 'Ends'}</span><b class="d">${hhmm2(d[k])}</b></button>`).join('')}</div>
+    <div class="fwheel"><select id="ch" onchange="ceaseWheel()">${[12,1,2,3,4,5,6,7,8,9,10,11].map(h => opt(h % 12, h, h % 12 === Math.floor(t / 60) % 12)).join('')}</select><b class="d" style="font-size:24px">:</b>
+      <select id="cm" onchange="ceaseWheel()">${[0,15,30,45].map(m => opt(m, String(m).padStart(2, '0'), m === t % 60)).join('')}</select>
+      <select id="cp" onchange="ceaseWheel()">${opt(0, 'AM', t < 720)}${opt(1, 'PM', t >= 720)}</select></div>
+    <div class="dchips">${CHIP_DAYS.map(([n, l, full]) => `<button class="${d.days.includes(n) ? 'on' : ''}" aria-label="${full}" onclick="ceaseDay(${n})">${l}</button>`).join('')}</div>
+    <p class="s15" style="text-align:center;margin:0;color:${len ? 'var(--ink)' : 'var(--red)'}">${len ? 'Your list locks for ' + hrs + ', ' + dayTxt + '.' : 'A ceasefire needs a start and an end.'}</p>
+    ${d.i == null ? '' : `<button class="link" style="color:#c4505e;padding-left:0;text-align:left" onclick="ceaseDelete()">Delete this ceasefire</button>`}</div>`);
+}
+function ceaseWheel(){ const v = id => Number($(id).value); ceaseDraft[ceaseDraft.sel] = (v('#ch') + (v('#cp') ? 12 : 0)) * 60 + v('#cm'); ceaseSheet(); }
+function ceaseDay(n){
+  const d = ceaseDraft;
+  if (d.days.includes(n)) { if (d.days.length === 1) { toast('Pick at least one day.'); return; } d.days = d.days.filter(x => x !== n); }
+  else d.days = [...d.days, n].sort();
+  ceaseSheet();
+}
+function ceaseSaveDraft(){
+  const d = ceaseDraft; if (!d) return;
+  if (d.start === d.end) { toast('A ceasefire needs a start and an end.'); return; }
+  const list = ceaseList(), days = d.days.length === 7 ? 'all' : d.days.length === 5 && [2,3,4,5,6].every(x => d.days.includes(x)) ? 'weekdays' : d.days;
+  const c = {name:(d.name || '').trim() || 'Ceasefire', start:d.start, end:d.end, days, on:d.on};
+  if (d.i == null) list.push(c); else list[d.i] = c;
+  ceaseDraft = null; closeSheet(); saveCease(list);
+}
+function ceaseDelete(){
+  const d = ceaseDraft; if (!d || d.i == null) return;
+  sheet(`<div class="stack" style="text-align:center"><h2>Delete ${esc(d.name || 'this ceasefire')}?</h2><p class="dim s15">It stops locking your list.</p>
+    <button class="main" style="background:#c4505e;color:#fff" onclick="ceaseDeleteNow()">Delete</button><button class="link" style="width:100%" onclick="ceaseSheet()">Keep it</button></div>`);
+}
+function ceaseDeleteNow(){ const i = ceaseDraft.i, list = ceaseList(); list.splice(i, 1); ceaseDraft = null; closeSheet(); saveCease(list); }
+// ---------- Early exits (handoff 43): every lock can be lifted, after the same 30-second wait as the Fortress ----------
+let exitTimer = null;
+function earlyExit(title, line, btn, act){
+  let left = 30;
+  const t = () => '0:' + String(Math.max(0, left)).padStart(2, '0');
+  sheet(`<div class="stack" style="text-align:center"><h2>${title}</h2><p class="dim s15">${line.replace('{t}', `<b id="xl">${t()}</b>`)}</p>
+    <button class="main" onclick="clearInterval(exitTimer);closeSheet()">Hold the line</button><button id="xgo" disabled>${btn}</button></div>`);
+  clearInterval(exitTimer);
+  exitTimer = setInterval(() => { left--; const l = $('#xl'), b = $('#xgo'); if (!l) { clearInterval(exitTimer); return; } l.textContent = t();
+    if (left <= 0) { clearInterval(exitTimer); b.disabled = false; b.onclick = async () => { b.disabled = true; await act().catch(()=>{}); closeSheet(); await loadWeapons(); repaint(); render(); }; } }, 1000);
+}
+const banishBack = () => earlyExit('Call them back early?', 'Take a breath first. Your apps return from exile… {t}', 'Call them back', () => ST.banishStop());
+const ceaseEndEarly = () => earlyExit('End this ceasefire early?', 'Take a breath first. The ceasefire ends in {t}. Your schedule runs again tomorrow night.', 'End it for tonight', () => ST.ceaseEndNow());
+const treasuryOpenEarly = () => earlyExit('Open the treasury for today?', 'Take a breath first. The treasury opens in {t} and stays open until midnight.', 'Open the treasury', () => ST.treasuryOpen());
+// The running ceasefire by the clock (for its name on the card).
+function ceaseNow(list){
+  const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), wd = n.getDay() + 1, yd = wd === 1 ? 7 : wd - 1;
+  return list.find(c => c.on && (c.start < c.end ? m >= c.start && m < c.end && ceaseDayList(c).includes(wd)
+    : (m >= c.start && ceaseDayList(c).includes(wd)) || (m < c.end && ceaseDayList(c).includes(yd))));
+}
+// The Live Activity's tap (conquer://weapon/banish) opens that weapon's page.
+async function openLinked(){
+  const r = await (ST.pendingLink ? ST.pendingLink() : Promise.resolve({})).catch(() => ({}));
+  if (r && r.weapon && WEAPONS.some(w => w.id === r.weapon)) { await loadWeapons(); openArmory(r.weapon); }
 }
 async function sentryPick(){
   const r = await ST.sentryPick().catch(() => ({picked:false}));
@@ -2236,9 +2319,10 @@ function demoDays(n){
     await syncNative();
     applyNotify().catch(()=>{});
     refresh();
+    openLinked();
   }
   // Coming back to the app (also after "Break the seal" on the morning notification) refreshes, and the reveal shows by itself.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { refresh(); openLinked(); } });
 })();
 </script>
 </body>

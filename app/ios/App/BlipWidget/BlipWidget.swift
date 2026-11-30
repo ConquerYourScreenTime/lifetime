@@ -527,6 +527,7 @@ struct FortressLive: Widget {
             .overlay(RoundedRectangle(cornerRadius: 24).stroke(gold.opacity(won ? 0.55 : 0.28), lineWidth: 1))
             .activityBackgroundTint(Color(hex: "#0C0B0E"))
             .activitySystemActionForegroundColor(ink)
+            .widgetURL(URL(string: "conquer://weapon/" + (ctx.state.kind == "banish" ? "banish" : "fortress")))
         } dynamicIsland: { ctx in
             let won = ctx.state.won || ctx.isStale
             return DynamicIsland {
@@ -551,6 +552,7 @@ struct FortressLive: Widget {
             } minimal: {
                 Crown().frame(width: 18)
             }
+            .widgetURL(URL(string: "conquer://weapon/" + (ctx.state.kind == "banish" ? "banish" : "fortress")))
         }
     }
 }

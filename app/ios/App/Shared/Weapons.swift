@@ -255,6 +255,11 @@ enum Weapons {
     // "cease-list": [{"name","start","end","days":"all"|"weekdays","on"}], minutes from midnight. Changes start the next day:
     // a new list waits in "cease-next" until "cease-next-day" has passed.
     static func ceaseList() -> [[String: Any]] { d?.array(forKey: "cease-list") as? [[String: Any]] ?? [] }
+    // "days": "all", "weekdays", or (handoff 42) a list of Calendar weekdays, 1 = Sunday ... 7 = Saturday. nil = every day.
+    static func ceaseDays(_ w: [String: Any]) -> Set<Int>? {
+        if let list = w["days"] as? [Int] { let set = Set(list.filter { (1...7).contains($0) }); return set.count == 7 || set.isEmpty ? nil : set }
+        return (w["days"] as? String) == "weekdays" ? [2, 3, 4, 5, 6] : nil
+    }
     static func applyCeasePending() -> Bool {
         guard let day = d?.string(forKey: "cease-next-day"), day < dayString(), let next = d?.array(forKey: "cease-next") else { return false }
         d?.set(next, forKey: "cease-list"); d?.removeObject(forKey: "cease-next"); d?.removeObject(forKey: "cease-next-day")
@@ -267,7 +272,7 @@ enum Weapons {
         for (i, w) in ceaseList().enumerated() where (w["on"] as? Bool) == true {
             guard let s = w["start"] as? Int, let e = w["end"] as? Int, s != e else { continue }
             let pieces = s < e ? [(s, e)] : [(s, 24 * 60), (0, e)]
-            let days: [Int?] = (w["days"] as? String) == "weekdays" ? [2, 3, 4, 5, 6] : [nil]
+            let days: [Int?] = ceaseDays(w).map { $0.sorted().map { Optional($0) } } ?? [nil]
             for (p, piece) in pieces.enumerated() where piece.1 - piece.0 >= 15 {
                 for wd in days {
                     // A window past midnight on weekdays: its morning half belongs to the next weekday.
@@ -283,10 +288,12 @@ enum Weapons {
     // When the current ceasefire ends (minutes from midnight), for the shield's text.
     static func ceaseEndsAt() -> Double? {
         let cal = Calendar.current, nowM = cal.component(.hour, from: Date()) * 60 + cal.component(.minute, from: Date())
-        let wd = cal.component(.weekday, from: Date()), weekday = (2...6).contains(wd)
+        let wd = cal.component(.weekday, from: Date()), yesterday = wd == 1 ? 7 : wd - 1
         for w in ceaseList() where (w["on"] as? Bool) == true {
             guard let s = w["start"] as? Int, let e = w["end"] as? Int else { continue }
-            if (w["days"] as? String) == "weekdays" && !weekday && s < e { continue }
+            // The day a window belongs to is the day it starts; the morning half of an overnight one belongs to yesterday.
+            let days = ceaseDays(w), started = s < e || nowM >= s ? wd : yesterday
+            if let days = days, !days.contains(started) { continue }
             let inside = s < e ? (nowM >= s && nowM < e) : (nowM >= s || nowM < e)
             if inside {
                 var end = cal.startOfDay(for: Date()).addingTimeInterval(Double(e) * 60)
@@ -297,12 +304,19 @@ enum Weapons {
         return nil
     }
     static func ceaseStarted(_ name: String) {
+        // Ended early (handoff 43): the rest of that block stays open, including its after-midnight half.
+        if (d?.double(forKey: "cease-skip-until") ?? 0) > now() { log("ceasefire skipped (ended early)"); return }
         var on = Set(d?.stringArray(forKey: "cease-on") ?? []); on.insert(name); d?.set(Array(on), forKey: "cease-on")
         if let r = targets("cease") { lock("cease", r) }
     }
     static func ceaseEnded(_ name: String) {
         var on = Set(d?.stringArray(forKey: "cease-on") ?? []); on.remove(name); d?.set(Array(on), forKey: "cease-on")
         if on.isEmpty { unlock("cease") }
+    }
+    static func ceaseEndNow() {
+        let until = ceaseEndsAt() ?? now() + 60
+        log("ceasefire ended early")
+        d?.set(until, forKey: "cease-skip-until"); d?.removeObject(forKey: "cease-on"); unlock("cease")
     }
     static var ceaseActive: Bool { !(d?.stringArray(forKey: "cease-on") ?? []).isEmpty }
 
@@ -329,9 +343,10 @@ enum Weapons {
         catch { center.stopMonitoring([n]); try? center.startMonitoring(n, during: schedule, events: [DeviceActivityEvent.Name("spent"): ev]) }
     }
     static func treasurySpent() {
-        guard treasuryMinutes > 0, let r = targets("treasury") else { return }
+        guard treasuryMinutes > 0, d?.string(forKey: "treasury-open") != dayString(), let r = targets("treasury") else { return }
         lock("treasury", r); d?.set(dayString(), forKey: "treasury-out")
     }
+    static func treasuryOpen() { log("treasury opened for today"); d?.set(dayString(), forKey: "treasury-open"); unlock("treasury"); d?.removeObject(forKey: "treasury-out") }
     static func treasuryNewDay() { unlock("treasury"); d?.removeObject(forKey: "treasury-out") }
     static var treasuryOut: Bool { d?.string(forKey: "treasury-out") == dayString() }
 

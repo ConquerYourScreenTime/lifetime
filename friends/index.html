@@ -76,6 +76,7 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .gunlock{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;width:100%}.gunlock>div{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.5;transition:opacity .3s}.gunlock>div.on{opacity:1}.gunlock>div.on .faint{color:var(--gold)}.gunlock i{display:flex}
 .nprime{background:radial-gradient(120% 45% at 50% 0,rgba(138,36,51,.45),transparent 70%),var(--bg)}
 .nbar{display:flex;align-items:center;gap:6px;background:var(--redfill);border-radius:14px;padding:0 8px 0 0;margin-top:10px}.nbar>button.grow{display:flex;align-items:center;gap:10px;background:none;color:#fff;font-size:15px;font-weight:600;padding:12px 4px 12px 12px;text-align:left}.nbar .chev{color:#fff;margin-left:auto}
+.scorebar{margin-top:10px;padding:14px 16px}
 .nbar .nx{width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:16px;flex:none}
 select.hsel{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px 10px;font:600 15px var(--text)}
 .sealedc{border:1px solid rgba(138,36,51,.55);background:radial-gradient(60% 120% at 0 50%,rgba(138,36,51,.28),transparent 70%),var(--card)}
@@ -363,6 +364,11 @@ const fakeST = {
   async friendsResync(){ return {resynced:false}; },
   async friendsMinutes({day}){ const m = this._d().min[day]; if (!m && day !== today()) return {red:0, orange:0, points:BANK, none:true}; const o = {red:(m||{}).red||0, orange:(m||{}).orange||0}; o.points = points(o); return o; },
   async friendsSync(){ return {}; }, async friendsWipe(){ delete S.demo; return {}; },
+  // Keychain stand-in: kept apart from the game's save, so "reinstalling" (clearing the save) still finds it.
+  _kc(){ try { return JSON.parse(localStorage.getItem('conquer-fake-keychain') || '{}'); } catch(e){ return {}; } },
+  async keychainGet({key, sync}){ const v = this._kc()[(sync ? 's:' : 'd:') + key]; return v == null ? {} : {value:v}; },
+  async keychainSet({key, value, sync}){ const k = this._kc(); k[(sync ? 's:' : 'd:') + key] = value; localStorage.setItem('conquer-fake-keychain', JSON.stringify(k)); return {ok:true}; },
+  async keychainDelete({key, sync}){ const k = this._kc(); delete k[(sync ? 's:' : 'd:') + key]; localStorage.setItem('conquer-fake-keychain', JSON.stringify(k)); return {}; },
   async notifySchedule(){ return {granted:true}; }, async notifyStatus(){ return {status: S.notifyFake || 'unknown'}; }, async openAppSettings(){ toast('Opens iPhone Settings for Conquer.'); }, async grantRecapNote(){ return {scheduled:true}; }, async remindOff(){ return {}; },
   async conquerWidget(){ return {}; }, async haptic(){ return {}; },
   async wallStart({hours, minutes}){ const until = Date.now()/1000 + (minutes || hours*60)*60; this._d().wall = until; save(); return {until}; },
@@ -397,7 +403,7 @@ const Prefs = nativePlugin('Preferences');
 // ---------- save ----------
 let S = null;
 function load(){ try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ S = null; } S = S || {}; migrate(); }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (Prefs) Prefs.set({key:KEY, value:JSON.stringify(S)}).catch(()=>{}); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (Prefs) Prefs.set({key:KEY, value:JSON.stringify(S)}).catch(()=>{}); if (S.me && typeof backupSoon === 'function') backupSoon(); }
 async function restore(){
   if (!Prefs || localStorage.getItem(KEY)) return;
   try { const r = await Prefs.get({key:KEY}); if (r && r.value) { localStorage.setItem(KEY, r.value); load(); } } catch(e){}
@@ -498,12 +504,13 @@ const Net = {
     if (!r.ok) throw new Error('sign-in');
     const j = await r.json();
     S.me = {uid:j.localId, refresh:j.refreshToken, token:j.idToken, exp:Date.now() + (Number(j.expiresIn)-120)*1000}; save();
+    backupArmy().catch(()=>{});
   },
   async token(){
     await this.signIn();
     if (S.me.token && Date.now() < S.me.exp) return S.me.token;
     const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + CFG.apiKey, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(S.me.refresh)});
-    if (!r.ok) throw new Error('token');
+    if (!r.ok) { const e = new Error('token'); e.status = r.status; throw e; }
     const j = await r.json();
     Object.assign(S.me, {token:j.id_token, refresh:j.refresh_token, exp:Date.now() + (Number(j.expires_in)-120)*1000}); save();
     return S.me.token;
@@ -519,11 +526,132 @@ const Net = {
   dec(doc){ if (!doc || !doc.fields) return null; const o = {}; for (const k in doc.fields) { const v = doc.fields[k]; o[k] = 'integerValue' in v ? Number(v.integerValue) : 'booleanValue' in v ? v.booleanValue : 'stringValue' in v ? v.stringValue : v.timestampValue; } o._name = doc.name; return o; },
   mask(keys){ return keys.map(k => 'updateMask.fieldPaths=' + k).join('&'); },
 };
+// ---------- history protection, part 1 (Game Mechanics plan, 2026-11-30) ----------
+// iCloud Keychain keeps the anonymous sign-in, so a new or reset iPhone on the same Apple ID gets the same army back.
+// The synced item lives in the player's own iCloud Keychain (end-to-end encrypted by Apple), never on our server.
+// It holds, per army: the sign-in, the rival names and the crests (names and crests stay off our server).
+// Battles and the last 40 days of totals come back from the online service.
+// A second item, kept on this iPhone only, is a random ID for this phone (not Apple's device ID): one phone scores an army.
+const KC_ARMY = 'conquer-armies', KC_DEV = 'conquer-device';
+let devId = '', kcLast = '', kcTimer = 0;
+async function deviceId(){
+  if (devId) return devId;
+  const r = await ST.keychainGet({key:KC_DEV, sync:false}).catch(() => null);
+  if (r && r.value) return devId = r.value;
+  const a = new Uint32Array(4); crypto.getRandomValues(a);
+  const id = Array.from(a, n => n.toString(36).padStart(7, '0')).join('');
+  await ST.keychainSet({key:KC_DEV, value:id, sync:false}).catch(()=>{});
+  return devId = id;
+}
+async function kcArmies(){
+  const r = await ST.keychainGet({key:KC_ARMY, sync:true}).catch(() => null);
+  try { return (r && r.value && JSON.parse(r.value).armies) || {}; } catch(e){ return {}; }
+}
+function backupSoon(){ clearTimeout(kcTimer); kcTimer = setTimeout(() => backupArmy().catch(()=>{}), 1500); }
+async function backupArmy(){
+  if (!Net.on() || !S.me || !S.me.uid || !S.me.refresh) return;
+  const names = {}; for (const m of S.matches) if (m.role !== 'p' && !m.ended) names[m.code] = m.name;
+  const crests = {}; for (const c in names) if ((S.crests || {})[c]) crests[c] = S.crests[c];
+  const entry = {refresh:S.me.refresh, names, crests, myCrest:S.myCrest || null};
+  const sig = S.me.uid + JSON.stringify(entry); if (sig === kcLast) return;
+  const armies = await kcArmies();
+  armies[S.me.uid] = {...entry, dev: await deviceId(), at: Date.now()};
+  const r = await ST.keychainSet({key:KC_ARMY, value:JSON.stringify({armies}), sync:true}).catch(() => null);
+  if (r && r.ok !== false) kcLast = sig;
+}
+async function forgetArmy(uid){
+  const armies = await kcArmies(); delete armies[uid];
+  if (Object.keys(armies).length) await ST.keychainSet({key:KC_ARMY, value:JSON.stringify({armies}), sync:true}).catch(()=>{});
+  else await ST.keychainDelete({key:KC_ARMY, sync:true}).catch(()=>{});
+  kcLast = '';
+}
+// A fresh install: bring the army back. Two armies on one Apple ID (two phones that each started their own):
+// the one this iPhone last wrote wins, then the newest.
+async function restoreArmy(){
+  if (!Net.on() || (S.me && S.me.uid)) return false;
+  const armies = await kcArmies(), ids = Object.keys(armies); if (!ids.length) return false;
+  const dev = await deviceId();
+  const uid = ids.find(u => armies[u].dev === dev) || ids.sort((x, y) => (armies[y].at || 0) - (armies[x].at || 0))[0], a = armies[uid];
+  S.me = {uid, refresh:a.refresh, token:'', exp:0};
+  try { await Net.token(); }
+  catch(e) { delete S.me; if (e.status === 400) await forgetArmy(uid); return false; }   // 400: that account was deleted
+  if (a.myCrest && !S.myCrest) S.myCrest = a.myCrest;
+  S.crests = {...(a.crests || {}), ...(S.crests || {})};
+  await rebuildMatches(a.names || {}).catch(()=>{});
+  S.restored = today(); save();
+  return true;
+}
+// Every match this army is in, from the online service (the rules let a player list only their own).
+async function myMatches(field){
+  const t = await Net.token();
+  const q = {structuredQuery:{from:[{collectionId:'matches'}], where:{fieldFilter:{field:{fieldPath:field}, op:'EQUAL', value:{stringValue:S.me.uid}}}, limit:50}};
+  const r = await fetch(Net.base().replace(/\/$/, '') + ':runQuery', {method:'POST', headers:{'Authorization':'Bearer ' + t, 'Content-Type':'application/json'}, body:JSON.stringify(q)});
+  if (!r.ok) { const e = new Error('net ' + r.status); e.status = r.status; throw e; }
+  return (await r.json()).filter(x => x.document).map(x => ({...Net.dec(x.document), code:x.document.name.split('/').pop()}));
+}
+async function rebuildMatches(names){
+  const docs = [...await myMatches('a'), ...await myMatches('b')];
+  for (const d of docs) {
+    if (d.ended || d.demo || S.matches.some(m => m.code === d.code)) continue;
+    const role = d.a === S.me.uid ? 'a' : 'b';
+    const m = {code:d.code, name:names[d.code] || 'Your rival', role, active: !!d.b, other: role === 'a' ? d.b : d.a, startDay:d.startDay || '', made:d.startDay || today()};
+    S.matches.push(m);
+    if (m.active) await fetchRival(m).catch(()=>{});
+  }
+  save();
+}
+// players/{uid}: which iPhone scores this army. scorer counts days from 'from' on, prev the days before.
+// A switch is deliberate and starts tomorrow, and day totals can't be changed once sent, so a battle is never rescored.
+function scorerFor(d){ const p = S.scorer; return p ? (d >= p.from ? p.scorer : p.prev) : ''; }
+function scoresHere(d){ const s = scorerFor(d); return !s || !devId || s === devId; }
+// The days this iPhone sends, for the midnight upload: null = none, '' = no limit on that side.
+function scoreDays(){
+  const p = S.scorer; if (!p || !devId) return {from:'', until:''};
+  if (p.scorer === devId) return {from: p.prev === devId ? '' : p.from, until:''};
+  if (p.prev === devId && today() < p.from) return {from:'', until:p.from};
+  return null;
+}
+async function checkScorer(){
+  if (!Net.on() || !S.me || !S.me.uid || !rivals().some(m => m.role !== 'p')) return;
+  if (S.scorerAt > Date.now() - 10 * 60 * 1000) return;
+  const dev = await deviceId(), path = 'players/' + S.me.uid;
+  let p = Net.dec(await Net.call('GET', path));
+  if (!p) {
+    p = {scorer:dev, prev:dev, from:today()};
+    try { await Net.call('PATCH', path, Net.enc(p), 'currentDocument.exists=false'); }
+    catch(e) { p = Net.dec(await Net.call('GET', path)); if (!p) throw e; }
+  }
+  const was = JSON.stringify(S.scorer || null);
+  S.scorer = {scorer:p.scorer, prev:p.prev, from:p.from}; S.scorerAt = Date.now(); save();
+  if (was !== JSON.stringify(S.scorer)) await syncNative();
+}
+function scoreBanner(){
+  if (!S.scorer || !devId || !rivals().some(m => m.role !== 'p')) return '';
+  const p = S.scorer, t = today();
+  if (p.scorer === devId && p.prev !== devId && t < p.from) return `<div class="card scorebar"><b class="s15">This iPhone scores your army from tomorrow.</b><div class="faint">Today still counts on your other iPhone.</div></div>`;
+  if (p.prev === devId && p.scorer !== devId && t < p.from) return `<div class="card scorebar"><b class="s15">Your other iPhone scores your army from tomorrow.</b><div class="faint">Today still counts on this iPhone.</div></div>`;
+  if (scorerFor(t) === devId) return '';
+  return `<div class="card scorebar"><b class="s15">This army is being scored on your other iPhone.</b><div class="faint">Your battles count the time on that iPhone.</div><button class="small" style="margin-top:10px" onclick="scoreHereSheet()">Score on this iPhone</button></div>`;
+}
+function scoreHereSheet(){
+  sheet(`<div class="stack"><h2>Score on this iPhone?</h2><p class="dim s15">One iPhone counts your army each day. Starting tomorrow, this iPhone counts it and your other iPhone stops. Today still counts on your other iPhone.</p>
+    <button class="main" id="sh">Score on this iPhone</button><button class="link" onclick="closeSheet()">Not now</button></div>`);
+  $('#sh').onclick = async () => { $('#sh').disabled = true;
+    try { await scoreHere(); closeSheet(); render(); toast('This iPhone scores your army from tomorrow.'); }
+    catch(e) { $('#sh').disabled = false; toast('Couldn\'t reach the server. Try again.'); } };
+}
+async function scoreHere(){
+  const dev = await deviceId(), t = today();
+  const p = {scorer:dev, prev:scorerFor(t) || dev, from:addDays(t, 1)};
+  await Net.call('PATCH', 'players/' + S.me.uid, Net.enc(p));
+  S.scorer = p; S.scorerAt = Date.now(); save(); await syncNative();
+}
 // Tell the Screen Time extension how to send the total at midnight (it runs even when the app is closed): one upload per match.
 function syncNative(){
   const codes = rivals().filter(m => m.role !== 'p').map(m => m.code);
-  if (!Net.on() || !codes.length || !S.me) return ST.friendsSync({}).catch(()=>{});
-  return ST.friendsSync({apiKey:CFG.apiKey, projectId:CFG.projectId, refreshToken:S.me.refresh, uid:S.me.uid, match:codes.join(',')}).catch(()=>{});
+  const sc = scoreDays();
+  if (!Net.on() || !codes.length || !S.me || !sc) return ST.friendsSync({}).catch(()=>{});
+  return ST.friendsSync({apiKey:CFG.apiKey, projectId:CFG.projectId, refreshToken:S.me.refresh, uid:S.me.uid, match:codes.join(','), device:devId, scoreFrom:sc.from, scoreUntil:sc.until}).catch(()=>{});
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -585,14 +713,16 @@ async function checkMatches(){
   }
 }
 async function sendDay(m, day, pts){
-  await Net.call('PATCH', 'matches/' + m.code + '/days/' + day + '_' + S.me.uid, Net.enc({uid:S.me.uid, day, points:pts, at:new Date()}));
+  const path = 'matches/' + m.code + '/days/' + day + '_' + S.me.uid;
+  try { await Net.call('PATCH', path, Net.enc({uid:S.me.uid, day, points:pts, at:new Date(), dev:devId})); }
+  catch(e) { if (e.status !== 403) throw e; if (!Net.dec(await Net.call('GET', path))) throw e; }   // already sent (by midnight upload or the other iPhone): the first total stands
 }
 function practiceDay(m, day){ let h = 0; for (const c of day + m.code) h = (h*31 + c.charCodeAt(0)) >>> 0; return 600 + (h % 31) * 10; }
 // One read per match fetches every total the rival has sent (the server keeps 40 days).
 async function fetchRival(m){
   const list = await Net.call('GET', 'matches/' + m.code + '/days', null, 'pageSize=300');
   const r = S.res[m.code] = S.res[m.code] || {};
-  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (d && d.uid === m.other) r[d.day] = d.points; }
+  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) r[d.day] = d.points; else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
 }
 async function endMatch(m){
   if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + m.code, Net.enc({ended:true}), Net.mask(['ended']));
@@ -611,9 +741,12 @@ async function deleteAll(){
       const slot = m.role === 'a' ? 'a' : 'b';
       await Net.call('PATCH', 'matches/' + m.code, Net.enc({ended:true, [slot]:'deleted'}), Net.mask(['ended', slot])).catch(()=>{});
     }
+    await Net.call('DELETE', 'players/' + S.me.uid).catch(()=>{});
+    await forgetArmy(S.me.uid);
     const t = await Net.token();
     await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key=' + CFG.apiKey, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken:t})});
   }
+  await ST.keychainDelete({key:KC_DEV, sync:false}).catch(()=>{}); devId = '';
   await ST.friendsWipe().catch(()=>{});
   await ST.conquerWidget({}).catch(()=>{});
   try { localStorage.removeItem(KEY); } catch(e){}
@@ -654,12 +787,13 @@ async function refresh(){
     wallUntil = dynasty() ? ((await ST.wallStatus().catch(() => ({until:0}))).until || 0) : 0;
     offline = false;
     await checkMatches().catch(() => { offline = true; });
+    await checkScorer().catch(()=>{});
     const since = (tierInfo && tierInfo.since) || '';
     const first = rivals().map(m => m.startDay).filter(Boolean).sort()[0];
     if (first) {
       // My own totals for finished days, from this phone (kept 40 days).
       for (let d = [addDays(today(), -KEEP_DAYS), first, since].filter(Boolean).sort().pop(); d < today(); d = addDays(d, 1)) {
-        if (S.mine[d] != null) continue;
+        if (S.mine[d] != null || !scoresHere(d)) continue;
         const mm = await ST.friendsMinutes({day:d}).catch(() => null);
         if (mm && !mm.none) S.mine[d] = mm.points;
       }
@@ -669,8 +803,8 @@ async function refresh(){
         let missing = false;
         for (let d = from; d < today(); d = addDays(d, 1)) {
           if (m.role === 'p') { if (them(m, d) == null) (S.res[m.code] = S.res[m.code] || {})[d] = practiceDay(m, d); continue; }
-          if (S.mine[d] != null && !sent[d]) { try { await sendDay(m, d, S.mine[d]); sent[d] = true; } catch(e) { offline = true; } }
-          if (them(m, d) == null) missing = true;
+          if (S.mine[d] != null && !sent[d] && scoresHere(d)) { try { await sendDay(m, d, S.mine[d]); sent[d] = true; } catch(e) { offline = true; } }
+          if (them(m, d) == null || (S.mine[d] == null && !scoresHere(d))) missing = true;
         }
         if (missing && m.role !== 'p') await fetchRival(m).catch(() => { offline = true; });
       }
@@ -826,6 +960,7 @@ function todayView(){
   return `
   <div class="top"><span></span><div class="crest" aria-hidden="true">${crown(24)}<span>Conquer</span></div></div>
   ${notifyBar()}
+  ${scoreBanner()}
   <div style="margin-top:12px"><span class="lbl">My army</span>
     <div class="big">${fmt(pts)}</div>
     <div class="rule"><i></i><b></b><span class="s15">of ${fmt(BANK)} soldiers</span></div></div>
@@ -2700,7 +2835,9 @@ function demoDays(n){
 // ---------- start ----------
 (async function start(){
   load(); await restore();
+  await deviceId().catch(()=>{});
   render();
+  if (!S.me && Net.on()) restoreArmy().then(ok => { if (ok) { toast('Welcome back. Your battles are restored.'); if (S.setup) { syncNative(); refresh(); } else render(); } }).catch(()=>{});
   ST.env().then(e => { S.testflight = !!(e && e.testflight); if (!S.setup) render(); }).catch(()=>{});
   if (S.setup) {
     const s = await ST.status().catch(() => ({authorized:true}));

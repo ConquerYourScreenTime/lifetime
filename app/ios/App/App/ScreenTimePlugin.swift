@@ -11,6 +11,7 @@ import ActivityKit
 import AVFoundation
 import UIKit
 import MessageUI
+import Security
 
 // Bridge between the game (index.html) and Apple's Screen Time API.
 // Only "the day's total passed N minutes" comes back; never which apps were used.
@@ -43,6 +44,10 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "friendsMinutes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsSync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsWipe", returnType: CAPPluginReturnPromise),
+        // History protection, part 1: iCloud Keychain sign-in and this iPhone's own ID
+        CAPPluginMethod(name: "keychainGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keychainSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keychainDelete", returnType: CAPPluginReturnPromise),
         // Conquer Your Screen Time (build 4)
         CAPPluginMethod(name: "notifySchedule", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "grantRecapNote", returnType: CAPPluginReturnPromise),
@@ -738,10 +743,46 @@ extension ScreenTimePlugin {
         let d = UserDefaults(suiteName: Self.group)
         if let sent = call.getString("sentDay") { d?.set(true, forKey: "fsent-" + sent); call.resolve(); return }
         var info: [String: String] = [:]
-        for k in ["apiKey", "projectId", "refreshToken", "uid", "match"] { if let v = call.getString(k), !v.isEmpty { info[k] = v } }
-        if info.count == 5 { d?.set(info, forKey: "friends-sync") } else { d?.removeObject(forKey: "friends-sync") }
+        let need = ["apiKey", "projectId", "refreshToken", "uid", "match"]
+        // device, scoreFrom, scoreUntil (optional): this iPhone's ID and the days it scores (history protection, part 1).
+        for k in need + ["device", "scoreFrom", "scoreUntil"] { if let v = call.getString(k), !v.isEmpty { info[k] = v } }
+        if need.allSatisfy({ info[$0] != nil }) { d?.set(info, forKey: "friends-sync") } else { d?.removeObject(forKey: "friends-sync") }
         call.resolve()
     }
+    // ---------- History protection, part 1 (Keychain) ----------
+    // sync true: the player's iCloud Keychain (the army's anonymous sign-in, rival names, crests; end-to-end encrypted
+    // by Apple, never sent to our server). sync false: this iPhone only (a random ID for the phone, survives reinstalls).
+    private func kcQuery(_ key: String, _ sync: Bool) -> [String: Any] {
+        return [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "conquer",
+                kSecAttrAccount as String: key, kSecAttrSynchronizable as String: sync ? kCFBooleanTrue as Any : kCFBooleanFalse as Any]
+    }
+    @objc func keychainGet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key") else { call.resolve([:]); return }
+        var q = kcQuery(key, call.getBool("sync") ?? false)
+        q[kSecReturnData as String] = true; q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: AnyObject?
+        if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data, let v = String(data: data, encoding: .utf8) {
+            call.resolve(["value": v])
+        } else { call.resolve([:]) }
+    }
+    @objc func keychainSet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key"), let data = call.getString("value")?.data(using: .utf8) else { call.resolve(["ok": false]); return }
+        let sync = call.getBool("sync") ?? false, q = kcQuery(key, sync)
+        let upd: [String: Any] = [kSecValueData as String: data]
+        var st = SecItemUpdate(q as CFDictionary, upd as CFDictionary)
+        if st == errSecItemNotFound {
+            var add = q; add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = sync ? kSecAttrAccessibleAfterFirstUnlock : kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            st = SecItemAdd(add as CFDictionary, nil)
+        }
+        call.resolve(["ok": st == errSecSuccess])
+    }
+    @objc func keychainDelete(_ call: CAPPluginCall) {
+        guard let key = call.getString("key") else { call.resolve([:]); return }
+        SecItemDelete(kcQuery(key, call.getBool("sync") ?? false) as CFDictionary)
+        call.resolve([:])
+    }
+
     // "Delete my data": stops the watchers and removes everything this game kept on the phone.
     @objc func friendsWipe(_ call: CAPPluginCall) {
         let d = UserDefaults(suiteName: Self.group)

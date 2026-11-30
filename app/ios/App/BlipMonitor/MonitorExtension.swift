@@ -288,11 +288,14 @@ extension MonitorExtension {
         guard let since = defaults?.string(forKey: "friends-since"), day >= since else { return }
         guard defaults?.bool(forKey: "fsent-" + day) != true, let s = defaults?.dictionary(forKey: "friends-sync") as? [String: String],
               let key = s["apiKey"], let project = s["projectId"], let refresh = s["refreshToken"], let uid = s["uid"], let match = s["match"] else { return }
+        // One iPhone scores an army (history protection, part 1): only the days this phone was told it scores.
+        if let f = s["scoreFrom"], day < f { log("friends: \(day) is scored on the other iPhone"); return }
+        if let u = s["scoreUntil"], day >= u { log("friends: \(day) is scored on the other iPhone"); return }
         let m = Friends.tiers.map { defaults?.integer(forKey: "fmin-" + $0 + "-" + day) ?? 0 }
         let points = Friends.points(red: m[0], orange: m[1])
         // Conquer build 4: up to 6 one-on-one matches, comma-separated codes. One upload per match, one sign-in for all.
         let codes = match.split(separator: ",").map(String.init).filter { !$0.isEmpty }
-        if sendPoints(apiKey: key, project: project, refresh: refresh, uid: uid, matches: codes, day: day, points: points) {
+        if sendPoints(apiKey: key, project: project, refresh: refresh, uid: uid, matches: codes, day: day, points: points, device: s["device"] ?? "") {
             defaults?.set(true, forKey: "fsent-" + day); log("friends: sent \(day) to \(codes.count)")
         } else { log("friends: send failed for some matches, the app will retry when opened") }
         WidgetCenter.shared.reloadAllTimelines()
@@ -312,7 +315,7 @@ extension MonitorExtension {
         _ = sem.wait(timeout: .now() + 13)
         return out
     }
-    func sendPoints(apiKey: String, project: String, refresh: String, uid: String, matches: [String], day: String, points: Int) -> Bool {
+    func sendPoints(apiKey: String, project: String, refresh: String, uid: String, matches: [String], day: String, points: Int, device: String = "") -> Bool {
         guard let tokenURL = URL(string: "https://securetoken.googleapis.com/v1/token?key=" + apiKey) else { return false }
         var t = URLRequest(url: tokenURL); t.httpMethod = "POST"
         t.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
@@ -320,19 +323,24 @@ extension MonitorExtension {
         t.httpBody = ("grant_type=refresh_token&refresh_token=" + enc).data(using: .utf8)
         guard let tok = request(t), let id = tok["id_token"] as? String else { return false }
         var ok = true
-        for match in matches.prefix(6) { ok = sendOne(id: id, project: project, uid: uid, match: match, day: day, points: points) && ok }
+        for match in matches.prefix(6) { ok = sendOne(id: id, project: project, uid: uid, match: match, day: day, points: points, device: device) && ok }
         return ok
     }
-    private func sendOne(id: String, project: String, uid: String, match: String, day: String, points: Int) -> Bool {
+    // Day totals can't be changed once sent (Firestore rules): if one is already there, the first total stands.
+    private func sendOne(id: String, project: String, uid: String, match: String, day: String, points: Int, device: String) -> Bool {
         let path = "https://firestore.googleapis.com/v1/projects/\(project)/databases/(default)/documents/matches/\(match)/days/\(day)_\(uid)"
         guard let url = URL(string: path) else { return false }
         var p = URLRequest(url: url); p.httpMethod = "PATCH"
         p.setValue("Bearer " + id, forHTTPHeaderField: "Authorization")
         p.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let iso = ISO8601DateFormatter().string(from: Date())
-        let body: [String: Any] = ["fields": ["uid": ["stringValue": uid], "day": ["stringValue": day],
-                                              "points": ["integerValue": String(points)], "at": ["timestampValue": iso]]]
-        p.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        return request(p) != nil
+        var fields: [String: Any] = ["uid": ["stringValue": uid], "day": ["stringValue": day],
+                                     "points": ["integerValue": String(points)], "at": ["timestampValue": iso]]
+        if !device.isEmpty { fields["dev"] = ["stringValue": device] }
+        p.httpBody = try? JSONSerialization.data(withJSONObject: ["fields": fields])
+        if request(p) != nil { return true }
+        var g = URLRequest(url: url); g.httpMethod = "GET"
+        g.setValue("Bearer " + id, forHTTPHeaderField: "Authorization")
+        return request(g) != nil
     }
 }

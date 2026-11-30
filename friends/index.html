@@ -69,6 +69,15 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .tabs{display:flex;background:var(--card);border-radius:12px;padding:3px;margin:10px 0 14px}
 .tabs button{flex:1;padding:9px 4px;font-size:13px;background:transparent;color:var(--dim);border-radius:10px}
 .tabs button.on{background:var(--accent);color:var(--accent-ink)}
+.crestav{display:inline-flex;flex:none;line-height:0}.crestav svg{overflow:visible}.crestav.glow svg{filter:drop-shadow(0 0 7px rgba(232,205,126,.45))}
+button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
+.cprev{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0}
+.cswatch{display:flex;justify-content:space-between}.cswatch button{width:36px;height:36px;border-radius:50%;padding:0;margin:0;border:2px solid transparent;flex:none}.cswatch button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 6px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;margin:0;color:var(--dim);font-size:12px;width:auto}
+.cgrid i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid transparent;box-sizing:border-box}.cgrid button.on i{border-color:var(--ink)}.cgrid button.on span{color:var(--ink)}
+.mycrest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px}
+.crestvs{display:flex;align-items:flex-start;justify-content:center;gap:18px;margin:14px 0 10px}.crestvs>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}.crestvs em{font-family:var(--display);font-style:italic;font-size:26px;color:var(--dim);margin-top:34px}
+.sealwrap.sm{width:176px;height:176px}.sealwrap.sm .bf-l,.sealwrap.sm .bf-r{left:8px;top:8px}
 .av{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#fff;flex:none}
 .mrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
@@ -260,6 +269,35 @@ const CROWN_PTS = ['20,66 13,29 34,52','13,29 34,52 26,66 20,66','34,52 50,24 50
 const CROWN_GOLD = ['#f2dc97','#d6b55f','#f6e4a8','#b8913a','#c9a54a','#9c772b','#ad8634','#a37d2e','#86641f','#e8cd7e','#9c772b','#fff7dc','#ead38e','#f6e4a8','#b8913a','#fff2c8','#e6cb80','#f2dc97','#d6b55f','#e9d08a','#b89140','#a37d2e','#86641f'];
 const CROWN_PEWTER = ['#bcb6a5','#9c9788','#c3bcaa','#7e7a6e','#8f8a7d','#69655b','#757167','#6e6a60','#58554d','#b0aa9a','#69655b','#d4cdb9','#b5af9e','#c3bcaa','#7e7a6e','#d0c8b5','#aea898','#bcb6a5','#9c9788','#b3ac9c','#7f7b6f','#6e6a60','#58554d'];
 function crownPolys(fills){ return CROWN_PTS.map((p, i) => `<polygon points="${p}" fill="${Array.isArray(fills) ? fills[i] : fills}"/>`).join(''); }
+// ---------- rival crests (handoff section 45; art from Design/rival-crests.js). Local only: never uploaded. ----------
+let CN=0;
+const CREST_COLORS={oxblood:['#9a2a3a','#4a0f18'],copper:['#c47a3d','#6b3a16'],sapphire:['#2f5aa8','#132a5a'],emerald:['#2f8a5e','#0f3f2a'],amethyst:['#7a4aa0','#33184d'],slate:['#5e6878','#262b33']};
+const CREST_DETAIL={wolf:'<path d="M32 30 V49 M22.5 22 L26 28 M41.5 22 L38 28 M21 38.5 L25 37 M43 38.5 L39 37"/>',stag:'<path d="M32 36 V48 M22 26 L19 24 M42 26 L45 24 M24 23 L22 19 M40 23 L42 19"/>',eagle:'<path d="M20 29 L25 32 M17 30 L22 33 M44 29 L39 32 M47 30 L42 33 M32 31 V45 M30 41 L32 43 L34 41"/>',serpent:'<path d="M28 35 Q31 34 33 35 M30 45 Q33 46 35 45"/>',tower:'<path d="M25.5 38 H38.5 M25.5 44 H38.5 M30 32 V38 M34 38 V44"/>',flame:'',compass:'',moon:''};
+const CREST_EMBLEMS={
+ wolf:'<path d="M20 18 L27 30 Q23 33 19 39 L25 40.5 L29 48 L32 55 L35 48 L39 40.5 L45 39 Q41 33 37 30 L44 18 L35.5 27 Q32 26 28.5 27 Z"/><path d="M26.5 36 L30 37.5 L29 38.6 Z M37.5 36 L34 37.5 L35 38.6 Z" fill="#2a2620"/><path d="M30.3 50.5 L32 53 L33.7 50.5 Z" fill="#2a2620"/>',
+ stag:'<path d="M28 34 Q26 28 22 26 L20 20 L23 24 L23 18 L25 25 Q28 28 30 31 Z M36 34 Q38 28 42 26 L44 20 L41 24 L41 18 L39 25 Q36 28 34 31 Z"/><path d="M27 33 Q32 30 37 33 L35.5 47 Q34 52 32 53 Q30 52 28.5 47 Z"/>',
+ eagle:'<path d="M32 22 Q35 22 35.5 26 L34 29 L32 28 Z"/><path d="M32 27 Q36 29 36 36 L33.5 48 L35 52 L32 50 L29 52 L30.5 48 L28 36 Q28 29 32 27 Z"/><path d="M29 32 Q22 26 15 27 Q19 30 18 33 Q22 32 23 35 Q26 33 29 37 Z M35 32 Q42 26 49 27 Q45 30 46 33 Q42 32 41 35 Q38 33 35 37 Z"/>',
+ serpent:'<path d="M38 22 Q44 23 43 28 Q42 31 37 31 Q28 31 26 37 Q25 42 32 43 Q40 44 39 49 Q38 54 30 54 L26 54 L30 51 Q35 51 35 49 Q35 47 30 47 Q21 46 21 38 Q22 27 35 27 Q38 27 38 26 Q38 25 35 25 Z" /><circle cx="40.5" cy="25.5" r="1.1" fill="#000" opacity=".55"/>',
+ tower:'<path d="M23 23 H27 V26 H30 V23 H34 V26 H37 V23 H41 V31 L38.5 33 V51 H25.5 V33 L23 31 Z"/><path d="M30 51 V45 Q32 42 34 45 V51 Z" fill="#000" opacity=".5"/><rect x="30.6" y="35" width="2.8" height="5" rx="1.4" fill="#000" opacity=".5"/>',
+ flame:'<path d="M32 21 Q37 28 37 33 Q40 30 40 27 Q46 35 44 43 Q42 52 32 54 Q22 52 20 43 Q19 36 24 31 Q24 35 27 37 Q26 28 32 21 Z"/><path d="M32 36 Q36 41 35 46 Q34 50 32 50 Q29 50 29 46 Q29 42 32 36 Z" fill="#000" opacity=".35"/>',
+ compass:'<path d="M32 18 L35 34 L32 37 L29 34 Z M32 56 L29 40 L32 37 L35 40 Z M14 37 L29 34 L32 37 L29 40 Z M50 37 L35 40 L32 37 L35 34 Z"/><path d="M32 37 L41 28 L36.5 37 Z M32 37 L23 46 L27.5 37 Z M32 37 L23 28 L32 32.5 Z M32 37 L41 46 L32 41.5 Z" opacity=".7"/><circle cx="32" cy="37" r="2.2" fill="#000" opacity=".45"/>',
+ moon:'<path d="M37 21 Q25 23 24 37 Q25 51 37 53 Q27 56 20 49 Q14 42 16 33 Q19 22 30 20 Q34 20 37 21 Z"/>',
+ crown:'<path d="M18 46 L16 28 L24 36 L32 22 L40 36 L48 28 L46 46 Z"/><rect x="18" y="47.5" width="28" height="4" rx="1"/>'};
+function crest(opts,w){ // opts: {color, emblem|null, letter, rim:'gold'|'iron'}
+ const id='cr'+(++CN), [c1,c2]=CREST_COLORS[opts.color], gold=opts.rim==='gold';
+ const rim=gold?'<stop offset="0" stop-color="#fff1c2"/><stop offset=".4" stop-color="#e8cd7e"/><stop offset=".65" stop-color="#c9a54a"/><stop offset="1" stop-color="#7d5f22"/>':'<stop offset="0" stop-color="#b3ac9f"/><stop offset=".5" stop-color="#77716a"/><stop offset="1" stop-color="#46423d"/>';
+ const met='<stop offset="0" stop-color="#fffaf0"/><stop offset=".499" stop-color="#e3d9c0"/><stop offset=".5" stop-color="#b3a98f"/><stop offset="1" stop-color="#867d68"/>';
+ const sh='M32 3 L59 9 V32 C59 50 47 62 32 69 C17 62 5 50 5 32 V9 Z', inn='M32 8.5 L53.5 13.4 V32.4 C53.5 47 44 57 32 63 C20 57 10.5 47 10.5 32.4 V13.4 Z';
+ const center = opts.emblem==='crown' ? `<g filter="url(#d${id})" transform="translate(32 34.5) scale(.42) translate(-50 -46.45)">${crownPolys(CROWN_GOLD)}</g>` : opts.emblem ? `<g filter="url(#d${id})"><g fill="url(#e${id})" stroke="#fff" stroke-opacity=".35" stroke-width=".5">${CREST_EMBLEMS[opts.emblem]}</g><g fill="none" stroke="#3a352c" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round">${CREST_DETAIL[opts.emblem]||''}</g></g>`
+  : `<text x="32" y="47.5" text-anchor="middle" font-family="'Playfair Display',serif" font-weight="700" font-size="26" fill="url(#e${id})" filter="url(#d${id})" style="font-variant-numeric:lining-nums">${opts.letter}</text>`;
+ return `<svg width="${w}" height="${Math.round(w*72/64)}" viewBox="0 0 64 72"><defs><linearGradient id="r${id}" x1="0" y1="0" x2="1" y2="1">${rim}</linearGradient>
+  <radialGradient id="n${id}" cx="38%" cy="28%" r="85%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
+  <linearGradient id="e${id}" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="scale(64)">${met}</linearGradient>
+  <filter id="d${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation=".7" flood-color="#000" flood-opacity=".55"/></filter></defs>
+  <path d="${sh}" fill="url(#r${id})" stroke="#000" stroke-opacity=".4" stroke-width=".9"/>
+  <path d="${inn}" fill="url(#n${id})" stroke="#000" stroke-opacity=".45" stroke-width=".8"/>
+  ${center}
+  <path d="M13 15 L30 11 Q22 20 14 30 Z" fill="#fff" opacity=".08"/></svg>`;}
 // kind: gold (you won), pewter (the rival won), or any single color (a silhouette, like the cut-out in calendar days).
 function crown(w, kind){ kind = kind || 'gold'; const f = kind === 'gold' ? CROWN_GOLD : kind === 'pewter' ? CROWN_PEWTER : kind;
   return `<svg width="${w}" height="${Math.round(w*68/84)}" viewBox="8 11 84 68" aria-hidden="true">${crownPolys(f)}</svg>`; }
@@ -373,7 +411,48 @@ function hm(min){ if (!min) return '0 min'; const h = Math.floor(min/60), m = mi
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(n){ return Number(n).toLocaleString('en-US'); }
 function initial(n){ return esc((n || '?').trim().charAt(0).toUpperCase()); }
-function avatar(m){ const i = S.matches.indexOf(m); return `<div class="av" style="background:${AV_COLORS[(i < 0 ? 0 : i) % AV_COLORS.length]}">${initial(m.name)}</div>`; }
+const CREST_ORDER = ['copper','sapphire','emerald','amethyst','slate','oxblood'];
+const EMBLEM_LIST = ['wolf','stag','eagle','serpent','tower','flame','compass','moon'];
+function crestOf(m){
+  S.crests = S.crests || {};
+  if (!S.crests[m.code]) {
+    const used = Object.values(S.crests).map(c => c.color);
+    S.crests[m.code] = {color: CREST_ORDER.find(c => !used.includes(c)) || CREST_ORDER[S.matches.indexOf(m) % 6], emblem:null};
+    save();
+  }
+  return S.crests[m.code];
+}
+function myCrest(){ return S.myCrest || {color:'oxblood', emblem:'crown'}; }
+function leadsWeek(m){ const open = resultDay(), wk = totals(m, weekStart(open), open); return wk.n > 0 && wk.a > wk.b; }
+function crestSvg(c, letter, rim, w){ return crest({color:c.color, emblem:c.emblem, letter, rim}, w); }
+function rivalCrest(m, w){ const g = leadsWeek(m); return `<span class="crestav ${g ? 'glow' : ''}">${crestSvg(crestOf(m), initial(m.name), g ? 'gold' : 'iron', w || 40)}</span>`; }
+function houseName(e){ return e === 'crown' ? 'House of Conquer' : e ? 'House of the ' + e.charAt(0).toUpperCase() + e.slice(1) : ''; }
+function avatar(m){ return rivalCrest(m, 40); }
+let crestDraft = null;
+function crestSheet(code){
+  const me = code === 'me', m = me ? null : S.matches.find(x => x.code === code);
+  if (!me && !m) return;
+  if (!crestDraft || crestDraft.code !== code) crestDraft = {code, ...(me ? myCrest() : crestOf(m))};
+  const d = crestDraft, letter = me ? 'Y' : initial(m.name), rim = me ? 'gold' : 'iron';
+  const ems = me ? ['crown', ...EMBLEM_LIST] : [null, ...EMBLEM_LIST];
+  const label = e => e ? e.charAt(0).toUpperCase() + e.slice(1) : 'Initial';
+  sheet(`<div class="stack">
+    <div class="spread" style="align-items:center"><button class="link" style="padding:6px 0" onclick="crestDraft=null;closeSheet()">Cancel</button><b class="s15">${me ? 'Your crest' : esc(m.name) + '\'s crest'}</b>
+      <button class="link" style="padding:6px 0;color:var(--ink);font-weight:700" onclick="crestSave()">Save</button></div>
+    <div class="cprev"><span class="crestav glow">${crestSvg(d, letter, 'gold', 96)}</span><div class="dim s15" style="min-height:20px">${houseName(d.emblem)}</div></div>
+    <p class="lbl" style="margin:0">Color</p>
+    <div class="cswatch">${Object.keys(CREST_COLORS).map(c => `<button class="${d.color === c ? 'on' : ''}" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[c][0]},${CREST_COLORS[c][1]})" aria-label="${c}" onclick="crestDraft.color='${c}';crestSheet('${code}')"></button>`).join('')}</div>
+    <p class="lbl" style="margin:0">Emblem</p>
+    <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 34)}</i><span>${label(e)}</span></button>`).join('')}</div>
+    <p class="faint" style="margin:0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the crests you choose.'}</p></div>`);
+}
+function crestSave(){
+  const d = crestDraft; if (!d) return;
+  const c = {color:d.color, emblem:d.emblem};
+  if (d.code === 'me') S.myCrest = c; else { S.crests = S.crests || {}; S.crests[d.code] = c; }
+  crestDraft = null; save(); closeSheet(); fx('tap');
+  if ($('#page')) repaint(); else render();
+}
 function listNames(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length-1]; }
 
 // ---------- matches and scores ----------
@@ -983,7 +1062,7 @@ function rivalView(){
   const up = t30.a - t30.b;
   const endLabel = open === addDays(today(), -1) ? 'Yesterday' : shortDate(open);
   return `${rs.length > 1 ? `<button class="back" onclick="pageState.logDay=null;openPage('matches')">‹ Rivals</button>` : ''}
-    <h1 style="margin:6px 0 2px">Rivalry with ${nm}</h1>
+    <div class="spread" style="align-items:center;gap:12px"><h1 style="margin:6px 0 2px">Rivalry with ${nm}</h1><button class="crestbtn" aria-label="Change ${nm}'s crest" onclick="crestSheet('${m.code}')">${rivalCrest(m, 48)}</button></div>
     <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : ''}</p>
     <div class="card hero ${wk.n && d > 0 ? 'win' : ''}">
       <div class="spread lbl" style="margin:0"><span>You · this week</span><span>${nm}</span></div>
@@ -2088,8 +2167,10 @@ function showReveal(day){
   const old = $('#reveal'); if (old) old.remove();
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
   const head = esc(weekday(day)).toUpperCase() + (rs.length === 1 ? '\'S BATTLE · ' + esc(rs[0].name).toUpperCase() : '\'S BATTLES · ' + rs.length + ' RIVALS');
-  o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>
-    <button class="sealwrap bf-bob" id="sealbtn" aria-label="Break the seal"><div class="bf-l">${seal(200)}</div><div class="bf-r">${seal(200)}</div></button>
+  const mine = `<div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 72)}</span>You</div>`;
+  const vs = rs.length === 1 ? `<div class="crestvs">${mine}<em>vs</em><div>${rivalCrest(rs[0], 72)}${esc(rs[0].name)}</div></div>` : `<div class="crestvs">${mine}</div>`;
+  o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>${vs}
+    <button class="sealwrap sm bf-bob" id="sealbtn" aria-label="Break the seal"><div class="bf-l">${seal(160)}</div><div class="bf-r">${seal(160)}</div></button>
     <h2 style="margin-top:28px">Tap to break the seal</h2><p class="dim s15" style="margin:0">${rs.length === 1 ? 'Both scores are in.' : 'All ' + rs.length + ' results are in.'}</p></div>`;
   document.body.appendChild(o);
   $('#sealbtn').onclick = () => breakSeal(day, rs, head);
@@ -2298,7 +2379,9 @@ function showSalutes(){
 function settingsView(){
   const n = S.notify || {on:false}, rs = S.matches.filter(m => m.active || (m.ended && m.role !== 'a'));
   const since = d => d ? toDate(d).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : '';
+  const mc = myCrest();
   return `${backBar('Settings')}
+    <button class="card gb mycrest" onclick="crestSheet('me')"><span class="crestav glow">${crestSvg(mc, 'Y', 'gold', 52)}</span><div class="grow"><p class="lbl gold" style="margin:0 0 2px">Your crest</p><b class="d" style="font-size:21px">${houseName(mc.emblem) || 'Your house'}</b><div class="faint">Shown on every reveal</div></div><span class="chev">›</span></button>
     <div class="card" style="padding:4px 16px">
       <div class="setrow"><div class="grow"><b class="s15">Tell me when results are in</b><div class="faint">Results open for everyone at 8 AM, your time.</div></div>
         <label class="sw"><input type="checkbox" id="non" ${n.on ? 'checked' : ''} onchange="setNotify()"><i></i></label></div>
@@ -2311,7 +2394,7 @@ function settingsView(){
       <div class="setrow"><div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
     </div>
     <p class="lbl" style="margin-top:18px">Your rivalries</p>
-    <div class="card" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${avatar(m)}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div></div>
+    <div class="card" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15" style="padding:4px 0 0;width:auto;margin:0" onclick="crestSheet('${m.code}')">Change crest</button>`}</div>
       ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')
       : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
     <p class="lbl" style="margin-top:18px">What we share</p>

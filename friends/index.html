@@ -1342,7 +1342,7 @@ function showRecap(){
     ${rows.length ? `<div class="card" style="padding:4px 16px">${rows.join('')}</div>` : ''}
     ${of ? `<div class="card row gb" style="gap:14px;margin-top:14px">${crown(40)}<div><b class="d gold" style="font-size:22px">${won} of ${of} ${of === 1 ? 'crown' : 'crowns'}</b><div class="faint">won this week</div></div></div>` : ''}</div>
     <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal()">Done</button>
-      <button class="link" onclick="closeReveal();openGold('keep')">Keep your Dynasty</button><p class="faint" style="text-align:center;margin:0">Your crowns stay yours either way.</p></div>`;
+      <button class="oxbtn" onclick="closeReveal();openGold('keep')">Keep your Dynasty</button><p class="faint" style="text-align:center;margin:0">Your crowns stay yours either way.</p></div>`;
   document.body.appendChild(o);
 }
 // What the recap counts, noted on this phone as the week goes.

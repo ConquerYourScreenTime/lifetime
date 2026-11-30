@@ -457,10 +457,6 @@ private func hourText(_ d: Date) -> String {
     let f = DateFormatter(); f.locale = Locale(identifier: "en_US")
     f.dateFormat = Calendar.current.component(.minute, from: d) == 0 ? "h a" : "h:mm a"; return f.string(from: d)
 }
-private func heldText(_ s: FortressAttributes.ContentState) -> String {
-    let h = max(1, Int((s.end.timeIntervalSince(s.start) / 3600).rounded()))
-    return "\(h) \(h == 1 ? "hour" : "hours") behind the walls. Well fought."
-}
 private struct FortressHeader: View {
     let won: Bool
     var kind = "fortress"
@@ -494,9 +490,9 @@ private struct FortressBody: View {
     var art: CGFloat = 42, title: CGFloat = 21, timer: CGFloat = 30, short = false
     var body: some View {
         let banish = s.kind == "banish"
-        let head = banish ? (won ? "The night is conquered" : "Banished until \(hourText(s.end))") : (won ? "The Fortress held" : "Fortress holds")
+        let head = banish ? (won ? "The night is conquered" : "Banished until \(hourText(s.end))") : (won ? "Your fortress held" : "Drawbridge up")
         let sub = banish ? (won ? "Your apps are back. Well fought." : short ? "Your list stays locked tonight" : "Everything on your list stays locked tonight.")
-            : (won ? heldText(s) : "Walls down at \(clockText(s.end))")
+            : (won ? "The gates are open." : "Gates open at \(clockText(s.end))")
         HStack(spacing: 12) {
             FortressArt(size: art, kind: s.kind)
             VStack(alignment: .leading, spacing: 3) {
@@ -523,7 +519,7 @@ struct FortressLive: Widget {
                     Text("Your apps return in the morning.").font(.system(size: 12.5)).foregroundColor(faint)
                 } else if !won {
                     FortressBar(s: ctx.state)
-                    Text("Leaving early takes 30 seconds.").font(.system(size: 12.5)).foregroundColor(faint)
+                    Text("Lowering it early takes 30 seconds.").font(.system(size: 12.5)).foregroundColor(faint)
                 }
             }
             .padding(16)

@@ -155,6 +155,9 @@ a.ul{color:inherit;text-decoration:underline}
 .picks button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;background:var(--card);border:1px solid rgba(255,255,255,.08);font-weight:400}
 .picks button b{font-size:30px} .picks button span{font-size:13px;color:var(--faint)}
 .picks button.on{border:1.5px solid var(--accent)}
+.picks.four{grid-template-columns:repeat(4,1fr);gap:8px}.picks.four button b{font-size:26px;white-space:nowrap}
+.fseg{display:grid;grid-template-columns:1fr 1fr}.fwheel{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0}
+.fwheel select{font:600 22px var(--display);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center;-webkit-appearance:none;appearance:none}
 .sw.ivory input:checked+i{background:var(--accent)} .sw.ivory input:checked+i:after{background:#141210}
 .daystrip{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--card2)} .daystrip i{flex:1}
 input.tm{font:inherit;color:inherit;background:none;border:0;padding:0;width:6.2em;-webkit-appearance:none;appearance:none}
@@ -292,7 +295,7 @@ const fakeST = {
   async friendsSync(){ return {}; }, async friendsWipe(){ delete S.demo; return {}; },
   async notifySchedule(){ return {granted:true}; }, async remindOff(){ return {}; },
   async conquerWidget(){ return {}; }, async haptic(){ return {}; },
-  async wallStart({hours}){ const until = Date.now()/1000 + hours*3600; this._d().wall = until; save(); return {until}; },
+  async wallStart({hours, minutes}){ const until = Date.now()/1000 + (minutes || hours*60)*60; this._d().wall = until; save(); return {until}; },
   async wallStop(){ delete this._d().wall; save(); return {}; },
   async wallStatus(){ const u = this._d().wall || 0; return {until: u > Date.now()/1000 ? u : 0}; },
   async env(){ return {testflight:true}; },
@@ -1210,11 +1213,11 @@ function clock(sec){ return new Date(sec * 1000).toLocaleTimeString('en-US', {ho
 let wallTimer = null;
 function leaveWall(){
   let left = 30;
-  sheet(`<div class="stack" style="text-align:center"><h2>Leave the fortress early?</h2><p class="dim s15">Take a breath first. You can lower it in <b id="wl">30</b> seconds.</p>
-    <button class="main" onclick="clearInterval(wallTimer);closeSheet()">Hold the line</button><button id="wgo" disabled>Open the gates</button></div>`);
+  sheet(`<div class="stack" style="text-align:center"><h2>Lower the drawbridge early?</h2><p class="dim s15">The drawbridge creaks down… <b id="wl">0:30</b></p>
+    <button class="main" onclick="clearInterval(wallTimer);closeSheet()">Hold the line</button><button id="wgo" disabled>Lower the drawbridge</button></div>`);
   clearInterval(wallTimer);
-  wallTimer = setInterval(() => { left--; const l = $('#wl'), b = $('#wgo'); if (!l) { clearInterval(wallTimer); return; } l.textContent = left;
-    if (left <= 0) { clearInterval(wallTimer); b.disabled = false; b.onclick = async () => { await ST.wallStop().catch(()=>{}); wallUntil = 0; closeSheet(); await loadWeapons(); repaint(); render(); }; } }, 1000);
+  wallTimer = setInterval(() => { left--; const l = $('#wl'), b = $('#wgo'); if (!l) { clearInterval(wallTimer); return; } l.textContent = '0:' + String(Math.max(0, left)).padStart(2, '0');
+    if (left <= 0) { clearInterval(wallTimer); b.disabled = false; b.onclick = async () => { await ST.wallStop().catch(()=>{}); wallUntil = 0; delete S.fortEnd; save(); closeSheet(); await loadWeapons(); repaint(); render(); }; } }, 1000);
 }
 
 // ---------- My Armory: weapons against screen time (design handoff sections 18 to 20) ----------
@@ -1324,6 +1327,7 @@ const hhmm = min => { const h = Math.floor(min / 60) % 24, m = min % 60; return 
 const hhmm2 = min => { const h = Math.floor(min / 60) % 24, m = min % 60; return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
 async function loadWeapons(){
   W = await ST.weaponStatus().catch(() => W);
+  if (W && !(W.fortress > nowSec())) fortHeld();
   WH = await ST.redHours({days:15}).catch(() => WH);
   if (WH) missionsCheck();
   // Dynasty ended (or the test switch went off): the Sentry goes back to its one app.
@@ -1358,7 +1362,8 @@ function weaponLine(id){
       : dy ? ['The Sentry is off', 'Off']
       : sen.mode === 'one' && sen.apps ? ['A 5-second pause before one app', 'On', true] : ['A 5-second pause before one app', 'Off'];
     case 'missions': { const m = missionsToday(); return ['Daily goals that earn medals', m.filter(x => x.state === 'done').length + ' of 3 today']; }
-    case 'fortress': return s.fortress > nowSec() ? ['Your list is locked', 'Until ' + clock(s.fortress), true] : ['Lock your list for 1 to 4 hours', ''];
+    case 'fortress': { const l = Math.max(0, Math.round((s.fortress - nowSec()) / 60));
+      return s.fortress > nowSec() ? ['The drawbridge is up · ' + Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') + ' left', 'Gates open ' + clock(s.fortress), true] : ['Raise the drawbridge for up to 8 hours', '']; }
     case 'ceasefire': {
       const on = (s.cease || []).filter(c => c.on);
       if (s.ceaseOn) return ['Your list is locked for now', 'On now', true];
@@ -1583,17 +1588,16 @@ function weaponPage(id){
     case 'fortress': {
       if (s.fortress > nowSec()) {
         const left = Math.max(0, Math.round(s.fortress - nowSec())), h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60);
-        return weaponHead('Fortress mode', 'Raise the walls. Everything on your list stays locked until the time is up. Leaving early takes a 30-second wait.')
+        return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 30-second wait.')
           + `<div style="text-align:center;margin:30px 0"><div style="display:flex;justify-content:center">${crown(72)}</div>
-            <div class="big" style="font-size:64px">${h}:${String(m).padStart(2, '0')}</div><p class="dim s15">left · unlocks at ${clock(s.fortress)}</p></div>
+            <p class="lbl gold" style="margin:12px 0 0">The drawbridge is up</p><div class="big" style="font-size:64px">${h}:${String(m).padStart(2, '0')}</div><p class="dim s15">left · gates open at ${clock(s.fortress)}</p></div>
           ${guardList('What the Fortress locks', {weapon:'fortress'})}
-          <button onclick="leaveWall()">Leave early</button>`;
+          <button onclick="leaveWall()">Lower the drawbridge early</button>`;
       }
-      const hrs = pageState.hrs || 2;
-      return weaponHead('Fortress mode', 'Raise the walls. Everything on your list stays locked until the time is up. Leaving early takes a 30-second wait.')
-        + `<div class="picks">${[1, 2, 4].map(n => `<button class="${n === hrs ? 'on' : ''}" onclick="pageState.hrs=${n};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}</div>
+      return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 30-second wait.')
+        + `<div class="picks four">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>
         ${guardList('What the Fortress locks', {weapon:'fortress'})}
-        <button class="main" style="margin-top:18px" onclick="raiseWall(${hrs})">Raise the walls for ${hrs} ${hrs === 1 ? 'hour' : 'hours'}</button>
+        <button class="main" style="margin-top:18px" onclick="raiseWall()">Raise the drawbridge ${fortLabel()}</button>
         ${foot('Anything you didn\'t pick stays open. Emergency calls always work.')}`;
     }
     case 'ceasefire': {
@@ -1689,9 +1693,74 @@ async function sentryCheck(){
     <div class="card" style="font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:300px;overflow:auto">${esc((r.log || []).join('\n')) || 'Empty'}</div>`);
 }
 async function sentryMode(mode){ await ST.sentrySet({mode}).catch(()=>{}); await loadWeapons(); repaint(); }
-async function raiseWall(hours){
+// ---------- Fortress length (handoff 39): 1, 2 or 4 hours, or a custom "hold for" / "hold until" (30 min to 8 h) ----------
+const FORT_MIN = 30, FORT_MAX = 480;
+const hmShort = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + ' h ' + m + ' min' : h ? h + (h === 1 ? ' hour' : ' hours') : m + ' min'; };
+const hmLong = min => { const h = Math.floor(min / 60), m = min % 60; return [h ? h + (h === 1 ? ' hour' : ' hours') : '', m ? m + ' minutes' : ''].filter(Boolean).join(' '); };
+// Minutes from now until the next time it is `at` (minutes from midnight).
+function minsUntil(at){ const n = new Date(), cur = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; let d = at - cur; if (d <= 0) d += 1440; return Math.round(d); }
+// The pick on the page: {n:1|2|4} or {custom:true}. The custom choice itself is remembered in S.fortCustom.
+function fortMinutes(){
+  const p = pageState.fort || {n:2}, c = S.fortCustom;
+  if (!p.custom) return p.n * 60;
+  if (!c) return 0;
+  return c.mode === 'until' ? minsUntil(c.at) : c.min;
+}
+function fortLabel(){
+  const p = pageState.fort || {n:2}, c = S.fortCustom;
+  if (!p.custom) return 'for ' + p.n + (p.n === 1 ? ' hour' : ' hours');
+  return c.mode === 'until' ? 'until ' + hhmm2(c.at) : 'for ' + hmShort(c.min);
+}
+function fortTile(){
+  const c = S.fortCustom, on = (pageState.fort || {}).custom;
+  const big = !c ? '···' : c.mode === 'until' ? hhmm2(c.at).replace(/ [AP]M/, '') : Math.floor(c.min / 60) + ':' + String(c.min % 60).padStart(2, '0');
+  const sub = !c ? 'custom' : c.mode === 'until' ? 'until ' + (c.at < 720 ? 'AM' : 'PM') : 'custom';
+  return `<button class="${on ? 'on' : ''}" onclick="fortSheet()"><b class="d">${big}</b><span>${sub}</span></button>`;
+}
+let fortDraft = null;
+function fortSheet(){
+  const c = S.fortCustom || {mode:'for', min:210};
+  if (!fortDraft) {
+    const n = new Date(), soon = Math.ceil((n.getHours() * 60 + n.getMinutes() + 120) / 15) * 15 % 1440;
+    fortDraft = {mode:c.mode, min:c.min || 210, at:c.at != null ? c.at : soon};
+  }
+  const d = fortDraft, opt = (v, t, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${t}</option>`;
+  const hr = Math.floor(d.min / 60), mn = d.min % 60, ah = Math.floor(d.at / 60), am = d.at % 60;
+  const wheel = d.mode === 'for'
+    ? `<select id="fh" onchange="fortPick()">${[0,1,2,3,4,5,6,7,8].map(h => opt(h, h + (h === 1 ? ' hour' : ' hours'), h === hr)).join('')}</select>
+       <select id="fm" onchange="fortPick()">${[0,15,30,45].map(m => opt(m, String(m).padStart(2, '0') + ' min', m === mn)).join('')}</select>`
+    : `<select id="th" onchange="fortPick()">${[12,1,2,3,4,5,6,7,8,9,10,11].map(h => opt(h % 12, h, h % 12 === ah % 12)).join('')}</select><b class="d" style="font-size:24px">:</b>
+       <select id="tm" onchange="fortPick()">${[0,15,30,45].map(m => opt(m, String(m).padStart(2, '0'), m === am)).join('')}</select>
+       <select id="tp" onchange="fortPick()">${opt(0, 'AM', ah < 12)}${opt(1, 'PM', ah >= 12)}</select>`;
+  const mins = d.mode === 'for' ? d.min : minsUntil(d.at), ok = mins >= FORT_MIN && mins <= FORT_MAX;
+  const line = d.mode === 'for' ? (ok ? 'Gates open at ' + clock(nowSec() + mins * 60) : d.min < FORT_MIN ? 'At least 30 minutes.' : 'Up to 8 hours.')
+    : (ok ? 'Drawbridge up for ' + hmLong(mins) : mins < FORT_MIN ? 'Pick a time at least 30 minutes away.' : 'Pick a time in the next 8 hours.');
+  sheet(`<div class="stack"><h2 style="margin:4px 0 0">How long is the drawbridge up?</h2>
+    <div class="tabs fseg"><button class="${d.mode === 'for' ? 'on' : ''}" onclick="fortDraft.mode='for';fortSheet()">Hold for</button><button class="${d.mode === 'until' ? 'on' : ''}" onclick="fortDraft.mode='until';fortSheet()">Hold until</button></div>
+    <div class="fwheel">${wheel}</div>
+    <p class="s15" style="text-align:center;margin:0;color:${ok ? 'var(--ink)' : 'var(--red)'}">${line}</p>
+    <p class="faint" style="text-align:center;margin:0">${d.mode === 'for' ? 'From 30 minutes up to 8 hours.' : 'Any time in the next 8 hours.'}</p>
+    <button class="main" ${ok ? '' : 'disabled'} onclick="fortSet()">Set</button><button class="link" style="width:100%" onclick="fortDraft=null;closeSheet()">Cancel</button></div>`);
+}
+function fortPick(){
+  const d = fortDraft, v = id => Number($(id).value);
+  if (d.mode === 'for') d.min = v('#fh') * 60 + v('#fm');
+  else d.at = (v('#th') + (v('#tp') ? 12 : 0)) * 60 + v('#tm');
+  fortSheet();
+}
+function fortSet(){
+  const d = fortDraft; S.fortCustom = d.mode === 'for' ? {mode:'for', min:d.min} : {mode:'until', at:d.at}; save();
+  pageState.fort = {custom:true}; fortDraft = null; closeSheet(); repaint();
+}
+// "Your fortress held. The gates are open." once, when Conquer sees that the time ran out.
+function fortHeld(){
+  if (S.fortEnd && S.fortEnd <= nowSec()) { delete S.fortEnd; save(); toast('Your fortress held. The gates are open.'); }
+}
+async function raiseWall(){
   if (!hasList()) { pickWeaponList(); return; }
-  try { const r = await ST.wallStart({hours, art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; toast('Fortress mode is on until ' + clock(wallUntil) + '.'); }
+  const minutes = fortMinutes();
+  if (minutes < FORT_MIN || minutes > FORT_MAX) { fortSheet(); return; }
+  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons(); repaint();
 }

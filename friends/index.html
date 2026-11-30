@@ -2701,13 +2701,18 @@ function revealDone(){
   if (!nx) { closeReveal(); return; }
   const o = $('#reveal'); if (!o) return;
   if (nx.kind === 'weeksum') {
-    const won = nx.rows.filter(x => x.t.a > x.t.b).length;
-    o.innerHTML = `<div class="stage"><p class="lbl">LAST WEEK'S BATTLES</p>
-      <div class="bf-pop" style="margin:10px 0 4px">${crown(64, won ? 'gold' : 'pewter')}</div>
-      <div class="d bf-pop" style="font-size:36px;line-height:1.1">${won ? 'You took ' + plural(won, 'weekly crown', 'weekly crowns') : 'The week went to your rivals'}</div>
-      <div class="card bf-up" style="width:100%;max-width:400px;padding:4px 16px;margin-top:14px;text-align:left">${nx.rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
-        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You conquered the week against ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
-      <p class="faint bf-up">A new week of battles starts today.</p></div>
+    // Handoff 53 (last weeks battles v1): won any = gold "2 of 5" with your crest; none = centered iron crest, no gold.
+    const won = nx.rows.filter(x => x.t.a > x.t.b).length, of = nx.rows.length;
+    const lbl = `LAST WEEK'S BATTLES · ${plural(of, 'RIVAL', 'RIVALS')}`;
+    const top = won ? `<div style="width:100%;max-width:400px;text-align:left"><p class="lbl">${lbl}</p>
+        <div class="spread" style="align-items:center"><div class="d gold bf-pop" style="font-size:64px;line-height:1">${won} of ${of}</div><span class="crestav glow bf-pop">${crestSvg(myCrest(), 'Y', 'gold', 64)}</span></div>
+        <div class="d bf-up" style="font-size:26px;margin-top:8px">You took ${plural(won, 'weekly crown', 'weekly crowns')}</div></div>`
+      : `<p class="lbl">${lbl}</p><span class="crestav bf-pop" style="margin:6px 0 10px">${crestSvg(myCrest(), 'Y', 'iron', 80)}</span>
+        <div class="d bf-up" style="font-size:36px;line-height:1.1">The week went<br>to your rivals</div>`;
+    o.innerHTML = `<div class="stage">${top}
+      <div class="card bf-up" style="width:100%;max-width:400px;padding:4px 16px;margin-top:16px;text-align:left">${nx.rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
+        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You took the week from ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
+      <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won ? 'left' : 'center'}">A new week of battles starts today.</p></div>
       <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="revealDone()">Done</button></div>`;
     fx(won ? 'win' : 'loss');
     return;

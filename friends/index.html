@@ -1172,7 +1172,7 @@ function matchesView(){
   let body = '';
   if (tab === 'all' && !dynasty()) body = goldPitch();
   else if (tab === 'all' && rs.length) body = reignView(rs);
-  else if (!rs.length) body = '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() && S.grantClaimed ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
+  else if (!rs.length) body = '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() && (S.grantClaimed || subscribed()) ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
   else {
     const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
     const rows = rs.map(m => ({m, ...totals(m, from, open)}));
@@ -1199,7 +1199,7 @@ function matchesView(){
     ${grantBanner()}
     <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>
     ${body}
-    ${rs.length && Net.on() && tab !== 'all' && S.grantClaimed ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
+    ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
     <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? `${rs.length} of ${MAX_RIVALS} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. ` : ''}One army counts in every rivalry.</p>`;
 }
 function goldPitch(){
@@ -1474,7 +1474,7 @@ function grantSlots(w){
 function challengeBtn(){ return Net.on() ? `<button class="oxbtn" onclick="closeReveal();openPage('invites')">Challenge a rival</button>` : ''; }
 // 1. Rivals tab: until the week is claimed.
 function grantBanner(){
-  if (S.grantClaimed) return '';
+  if (S.grantClaimed || subscribed()) return '';   // Dynasty players don't see the free-week card (the week still banks quietly)
   const n = Math.min(grantRivals().length, GRANT_NEED), left = GRANT_NEED - n;
   return `<div class="card gbanner"><p class="lbl gold" style="text-align:center;margin:0 0 12px">Raise your banner</p>${grantSlots(46)}
     <div class="d" style="font-size:26px;text-align:center;margin-top:10px">${n} of ${GRANT_NEED} rivals</div>
@@ -1487,7 +1487,7 @@ function grantBanner(){
 // 2. The 8 AM results, at 3 or 4 rivals.
 function grantNudge(day, res, me){
   const n = grantRivals().length;
-  if (S.grantClaimed || n < 3 || n >= GRANT_NEED) return '';
+  if (S.grantClaimed || subscribed() || n < 3 || n >= GRANT_NEED) return '';
   const left = GRANT_NEED - n, fallen = res.find(r => me > r.b && grantRivals().includes(r.m));
   return `<div class="card gbanner bf-up" style="margin-top:14px">${grantSlots(34)}
     <div class="d" style="font-size:22px;text-align:center;margin-top:8px">${left === 1 ? 'One rival' : 'Two rivals'} from the Dynasty</div>

@@ -78,7 +78,7 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .nbar{display:flex;align-items:center;gap:6px;background:var(--redfill);border-radius:14px;padding:0 8px 0 0;margin-top:10px}.nbar>button.grow{display:flex;align-items:center;gap:10px;background:none;color:#fff;font-size:15px;font-weight:600;padding:12px 4px 12px 12px;text-align:left}.nbar .chev{color:#fff;margin-left:auto}
 .scorebar{margin-top:10px;padding:14px 16px}
 .gchip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border:1px solid rgba(201,165,74,.55);border-radius:999px;color:var(--gold);font-size:15px;font-weight:600;background:rgba(201,165,74,.08)}
-.awaygrid .agrow{display:flex;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08));background:none;color:inherit;text-align:left}.awaygrid .agrow:last-child{border-bottom:0}.awaygrid .ahead{padding:4px 0}.awaygrid .agc{width:40px;flex:none;display:flex;justify-content:center;font-size:13px}
+.awaygrid .agrow{display:flex;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08));background:none;color:inherit;text-align:left}.awaygrid .agrow:last-child{border-bottom:0}.awaygrid .ahead{padding:4px 0}.awaygrid .agc{width:40px;flex:none;display:flex;justify-content:center;font-size:13px}.awaygrid .agrow>svg,.awaygrid .agrow>.crestav{flex:none}.awaygrid .agn{min-width:0;margin-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbar .nx{width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:16px;flex:none}
 select.hsel{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px 10px;font:600 15px var(--text)}
 .sealedc{border:1px solid rgba(138,36,51,.55);background:radial-gradient(60% 120% at 0 50%,rgba(138,36,51,.28),transparent 70%),var(--card)}
@@ -1887,7 +1887,7 @@ function weaponLine(id){
     case 'banish': return s.banish > nowSec() ? ['Your list is locked', 'Until ' + clock(s.banish), true] : ['Lock your list until morning', ''];
     case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your list locks after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - (s.treasuryUsed || 0)) + ' min left'])
       : ['A daily allowance for your list', 'Off'];
-    case 'advisor': return ['Your week in review', 'Sunday'];
+    case 'advisor': return ['Your week in review', 'Report each Monday'];
     case 'herald': return ['A midday check-in on your army', s.herald ? hhmm(s.heraldAt) : 'Off'];
   }
 }
@@ -2617,14 +2617,16 @@ function showCatchup(ds){
   for (const d of ds) { const c = dayCrowns(d); won += c.won; of += c.of; }
   const short = d => toDate(d).toLocaleDateString('en-US', {weekday:'short'});
   const span = weekday(ds[0]) + ' to ' + weekday(ds[ds.length - 1]) + '\u2019s battles, all at once.';
-  const cell = (m, d) => { const p = pair(m, d); return !p ? '<span class="dash">–</span>' : p[0] > p[1] ? crown(22, 'gold') : p[0] < p[1] ? crown(22, 'pewter') : `<span class="xs">${WICON.swords}</span>`; };
+  const cz = ds.length > 4 ? 18 : 22, cw = ds.length > 5 ? 30 : ds.length > 4 ? 34 : 40;
+  const cell = (m, d) => { const p = pair(m, d); return !p ? '<span class="dash">–</span>' : p[0] > p[1] ? crown(cz, 'gold') : p[0] < p[1] ? crown(cz, 'pewter') : `<span class="xs">${WICON.swords}</span>`; };
   const grid = `<div class="card awaygrid" style="width:100%;max-width:400px;padding:8px 16px;text-align:left">
-    <div class="agrow ahead"><span class="grow"></span>${ds.map(d => `<span class="agc faint">${short(d)}</span>`).join('')}</div>
-    ${rs.map(m => `<button class="agrow plain" onclick="closeCatchup();pageState.rival='${m.code}';openPage('rival')">${rivalCrest(m, 34)}<b class="grow" style="margin-left:10px">${esc(m.name)}</b>${ds.map(d => `<span class="agc">${cell(m, d)}</span>`).join('')}</button>`).join('')}</div>`;
+    <div class="agrow ahead"><span class="grow"></span>${ds.map(d => `<span class="agc faint" style="width:${cw}px">${short(d)}</span>`).join('')}</div>
+    ${rs.map(m => `<button class="agrow plain" onclick="closeCatchup();pageState.rival='${m.code}';openPage('rival')">${rivalCrest(m, 34)}<b class="grow agn">${esc(m.name)}</b>${ds.map(d => `<span class="agc" style="width:${cw}px">${cell(m, d)}</span>`).join('')}</button>`).join('')}</div>`;
   const sun = ds.filter(d => toDate(d).getDay() === 0).pop();
-  let week = '';
+  let week = '', weekWon = false;
   if (sun) {
     const rows = rivals().map(m => ({m, t:totals(m, weekStart(sun), sun)})).filter(x => x.t.n);
+    weekWon = rows.some(x => x.t.a > x.t.b);
     if (rows.length) week = `<p class="lbl" style="width:100%;max-width:400px;text-align:left;margin:20px 0 8px">LAST WEEK\u2019S CROWNS</p>
       <div class="card" style="width:100%;max-width:400px;padding:4px 16px;text-align:left">${rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
         return `<div class="mrow"><div class="grow"><b>${w ? 'You took the week from ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>`;
@@ -2633,7 +2635,7 @@ function showCatchup(ds){
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;padding-top:20px;flex:none"><div style="width:100%;max-width:400px;text-align:left"><p class="lbl">WHILE YOU WERE AWAY · ${plural(ds.length, 'DAY', 'DAYS')}</p>
       <div class="d" style="font-size:34px;line-height:1.1">You held <span class="${won ? 'gold' : ''}">${won} of ${of}</span> crowns</div><p class="dim s15" style="margin:6px 0 16px">${span}</p></div>
     ${grid}${week}<p class="faint" style="width:100%;max-width:400px;text-align:left">Tap a rival to see each battle.</p></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeCatchup()">Done</button></div>`;
+    <div style="width:100%;max-width:400px" class="stack">${weekWon ? victoryBtn('week', sun) + '<button class="link" onclick="closeCatchup()">Done</button>' : '<button class="main" onclick="closeCatchup()">Done</button>'}</div>`;
   document.body.appendChild(o);
   S.seen = [S.seen || '', ds[ds.length - 1]].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar();
   fx('seal');

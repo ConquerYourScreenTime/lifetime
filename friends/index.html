@@ -78,6 +78,7 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .nbar{display:flex;align-items:center;gap:6px;background:var(--redfill);border-radius:14px;padding:0 8px 0 0;margin-top:10px}.nbar>button.grow{display:flex;align-items:center;gap:10px;background:none;color:#fff;font-size:15px;font-weight:600;padding:12px 4px 12px 12px;text-align:left}.nbar .chev{color:#fff;margin-left:auto}
 .nbar .nx{width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:16px;flex:none}
 select.hsel{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px 10px;font:600 15px var(--text)}
+.sealedc{border:1px solid rgba(138,36,51,.55);background:radial-gradient(60% 120% at 0 50%,rgba(138,36,51,.28),transparent 70%),var(--card)}
 button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
 .crestav{display:inline-flex;flex:none;line-height:0}.crestav svg{overflow:visible}.crestav.glow svg{filter:drop-shadow(0 0 7px rgba(232,205,126,.45))}
 button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
@@ -1004,6 +1005,16 @@ function tug(a, b){ const t = a + b, w = t > 0 ? Math.round(a / t * 100) : 50; r
 const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
 // Their run of wins up to the newest result (the mirror of streak()).
 function theirStreak(m){ let n = 0; for (let d = resultDay(); n < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || p[0] >= p[1]) break; n++; } return n; }
+// Handoff 52: which days the week card covers (revealed for both players), and the one still sealed before 8 AM.
+function wkDays(m, open){
+  const ws = weekStart(open), got = [];
+  for (let d = ws; d <= open; d = addDays(d, 1)) if (pair(m, d)) got.push(d);
+  if (!got.length) return '';
+  const a = weekday(got[0]), b = weekday(got[got.length - 1]);
+  const span = got.length === 1 ? a : got.length === 2 ? a + ' and ' + b : a + ' to ' + b;
+  const next = addDays(open, 1), sealed = new Date().getHours() < REVEAL_HOUR && next < today() && weekStart(next) === ws;
+  return `<p class="faint" style="margin:8px 0 0;font-size:13px">${span}.${sealed ? ' ' + weekday(next) + ' is still sealed.' : ''}</p>`;
+}
 function todaySeal(rs){
   const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0, me = fmt(todayMin.points);
   if (unseen) return `<button class="card row tbattle" onclick="showReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
@@ -1068,7 +1079,7 @@ function rivalView(){
   if (!rs.length) return matchesView();
   const m = rs.find(x => x.code === pageState.rival) || rs[0], open = resultDay(), nm = esc(m.name);
   const wk = totals(m, weekStart(open), open), t30 = totals(m, addDays(open, -29), open), d = wk.a - wk.b;
-  const left = 6 - ((toDate(open).getDay() + 6) % 7);
+  const left = 6 - ((toDate(open).getDay() + 6) % 7), early = new Date().getHours() < REVEAL_HOUR;
   // The last 30 days: wins, losses, the longest run of wins, and each day's mark for the battle log.
   let wins = 0, losses = 0, run = 0, best = 0, cells = '';
   const sel = pageState.logDay && pageState.logDay > addDays(open, -30) && pageState.logDay <= open ? pageState.logDay : null;
@@ -1087,13 +1098,17 @@ function rivalView(){
   return `${rs.length > 1 ? `<button class="back" onclick="pageState.logDay=null;openPage('matches')">‹ Rivals</button>` : ''}
     <div class="spread" style="align-items:center;gap:12px"><h1 style="margin:6px 0 2px">Rivalry with ${nm}</h1><button class="crestbtn" aria-label="Change ${nm}'s crest" onclick="crestSheet('${m.code}')">${rivalCrest(m, 48)}</button></div>
     <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : ''}</p>
+    ${early && m.startDay && m.startDay <= addDays(today(), -1) ? `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(addDays(today(), -1)).toUpperCase()}'S BATTLE</p><b class="s15">Both armies are sealed.</b>
+      <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ' It decides the weekly crown.' : ''}</div></div></div>` : ''}
     <div class="card hero ${wk.n && d > 0 ? 'win' : ''}">
-      <div class="spread lbl" style="margin:0"><span>You · this week</span><span>${nm}</span></div>
+      <div class="spread lbl" style="margin:0"><span>You · ${weekStart(open) < weekStart(today()) && left > 0 ? 'last week' : 'this week'}</span><span>${nm}</span></div>
       <div class="spread" style="align-items:center;margin:6px 0 10px"><span class="d ${d > 0 ? 'gold' : ''}" style="font-size:44px">${fmt(wk.a)}</span><span class="faint">vs</span><span class="d" style="font-size:44px;color:${d < 0 ? 'var(--ink)' : 'var(--dim)'}">${fmt(wk.b)}</span></div>
-      ${tug(wk.a, wk.b)}
+      ${tug(wk.a, wk.b)}${wkDays(m, open)}
       <div class="spread" style="margin-top:10px"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? 'No battles yet this week' : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
-        <span class="dim s15">${left > 1 ? 'Weekly crown in ' + left + ' days' : left === 1 ? 'Weekly crown tomorrow' : 'Weekly crown decided'}</span></div></div>
-    ${todaySeal([m])}
+        <span class="dim s15">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown at 8 AM' : 'Crown Monday 8 AM'}</span></div>
+</div>
+    ${early && m.startDay && m.startDay <= addDays(today(), -1) ? '' : todaySeal([m])}
+    ${early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}
     ${grantBanner()}
     <div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
       <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>

@@ -1154,14 +1154,21 @@ function wkDays(m, open){
 function todaySeal(rs){
   const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0, me = fmt(todayMin.points);
   if (unseen) return `<button class="card row tbattle" onclick="showReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
+  // Before 8 AM yesterday's results are sealed. After 8 AM they're out: today's battle is on, and a rival whose phone
+  // hasn't sent yesterday's total yet is named.
+  const late = new Date().getHours() >= REVEAL_HOUR, wait = late ? rs.filter(m => m.startDay && m.startDay <= open && them(m, open) == null) : [];
+  const line = !late ? (rs.length === 1 ? esc(rs[0].name) + '\'s is sealed until 8 AM.' : rs.length + ' results sealed until 8 AM.')
+    : wait.length ? 'Waiting for ' + esc(listNames(wait.map(m => m.name))) + (wait.length === 1 ? '\'s army.' : '\'s armies.')
+    : 'Results tomorrow at 8 AM.';
   return `<div class="card row tbattle"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Today\'s battle' : 'Today\'s battles'}</b>
-    <div class="dim s15">Your army stands ${me} strong. ${rs.length === 1 ? esc(rs[0].name) + '\'s is sealed until 8 AM.' : rs.length + ' results sealed until 8 AM.'}</div></div></div>`;
+    <div class="dim s15">Your army stands ${me} strong. ${line}</div></div></div>`;
 }
 function matchesView(){
   const rs = rivals();
   if (rs.length === 1) { pageState.rival = rs[0].code; return rivalView(); }
-  const tab = pageState.tab, open = resultDay();
-  const tabs = [['day','Yesterday'],['week','This week'],['m30','30 days'],['all','All time']];
+  const tab = pageState.tab, open = resultDay(), lastWk = weekStart(open) < weekStart(today());
+  // Monday (and Tuesday before 8 AM): the newest results still belong to last week, so the tab says Last week.
+  const tabs = [['day','Yesterday'],['week', lastWk ? 'Last week' : 'This week'],['m30','30 days'],['all','All time']];
   let body = '';
   if (tab === 'all' && !dynasty()) body = goldPitch();
   else if (tab === 'all' && rs.length) body = reignView(rs);
@@ -1172,7 +1179,8 @@ function matchesView(){
     const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);
     const left = 6 - ((toDate(open).getDay() + 6) % 7);
     const what = tab === 'day' ? (ahead.length ? `You won ${plural(ahead.length, 'battle', 'battles')} yesterday.` : 'No battles won yesterday. A fresh 1,000 soldiers today.')
-      : tab === 'week' ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + ' this week.' : 'No leads yet this week.'} ${left > 0 ? 'Crowns are decided Sunday night.' : 'The week is final.'}`
+      : tab === 'week' ? (left > 0 ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + (lastWk ? ' going into Sunday.' : ' this week.') : lastWk ? 'No leads going into Sunday.' : 'No leads yet this week.'} ${lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Crowns are decided Sunday night.'}`
+        : `${ahead.length ? 'You took ' + plural(ahead.length, 'weekly crown', 'weekly crowns') + ' last week.' : 'No weekly crowns last week.'} ${lastWk ? 'A new week has begun. First results tomorrow at 8 AM.' : 'The week is final.'}`)
       : `You hold ${ahead.length} of ${has.length} 30-Day titles. They're decided again every night.`;
     const won = has.length && ahead.length * 2 >= has.length && ahead.length > 0;
     const head = `<div class="card row csum ${won ? 'win' : ''}"><div>${crown(52, ahead.length ? 'gold' : 'pewter')}</div><div class="grow">
@@ -1448,7 +1456,8 @@ function subscribed(){ return testMode() && !!S.dynastyTest; }   // the paid pla
 function grantActive(){ return !!(S.grant && S.grant.end > Date.now()); }
 function dynasty(){ return subscribed() || grantActive(); }
 // A rival counts once they accepted and finished a first battle. Pretend rivals never count.
-function grantRivals(){ return S.matches.filter(m => m.role !== 'p' && m.startDay && Object.keys(S.res[m.code] || {}).some(d => pair(m, d))); }
+// Pretend rivals count only in test builds, so testers can reach the free week; real players need real rivals.
+function grantRivals(){ return S.matches.filter(m => (m.role !== 'p' || testMode()) && m.startDay && Object.keys(S.res[m.code] || {}).some(d => pair(m, d))); }
 function grantDate(t){ return new Date(t).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}); }
 function startGrant(){
   S.grant = {start: Date.now(), end: Date.now() + GRANT_MS}; S.grantBanked = false; S.grantEnded = false;

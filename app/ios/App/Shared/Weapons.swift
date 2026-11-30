@@ -110,7 +110,7 @@ enum Weapons {
     }
     static func now() -> Double { Date().timeIntervalSince1970 }
     // Watchers that belong to the weapons; the game's watcher restart must leave them running.
-    static func keeps(_ n: DeviceActivityName) -> Bool { n.rawValue.hasPrefix("cease-") || ["wall", "banish", "treasury", "sentry-pass"].contains(n.rawValue) }
+    static func keeps(_ n: DeviceActivityName) -> Bool { n.rawValue.hasPrefix("cease-") || ["wall", "banish", "treasury", "sentry-pass", "sentry-use"].contains(n.rawValue) }
 
     // ---------- The Sentry: a 5-second pause before a guarded app, then a 15-minute pass ----------
     // "sentry-mode": "one" (free: the one app in "sentry-sel") or "all" (Dynasty: every app on the weapons list). Anything else is off.
@@ -127,7 +127,7 @@ enum Weapons {
     static func closePasses() {
         log("sentry passes closed (\(passes().count))")
         d?.set([String: Double](), forKey: "sentry-passes")
-        DeviceActivityCenter().stopMonitoring([DeviceActivityName("sentry-pass")])
+        DeviceActivityCenter().stopMonitoring([DeviceActivityName("sentry-pass"), DeviceActivityName("sentry-use")])
         applySentry()
     }
     static func passes() -> [String: Double] { (d?.dictionary(forKey: "sentry-passes") as? [String: Double] ?? [:]).filter { $0.value > now() } }
@@ -178,6 +178,7 @@ enum Weapons {
         p[key] = until; d?.set(p, forKey: "sentry-passes")
         applySentry()
         watchPasses()
+        watchPassUse()
     }
     // Wakes the monitor when the next pass runs out, so the guard goes back up. The watcher STARTS at that moment
     // (a start in the future is what iOS keeps best, as Ceasefire does); its end, 16 minutes later, is a second chance.
@@ -194,6 +195,32 @@ enum Weapons {
     // The pass watcher ended. iOS can end it a little early (it rounds), and then the pass still looked open, the shield
     // stayed off, and nothing woke us again (Matthew 2026-11-29). So passes within 2 minutes of running out are closed
     // here, and any longer ones get a fresh watcher.
+    // Second wake-up, by use (Matthew 2026-11-29: the guard still only came back once Conquer was opened). This one starts
+    // NOW and fires after 15 minutes of use of the passed apps, which is exactly "stayed in the app past the pass".
+    // Its own start does nothing; its event and its end sweep the passes.
+    static func watchPassUse() {
+        let live = passes(), apps = Set(live.keys.compactMap(appToken)), cats = Set(live.keys.compactMap(catToken))
+        let center = DeviceActivityCenter(), n = DeviceActivityName("sentry-use")
+        guard !(apps.isEmpty && cats.isEmpty), let last = live.values.max() else { center.stopMonitoring([n]); return }
+        let cal = Calendar.current, parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        let start = Date().addingTimeInterval(-60), stop = max(Date(timeIntervalSince1970: last + 180), start.addingTimeInterval(16 * 60))
+        let ev = DeviceActivityEvent(applications: apps, categories: cats, webDomains: [], threshold: DateComponents(minute: Int(passMinutes)))
+        center.stopMonitoring([n])
+        do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start),
+                                                                          intervalEnd: cal.dateComponents(parts, from: stop), repeats: false),
+                                     events: [DeviceActivityEvent.Name("used"): ev]) }
+        catch { log("sentry use watch failed: \(error.localizedDescription)") }
+    }
+    // Any wake-up of the monitor (a pass watcher, a 15-minute step of the game's counter) closes passes that have run out.
+    static func passSweep(_ why: String) {
+        let raw = d?.dictionary(forKey: "sentry-passes") as? [String: Double] ?? [:], soon = now() + 90
+        guard raw.values.contains(where: { $0 <= soon }) else { return }
+        let keep = raw.filter { $0.value > soon }
+        log("sentry pass sweep (\(why)), \(raw.count - keep.count) closed, \(keep.count) still open")
+        d?.set(keep, forKey: "sentry-passes")
+        applySentry()
+        if !keep.isEmpty { watchPasses(); watchPassUse() }
+    }
     static func passWatchEnded() {
         let soon = now() + 90
         let keep = passes().filter { $0.value > soon }

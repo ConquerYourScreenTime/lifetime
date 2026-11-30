@@ -43,6 +43,8 @@ class MonitorExtension: DeviceActivityMonitor {
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseEnded(activity.rawValue) }
         if activity == DeviceActivityName("banish") { Weapons.unlock("banish"); defaults?.removeObject(forKey: "banish-until") }
         if activity == DeviceActivityName("sentry-pass") { Weapons.passWatchEnded() }
+        if activity == DeviceActivityName("sentry-use") { Weapons.passSweep("use end"); return }
+        Weapons.passSweep(activity.rawValue + " end")
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay() }
     }
 
@@ -57,6 +59,8 @@ class MonitorExtension: DeviceActivityMonitor {
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseStarted(activity.rawValue); return }
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay(); return }
         if activity == DeviceActivityName("sentry-pass") { Weapons.passWatchEnded(); return }
+        if activity == DeviceActivityName("sentry-use") { return }
+        Weapons.passSweep(activity.rawValue + " start")
         if activity == DeviceActivityName("banish") { return }
         if activity.rawValue.hasPrefix("tier-") { return }
         if activity != DeviceActivityName("daily"), !DeviceActivityCenter().activities.contains(DeviceActivityName("daily")) { restartDaily() }
@@ -135,6 +139,8 @@ class MonitorExtension: DeviceActivityMonitor {
 
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
+        if activity == DeviceActivityName("sentry-use") { Weapons.passSweep("used 15m"); return }
+        Weapons.passSweep("step")
         // TestFlight check: per-category steps ("c3_45" = category #3 passed 45 minutes). Logged only, never counted.
         if activity == DeviceActivityName("treasury") { Weapons.treasurySpent(); return }
         if activity == DeviceActivityName("cats") { log("cat " + event.rawValue.dropFirst().replacingOccurrences(of: "_", with: ": ") + "m"); return }

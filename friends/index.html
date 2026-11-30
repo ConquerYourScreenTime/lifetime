@@ -952,7 +952,7 @@ function goTab(id){
 }
 function repaint(){ const o = $('#page'); if (o && PAGES[o.dataset.view]) o.querySelector('.app').innerHTML = PAGES[o.dataset.view](); }
 function backBar(title){ return `<h1>${title}</h1>`; }
-function sheet(html){ closeSheet(); const o = document.createElement('div'); o.className = 'overlay'; o.id = 'sheet'; o.innerHTML = `<div class="sheet">${html}</div>`; o.addEventListener('click', e => { if (e.target === o) closeSheet(); }); document.body.appendChild(o); }
+function sheet(html){ const cur = $('#sheet .sheet'); if (cur) { cur.innerHTML = html; return; } const o = document.createElement('div'); o.className = 'overlay'; o.id = 'sheet'; o.innerHTML = `<div class="sheet">${html}</div>`; o.addEventListener('click', e => { if (e.target === o) closeSheet(); }); document.body.appendChild(o); }
 function closeSheet(){ const o = $('#sheet'); if (o) o.remove(); }
 function nameSheet(title, action, fn){
   sheet(`<div class="stack"><h2>${title}</h2><label class="faint" for="fname">What do you call them? Only you see this.</label>

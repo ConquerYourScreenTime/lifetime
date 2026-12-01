@@ -2573,6 +2573,8 @@ function missionsToday(){
       else if (now_ >= m.keep && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.by * 60); }
       else cant();
     }
+    // A background quest watcher couldn't start (Apple's limit of 20): say so instead of failing quietly.
+    if (state === 'open' && WH && WH.questFail) sub = 'Checked when you open Conquer';
     if (state === 'done' && !rec.done[m.id]) rec.done[m.id] = sub.replace('Done at ', '');
     return {...m, state, note, prog, sub, pill, bar, barText, wonAt: rec.done[m.id] || ''};
   });

@@ -153,6 +153,7 @@ enum Weapons {
         let orange = selection("tier-orange") ?? FamilyActivitySelection()
         let center = DeviceActivityCenter(), running = Set(center.activities.map { $0.rawValue })
         let daily = { (h: Int) in DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0), intervalEnd: DateComponents(hour: h, minute: 0), repeats: true) }
+        d?.removeObject(forKey: "quest-watch-failed")
         do {
             if force || !running.contains("q-early") {
                 try center.startMonitoring(DeviceActivityName("q-early"), during: daily(10), events: [DeviceActivityEvent.Name("red15"): questEvent(red, 15)])
@@ -163,7 +164,7 @@ enum Weapons {
                 if !(orange.applicationTokens.isEmpty && orange.categoryTokens.isEmpty) { for m in keepOrange { ev[DeviceActivityEvent.Name("o\(m)")] = questEvent(orange, m) } }
                 try center.startMonitoring(DeviceActivityName("q-keep"), during: daily(18), events: ev)
             }
-        } catch { log("quest watch failed: \(error.localizedDescription)") }
+        } catch { d?.set(true, forKey: "quest-watch-failed"); log("quest watch failed: \(error.localizedDescription)") }
         if force || !running.contains("q-gap") { questGap(from: max(Date(), Calendar.current.startOfDay(for: Date()).addingTimeInterval(6 * 3600))) }
     }
     // A fresh 2-hour window for "Two hours with no Red apps". None once today's is settled or the window would pass midnight.
@@ -185,7 +186,7 @@ enum Weapons {
         center.stopMonitoring([n])
         do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start), intervalEnd: cal.dateComponents(parts, from: end), repeats: false),
                                      events: [DeviceActivityEvent.Name("red15"): questEvent(red, 15)]) }
-        catch { log("quest gap watch failed: \(error.localizedDescription)") }
+        catch { d?.set(true, forKey: "quest-watch-failed"); log("quest gap watch failed: \(error.localizedDescription)") }
     }
     // Called by BlipMonitor.
     static func questStep(_ event: DeviceActivityEvent.Name, _ activity: DeviceActivityName) {
@@ -385,7 +386,9 @@ enum Weapons {
         d?.set(next, forKey: "cease-list"); d?.removeObject(forKey: "cease-next"); d?.removeObject(forKey: "cease-next-day")
         return true
     }
-    // One repeating interval per piece: a window past midnight is split in two, a weekday window gets one per weekday.
+    // One repeating DAILY interval per piece (a window past midnight is split in two). Chosen weekdays are checked when the
+    // interval starts (ceaseStarted), not by one watcher per weekday: that used up to 10 of Apple's 20 watchers for one
+    // weekday overnight window and could crowd out the side quest watchers (Game Mechanics 2026-11-30).
     static func startCeasefires() {
         let center = DeviceActivityCenter()
         let old = center.activities.filter { $0.rawValue.hasPrefix("cease-") }
@@ -393,16 +396,11 @@ enum Weapons {
         for (i, w) in ceaseList().enumerated() where (w["on"] as? Bool) == true {
             guard let s = w["start"] as? Int, let e = w["end"] as? Int, s != e else { continue }
             let pieces = s < e ? [(s, e)] : [(s, 24 * 60), (0, e)]
-            let days: [Int?] = ceaseDays(w).map { $0.sorted().map { Optional($0) } } ?? [nil]
             for (p, piece) in pieces.enumerated() where piece.1 - piece.0 >= 15 {
-                for wd in days {
-                    // A window past midnight on weekdays: its morning half belongs to the next weekday.
-                    let day = wd.map { p == 1 ? ($0 % 7) + 1 : $0 }
-                    var a = DateComponents(hour: piece.0 / 60, minute: piece.0 % 60), b = piece.1 >= 24 * 60 ? DateComponents(hour: 23, minute: 59, second: 59) : DateComponents(hour: piece.1 / 60, minute: piece.1 % 60)
-                    a.weekday = day; b.weekday = day
-                    let name = DeviceActivityName("cease-\(i)-\(p)-\(day ?? 0)")
-                    try? center.startMonitoring(name, during: DeviceActivitySchedule(intervalStart: a, intervalEnd: b, repeats: true))
-                }
+                let a = DateComponents(hour: piece.0 / 60, minute: piece.0 % 60), b = piece.1 >= 24 * 60 ? DateComponents(hour: 23, minute: 59, second: 59) : DateComponents(hour: piece.1 / 60, minute: piece.1 % 60)
+                let name = DeviceActivityName("cease-\(i)-\(p)")
+                do { try center.startMonitoring(name, during: DeviceActivitySchedule(intervalStart: a, intervalEnd: b, repeats: true)) }
+                catch { log("ceasefire watch failed: \(error.localizedDescription)") }
             }
         }
     }
@@ -425,6 +423,13 @@ enum Weapons {
         return nil
     }
     static func ceaseStarted(_ name: String) {
+        // Weekday windows: the watcher runs daily, so skip the days the window isn't on. The after-midnight half ("-1")
+        // belongs to the day before. (Older "cease-i-p-weekday" watchers already ran on their day only.)
+        let parts = name.split(separator: "-")
+        if parts.count == 3, let i = Int(parts[1]), let p = Int(parts[2]), i < ceaseList().count, let days = ceaseDays(ceaseList()[i]) {
+            let wd = Calendar.current.component(.weekday, from: Date()), belongs = p == 1 ? (wd == 1 ? 7 : wd - 1) : wd
+            if !days.contains(belongs) { log("ceasefire \(name) not today"); return }
+        }
         // Ended early (handoff 43): the rest of that block stays open, including its after-midnight half.
         if (d?.double(forKey: "cease-skip-until") ?? 0) > now() { log("ceasefire skipped (ended early)"); return }
         var on = Set(d?.stringArray(forKey: "cease-on") ?? []); on.insert(name); d?.set(Array(on), forKey: "cease-on")

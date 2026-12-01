@@ -1117,6 +1117,9 @@ extension ScreenTimePlugin {
             if Weapons.d?.string(forKey: "treasury-out").map({ $0 != Weapons.dayString() }) == true { Weapons.treasuryNewDay() }
             if Weapons.ceaseActive && Weapons.ceaseEndsAt() == nil { Weapons.d?.removeObject(forKey: "cease-on"); Weapons.unlock("cease") }
             Weapons.applySentry()
+            // Once after the update: old one-per-weekday Ceasefire watchers become one daily watcher per piece.
+            if DeviceActivityCenter().activities.contains(where: { $0.rawValue.hasPrefix("cease-") && $0.rawValue.split(separator: "-").count == 4 }) { Weapons.startCeasefires() }
+            Weapons.startQuests()   // retries a quest watcher that failed to start
             let day = Weapons.dayString(), d = Weapons.d
             Weapons.scheduleHerald(points: Friends.points(red: d?.integer(forKey: "fmin-red-" + day) ?? 0, orange: d?.integer(forKey: "fmin-orange-" + day) ?? 0))
             call.resolve()
@@ -1384,7 +1387,7 @@ extension ScreenTimePlugin {
         // Proof for Missions: is the Red counter running now, and since when (seconds; 0 = unknown).
         let on = DeviceActivityCenter().activities.contains(DeviceActivityName("tier-red"))
         var past = false; if #available(iOS 17.4, *) { past = true }   // a restarted counter recounts the day's earlier use
-        call.resolve(["days": out, "redLast": d?.double(forKey: "fred-last") ?? 0, "redOn": on, "pastCounts": past, "redSince": on ? (d?.double(forKey: "tier-since-red") ?? 0) : 0,
+        call.resolve(["days": out, "redLast": d?.double(forKey: "fred-last") ?? 0, "redOn": on, "pastCounts": past, "questFail": d?.bool(forKey: "quest-watch-failed") ?? false, "redSince": on ? (d?.double(forKey: "tier-since-red") ?? 0) : 0,
                       "readAt": Date().timeIntervalSince1970])
     }
 }

@@ -2444,14 +2444,15 @@ async function heraldSet(on, at){
   await loadWeapons(); repaint();
 }
 
-// Handoff 58.3: the Royal Advisor's Monday 8 AM notification. Dynasty only, off until the player turns it on (Settings).
+// Handoff 58.3: the Royal Advisor's Monday notification, at the results-alert hour (50.5) or 8 AM; a tap opens the report. Dynasty only, off until the player turns it on (Settings).
 // A local notification on this phone; nothing is sent to our server. It switches itself off when Dynasty ends.
 async function advisorPushSet(on){
-  const r = await ST.advisorPush({on: !!on && dynasty()}).catch(() => ({on:false}));
+  const r = await ST.advisorPush({on: !!on && dynasty(), hour:S.notifyHour || REVEAL_HOUR}).catch(() => ({on:false}));
   S.advisorPush = !!r.on; save();
   if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Royal Advisor.');
   repaint();
 }
+function hourLabel(h){ return h === 12 ? 'noon' : h < 12 ? h + ' AM' : (h - 12) + ' PM'; }
 function advisorPushSync(){ if (S.advisorPush && !dynasty()) { S.advisorPush = false; save(); ST.advisorPush({on:false}).catch(()=>{}); } }
 // ---------- Royal Advisor: the week in review, made on the phone ----------
 function advisorPage(){
@@ -2720,12 +2721,12 @@ function confetti(o){
   for (let i = 0; i < 36; i++) { const c = document.createElement('i'); c.className = 'bf-cf';
     c.style.cssText = `left:${Math.random()*100}%;background:${cols[i % cols.length]};animation-delay:${Math.random()*.6}s;--dx:${Math.round(Math.random()*120-60)}px`; o.appendChild(c); }
 }
-// Handoff 58.4: on a won battle, a gold streak chip (2+ days in a row) and a comeback chip when you trailed earlier in the week.
+// Handoff 58.4: on a won battle, a gold streak chip (3+ days in a row) and a comeback chip when you trailed earlier in the week.
 function revealChips(m, day){
   let run = 0; for (let d = day; run < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || p[0] <= p[1]) break; run++; }
   let a = 0, b = 0, behind = '';
   for (let d = weekStart(day); d <= day; d = addDays(d, 1)) { const p = pair(m, d); if (!p) continue; a += p[0]; b += p[1]; if (d < day && a < b) behind = d; }
-  const chips = [run >= 2 ? `<span class="rchip gold">${crown(16)}${run} days in a row</span>` : '', behind && a > b ? `<span class="rchip">Comeback: you were behind on ${weekday(behind)}</span>` : ''].filter(Boolean);
+  const chips = [run >= 3 ? `<span class="rchip gold">${crown(16)}${run} days in a row</span>` : '', behind && a > b ? `<span class="rchip">Comeback: you were behind on ${weekday(behind)}</span>` : ''].filter(Boolean);
   return chips.length ? `<div class="rchips bf-up">${chips.join('')}</div>` : '';
 }
 function showResult(day, rs, head){
@@ -2866,9 +2867,11 @@ function crownQueue(day, rs){
     const ms = day.slice(0, 8) + '01', all = rs.map(m => ({m, t:totals(m, ms, day)})).filter(x => x.t.n);
     const wins = all.filter(x => x.t.a > x.t.b), mon = toDate(day).toLocaleDateString('en-US', {month:'long'});
     // Handoff 55.2: the month's summary is Dynasty only (free players never see named months), after the week's summary.
-    // Handoff 58.1: for Dynasty, 2+ monthly crowns = that one summary with one victory message. Free players keep one screen per crown.
-    if (dynasty() && wins.length >= 2) q.push({kind:'weeksum', per:'month', rows:all, mon, combined:true});
-    else { wins.forEach(x => q.push({kind:'month', m:x.m, t:x.t})); if (dynasty() && all.length > wins.length) q.push({kind:'weeksum', per:'month', rows:all, mon}); }
+    // Handoff 58.1: 2+ monthly crowns = that one summary with one victory message. Free players get no month screens at all:
+    // free never names a calendar month (they have the 30-Day Champion instead).
+    if (!dynasty()) {}
+    else if (wins.length >= 2) q.push({kind:'weeksum', per:'month', rows:all, mon, combined:true});
+    else { wins.forEach(x => q.push({kind:'month', m:x.m, t:x.t})); if (all.length > wins.length) q.push({kind:'weeksum', per:'month', rows:all, mon}); }
   }
   // Handoff 56: Crown of the Year, Dynasty only, revealed January 1. Nothing for 2026 (the game launched that December): the first is 2027's.
   const yr = day.slice(0, 4);
@@ -3007,13 +3010,13 @@ function settingsView(){
       <div class="setrow"><div class="grow"><b class="s15">Tell me when results are in</b><div class="faint">Results open for everyone at 8 AM, your time.</div></div>
         <label class="sw"><input type="checkbox" id="non" ${n.on ? 'checked' : ''} onchange="setNotify()"><i></i></label></div>
       ${n.on ? `<div class="setrow"><div class="grow"><b class="s15">Battle results alert</b><div class="faint">Results open at 8 AM for everyone. This only sets your alert.</div></div>
-        <select class="hsel" onchange="S.notifyHour=+this.value;save();applyNotify()">${[[8,'8 AM'],[9,'9 AM'],[10,'10 AM'],[12,'Noon']].map(h => `<option value="${h[0]}" ${(S.notifyHour || 8) === h[0] ? 'selected' : ''}>${h[1]}</option>`).join('')}</select></div>` : ''}
+        <select class="hsel" onchange="S.notifyHour=+this.value;save();applyNotify();if(S.advisorPush)advisorPushSet(true)">${[[8,'8 AM'],[9,'9 AM'],[10,'10 AM'],[12,'Noon']].map(h => `<option value="${h[0]}" ${(S.notifyHour || 8) === h[0] ? 'selected' : ''}>${h[1]}</option>`).join('')}</select></div>` : ''}
       <div class="setrow"><div class="grow"><b class="s15">Sounds and haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
         <label class="sw"><input type="checkbox" id="fxon" ${S.fx !== false ? 'checked' : ''} onchange="S.fx=this.checked;save()"><i></i></label></div>
       ${testMode() ? `<div class="setrow"><div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
         <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
       <button class="setrow plain" onclick="sentryCheck()"><div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>` : ''}
-      ${dynasty() ? `<div class="setrow"><div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at 8 AM · Dynasty</div></div>
+      ${dynasty() ? `<div class="setrow"><div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)} · Dynasty</div></div>
         <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>` : ''}
       ${grantActive() ? `<div class="setrow"><div class="grow"><b class="s15">Free week recap</b><div class="faint">On your last day, see what your weapons won.</div></div>
         <label class="sw"><input type="checkbox" ${S.grantRecap ? 'checked' : ''} onchange="S.grantRecap=this.checked;save();grantRecapNote()"><i></i></label></div>` : ''}
@@ -3104,7 +3107,7 @@ function demoDays(n){
     openLinked();
   }
   // Coming back to the app (also after "Break the seal" on the morning notification) refreshes, and the reveal shows by itself.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { refresh(); openLinked(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { refresh(); openLinked(); setTimeout(openLinked, 1500); } });
 })();
 </script>
 </body>

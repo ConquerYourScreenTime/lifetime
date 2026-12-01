@@ -48,6 +48,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        // Handoff 58.3: the Royal Advisor's Monday push opens its report (the page asks with ScreenTime.pendingLink()).
+        if response.notification.request.content.userInfo["open"] as? String == "advisor" { UserDefaults.standard.set("advisor", forKey: "conquer-open-weapon") }
         Conquer.handle(response, done: completionHandler)  // a tap or "Break the seal" opens the app, which shows the reveal
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {

@@ -1316,7 +1316,8 @@ extension ScreenTimePlugin {
             call.resolve(["tomorrow": !first])
         }
     }
-    // Handoff 58.3: the Royal Advisor's report, every Monday at 8 AM (Dynasty, opt-in). A repeating local notification only.
+    // Handoff 58.3: the Royal Advisor's report, every Monday at the player's results-alert hour (8 AM unless changed;
+    // Dynasty, opt-in). A repeating local notification only; a tap opens the report.
     @objc func advisorPush(_ call: CAPPluginCall) {
         let id = "conquer-advisor-monday", center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])
@@ -1326,7 +1327,8 @@ extension ScreenTimePlugin {
             let c = UNMutableNotificationContent()
             c.body = "Your Royal Advisor\u{2019}s report is ready. See how last week was won."
             c.sound = .default
-            var when = DateComponents(); when.weekday = 2; when.hour = 8; when.minute = 0
+            c.userInfo = ["open": "advisor"]
+            var when = DateComponents(); when.weekday = 2; when.hour = max(0, min(23, call.getInt("hour") ?? 8)); when.minute = 0
             center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: true))) { err in
                 call.resolve(["on": err == nil])
             }

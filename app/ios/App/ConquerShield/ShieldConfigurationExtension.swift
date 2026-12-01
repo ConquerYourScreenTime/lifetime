@@ -37,7 +37,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private func crown() -> UIImage? { UIImage(named: "SentryCrown") ?? UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal) }
     private func locked(_ title: String, _ sub: String) -> ShieldConfiguration {
         ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
-                            title: .init(text: title, color: gold), subtitle: .init(text: sub, color: dim),
+                            title: .init(text: title, color: gold), subtitle: .init(text: sub + " Emergency calls always work.", color: dim),   // Lawyer safety line (59)
                             primaryButtonLabel: .init(text: "Close", color: cream), primaryButtonBackgroundColor: btnBg)
     }
     private func points() -> Int {

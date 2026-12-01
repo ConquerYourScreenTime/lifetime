@@ -60,7 +60,12 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return ""
     }
 
+    // "shield drawn" after "shield app/site": if a grey "Restricted" screen shows with a "shield app" line but no "drawn"
+    // line, our extension started but died before answering; with neither line, iOS never asked us.
     private func make(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
+        let c = build(token, category: category, name: name, web: web); Weapons.log("shield drawn"); return c
+    }
+    private func build(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
         switch Weapons.why(token, category: category, web: web) {
         // Handoff 59 titles and lines.
         case .fortress(let u): return locked("ShieldFortress", "Fortress holds", "Your list is locked until \(Weapons.clock(u)).")

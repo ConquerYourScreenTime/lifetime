@@ -398,6 +398,7 @@ const fakeST = {
   async ceaseSet({list}){ const w = this._w(), first = !w.cease.length; w.cease = list; save(); return {tomorrow: !first}; },
   async treasurySet({minutes}){ const w = this._w(); w.treasury = minutes; if (!w.treasuryNow) w.treasuryNow = minutes; save(); return {tomorrow:false}; },
   async advisorPush({on}){ return {on}; },
+  async questBanner({on}){ return {on}; },
   async heraldSet({on, at}){ const w = this._w(); w.herald = on; if (at) w.heraldAt = at; save(); return {on}; },
   async redHours({days}){ const out = {}; for (let i = 0; i < days; i++) { const d = addDays(today(), -i), m = this._d().min[d] || {}; out[d] = {red:m.red || (i ? 30 + (i * 17) % 60 : 0), orange:m.orange || 0, hours: i ? {[String(19 + i % 4)]: 30 + (i * 17) % 60} : {}}; } return {days:out, redLast:0, redOn:true, pastCounts:true, redSince:nowSec() - 86400 * 3, readAt:nowSec()}; },
 };
@@ -2537,7 +2538,11 @@ function missionsToday(){
   return missionsFor(d).map(m => {
     let state = 'open', note = '', prog = null, sub = '', pill = '', bar = null, barText = '';
     const cant = () => { state = 'cant'; sub = 'Can\'t confirm. Screen Time didn\'t report in time.'; };
+    // The background judge (its own watcher per quest) has the final word when it has settled the quest.
+    const nq = x && x.quests && x.quests[m.id];
     if (rec.done[m.id]) { state = 'done'; sub = 'Done at ' + rec.done[m.id]; }
+    else if (nq && nq.startsWith('won')) { state = 'done'; sub = 'Done at ' + nq.slice(4); }
+    else if (nq === 'lost') { state = 'missed'; sub = 'Not today'; }
     else if (!x || !(nowSec() - (WH.readAt || 0) < 300)) { sub = 'Checking…'; }   // old numbers: wait for a fresh read
     else if (m.until) {
       // Steps can arrive late but never early, so Red booked before the deadline is sure; a clean pass needs no Red all day.
@@ -2579,13 +2584,17 @@ function missionsSettle(){
   const first = (tierInfo && tierInfo.since) || '';
   for (let i = 1; i <= 14; i++) {
     const d = addDays(today(), -i), x = WH && WH.days[d];
-    if (!x || !x.full || (first && d <= first)) continue;
+    const nqs = (x && x.quests) || {};
+    if (!x || (!x.full && !Object.keys(nqs).length) || (first && d <= first)) continue;
     const rec = (S.missions = S.missions || {})[d] = S.missions[d] || {done:{}, best:0};
     if (rec.settled) continue;
     rec.settled = true;
     const hr = h => (x.hours || {})[h] || (x.hours || {})[String(h).padStart(2, '0')] || 0;
     for (const m of missionsFor(d)) {
       if (rec.done[m.id]) continue;
+      const nq = x.quests && x.quests[m.id];
+      if (nq) { if (nq.startsWith('won')) rec.done[m.id] = nq.slice(4); continue; }
+      if (!x.full) continue;   // only the background judge's results for a day whose Red total isn't complete
       if (m.until) { if (!Object.entries(x.hours || {}).some(([h, v]) => +h < m.until && v > 0)) rec.done[m.id] = hhmm2(m.until * 60); }
       else if (m.gap) { let run = 0; for (let h = 6; h < 24; h++) { run = hr(h) > 0 ? 0 : run + 60; if (run >= m.gap) { rec.done[m.id] = hhmm2((h + 1) * 60); break; } } }
       else if (m.keep && pointsBy(d, m.by) >= m.keep) rec.done[m.id] = hhmm2(m.by * 60);
@@ -3042,6 +3051,8 @@ function settingsView(){
       ${testMode() ? `<div class="setrow"><div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
         <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
       <button class="setrow plain" onclick="sentryCheck()"><div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>` : ''}
+      <div class="setrow"><div class="grow"><b class="s15">Side quest won</b><div class="faint">A quiet banner when a side quest is won, even with Conquer closed.</div></div>
+        <label class="sw"><input type="checkbox" ${S.questBanner ? 'checked' : ''} onchange="S.questBanner=this.checked;save();ST.questBanner({on:this.checked}).catch(()=>{})"><i></i></label></div>
       ${dynasty() ? `<div class="setrow"><div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)} · Dynasty</div></div>
         <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>` : ''}
       ${grantActive() ? `<div class="setrow"><div class="grow"><b class="s15">Free week recap</b><div class="faint">On your last day, see what your weapons won.</div></div>

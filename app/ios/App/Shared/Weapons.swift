@@ -118,7 +118,102 @@ enum Weapons {
     }
     static func now() -> Double { Date().timeIntervalSince1970 }
     // Watchers that belong to the weapons; the game's watcher restart must leave them running.
-    static func keeps(_ n: DeviceActivityName) -> Bool { n.rawValue.hasPrefix("cease-") || ["wall", "banish", "treasury", "sentry-pass", "sentry-use"].contains(n.rawValue) }
+    static func keeps(_ n: DeviceActivityName) -> Bool { n.rawValue.hasPrefix("cease-") || n.rawValue.hasPrefix("q-") || ["wall", "banish", "treasury", "sentry-pass", "sentry-use"].contains(n.rawValue) }
+
+    // ---------- Side quests judged in the background (Matthew 2026-11-30, via Game Mechanics) ----------
+    // Each quest has its own watcher, so a quest is settled even if Conquer is never opened:
+    //  q-early  midnight to 10 AM, repeats daily. 15 minutes of Red in it = lost; reaching 10 AM without that = won.
+    //  q-keep   midnight to 6 PM, repeats daily. Red and Orange steps in it; more than 200 soldiers captured = lost; 6 PM = won.
+    //  q-gap    a 2-hour window from 6 AM (or from the last Red step). 15 minutes of Red restarts it from that moment; a window
+    //           that runs its full 2 hours = won. Only windows that end by midnight count.
+    // Results: "quest-<day>-<id>" = "won 10:00 AM" or "lost". The app reads them; its own check (74b6a61) and the midnight
+    // settle stay as a safety net. Steps are 15 minutes, as everywhere in the game.
+    static let questNames = ["early10": "No Red apps before 10 AM", "keep800": "Keep 800 soldiers until 6 PM", "gap2": "Two hours with no Red apps"]
+    static func questKey(_ id: String, _ day: String = dayString()) -> String { "quest-\(day)-\(id)" }
+    static func questSet(_ id: String, won: Bool) {
+        let k = questKey(id); guard d?.string(forKey: k) == nil else { return }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "h:mm a"
+        d?.set(won ? "won " + f.string(from: Date()) : "lost", forKey: k)
+        log("quest \(id) \(won ? "won" : "lost")")
+        // Optional banner (Settings, off by default). Only shows if Conquer's notifications are allowed; never asks itself.
+        if won, d?.bool(forKey: "quest-banner") == true {
+            let c = UNMutableNotificationContent(); c.title = "Side quest won"; c.body = (questNames[id] ?? "A side quest") + "."; c.sound = nil
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "conquer-quest-" + id, content: c, trigger: nil))
+        }
+    }
+    private static func questEvent(_ s: FamilyActivitySelection, _ m: Int) -> DeviceActivityEvent {
+        if #available(iOS 17.4, *) { return DeviceActivityEvent(applications: s.applicationTokens, categories: s.categoryTokens, webDomains: [], threshold: DateComponents(minute: m), includesPastActivity: true) }
+        return DeviceActivityEvent(applications: s.applicationTokens, categories: s.categoryTokens, webDomains: [], threshold: DateComponents(minute: m))
+    }
+    static let keepRed = Array(stride(from: 15, through: 90, by: 15)), keepOrange = Array(stride(from: 15, through: 165, by: 15))
+    // Started with the counters. Running quest watchers are left alone (replacing one mid-window would end it early), unless
+    // the Red or Orange list just changed (force).
+    static func startQuests(force: Bool = false) {
+        guard let red = selection("tier-red"), !(red.applicationTokens.isEmpty && red.categoryTokens.isEmpty) else { return }
+        let orange = selection("tier-orange") ?? FamilyActivitySelection()
+        let center = DeviceActivityCenter(), running = Set(center.activities.map { $0.rawValue })
+        let daily = { (h: Int) in DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0), intervalEnd: DateComponents(hour: h, minute: 0), repeats: true) }
+        do {
+            if force || !running.contains("q-early") {
+                try center.startMonitoring(DeviceActivityName("q-early"), during: daily(10), events: [DeviceActivityEvent.Name("red15"): questEvent(red, 15)])
+            }
+            if force || !running.contains("q-keep") {
+                var ev: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
+                for m in keepRed { ev[DeviceActivityEvent.Name("r\(m)")] = questEvent(red, m) }
+                if !(orange.applicationTokens.isEmpty && orange.categoryTokens.isEmpty) { for m in keepOrange { ev[DeviceActivityEvent.Name("o\(m)")] = questEvent(orange, m) } }
+                try center.startMonitoring(DeviceActivityName("q-keep"), during: daily(18), events: ev)
+            }
+        } catch { log("quest watch failed: \(error.localizedDescription)") }
+        if force || !running.contains("q-gap") { questGap(from: max(Date(), Calendar.current.startOfDay(for: Date()).addingTimeInterval(6 * 3600))) }
+    }
+    // A fresh 2-hour window for "Two hours with no Red apps". None once today's is settled or the window would pass midnight.
+    static func questGap(from start: Date) {
+        let center = DeviceActivityCenter(), n = DeviceActivityName("q-gap")
+        let end = start.addingTimeInterval(2 * 3600), cal = Calendar.current
+        guard d?.string(forKey: questKey("gap2")) == nil, cal.isDate(end, inSameDayAs: start), let red = selection("tier-red") else {
+            // Tomorrow's first window: 6 to 8 AM.
+            if let t = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date()))?.addingTimeInterval(6 * 3600) { questGapWindow(t, center, n) }
+            return
+        }
+        questGapWindow(start, center, n, red: red)
+    }
+    private static func questGapWindow(_ start: Date, _ center: DeviceActivityCenter, _ n: DeviceActivityName, red: FamilyActivitySelection? = nil) {
+        guard let red = red ?? selection("tier-red") else { return }
+        let parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second], cal = Calendar.current
+        let end = start.addingTimeInterval(2 * 3600)
+        d?.set(end.timeIntervalSince1970, forKey: "q-gap-end")
+        center.stopMonitoring([n])
+        do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start), intervalEnd: cal.dateComponents(parts, from: end), repeats: false),
+                                     events: [DeviceActivityEvent.Name("red15"): questEvent(red, 15)]) }
+        catch { log("quest gap watch failed: \(error.localizedDescription)") }
+    }
+    // Called by BlipMonitor.
+    static func questStep(_ event: DeviceActivityEvent.Name, _ activity: DeviceActivityName) {
+        switch activity.rawValue {
+        case "q-early": questSet("early10", won: false)
+        case "q-gap": questGap(from: Date())   // Red again: the 2 hours start over from now
+        case "q-keep":
+            let day = dayString(), e = event.rawValue, m = Int(e.dropFirst()) ?? 0
+            let k = "qk-\(day)-" + String(e.prefix(1)); if m > (d?.integer(forKey: k) ?? 0) { d?.set(m, forKey: k) }
+            let r = d?.integer(forKey: "qk-\(day)-r") ?? 0, o = d?.integer(forKey: "qk-\(day)-o") ?? 0
+            if r / 15 * 40 + o / 15 * 20 > 200 { questSet("keep800", won: false) }
+        default: break
+        }
+    }
+    static func questEnd(_ activity: DeviceActivityName) {
+        let cal = Calendar.current, now = Date(), mins = cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)
+        switch activity.rawValue {
+        // Only a window that really reached its deadline counts (a watcher being replaced can also end it).
+        case "q-early": if mins >= 9 * 60 + 59 && mins < 12 * 60 { questSet("early10", won: true) }
+        case "q-keep": if mins >= 17 * 60 + 59 && mins < 20 * 60 { questSet("keep800", won: true) }
+        case "q-gap":
+            // A window replaced by a fresh one (Red again) is not an end; only one that ran its 2 hours wins.
+            guard now.timeIntervalSince1970 >= (d?.double(forKey: "q-gap-end") ?? .infinity) - 60 else { return }
+            questSet("gap2", won: true)
+            questGap(from: now)   // today's is settled, so this schedules tomorrow's 6 AM window
+        default: break
+        }
+    }
 
     // ---------- The Sentry: a 5-second pause before a guarded app, then a 15-minute pass ----------
     // "sentry-mode": "one" (free: the one app in "sentry-sel") or "all" (Dynasty: every app on the weapons list). Anything else is off.

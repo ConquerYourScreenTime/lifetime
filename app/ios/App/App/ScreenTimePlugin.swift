@@ -69,6 +69,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "treasurySet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "heraldSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "advisorPush", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "questBanner", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "redHours", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardLabels", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListPick", returnType: CAPPluginReturnPromise),
@@ -577,6 +578,7 @@ enum Friends {
         do { try center.startMonitoring(clock, during: schedule) }
         catch { center.stopMonitoring([clock]); try center.startMonitoring(clock, during: schedule) }
         d?.set(true, forKey: "friends-ready")
+        Weapons.startQuests()   // side quests judged in the background
         if d?.string(forKey: "friends-since") == nil { d?.set(dayString(), forKey: "friends-since") }  // first day that counts
     }
     static func purge(_ d: UserDefaults?) {
@@ -1316,6 +1318,8 @@ extension ScreenTimePlugin {
             call.resolve(["tomorrow": !first])
         }
     }
+    // "Side quest won" banner from the background judge (off by default). Uses notifications only if already allowed.
+    @objc func questBanner(_ call: CAPPluginCall) { Weapons.d?.set(call.getBool("on") ?? false, forKey: "quest-banner"); call.resolve(["on": call.getBool("on") ?? false]) }
     // Handoff 58.3: the Royal Advisor's report, every Monday at the player's results-alert hour (8 AM unless changed;
     // Dynasty, opt-in). A repeating local notification only; a tap opens the report.
     @objc func advisorPush(_ call: CAPPluginCall) {
@@ -1374,6 +1378,7 @@ extension ScreenTimePlugin {
             guard let date = Calendar.current.date(byAdding: .day, value: -i, to: Date()) else { continue }
             let day = Weapons.dayString(date)
             out[day] = ["red": d?.integer(forKey: "fmin-red-" + day) ?? 0, "orange": d?.integer(forKey: "fmin-orange-" + day) ?? 0, "full": d?.bool(forKey: "rfull-" + day) ?? false,
+                        "quests": ["early10", "keep800", "gap2"].reduce(into: [String: String]()) { q, id in if let v = d?.string(forKey: Weapons.questKey(id, day)) { q[id] = v } },
                         "hours": d?.dictionary(forKey: "fhour-red-" + day) ?? [:]] as [String: Any]
         }
         // Proof for Missions: is the Red counter running now, and since when (seconds; 0 = unknown).

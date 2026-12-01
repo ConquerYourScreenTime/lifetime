@@ -44,6 +44,7 @@ class MonitorExtension: DeviceActivityMonitor {
         if activity == DeviceActivityName("banish") { Weapons.unlock("banish"); defaults?.removeObject(forKey: "banish-until") }
         if activity == DeviceActivityName("sentry-pass") { Weapons.passWatchEnded() }
         if activity == DeviceActivityName("sentry-use") { Weapons.passSweep("use end"); return }
+        if activity.rawValue.hasPrefix("q-") { Weapons.questEnd(activity); return }
         Weapons.passSweep(activity.rawValue + " end")
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay() }
     }
@@ -146,6 +147,7 @@ class MonitorExtension: DeviceActivityMonitor {
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
         if activity == DeviceActivityName("sentry-use") { Weapons.passSweep("used 15m"); return }
+        if activity.rawValue.hasPrefix("q-") { Weapons.questStep(event, activity); return }
         Weapons.passSweep("step")
         // TestFlight check: per-category steps ("c3_45" = category #3 passed 45 minutes). Logged only, never counted.
         if activity == DeviceActivityName("treasury") {
@@ -258,6 +260,7 @@ enum Friends {
         do { try center.startMonitoring(clock, during: schedule) }
         catch { center.stopMonitoring([clock]); try center.startMonitoring(clock, during: schedule) }
         d?.set(true, forKey: "friends-ready")
+        Weapons.startQuests()   // side quests judged in the background
         if d?.string(forKey: "friends-since") == nil { d?.set(dayString(), forKey: "friends-since") }  // first day that counts
     }
     static func purge(_ d: UserDefaults?) {
@@ -290,7 +293,7 @@ extension MonitorExtension {
     // The only data that leaves the phone is that one number (plus the anonymous player ID and match code it belongs to).
     func friendsMidnight() {
         markRedFull()
-        if Friends.applyPending(defaults) { try? Friends.startWatchers(defaults); log("friends: tier changes applied") }
+        if Friends.applyPending(defaults) { try? Friends.startWatchers(defaults); Weapons.startQuests(force: true); log("friends: tier changes applied") }
         else {
             let running = Set(DeviceActivityCenter().activities.map { $0.rawValue })
             if Friends.tiers.contains(where: { Friends.selection(defaults, $0) != nil && !running.contains("tier-" + $0) }) { try? Friends.startWatchers(defaults) }

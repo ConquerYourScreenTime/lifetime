@@ -1560,7 +1560,7 @@ async function grantEndCheck(){
   S.grantEndPending = true; save();
   await loadWeapons(); render(); grantEndShow();
 }
-// Handoff 54.3 (P11): one quiet note when the free week ends. No price, no push; Keep your Dynasty opens the usual Dynasty screen.
+// Handoff 54.3 (P11): one note when the free week ends. No price, no push; the oxblood Keep your Dynasty button opens the usual Dynasty screen.
 function grantEndShow(){
   if (!S.grantEndPending || $('#reveal') || subscribed()) return;
   S.grantEndPending = false; save();
@@ -1570,7 +1570,7 @@ function grantEndShow(){
     <p class="dim s15" style="margin:0">Your battles go on. The Sentry still guards one app, and your side quests are still yours.</p>
     <div class="gweap" style="margin-top:18px;opacity:.6">${GRANT_WEAPONS.map(w => forged(w[0], false, 28)).join('')}</div>
     <p class="faint">Fortress, Ceasefire and the others wait in the Armory.</p></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal()">Done</button><button class="link" onclick="closeReveal();openGold('', '')">Keep your Dynasty</button></div>`;
+    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal()">Done</button><button class="oxbtn" onclick="closeReveal();openGold('keep')">Keep your Dynasty</button></div>`;
   document.body.appendChild(o);
 }
 // Handoff 54.2: the free week's countdown on Today and the Armory.

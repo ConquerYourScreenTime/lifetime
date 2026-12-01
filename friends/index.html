@@ -2798,10 +2798,16 @@ function crownQueue(day, rs){
   if (weekStart(next) === next) {
     const all = rs.map(m => ({m, t:totals(m, weekStart(day), day)})).filter(x => x.t.n);
     for (const x of all) if (x.t.a > x.t.b) q.push({kind:'week', m:x.m, t:x.t});
-    // Not every week won (or none): a short summary of every rivalry's week, so Monday never reveals nothing about the week.
-    if (all.some(x => x.t.a <= x.t.b)) q.push({kind:'weeksum', rows:all});
+    // Handoff 53/55: a summary of every rivalry's week after the week-win screens, so Monday never reveals nothing about the week.
+    // Every week won counts only with 2+ rivals (the clean sweep); a single won week already had its own screen.
+    if (all.some(x => x.t.a <= x.t.b) || all.length >= 2) q.push({kind:'weeksum', per:'week', rows:all});
   }
-  if (toDate(next).getDate() === 1) { const ms = day.slice(0, 8) + '01'; for (const m of rs) { const t = totals(m, ms, day); if (t.n && t.a > t.b) q.push({kind:'month', m, t}); } }
+  if (toDate(next).getDate() === 1) {
+    const ms = day.slice(0, 8) + '01', all = rs.map(m => ({m, t:totals(m, ms, day)})).filter(x => x.t.n);
+    for (const x of all) if (x.t.a > x.t.b) q.push({kind:'month', m:x.m, t:x.t});
+    // Handoff 55.2: the month's summary is Dynasty only (free players never see named months), after the month-win screens and after the week's summary.
+    if (dynasty() && (all.some(x => x.t.a <= x.t.b) || all.length >= 2)) q.push({kind:'weeksum', per:'month', rows:all, mon:toDate(day).toLocaleDateString('en-US', {month:'long'})});
+  }
   return q;
 }
 let revealQ = [], revealDay = '';
@@ -2809,19 +2815,26 @@ function revealDone(){
   const nx = revealQ.shift();
   if (!nx) { closeReveal(); return; }
   const o = $('#reveal'); if (!o) return;
+  o.style.background = '';
   if (nx.kind === 'weeksum') {
     // Handoff 53 (last weeks battles v1): won any = gold "2 of 5" with your crest; none = centered iron crest, no gold.
-    const won = nx.rows.filter(x => x.t.a > x.t.b).length, of = nx.rows.length;
-    const lbl = `LAST WEEK'S BATTLES · ${plural(of, 'RIVAL', 'RIVALS')}`;
-    const top = won ? `<div style="width:100%;max-width:400px;text-align:left"><p class="lbl">${lbl}</p>
+    // Handoff 55: every one won (2+ rivals) = the clean sweep; the month's summary uses the same three states with month wording.
+    const P = nx.per, won = nx.rows.filter(x => x.t.a > x.t.b).length, of = nx.rows.length, sweep = won === of;
+    const lbl = `${P === 'month' ? nx.mon.toUpperCase() : 'LAST WEEK'}'S BATTLES · ${plural(of, 'RIVAL', 'RIVALS')}`;
+    const top = sweep ? `<p class="lbl">${lbl}</p><span class="crestav glow bf-pop" style="margin:6px 0 10px;filter:drop-shadow(0 0 22px rgba(232,205,126,.5))">${crestSvg(myCrest(), 'Y', 'gold', 96)}</span>
+        <div class="d gold bf-pop" style="font-size:56px;line-height:1">${won} of ${of}</div>
+        <div class="d bf-up" style="font-size:26px;margin-top:6px">Clean sweep</div><p class="dim bf-up s15" style="margin:6px 0 0">You took every ${P === 'month' ? 'monthly' : 'weekly'} crown.</p>`
+      : won ? `<div style="width:100%;max-width:400px;text-align:left"><p class="lbl">${lbl}</p>
         <div class="spread" style="align-items:center"><div class="d gold bf-pop" style="font-size:64px;line-height:1">${won} of ${of}</div><span class="crestav glow bf-pop">${crestSvg(myCrest(), 'Y', 'gold', 64)}</span></div>
-        <div class="d bf-up" style="font-size:26px;margin-top:8px">You took ${plural(won, 'weekly crown', 'weekly crowns')}</div></div>`
+        <div class="d bf-up" style="font-size:26px;margin-top:8px">You took ${plural(won, P === 'month' ? 'monthly crown' : 'weekly crown', P === 'month' ? 'monthly crowns' : 'weekly crowns')}</div></div>`
       : `<p class="lbl">${lbl}</p><span class="crestav bf-pop" style="margin:6px 0 10px">${crestSvg(myCrest(), 'Y', 'iron', 80)}</span>
-        <div class="d bf-up" style="font-size:36px;line-height:1.1">The week went<br>to your rivals</div>`;
+        <div class="d bf-up" style="font-size:36px;line-height:1.1">The ${P} went<br>to your rivals</div>`;
+    if (sweep) o.style.background = 'radial-gradient(90% 45% at 50% 0,rgba(201,165,74,.2),transparent 72%),var(--bg)';
+    const bs = P === 'month' ? ' style="font-size:15.5px;font-weight:600"' : '';
     o.innerHTML = `<div class="stage">${top}
-      <div class="card bf-up" style="width:100%;max-width:400px;padding:4px 16px;margin-top:16px;text-align:left">${nx.rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
-        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You took the week from ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
-      <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won ? 'left' : 'center'}">A new week of battles starts today.</p></div>
+      <div class="card bf-up" style="width:100%;max-width:400px;padding:4px 16px;margin-top:16px;text-align:left">${nx.rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b, n = esc(x.m.name);
+        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b${bs}>${sweep ? n : w ? `You took the ${P} from ${n}` : t ? `Level ${P} with ${n}` : `${n} took the ${P}`}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
+      <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won && !sweep ? 'left' : 'center'}">A new ${P} of battles starts today.</p></div>
       <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="revealDone()">Done</button></div>`;
     fx(won ? 'win' : 'loss');
     return;

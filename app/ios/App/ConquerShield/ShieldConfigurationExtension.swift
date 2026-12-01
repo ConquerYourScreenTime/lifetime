@@ -39,7 +39,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private func crown() -> UIImage? { UIImage(named: "SentryCrown") ?? UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal) }
     private func locked(_ title: String, _ sub: String) -> ShieldConfiguration {
         ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
-                            title: .init(text: title, color: gold), subtitle: .init(text: sub + " Emergency calls always work.", color: dim),   // Lawyer safety line (59)
+                            title: .init(text: title, color: gold), subtitle: .init(text: "\n" + sub + "\n\nEmergency calls always work.", color: dim),   // Lawyer safety line (59); blank lines space it out (Matthew)
                             primaryButtonLabel: .init(text: "Close", color: cream), primaryButtonBackgroundColor: btnBg)
     }
     private func points() -> Int {
@@ -76,18 +76,18 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let ready = waited > 0 && Weapons.now() - waited >= 5
             // Handoff 59 (sentry shield premium v1): gold "The Sentry stands guard", what entering costs out of today's army.
             let pts = points(), army = NumberFormatter.localizedString(from: NSNumber(value: pts), number: .decimal)
-            let cost = { (n: Int) in pts <= 0 ? "Your army is spent for today." : "Entering for 15 minutes captures \(min(n, pts)) of your \(army) soldiers." }
+            let cost = { (n: Int) in pts <= 0 ? "Your army is spent for today." : "Entering for 15 minutes\ncaptures \(min(n, pts)) of your \(army) soldiers." }
             let first: String
             switch tier(token, category: category, web: web) {
-            case "red": first = "\(app) is \(web == nil ? "a Red app" : "on your Red list"). " + cost(40)
-            case "orange": first = "\(app) is \(web == nil ? "an Orange app" : "on your Orange list"). " + cost(20)
-            default: first = "The Sentry guards \(app). Enter anyway?"
+            case "red": first = "\(app) is \(web == nil ? "a Red app" : "on your Red list").\n\n" + cost(40)
+            case "orange": first = "\(app) is \(web == nil ? "an Orange app" : "on your Orange list").\n\n" + cost(20)
+            default: first = "The Sentry guards \(app).\n\nEnter anyway?"
             }
             // During the 5-second wait the line asks for a breath; before and after it, it shows the cost.
-            let sub = waited > 0 && !ready ? "Take a breath. Wait 5 seconds, then tap Enter." : first
+            let sub = waited > 0 && !ready ? "Take a breath.\n\nWait 5 seconds, then tap Enter." : first
             return ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
                                        title: .init(text: "The Sentry stands guard", color: gold),
-                                       subtitle: .init(text: sub, color: dim),
+                                       subtitle: .init(text: "\n" + sub, color: dim),   // a blank line under the title (Matthew: space it out)
                                        primaryButtonLabel: .init(text: "Hold the line", color: cream), primaryButtonBackgroundColor: btnBg,
                                        secondaryButtonLabel: waited == 0 ? .init(text: "Wait 5 seconds", color: waitInk) : .init(text: "Enter 15 min", color: gold))
         }

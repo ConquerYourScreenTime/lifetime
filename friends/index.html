@@ -450,9 +450,20 @@ function crestOf(m){
   }
   return S.crests[m.code];
 }
-function myCrest(){ return S.myCrest || {color:'oxblood', emblem:'crown'}; }
+function myCrest(){ return {...(S.myCrest || {color:'oxblood', emblem:'crown'}), mine:true}; }
 function leadsWeek(m){ const open = resultDay(), wk = totals(m, weekStart(open), open); return wk.n > 0 && wk.a > wk.b; }
-function crestSvg(c, letter, rim, w){ return crest({color:c.color, emblem:c.emblem, letter, rim}, w); }
+function crestSvg(c, letter, rim, w){ const svg = crest({color:c.color, emblem:c.emblem, letter, rim}, w); return c.mine && S.laurel ? laurelWrap(svg, w) : svg; }
+// Handoff 56.3: the laurel (laurel.js from the Designer). Once any year crown is won it wraps your own crest everywhere, on this phone only.
+function laurel(w){const cx=50,cy=50,r=40;let L='';
+ const leaf=(x,y,ang,len,fill)=>`<path d="M0 0 Q${len*.45} ${-len*.3} ${len} 0 Q${len*.45} ${len*.3} 0 0 Z" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(1)})" fill="${fill}" stroke="#6b5420" stroke-width=".45"/>`;
+ for(let i=0;i<9;i++){const th=(108+i*12.5)*Math.PI/180;const x=cx+r*Math.cos(th),y=cy+r*Math.sin(th);const tdeg=th*180/Math.PI+90;const len=10.5-i*.55;
+   L+=leaf(x,y,tdeg-38,len,'url(#lg)'); if(i<8) L+=leaf(x,y,tdeg+40,len*.85,'url(#lg2)');}
+ const a0=106*Math.PI/180,a1=212*Math.PI/180;
+ const g=`<path d="M${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)} A${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}" fill="none" stroke="#8a6d2c" stroke-width="1.3" stroke-linecap="round"/>`+L;
+ return `<svg width="${w}" height="${w}" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc8e"/><stop offset=".5" stop-color="#c9a54a"/><stop offset="1" stop-color="#8a6d2c"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9bb62"/><stop offset="1" stop-color="#7a5f24"/></linearGradient></defs><g>${g}</g><g transform="translate(100 0) scale(-1 1)">${g}</g></svg>`;}
+// The crest keeps its own size in every layout; the laurel spreads around it (1.55x, as crestL in laurel.js).
+function laurelWrap(svg, w){ const lw = Math.round(w * 1.55), h = w * 72 / 64;
+  return `<span style="position:relative;display:inline-block;width:${w}px;height:${h}px;line-height:0;vertical-align:middle"><span style="position:absolute;left:${-(lw - w) / 2}px;top:${h / 2 - lw / 2 + lw * .02}px;pointer-events:none">${laurel(lw)}</span><span style="position:relative">${svg}</span></span>`; }
 function rivalCrest(m, w){ const g = leadsWeek(m); return `<span class="crestav ${g ? 'glow' : ''}">${crestSvg(crestOf(m), initial(m.name), g ? 'gold' : 'iron', w || 40)}</span>`; }
 function houseName(e){ return e === 'crown' ? 'House of Conquer' : e ? 'House of the ' + e.charAt(0).toUpperCase() + e.slice(1) : ''; }
 function avatar(m){ return rivalCrest(m, 40); }
@@ -477,7 +488,7 @@ function crestSheet(code){
 function crestSave(){
   const d = crestDraft; if (!d) return;
   const c = {color:d.color, emblem:d.emblem};
-  if (d.code === 'me') S.myCrest = c; else { S.crests = S.crests || {}; S.crests[d.code] = c; }
+  if (d.code === 'me') { delete c.mine; S.myCrest = c; } else { S.crests = S.crests || {}; S.crests[d.code] = c; }
   crestDraft = null; save(); closeSheet(); fx('tap');
   if ($('#page')) repaint(); else render();
 }
@@ -811,7 +822,7 @@ async function refresh(){
         }
         if (missing && m.role !== 'p') await fetchRival(m).catch(() => { offline = true; });
       }
-      trimOld().catch(()=>{});
+      dynTick(); trimOld().catch(()=>{});
       await fetchSalutes().catch(()=>{});
     }
     save();
@@ -1478,6 +1489,14 @@ const GRANT_NEED = 5, GRANT_MS = 7 * 86400000, GRANT_WEAPONS = [['fortress','For
 function subscribed(){ return testMode() && !!S.dynastyTest; }   // the paid plan (the test switch until Dynasty is on sale)
 function grantActive(){ return !!(S.grant && S.grant.end > Date.now()); }
 function dynasty(){ return subscribed() || grantActive(); }
+// Handoff 56.4: days held Dynasty in each year (a free week counts). Backfilled from the reign's start the first time.
+function dynTick(){
+  if (!dynasty() || S.dynLast === today()) return;
+  S.dynDays = S.dynDays || {};
+  const from = S.dynLast ? addDays(S.dynLast, 1) : (S.dynastySince && S.dynastySince < today() ? S.dynastySince : today());
+  for (let d = from; d <= today(); d = addDays(d, 1)) { const y = d.slice(0, 4); S.dynDays[y] = (S.dynDays[y] || 0) + 1; }
+  S.dynLast = today(); save();
+}
 // A rival counts once they accepted and finished a first battle. Pretend rivals never count.
 // Pretend rivals count only in test builds, so testers can reach the free week; real players need real rivals.
 function grantRivals(){ return S.matches.filter(m => (m.role !== 'p' || testMode()) && m.startDay && Object.keys(S.res[m.code] || {}).some(d => pair(m, d))); }
@@ -2808,6 +2827,20 @@ function crownQueue(day, rs){
     // Handoff 55.2: the month's summary is Dynasty only (free players never see named months), after the month-win screens and after the week's summary.
     if (dynasty() && (all.some(x => x.t.a <= x.t.b) || all.length >= 2)) q.push({kind:'weeksum', per:'month', rows:all, mon:toDate(day).toLocaleDateString('en-US', {month:'long'})});
   }
+  // Handoff 56: Crown of the Year, Dynasty only, revealed January 1. Nothing for 2026 (the game launched that December): the first is 2027's.
+  const yr = day.slice(0, 4);
+  if (next.slice(5) === '01-01' && +yr >= 2027 && dynasty()) {
+    dynTick();
+    const y1 = yr + '-01-01', HALF = 181, held = (S.dynDays || {})[yr] || 0, qual = [], fresh = [];
+    for (const m of rs) {
+      const st = m.startDay && m.startDay > y1 ? m.startDay : y1, active = m.startDay ? diffDays(st, day) + 1 : 0;
+      const t = totals(m, [y1, reignFrom(m)].sort().pop(), day);
+      if (active >= HALF && held >= HALF && t.n) qual.push({m, t}); else fresh.push(m);
+    }
+    const wins = qual.filter(x => x.t.a > x.t.b);
+    wins.forEach((x, i) => q.push({kind:'year', m:x.m, t:x.t, i:i + 1, of:wins.length, yr}));
+    if (qual.length) q.push({kind:'weeksum', per:'year', rows:qual, yr, fresh});
+  }
   return q;
 }
 let revealQ = [], revealDay = '';
@@ -2820,23 +2853,44 @@ function revealDone(){
     // Handoff 53 (last weeks battles v1): won any = gold "2 of 5" with your crest; none = centered iron crest, no gold.
     // Handoff 55: every one won (2+ rivals) = the clean sweep; the month's summary uses the same three states with month wording.
     const P = nx.per, won = nx.rows.filter(x => x.t.a > x.t.b).length, of = nx.rows.length, sweep = won === of;
-    const lbl = `${P === 'month' ? nx.mon.toUpperCase() : 'LAST WEEK'}'S BATTLES · ${plural(of, 'RIVAL', 'RIVALS')}`;
+    const lbl = `${P === 'year' ? nx.yr : P === 'month' ? nx.mon.toUpperCase() : 'LAST WEEK'}'S BATTLES · ${plural(of, 'RIVAL', 'RIVALS')}`;
+    const adj = P === 'year' ? 'year' : P === 'month' ? 'monthly' : 'weekly', since = P === 'year' ? sinceLine(nx.yr) : '';
+    const rowT = (w, t, n) => P === 'year' ? (w ? `You took ${nx.yr} from ${n}` : t ? `Level year with ${n}` : `${n} took ${nx.yr}`) : w ? `You took the ${P} from ${n}` : t ? `Level ${P} with ${n}` : `${n} took the ${P}`;
+    if (P === 'year') S.laurel = S.laurel || won > 0;
     const top = sweep ? `<p class="lbl">${lbl}</p><span class="crestav glow bf-pop" style="margin:6px 0 10px;filter:drop-shadow(0 0 22px rgba(232,205,126,.5))">${crestSvg(myCrest(), 'Y', 'gold', 96)}</span>
         <div class="d gold bf-pop" style="font-size:56px;line-height:1">${won} of ${of}</div>
-        <div class="d bf-up" style="font-size:26px;margin-top:6px">Clean sweep</div><p class="dim bf-up s15" style="margin:6px 0 0">You took every ${P === 'month' ? 'monthly' : 'weekly'} crown.</p>`
+        <div class="d bf-up" style="font-size:26px;margin-top:6px">Clean sweep</div><p class="dim bf-up s15" style="margin:6px 0 0">You took every ${adj} crown.</p>`
       : won ? `<div style="width:100%;max-width:400px;text-align:left"><p class="lbl">${lbl}</p>
         <div class="spread" style="align-items:center"><div class="d gold bf-pop" style="font-size:64px;line-height:1">${won} of ${of}</div><span class="crestav glow bf-pop">${crestSvg(myCrest(), 'Y', 'gold', 64)}</span></div>
-        <div class="d bf-up" style="font-size:26px;margin-top:8px">You took ${plural(won, P === 'month' ? 'monthly crown' : 'weekly crown', P === 'month' ? 'monthly crowns' : 'weekly crowns')}</div></div>`
+        <div class="d bf-up" style="font-size:26px;margin-top:8px">You took ${plural(won, adj + ' crown', adj + ' crowns')}</div></div>`
       : `<p class="lbl">${lbl}</p><span class="crestav bf-pop" style="margin:6px 0 10px">${crestSvg(myCrest(), 'Y', 'iron', 80)}</span>
         <div class="d bf-up" style="font-size:36px;line-height:1.1">The ${P} went<br>to your rivals</div>`;
     if (sweep) o.style.background = 'radial-gradient(90% 45% at 50% 0,rgba(201,165,74,.2),transparent 72%),var(--bg)';
-    const bs = P === 'month' ? ' style="font-size:15.5px;font-weight:600"' : '';
+    const bs = P !== 'week' ? ' style="font-size:15.5px;font-weight:600"' : '';
     o.innerHTML = `<div class="stage">${top}
       <div class="card bf-up" style="width:100%;max-width:400px;padding:4px 16px;margin-top:16px;text-align:left">${nx.rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b, n = esc(x.m.name);
-        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b${bs}>${sweep ? n : w ? `You took the ${P} from ${n}` : t ? `Level ${P} with ${n}` : `${n} took the ${P}`}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
-      <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won && !sweep ? 'left' : 'center'}">A new ${P} of battles starts today.</p></div>
+        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b${bs}>${sweep ? n : rowT(w, t, n)}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
+      ${(nx.fresh || []).map(m => `<p class="faint bf-up" style="width:100%;max-width:400px;margin:10px 0 0;text-align:${won && !sweep ? 'left' : 'center'}">Your first full year with ${esc(m.name)} begins now.</p>`).join('')}
+      <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won && !sweep ? 'left' : 'center'}">${since ? since + ' ' : ''}A new ${P} of battles starts today.</p></div>
       <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="revealDone()">Done</button></div>`;
     fx(won ? 'win' : 'loss');
+    return;
+  }
+  if (nx.kind === 'year') {
+    // Handoff 56.1: one screen per rivalry whose year you won. The laurel is earned here and stays (S.laurel).
+    S.laurel = true; save();
+    const n = esc(nx.m.name), since = sinceLine(nx.yr);
+    o.style.background = 'radial-gradient(90% 50% at 50% 22%,rgba(201,165,74,.22),transparent 72%),var(--bg)';
+    o.innerHTML = `<div class="stage"><p class="lbl gold">JANUARY 1 · YOUR RIVALRY WITH ${n.toUpperCase()}</p>
+      <span class="crestav bf-pop" style="margin:18px 0 22px;filter:drop-shadow(0 0 22px rgba(232,205,126,.45))">${crestSvg(myCrest(), 'Y', 'gold', 130)}</span>
+      <div class="d gold bf-pop" style="font-size:40px;line-height:1.1">Crown of ${nx.yr}</div>
+      <div class="d bf-up" style="font-size:22px;margin-top:4px">You won the year against ${n}</div>
+      <div class="row bf-up" style="gap:12px;justify-content:center;margin-top:18px"><span class="crestav">${crestSvg(crestOf(nx.m), initial(nx.m.name), 'iron', 36)}</span>
+        <span class="d" style="font-size:26px"><span class="gold">${fmt(nx.t.a)}</span> <span class="dim s15">to</span> ${fmt(nx.t.b)}</span></div>
+      ${since ? `<p class="faint bf-up" style="margin:10px 0 0">${since}</p>` : ''}
+      <p class="dim bf-up s15" style="margin-top:18px">A laurel now crowns your crest, wherever it flies.</p></div>
+      <div style="width:100%;max-width:400px" class="stack"><p class="faint" style="text-align:center;margin:0">${nx.i} of ${plural(nx.of, 'rivalry', 'rivalries')}</p><button class="main" onclick="revealDone()">Next</button></div>`;
+    confetti(o); fx('win');
     return;
   }
   const k = nx.kind, n = esc(nx.m.name), W = k === 'week' ? 'week' : 'month';
@@ -2850,6 +2904,8 @@ function revealDone(){
     <div style="width:100%;max-width:400px" class="stack">${victoryBtn(k, revealDay)}<button class="link" onclick="revealDone()">Done</button></div>`;
   confetti(o); fx('win');
 }
+// "Counted since you joined Dynasty on June 3." only when the reign began after January 1 of that year.
+function sinceLine(yr){ const s0 = S.dynastySince; return s0 && s0 > yr + '-01-01' && s0.slice(0, 4) === yr ? `Counted since you joined Dynasty on ${longDate(s0)}.` : ''; }
 // The salute: the loser may salute the winner once per battle, offered only on that battle's reveal. Never for stalemates.
 const salKey = (m, day) => m.code + '_' + day;
 function saluteOffer(m, day){ const k = salKey(m, day); return (S.saluted || {})[k] ? 'sent' : (S.salOffered || {})[k] ? '' : 'offer'; }

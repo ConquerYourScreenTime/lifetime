@@ -8,7 +8,9 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private let dim = UIColor(red: 181 / 255, green: 173 / 255, blue: 153 / 255, alpha: 1)          // #B5AD99
     private let waitInk = UIColor(red: 154 / 255, green: 147 / 255, blue: 127 / 255, alpha: 1)      // #9A937F
     private let cream = UIColor(red: 245 / 255, green: 241 / 255, blue: 230 / 255, alpha: 1)        // #F5F1E6
-    private let bg = UIColor(red: 18 / 255, green: 13 / 255, blue: 14 / 255, alpha: 1)            // #120D0E (handoff 59)
+    // #120D0E (handoff 59). With no blur style, iOS showed flat grey #222 instead of this color (Matthew, build 27),
+    // so a dark blur is set and the opaque color goes over it.
+    private let bg = UIColor(red: 18 / 255, green: 13 / 255, blue: 14 / 255, alpha: 1)
     private let btnBg = UIColor(red: 138 / 255, green: 36 / 255, blue: 51 / 255, alpha: 1)         // #8A2433 oxblood, white label (handoff 59)
     private let gold = UIColor(red: 217 / 255, green: 187 / 255, blue: 98 / 255, alpha: 1)         // #D9BB62
 
@@ -36,7 +38,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     // It ships under the old file name SentryCrown@3x.png, so the extension's resources don't change.
     private func crown() -> UIImage? { UIImage(named: "SentryCrown") ?? UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal) }
     private func locked(_ title: String, _ sub: String) -> ShieldConfiguration {
-        ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
+        ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
                             title: .init(text: title, color: gold), subtitle: .init(text: sub + " Emergency calls always work.", color: dim),   // Lawyer safety line (59)
                             primaryButtonLabel: .init(text: "Close", color: cream), primaryButtonBackgroundColor: btnBg)
     }
@@ -83,11 +85,11 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             }
             // During the 5-second wait the line asks for a breath; before and after it, it shows the cost.
             let sub = waited > 0 && !ready ? "Take a breath. Wait 5 seconds, then tap Enter." : first
-            return ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
+            return ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
                                        title: .init(text: "The Sentry stands guard", color: gold),
                                        subtitle: .init(text: sub, color: dim),
                                        primaryButtonLabel: .init(text: "Hold the line", color: cream), primaryButtonBackgroundColor: btnBg,
-                                       secondaryButtonLabel: waited == 0 ? .init(text: "Wait 5 seconds", color: waitInk) : .init(text: "Enter for 15 minutes", color: gold))
+                                       secondaryButtonLabel: waited == 0 ? .init(text: "Wait 5 seconds", color: waitInk) : .init(text: "Enter 15 min", color: gold))
         }
     }
 }

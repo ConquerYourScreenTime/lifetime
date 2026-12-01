@@ -5,14 +5,14 @@ import UIKit
 // The screen iOS shows over a locked app (design handoff boards D1 and section 20). Words only, no prices and no upsell.
 class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     // Handoff 59 (premium shields): gold title, warm grey line, oxblood button with a cream label.
-    private let dim = UIColor(red: 181 / 255, green: 173 / 255, blue: 153 / 255, alpha: 1)          // #B5AD99
     private let waitInk = UIColor(red: 154 / 255, green: 147 / 255, blue: 127 / 255, alpha: 1)      // #9A937F
     private let cream = UIColor(red: 245 / 255, green: 241 / 255, blue: 230 / 255, alpha: 1)        // #F5F1E6
-    // #120D0E (handoff 59). With no blur style, iOS showed flat grey #222 instead of this color (Matthew, build 27),
+    // With no blur style, iOS showed flat grey #222 instead of this color (Matthew, build 27),
     // so a dark blur is set and the opaque color goes over it.
-    private let bg = UIColor(red: 18 / 255, green: 13 / 255, blue: 14 / 255, alpha: 1)
+    private let bg = UIColor(red: 14 / 255, green: 10 / 255, blue: 11 / 255, alpha: 1)            // #0E0A0B (59.2)
     private let btnBg = UIColor(red: 138 / 255, green: 36 / 255, blue: 51 / 255, alpha: 1)         // #8A2433 oxblood, white label (handoff 59)
-    private let gold = UIColor(red: 217 / 255, green: 187 / 255, blue: 98 / 255, alpha: 1)         // #D9BB62
+    private let gold = UIColor(red: 227 / 255, green: 200 / 255, blue: 119 / 255, alpha: 1)        // #E3C877 title (59.2)
+    private let subInk = UIColor(red: 201 / 255, green: 192 / 255, blue: 170 / 255, alpha: 1)         // #C9C0AA subtitle (59.2)
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
         note("app " + (application.bundleIdentifier ?? "?"))
@@ -36,10 +36,11 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     // The app icon crown with its gold glow (handoff section 21). Every shield uses it.
     // Handoff 59: the crest (oxblood shield, gold rim and crown, glow baked in) replaces the bare crown on every shield.
     // It ships under the old file name SentryCrown@3x.png, so the extension's resources don't change.
-    private func crown() -> UIImage? { UIImage(named: "SentryCrown") ?? UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal) }
-    private func locked(_ title: String, _ sub: String) -> ShieldConfiguration {
-        ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
-                            title: .init(text: title, color: gold), subtitle: .init(text: "\n" + sub + "\n\nEmergency calls always work.", color: dim),   // Lawyer safety line (59); blank lines space it out (Matthew)
+    // 59.2: each weapon has its own forged emblem with the crown + Conquer signature; the Sentry's ships as SentryCrown@3x.png.
+    private func crown(_ art: String = "SentryCrown") -> UIImage? { UIImage(named: art) ?? UIImage(named: "SentryCrown") ?? UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal) }
+    private func locked(_ art: String, _ title: String, _ line: String) -> ShieldConfiguration {
+        ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(art),
+                            title: .init(text: title, color: gold), subtitle: .init(text: "\n" + line + "\n\nEmergency calls always work.", color: subInk),   // Lawyer safety line (59); blank lines space it out (Matthew)
                             primaryButtonLabel: .init(text: "Close", color: cream), primaryButtonBackgroundColor: btnBg)
     }
     private func points() -> Int {
@@ -62,10 +63,10 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private func make(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
         switch Weapons.why(token, category: category, web: web) {
         // Handoff 59 titles and lines.
-        case .fortress(let u): return locked("Fortress holds", "Your list is locked until \(Weapons.clock(u)).")
-        case .banish(let u): return locked("Banished", "\(name ?? "Your list") is banished until \(Weapons.clock(u)).")
-        case .ceasefire(let u): return locked("Ceasefire in force", u.map { "Your list rests until \(Weapons.clock($0))." } ?? "Your list rests for now.")
-        case .treasury: return locked("The Treasury is closed", "Today's Red time is spent. It reopens at midnight.")
+        case .fortress(let u): return locked("ShieldFortress", "Fortress holds", "Your list is locked until \(Weapons.clock(u)).")
+        case .banish(let u): return locked("ShieldBanish", "Banished", "\(name ?? "Your list") is banished until \(Weapons.clock(u)).")
+        case .ceasefire(let u): return locked("ShieldCeasefire", "Ceasefire in force", u.map { "Your list rests until \(Weapons.clock($0))." } ?? "Your list rests for now.")
+        case .treasury: return locked("ShieldTreasury", "The Treasury is closed", "Today's Red time is spent. It reopens at midnight.")
         case .sentry:
             let app = name ?? (web == nil ? "This app" : "This site")
             // A whole-category lock reports the category to the button handler, so the pause is kept per category then.
@@ -87,7 +88,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let sub = waited > 0 && !ready ? "Take a breath.\n\nWait 5 seconds, then tap Enter." : first
             return ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
                                        title: .init(text: "The Sentry stands guard", color: gold),
-                                       subtitle: .init(text: "\n" + sub, color: dim),   // a blank line under the title (Matthew: space it out)
+                                       subtitle: .init(text: "\n" + sub, color: subInk),   // a blank line under the title (Matthew: space it out)
                                        primaryButtonLabel: .init(text: "Hold the line", color: cream), primaryButtonBackgroundColor: btnBg,
                                        secondaryButtonLabel: waited == 0 ? .init(text: "Wait 5 seconds", color: waitInk) : .init(text: "Enter 15 min", color: gold))
         }

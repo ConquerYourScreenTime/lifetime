@@ -149,11 +149,21 @@ enum Weapons {
     static func applySentry() {
         let live = passes()
         d?.set(live, forKey: "sentry-passes")
-        guard let t = sentryTarget() else { unlock("sentry"); return }
-        // Clear first, then set (Matthew 2026-11-28: after passes on Safari the guard silently stopped until the Sentry was
-        // switched off and on, which is exactly this). Re-setting the same shield on a store iOS has lost track of does nothing.
+        guard let t = sentryTarget() else { unlock("sentry"); d?.removeObject(forKey: "sentry-applied"); return }
+        // Only touch the shield when what it guards has changed (Matthew 2026-11-30, 10 PM: Apple's grey "Restricted" screen
+        // over Safari). Every wake-up (a pass watcher with nothing to close, a counter step, opening Conquer) used to clear
+        // and re-set the shield. Clearing it under an app that's on screen and putting it straight back makes iOS show its own
+        // "Restricted" alert instead of ours. Now an unchanged guard is left alone.
+        let sig = ((try? JSONEncoder().encode(t))?.base64EncodedString() ?? "") + "|" + (d?.string(forKey: "sentry-mode") ?? "") + "|" + live.keys.sorted().joined(separator: ",")
+        let st = store("sentry")
+        let up = st.shield.applications != nil || st.shield.applicationCategories != nil || st.shield.webDomains != nil || st.shield.webDomainCategories != nil
+        if up && d?.string(forKey: "sentry-applied") == sig { return }
+        // A real change: clear first, then set (Matthew 2026-11-28: after passes on Safari the guard silently stopped until
+        // the Sentry was switched off and on). Re-setting the same shield on a store iOS has lost track of does nothing.
         unlock("sentry")
         lock("sentry", t, except: Set(live.keys.compactMap(appToken)), exceptCats: Set(live.keys.compactMap(catToken)), exceptWebs: Set(live.keys.compactMap(webToken)))
+        d?.set(sig, forKey: "sentry-applied")
+        log("sentry guard set" + (live.isEmpty ? "" : ", \(live.count) pass open"))
     }
     // A wait older than 10 minutes starts over.
     static func sentryWaitStarted(_ key: String) -> Double { let t = (d?.dictionary(forKey: "sentry-wait") as? [String: Double])?[key] ?? 0; return t > now() - 600 ? t : 0 }

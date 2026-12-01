@@ -399,7 +399,7 @@ const fakeST = {
   async treasurySet({minutes}){ const w = this._w(); w.treasury = minutes; if (!w.treasuryNow) w.treasuryNow = minutes; save(); return {tomorrow:false}; },
   async advisorPush({on}){ return {on}; },
   async heraldSet({on, at}){ const w = this._w(); w.herald = on; if (at) w.heraldAt = at; save(); return {on}; },
-  async redHours({days}){ const out = {}; for (let i = 0; i < days; i++) { const d = addDays(today(), -i), m = this._d().min[d] || {}; out[d] = {red:m.red || (i ? 30 + (i * 17) % 60 : 0), orange:m.orange || 0, hours: i ? {[String(19 + i % 4)]: 30 + (i * 17) % 60} : {}}; } return {days:out, redLast:0, redOn:true, redSince:nowSec() - 86400 * 3, readAt:nowSec()}; },
+  async redHours({days}){ const out = {}; for (let i = 0; i < days; i++) { const d = addDays(today(), -i), m = this._d().min[d] || {}; out[d] = {red:m.red || (i ? 30 + (i * 17) % 60 : 0), orange:m.orange || 0, hours: i ? {[String(19 + i % 4)]: 30 + (i * 17) % 60} : {}}; } return {days:out, redLast:0, redOn:true, pastCounts:true, redSince:nowSec() - 86400 * 3, readAt:nowSec()}; },
 };
 const ST = nativePlugin('ScreenTime') || fakeST;
 const Prefs = nativePlugin('Preferences');
@@ -2525,6 +2525,11 @@ function pointsBy(d, hour){
 // 15 minutes past the window to deliver late steps. Without it the mission says "Can't confirm" and gives no medal.
 const GRACE = 15 * 60;
 function redProof(from){ return !!(WH && WH.redOn && WH.redSince && WH.redSince <= from && WH.readAt && nowSec() - WH.readAt < 300); }
+// Second proof (Matthew 2026-11-30, build 26: army still 1,000 at 2:25 PM but "No Red apps before 10 AM" said Can't confirm).
+// The Red counter had been restarted after midnight (an app update or a restart of the watchers), so "running since midnight"
+// failed. But a restarted counter recounts the whole day (includesPastActivity), so once it has run 15 minutes and was read
+// just now, the day's Red total is complete: if it's still under a quest's limit, the quest is won. (iOS 17.4 and later.)
+function redLater(){ return !!(WH && WH.pastCounts && WH.redOn && WH.redSince && nowSec() - WH.redSince >= GRACE && WH.readAt && nowSec() - WH.readAt < 300); }
 function missionsToday(){
   const d = today(), now = new Date(), x = (WH && WH.days[d]) || null;
   const at = h => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).getTime() / 1000, midnight = at(0);
@@ -2540,14 +2545,14 @@ function missionsToday(){
       if (used) { state = 'missed'; sub = 'Not today'; }
       else if (nowSec() < at(m.until)) { note = 'Until ' + hhmm(m.until * 60); pill = note; }
       else if (nowSec() < at(m.until) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
-      else if (!(x.red > 0) && redProof(midnight)) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
+      else if (!(x.red > 0) && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
       else cant();
     } else if (m.gap) {
       // The run starts at the last Red step (or 6 AM). Steps can reach the phone late (Nov 28: overnight YouTube showed up
       // hours later), so the run only counts once it is an hour old: a late step lands first and pushes the start forward.
       const start = Math.max(WH.redLast || 0, at(6));
       if (nowSec() < at(6)) { note = 'From 6 AM'; }
-      else if (!redProof(start)) cant();
+      else if (!redProof(start) && !(redLater() && !(x.red > 0))) cant();   // no Red at all today proves the run too
       else {
         const run = Math.max(0, Math.floor((nowSec() - start - 4 * GRACE) / 60));
         rec.best = Math.max(rec.best || 0, run);
@@ -2560,7 +2565,7 @@ function missionsToday(){
       if (pointsBy(d, m.by) < m.keep || (nowSec() < at(m.by) && now_ < m.keep)) { state = 'missed'; sub = 'Not today'; }
       else if (nowSec() < at(m.by)) { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(now_) + ' now'; pill = note; bar = now_ >= m.keep ? 1 : now_ / m.keep; barText = fmt(now_) + ' held'; }
       else if (nowSec() < at(m.by) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
-      else if (now_ >= m.keep && redProof(midnight)) { state = 'done'; sub = 'Done at ' + hhmm2(m.by * 60); }
+      else if (now_ >= m.keep && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.by * 60); }
       else cant();
     }
     if (state === 'done' && !rec.done[m.id]) rec.done[m.id] = sub.replace('Done at ', '');

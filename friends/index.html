@@ -3068,7 +3068,9 @@ function settingsView(){
       : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
     <p class="faint" style="margin:14px 4px 0;font-size:13px">Free week of Dynasty for five rivals: once per player. A rival counts after accepting and finishing a first battle. No cash value. Can't be transferred.</p>
     <p class="lbl" style="margin-top:18px">What we share</p>
-    <div class="card"><p class="faint" style="margin:0">Just your army total for the day. Never how long you were on your phone, which apps you used, or anyone's name. Scores are deleted after ${KEEP_DAYS} days.</p></div>
+    <div class="card"><p class="faint" style="margin:0">Just your army total for the day. Never how long you were on your phone, which apps you used, or anyone's name.</p>
+      <p class="faint" style="margin:8px 0 0">Your last 30 days of battles are always here. With Dynasty, your whole reign stays on this iPhone.</p>
+      <p class="faint" style="margin:8px 0 0"><a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy Policy</a></p></div>
     <div class="card" style="padding:4px 16px">
       <button class="setrow plain" onclick="toast('Nothing to restore yet.')"><span class="grow s15">Restore purchases</span><span class="chev">›</span></button>
       <button class="setrow plain" style="color:var(--red)" onclick="confirmDelete()"><span class="grow s15">Delete my data</span></button>

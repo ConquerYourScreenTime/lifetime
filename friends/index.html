@@ -206,7 +206,8 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .herald .note{display:flex;gap:10px;background:rgba(20,18,16,.85);border-radius:16px;padding:12px;margin-top:12px}
 .mission.done b{text-decoration:line-through;color:var(--faint)} .mission.missed,.mission.cant{opacity:.55}
 .mdot{width:22px;height:22px;border-radius:11px;border:1.5px solid rgba(236,228,208,.35);display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:12px;color:#141210}.mdot.done{background:var(--accent);border-color:var(--accent)}.mdot.done svg{width:14px;height:14px}.mdot.missed{opacity:.4}
-.qw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rchips{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}.rchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.03)}.rchip.gold{color:var(--gold);border-color:rgba(201,165,74,.55)}
+.qw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wtile.tease{border-color:rgba(201,165,74,.55)}.dpill{font-style:normal;color:var(--gold);border:1px solid rgba(201,165,74,.6);border-radius:999px;padding:1px 9px;font-size:12px}
 .wtile{background:var(--card);border:1px solid rgba(236,228,208,.06);border-radius:16px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font-weight:600;font-size:14px}
 .wtile span{font-size:12px;font-weight:500;color:var(--faint);display:flex;align-items:center;gap:5px}
 .wtile.on{border-color:rgba(236,228,208,.55);box-shadow:0 0 14px rgba(236,228,208,.16);background:linear-gradient(180deg,#2a2824,var(--card))}
@@ -396,6 +397,7 @@ const fakeST = {
   async banishMorning({minutes}){ this._w().morning = minutes; save(); return {}; },
   async ceaseSet({list}){ const w = this._w(), first = !w.cease.length; w.cease = list; save(); return {tomorrow: !first}; },
   async treasurySet({minutes}){ const w = this._w(); w.treasury = minutes; if (!w.treasuryNow) w.treasuryNow = minutes; save(); return {tomorrow:false}; },
+  async advisorPush({on}){ return {on}; },
   async heraldSet({on, at}){ const w = this._w(); w.herald = on; if (at) w.heraldAt = at; save(); return {on}; },
   async redHours({days}){ const out = {}; for (let i = 0; i < days; i++) { const d = addDays(today(), -i), m = this._d().min[d] || {}; out[d] = {red:m.red || (i ? 30 + (i * 17) % 60 : 0), orange:m.orange || 0, hours: i ? {[String(19 + i % 4)]: 30 + (i * 17) % 60} : {}}; } return {days:out, redLast:0, redOn:true, redSince:nowSec() - 86400 * 3, readAt:nowSec()}; },
 };
@@ -822,7 +824,7 @@ async function refresh(){
         }
         if (missing && m.role !== 'p') await fetchRival(m).catch(() => { offline = true; });
       }
-      dynTick(); trimOld().catch(()=>{});
+      dynTick(); advisorPushSync(); trimOld().catch(()=>{});
       await fetchSalutes().catch(()=>{});
     }
     save();
@@ -1070,13 +1072,16 @@ function weaponState(id){
 }
 const SHORT = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury', advisor:'Advisor', herald:'Herald', missions:'Side Quests'};
 function weaponTile(id){
-  const st = weaponState(id);
+  const st = weaponState(id), tease = !dynasty() && !WEAPONS.find(x => x.id === id).free;
+  // Handoff 58.2: a locked weapon on a free player's Today is a teaser, gold edge and a gold "Dynasty" pill.
+  if (tease) return `<button class="wtile tease" onclick="quickWeapon('${id}')">${forged(id, false, 40)}<b>${SHORT[id]}</b><span><em class="dpill">Dynasty</em></span></button>`;
   return `<button class="wtile ${st.on ? 'on' : ''}" onclick="quickWeapon('${id}')">${forged(id, st.on, 40)}<b>${SHORT[id]}</b><span>${st.on ? '<i></i>' : ''}${st.html || esc(st.text)}</span></button>`;
 }
 // My weapons: anything in use first, then the Sentry, Fortress and Banish, three to a row.
 function todayWeapons(){
   const lit = W ? WEAPONS.filter(w => !['missions', 'advisor'].includes(w.id) && weaponState(w.id).on).map(w => w.id) : [];
-  const ids = [...lit, ...['sentry', 'fortress', 'banish'].filter(x => !lit.includes(x))];
+  // Handoff 58.2: free players see what they have (the Sentry, Side Quests), then one Dynasty teaser (Fortress).
+  const ids = [...lit, ...(dynasty() ? ['sentry', 'fortress', 'banish'] : ['sentry', 'missions', 'fortress']).filter(x => !lit.includes(x))];
   const show = ids.slice(0, Math.max(3, Math.ceil(lit.length / 3) * 3));
   return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">My weapons</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory()">Armory ›</button></div>
     <div class="qw">${show.map(weaponTile).join('')}</div>`;
@@ -1592,6 +1597,7 @@ async function grantEndCheck(){
   if (W && Array.isArray(W.cease) && W.cease.some(w => w.on)) await ST.ceaseSet({list: W.cease.map(w => ({...w, on:false}))}).catch(()=>{});
   if (W && (W.treasury || W.treasuryNow)) await ST.treasurySet({minutes:0}).catch(()=>{});
   if (W && W.herald) await ST.heraldSet({on:false}).catch(()=>{});
+  advisorPushSync();
   S.grantEndPending = true; save();
   await loadWeapons(); render(); grantEndShow();
 }
@@ -2438,6 +2444,15 @@ async function heraldSet(on, at){
   await loadWeapons(); repaint();
 }
 
+// Handoff 58.3: the Royal Advisor's Monday 8 AM notification. Dynasty only, off until the player turns it on (Settings).
+// A local notification on this phone; nothing is sent to our server. It switches itself off when Dynasty ends.
+async function advisorPushSet(on){
+  const r = await ST.advisorPush({on: !!on && dynasty()}).catch(() => ({on:false}));
+  S.advisorPush = !!r.on; save();
+  if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Royal Advisor.');
+  repaint();
+}
+function advisorPushSync(){ if (S.advisorPush && !dynasty()) { S.advisorPush = false; save(); ST.advisorPush({on:false}).catch(()=>{}); } }
 // ---------- Royal Advisor: the week in review, made on the phone ----------
 function advisorPage(){
   const head = weaponHead('Royal Advisor', 'Your week in review. Your report arrives each Monday.');
@@ -2705,6 +2720,14 @@ function confetti(o){
   for (let i = 0; i < 36; i++) { const c = document.createElement('i'); c.className = 'bf-cf';
     c.style.cssText = `left:${Math.random()*100}%;background:${cols[i % cols.length]};animation-delay:${Math.random()*.6}s;--dx:${Math.round(Math.random()*120-60)}px`; o.appendChild(c); }
 }
+// Handoff 58.4: on a won battle, a gold streak chip (2+ days in a row) and a comeback chip when you trailed earlier in the week.
+function revealChips(m, day){
+  let run = 0; for (let d = day; run < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || p[0] <= p[1]) break; run++; }
+  let a = 0, b = 0, behind = '';
+  for (let d = weekStart(day); d <= day; d = addDays(d, 1)) { const p = pair(m, d); if (!p) continue; a += p[0]; b += p[1]; if (d < day && a < b) behind = d; }
+  const chips = [run >= 2 ? `<span class="rchip gold">${crown(16)}${run} days in a row</span>` : '', behind && a > b ? `<span class="rchip">Comeback: you were behind on ${weekday(behind)}</span>` : ''].filter(Boolean);
+  return chips.length ? `<div class="rchips bf-up">${chips.join('')}</div>` : '';
+}
 function showResult(day, rs, head){
   const o = $('#reveal'), me = S.mine[day];
   if (!o) return;
@@ -2716,6 +2739,7 @@ function showResult(day, rs, head){
       <div class="bf-pop" style="margin:10px 0 4px">${crown(72, won ? 'gold' : 'pewter')}</div>
       <div class="d bf-pop" style="font-size:50px;line-height:1.05;color:${won ? 'var(--gold)' : 'var(--ink)'}">${won ? 'You defeated ' + esc(m.name) : tie ? 'Stalemate' : esc(m.name) + ' won this battle'}</div>
       <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${tie ? 'Both armies stood ' + fmt(me) + ' strong.' : (won ? 'in battle. ' : '') + fmt(me) + ' to ' + fmt(b) + '.'}</p>
+      ${won ? revealChips(m, day) : ''}
       <div class="vs bf-up"><div class="${won ? 'won' : ''}"><div class="cr">${won ? crown(28) : ''}</div><div class="dim s15">Your army</div><div class="score">${fmt(me)}</div></div>
         <div class="${!won && !tie ? 'lost' : ''}"><div class="cr">${!won && !tie ? crown(28, 'pewter') : ''}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
       ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${(wl => wd > 0 ? 'Rivalry ' + wl + ': you lead by ' + fmt(wd) + ' soldiers' : wd < 0 ? 'Rivalry ' + wl + ': ' + esc(m.name) + ' leads by ' + fmt(-wd) + ' soldiers' : 'Rivalry ' + wl + ': all square')(weekStart(day) < weekStart(today()) ? 'last week' : 'this week')}</p>` : ''}
@@ -2832,16 +2856,19 @@ function crownQueue(day, rs){
   const next = addDays(day, 1), q = [];
   if (weekStart(next) === next) {
     const all = rs.map(m => ({m, t:totals(m, weekStart(day), day)})).filter(x => x.t.n);
-    for (const x of all) if (x.t.a > x.t.b) q.push({kind:'week', m:x.m, t:x.t});
-    // Handoff 53/55: a summary of every rivalry's week after the week-win screens, so Monday never reveals nothing about the week.
-    // Every week won counts only with 2+ rivals (the clean sweep); a single won week already had its own screen.
-    if (all.some(x => x.t.a <= x.t.b) || all.length >= 2) q.push({kind:'weeksum', per:'week', rows:all});
+    const wins = all.filter(x => x.t.a > x.t.b);
+    // Handoff 58.1: 2+ weekly crowns = one combined screen (the 53/55 summary) with one "Send a victory message".
+    // One crown keeps its own screen, then the summary of every rivalry's week (53), so Monday never reveals nothing.
+    if (wins.length >= 2) q.push({kind:'weeksum', per:'week', rows:all, combined:true});
+    else { wins.forEach(x => q.push({kind:'week', m:x.m, t:x.t})); if (all.length > wins.length) q.push({kind:'weeksum', per:'week', rows:all}); }
   }
   if (toDate(next).getDate() === 1) {
     const ms = day.slice(0, 8) + '01', all = rs.map(m => ({m, t:totals(m, ms, day)})).filter(x => x.t.n);
-    for (const x of all) if (x.t.a > x.t.b) q.push({kind:'month', m:x.m, t:x.t});
-    // Handoff 55.2: the month's summary is Dynasty only (free players never see named months), after the month-win screens and after the week's summary.
-    if (dynasty() && (all.some(x => x.t.a <= x.t.b) || all.length >= 2)) q.push({kind:'weeksum', per:'month', rows:all, mon:toDate(day).toLocaleDateString('en-US', {month:'long'})});
+    const wins = all.filter(x => x.t.a > x.t.b), mon = toDate(day).toLocaleDateString('en-US', {month:'long'});
+    // Handoff 55.2: the month's summary is Dynasty only (free players never see named months), after the week's summary.
+    // Handoff 58.1: for Dynasty, 2+ monthly crowns = that one summary with one victory message. Free players keep one screen per crown.
+    if (dynasty() && wins.length >= 2) q.push({kind:'weeksum', per:'month', rows:all, mon, combined:true});
+    else { wins.forEach(x => q.push({kind:'month', m:x.m, t:x.t})); if (dynasty() && all.length > wins.length) q.push({kind:'weeksum', per:'month', rows:all, mon}); }
   }
   // Handoff 56: Crown of the Year, Dynasty only, revealed January 1. Nothing for 2026 (the game launched that December): the first is 2027's.
   const yr = day.slice(0, 4);
@@ -2888,7 +2915,8 @@ function revealDone(){
         return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b${bs}>${sweep ? n : rowT(w, t, n)}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
       ${(nx.fresh || []).map(m => `<p class="faint bf-up" style="width:100%;max-width:400px;margin:10px 0 0;text-align:${won && !sweep ? 'left' : 'center'}">Your first full year with ${esc(m.name)} begins now.</p>`).join('')}
       <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won && !sweep ? 'left' : 'center'}">${since ? since + ' ' : ''}A new ${P} of battles starts today.</p></div>
-      <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="revealDone()">Done</button></div>`;
+      <div style="width:100%;max-width:400px" class="stack">${nx.combined ? victoryBtn(P, revealDay) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
+    if (nx.combined) confetti(o);
     fx(won ? 'win' : 'loss');
     return;
   }
@@ -2985,6 +3013,8 @@ function settingsView(){
       ${testMode() ? `<div class="setrow"><div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
         <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
       <button class="setrow plain" onclick="sentryCheck()"><div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>` : ''}
+      ${dynasty() ? `<div class="setrow"><div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at 8 AM · Dynasty</div></div>
+        <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>` : ''}
       ${grantActive() ? `<div class="setrow"><div class="grow"><b class="s15">Free week recap</b><div class="faint">On your last day, see what your weapons won.</div></div>
         <label class="sw"><input type="checkbox" ${S.grantRecap ? 'checked' : ''} onchange="S.grantRecap=this.checked;save();grantRecapNote()"><i></i></label></div>` : ''}
       <button class="setrow plain" onclick="changeTiers()"><div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>

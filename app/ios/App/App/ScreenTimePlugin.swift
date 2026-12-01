@@ -68,6 +68,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "ceaseSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "treasurySet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "heraldSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "advisorPush", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "redHours", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardLabels", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListPick", returnType: CAPPluginReturnPromise),
@@ -1313,6 +1314,22 @@ extension ScreenTimePlugin {
             if first { d?.set(m, forKey: "treasury-min"); Weapons.startTreasury() }
             else { d?.set(m, forKey: "treasury-next"); d?.set(Weapons.dayString(), forKey: "treasury-next-day") }
             call.resolve(["tomorrow": !first])
+        }
+    }
+    // Handoff 58.3: the Royal Advisor's report, every Monday at 8 AM (Dynasty, opt-in). A repeating local notification only.
+    @objc func advisorPush(_ call: CAPPluginCall) {
+        let id = "conquer-advisor-monday", center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        guard call.getBool("on") ?? false else { call.resolve(["on": false]); return }
+        center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+            guard ok else { call.resolve(["on": false]); return }
+            let c = UNMutableNotificationContent()
+            c.body = "Your Royal Advisor\u{2019}s report is ready. See how last week was won."
+            c.sound = .default
+            var when = DateComponents(); when.weekday = 2; when.hour = 8; when.minute = 0
+            center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: true))) { err in
+                call.resolve(["on": err == nil])
+            }
         }
     }
     @objc func heraldSet(_ call: CAPPluginCall) {

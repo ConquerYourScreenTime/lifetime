@@ -1373,7 +1373,7 @@ extension ScreenTimePlugin {
         for i in 0..<n {
             guard let date = Calendar.current.date(byAdding: .day, value: -i, to: Date()) else { continue }
             let day = Weapons.dayString(date)
-            out[day] = ["red": d?.integer(forKey: "fmin-red-" + day) ?? 0, "orange": d?.integer(forKey: "fmin-orange-" + day) ?? 0,
+            out[day] = ["red": d?.integer(forKey: "fmin-red-" + day) ?? 0, "orange": d?.integer(forKey: "fmin-orange-" + day) ?? 0, "full": d?.bool(forKey: "rfull-" + day) ?? false,
                         "hours": d?.dictionary(forKey: "fhour-red-" + day) ?? [:]] as [String: Any]
         }
         // Proof for Missions: is the Red counter running now, and since when (seconds; 0 = unknown).

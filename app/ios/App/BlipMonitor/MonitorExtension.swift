@@ -271,9 +271,25 @@ enum Friends {
 }
 
 extension MonitorExtension {
+    // Side quests settle a day the player never opened Conquer (Matthew 2026-11-30). Before anything restarts, note whether
+    // yesterday's Red total is complete: the Red counter was running at midnight, and it covered the whole day (it started
+    // before the day did, or on iOS 17.4+, where a restarted counter recounts the day, at least 15 minutes before midnight).
+    func markRedFull() {
+        let cal = Calendar.current, today0 = cal.startOfDay(for: Date())
+        guard let y0 = cal.date(byAdding: .day, value: -1, to: today0) else { return }
+        let day = Friends.dayString(y0), since = defaults?.double(forKey: "tier-since-red") ?? 0
+        let running = DeviceActivityCenter().activities.contains(DeviceActivityName("tier-red"))
+        var past = false; if #available(iOS 17.4, *) { past = true }
+        let full = running && since > 0 && (since <= y0.timeIntervalSince1970 || (past && since <= today0.timeIntervalSince1970 - 900))
+        defaults?.set(full, forKey: "rfull-" + day)
+        if let old = cal.date(byAdding: .day, value: -20, to: y0) { defaults?.removeObject(forKey: "rfull-" + Friends.dayString(old)) }
+        log("quests: \(day) red total \(full ? "complete" : "not complete")")
+    }
+
     // Just after midnight: apply tier changes picked yesterday, keep the watchers running, and send yesterday's points total.
     // The only data that leaves the phone is that one number (plus the anonymous player ID and match code it belongs to).
     func friendsMidnight() {
+        markRedFull()
         if Friends.applyPending(defaults) { try? Friends.startWatchers(defaults); log("friends: tier changes applied") }
         else {
             let running = Set(DeviceActivityCenter().activities.map { $0.rawValue })

@@ -2572,8 +2572,29 @@ function missionsToday(){
     return {...m, state, note, prog, sub, pill, bar, barText, wonAt: rec.done[m.id] || ''};
   });
 }
+// A day that ended without Conquer being opened after its deadlines (Matthew 2026-11-30): on the next open, each earlier day
+// (up to 14 back) is settled once from that day's final numbers, if the midnight job marked its Red total complete.
+// Hour-level data, so a run of clear hours is counted in whole hours. Never "Can't confirm" for a complete day.
+function missionsSettle(){
+  const first = (tierInfo && tierInfo.since) || '';
+  for (let i = 1; i <= 14; i++) {
+    const d = addDays(today(), -i), x = WH && WH.days[d];
+    if (!x || !x.full || (first && d <= first)) continue;
+    const rec = (S.missions = S.missions || {})[d] = S.missions[d] || {done:{}, best:0};
+    if (rec.settled) continue;
+    rec.settled = true;
+    const hr = h => (x.hours || {})[h] || (x.hours || {})[String(h).padStart(2, '0')] || 0;
+    for (const m of missionsFor(d)) {
+      if (rec.done[m.id]) continue;
+      if (m.until) { if (!Object.entries(x.hours || {}).some(([h, v]) => +h < m.until && v > 0)) rec.done[m.id] = hhmm2(m.until * 60); }
+      else if (m.gap) { let run = 0; for (let h = 6; h < 24; h++) { run = hr(h) > 0 ? 0 : run + 60; if (run >= m.gap) { rec.done[m.id] = hhmm2((h + 1) * 60); break; } } }
+      else if (m.keep && pointsBy(d, m.by) >= m.keep) rec.done[m.id] = hhmm2(m.by * 60);
+    }
+  }
+}
 function missionsCheck(){
   const before = JSON.stringify(S.missions || {});
+  missionsSettle();
   missionsToday();
   // Keep 40 days, like everything else.
   const cut = addDays(today(), -40); Object.keys(S.missions).forEach(k => { if (k < cut) delete S.missions[k]; });

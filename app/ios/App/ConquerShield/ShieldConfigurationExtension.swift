@@ -4,12 +4,13 @@ import UIKit
 
 // The screen iOS shows over a locked app (design handoff boards D1 and section 20). Words only, no prices and no upsell.
 class ShieldConfigurationExtension: ShieldConfigurationDataSource {
-    private let ink = UIColor(red: 236 / 255, green: 228 / 255, blue: 208 / 255, alpha: 1)        // ivory #ECE4D0
-    private let dim = UIColor(white: 1, alpha: 0.62)
-    private let bg = UIColor(red: 13 / 255, green: 13 / 255, blue: 15 / 255, alpha: 1)            // #0D0D0F
-    private let btnInk = UIColor(red: 236 / 255, green: 228 / 255, blue: 208 / 255, alpha: 1)       // ivory label (iOS drew a dark one white)
-    private let btnBg = UIColor(red: 106 / 255, green: 26 / 255, blue: 38 / 255, alpha: 1)         // #6A1A26 deep oxblood (Matthew 2026-11-28)
-    private let gold = UIColor(red: 0.79, green: 0.65, blue: 0.29, alpha: 1)
+    // Handoff 59 (premium shields): gold title, warm grey line, oxblood button with a cream label.
+    private let dim = UIColor(red: 181 / 255, green: 173 / 255, blue: 153 / 255, alpha: 1)          // #B5AD99
+    private let waitInk = UIColor(red: 154 / 255, green: 147 / 255, blue: 127 / 255, alpha: 1)      // #9A937F
+    private let cream = UIColor(red: 245 / 255, green: 241 / 255, blue: 230 / 255, alpha: 1)        // #F5F1E6
+    private let bg = UIColor(red: 18 / 255, green: 13 / 255, blue: 14 / 255, alpha: 1)            // #120D0E (handoff 59)
+    private let btnBg = UIColor(red: 138 / 255, green: 36 / 255, blue: 51 / 255, alpha: 1)         // #8A2433 oxblood, white label (handoff 59)
+    private let gold = UIColor(red: 217 / 255, green: 187 / 255, blue: 98 / 255, alpha: 1)         // #D9BB62
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
         note("app " + (application.bundleIdentifier ?? "?"))
@@ -31,11 +32,13 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     }
 
     // The app icon crown with its gold glow (handoff section 21). Every shield uses it.
+    // Handoff 59: the crest (oxblood shield, gold rim and crown, glow baked in) replaces the bare crown on every shield.
+    // It ships under the old file name SentryCrown@3x.png, so the extension's resources don't change.
     private func crown() -> UIImage? { UIImage(named: "SentryCrown") ?? UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal) }
     private func locked(_ title: String, _ sub: String) -> ShieldConfiguration {
         ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
-                            title: .init(text: title, color: ink), subtitle: .init(text: sub + " Anything you didn't pick stays open. Emergency calls always work.", color: dim),
-                            primaryButtonLabel: .init(text: "Close", color: btnInk), primaryButtonBackgroundColor: btnBg)
+                            title: .init(text: title, color: gold), subtitle: .init(text: sub, color: dim),
+                            primaryButtonLabel: .init(text: "Close", color: cream), primaryButtonBackgroundColor: btnBg)
     }
     private func points() -> Int {
         let d = Weapons.d, day = Weapons.dayString()
@@ -56,10 +59,11 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     private func make(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
         switch Weapons.why(token, category: category, web: web) {
-        case .fortress(let u): return locked("Fortress mode", "Everything on your list is locked until \(Weapons.clock(u)).")
-        case .banish(let u): return locked("Banished", "Everything on your list is gone until \(Weapons.clock(u)).")
-        case .ceasefire(let u): return locked("Ceasefire", u.map { "Everything on your list is locked until \(Weapons.clock($0))." } ?? "Everything on your list is locked for now.")
-        case .treasury: return locked("Treasury is empty", "Everything on your list is locked until midnight.")
+        // Handoff 59 titles and lines.
+        case .fortress(let u): return locked("Fortress holds", "Your list is locked until \(Weapons.clock(u)).")
+        case .banish(let u): return locked("Banished", "\(name ?? "Your list") is banished until \(Weapons.clock(u)).")
+        case .ceasefire(let u): return locked("Ceasefire in force", u.map { "Your list rests until \(Weapons.clock($0))." } ?? "Your list rests for now.")
+        case .treasury: return locked("The Treasury is closed", "Today's Red time is spent. It reopens at midnight.")
         case .sentry:
             let app = name ?? (web == nil ? "This app" : "This site")
             // A whole-category lock reports the category to the button handler, so the pause is kept per category then.
@@ -68,19 +72,22 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let key = web.map { Weapons.tokenKey($0) } ?? (byApp ? Weapons.tokenKey(token!) : category.map { Weapons.tokenKey($0) } ?? token.map { Weapons.tokenKey($0) } ?? "")
             let waited = Weapons.sentryWaitStarted(key)
             let ready = waited > 0 && Weapons.now() - waited >= 5
+            // Handoff 59 (sentry shield premium v1): gold "The Sentry stands guard", what entering costs out of today's army.
+            let pts = points(), army = NumberFormatter.localizedString(from: NSNumber(value: pts), number: .decimal)
+            let cost = { (n: Int) in pts <= 0 ? "Your army is spent for today." : "Entering for 15 minutes captures \(min(n, pts)) of your \(army) soldiers." }
             let first: String
             switch tier(token, category: category, web: web) {
-            case "red": first = "\(app) is \(web == nil ? "a Red app" : "on your Red list"). 15 minutes captures 40 soldiers. Enter anyway?"
-            case "orange": first = "\(app) is \(web == nil ? "an Orange app" : "on your Orange list"). 15 minutes captures 20 soldiers. Enter anyway?"
-            default: first = "The Sentry stands guard over \(app). Enter anyway?"
+            case "red": first = "\(app) is \(web == nil ? "a Red app" : "on your Red list"). " + cost(40)
+            case "orange": first = "\(app) is \(web == nil ? "an Orange app" : "on your Orange list"). " + cost(20)
+            default: first = "The Sentry guards \(app). Enter anyway?"
             }
-            let sub = waited == 0 ? first
-                : ready ? "Still want it? You can go in for 15 minutes." : "Take a breath. Wait 5 seconds, then tap Enter."
+            // During the 5-second wait the line asks for a breath; before and after it, it shows the cost.
+            let sub = waited > 0 && !ready ? "Take a breath. Wait 5 seconds, then tap Enter." : first
             return ShieldConfiguration(backgroundBlurStyle: nil, backgroundColor: bg, icon: crown(),
-                                       title: .init(text: points() <= 0 ? "Your army is spent for today" : "Your army stands \(NumberFormatter.localizedString(from: NSNumber(value: points()), number: .decimal)) strong today", color: ink),
+                                       title: .init(text: "The Sentry stands guard", color: gold),
                                        subtitle: .init(text: sub, color: dim),
-                                       primaryButtonLabel: .init(text: "Hold the line", color: btnInk), primaryButtonBackgroundColor: btnBg,
-                                       secondaryButtonLabel: .init(text: waited == 0 ? "Wait 5 seconds" : "Enter for 15 minutes", color: dim))
+                                       primaryButtonLabel: .init(text: "Hold the line", color: cream), primaryButtonBackgroundColor: btnBg,
+                                       secondaryButtonLabel: waited == 0 ? .init(text: "Wait 5 seconds", color: waitInk) : .init(text: "Enter for 15 minutes", color: gold))
         }
     }
 }

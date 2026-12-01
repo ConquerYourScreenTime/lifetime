@@ -984,9 +984,25 @@ function todayView(){
     ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hm(s.min)}</span><span class="num" style="color:${s.t.color};font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:lining-nums">${fmt(s.pts)} captured</span><span class="chev">›</span></button>`).join('')}
   </div>
   ${tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''}
+  ${todayBattle()}
   ${todayWeapons()}
   ${todayMissions()}
   ${!IS_APP ? demoTools() : ''}`;
+}
+// Handoff 57: the Today battle card. Two states only: sealed before 8 AM, then "results are in" until the seal is broken.
+// Once the reveal has been seen it's gone for the day (no waiting state, no live lead).
+function todayBattle(){
+  const rs = rivals(); if (!rs.length) return '';
+  const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0;
+  let line;
+  if (unseen) line = rs.length === 1 ? 'Your result is in. Tap to break the seal.' : 'Your results are in. Tap to break the seal.';
+  else if (new Date().getHours() < REVEAL_HOUR) {
+    const y = addDays(today(), -1), on = rs.filter(m => m.startDay && m.startDay <= y);
+    if (!on.length) return '';
+    line = rs.length === 1 ? `${weekday(y)}'s result is sealed until 8&nbsp;AM` : `${plural(on.length, 'result', 'results')} sealed until 8&nbsp;AM`;
+  } else return '';
+  return `<button class="card row sealedc tbattle" style="margin-top:14px;text-align:left;font-weight:400;gap:12px" onclick="${unseen ? 'maybeReveal()' : 'openPage(\'matches\')'}">
+    <div style="flex:none;display:flex">${seal(34)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Battle with ' + esc(rs[0].name) : 'Your battles'}</b><div class="dim" style="font-size:14px">${line}</div></div><span class="dim" style="font-size:20px">›</span></button>`;
 }
 // A color's sheet: what it costs, which groups it holds, and today's time in it.
 function openTier(id){

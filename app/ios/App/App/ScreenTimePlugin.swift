@@ -12,6 +12,7 @@ import AVFoundation
 import UIKit
 import MessageUI
 import Security
+import StoreKit
 
 // Bridge between the game (index.html) and Apple's Screen Time API.
 // Only "the day's total passed N minutes" comes back; never which apps were used.
@@ -39,6 +40,9 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         // Blip friends game (build 1)
         CAPPluginMethod(name: "tierPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "tierStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dynastyStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dynastyBuy", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dynastyRestore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsResync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsMinutes", returnType: CAPPluginReturnPromise),
@@ -97,6 +101,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
     override public func load() {
         bridge?.notificationRouter.localNotificationHandler = Conquer.notes
         Conquer.registerCategory()
+        Dynasty.listen()
     }
 
     @objc func status(_ call: CAPPluginCall) {
@@ -1624,5 +1629,62 @@ final class ComposeDelegate: NSObject, MFMessageComposeViewControllerDelegate {
     init(_ done: @escaping (MessageComposeResult) -> Void) { self.done = done }
     func messageComposeViewController(_ controller: MFMessageComposeViewController, didFinishWith result: MessageComposeResult) {
         controller.dismiss(animated: true) { self.done(result) }
+    }
+}
+
+// ---------- Dynasty: Apple subscriptions (StoreKit 2). Whether someone has Dynasty stays on this phone. ----------
+// No free trial or introductory offer (Matthew: nobody pays because they forgot to cancel). Apple's own sheet confirms every purchase.
+enum Dynasty {
+    static let ids = ["month": "io.github.gamesbyvidal.lifetime.dynasty.monthly", "year": "io.github.gamesbyvidal.lifetime.dynasty.yearly"]
+    static var updates: Task<Void, Never>?
+    // Renewals, refunds and purchases made elsewhere (Ask to Buy, another device) arrive here; finish them so Apple stops resending.
+    static func listen() {
+        guard updates == nil else { return }
+        updates = Task.detached {
+            for await result in Transaction.updates { if case .verified(let t) = result { await t.finish() } }
+        }
+    }
+    static func plan(_ id: String) -> String { id == ids["year"] ? "year" : "month" }
+    // The current Dynasty entitlement, if any: plan, renewal/expiry time (ms) and the first purchase day.
+    static func status() async -> [String: Any] {
+        var best: Transaction?
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let t) = result, ids.values.contains(t.productID), t.revocationDate == nil else { continue }
+            if let e = t.expirationDate, e < Date() { continue }
+            if best == nil || (t.expirationDate ?? .distantFuture) > (best!.expirationDate ?? .distantFuture) { best = t }
+        }
+        guard let t = best else { return ["active": false] }
+        return ["active": true, "plan": plan(t.productID), "expires": (t.expirationDate?.timeIntervalSince1970 ?? 0) * 1000,
+                "since": t.originalPurchaseDate.timeIntervalSince1970 * 1000]
+    }
+}
+
+extension ScreenTimePlugin {
+    @objc func dynastyStatus(_ call: CAPPluginCall) {
+        Task { call.resolve(await Dynasty.status()) }
+    }
+    // plan: "month" | "year". Resolves {bought: true, ...status} after Apple confirms, {bought: false} if cancelled or pending.
+    @objc func dynastyBuy(_ call: CAPPluginCall) {
+        guard let id = Dynasty.ids[call.getString("plan") ?? ""] else { call.reject("Unknown plan"); return }
+        Task {
+            do {
+                guard let product = try await Product.products(for: [id]).first else { call.reject("Dynasty isn't available from Apple right now."); return }
+                switch try await product.purchase() {
+                case .success(let result):
+                    guard case .verified(let t) = result else { call.reject("Apple couldn't confirm the purchase."); return }
+                    await t.finish()
+                    var out = await Dynasty.status(); out["bought"] = true; call.resolve(out)
+                case .pending: call.resolve(["bought": false, "pending": true])
+                case .userCancelled: call.resolve(["bought": false])
+                @unknown default: call.resolve(["bought": false])
+                }
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+    @objc func dynastyRestore(_ call: CAPPluginCall) {
+        Task {
+            try? await AppStore.sync()
+            call.resolve(await Dynasty.status())
+        }
     }
 }

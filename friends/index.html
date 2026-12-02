@@ -3138,8 +3138,20 @@ function settingsView(){
 async function setNotify(){ S.notify = {on:$('#non').checked}; save(); await applyNotify(); }
 // Handoff 61: "Red and Orange apps" in Settings. The same guided check as first setup, Red then Orange, then a review
 // before saving. Nothing changes until Save; the new colors count from midnight, and rivals see the date, never the apps.
+// Both steps are named up front so it's clear Orange follows Red.
+function tierStep(i){
+  return new Promise(res => {
+    sheet(`<div class="stack"><span class="lbl">Step ${i+1} of ${TIERS.length}</span><h2 style="margin-top:0">${TIERS[i].name} apps</h2>
+      ${TIERS.map((t, j) => `<div class="card"${j === i ? '' : ' style="opacity:.45"'}><div class="spread"><div class="row" style="gap:10px"><span class="dot" style="background:${t.fill}"></span><b class="s15">${j+1}. ${t.name} apps</b></div>${j < i ? '<span class="s15" style="color:#b9c99a">✓ Done</span>' : ''}</div>
+        <div class="faint" style="margin-top:4px">Tick: ${PICK_TICKS[t.id].map(esc).join(', ')}</div></div>`).join('')}
+      <button class="main" id="ok">Open Apple's list for ${TIERS[i].name}</button><button class="link" id="no" style="width:100%;text-align:center">Cancel</button></div>`);
+    $('#ok').onclick = () => res(true); $('#no').onclick = () => res(false);
+  });
+}
 async function changeTiers(){
-  for (const t of TIERS) {
+  for (const [i, t] of TIERS.entries()) {
+    const go = await tierStep(i); closeSheet();
+    if (!go) { await ST.tierCancel().catch(() => {}); return; }
     let good = await openPicker(t, true);
     while (good === false) {
       const again = await new Promise(res => {

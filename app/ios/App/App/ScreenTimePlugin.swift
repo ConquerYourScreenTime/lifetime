@@ -1116,7 +1116,7 @@ extension ScreenTimePlugin {
             if Weapons.banishUntil == 0 { Conquer.fortressLiveSettle(kind: "banish", early: false) } else { Conquer.banishLastHour() }
             if Weapons.d?.string(forKey: "treasury-out").map({ $0 != Weapons.dayString() }) == true { Weapons.treasuryNewDay() }
             if Weapons.ceaseActive && Weapons.ceaseEndsAt() == nil { Weapons.d?.removeObject(forKey: "cease-on"); Weapons.unlock("cease") }
-            Weapons.applySentry()
+            Weapons.applySentry(force: true)   // Conquer is on screen, so no guarded app is: safe to repair
             // Once after the update: old one-per-weekday Ceasefire watchers become one daily watcher per piece.
             if DeviceActivityCenter().activities.contains(where: { $0.rawValue.hasPrefix("cease-") && $0.rawValue.split(separator: "-").count == 4 }) { Weapons.startCeasefires() }
             Weapons.startQuests()   // retries a quest watcher that failed to start

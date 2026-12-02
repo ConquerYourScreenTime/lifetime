@@ -60,10 +60,10 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return ""
     }
 
-    // "shield drawn" after "shield app/site": if a grey "Restricted" screen shows with a "shield app" line but no "drawn"
-    // line, our extension started but died before answering; with neither line, iOS never asked us.
+    // iOS doesn't let this extension write to the App Group (the 2026-12-01 log has no "shield app" lines at all), so its
+    // log lines never appear. They stay only in case a later iOS allows it.
     private func make(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
-        let c = build(token, category: category, name: name, web: web); Weapons.log("shield drawn"); return c
+        build(token, category: category, name: name, web: web)
     }
     private func build(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
         switch Weapons.why(token, category: category, web: web) {

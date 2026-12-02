@@ -82,9 +82,11 @@ enum Weapons {
     static func unlock(_ name: String) { store(name).clearAllSettings() }
 
     // Sentry waits and passes are kept per app ("a:...") or, when the lock came from a whole category, per category ("c:...").
-    static func tokenKey(_ t: ApplicationToken) -> String { "a:" + ((try? JSONEncoder().encode(t))?.base64EncodedString() ?? "") }
-    static func tokenKey(_ t: ActivityCategoryToken) -> String { "c:" + ((try? JSONEncoder().encode(t))?.base64EncodedString() ?? "") }
-    static func tokenKey(_ t: WebDomainToken) -> String { "w:" + ((try? JSONEncoder().encode(t))?.base64EncodedString() ?? "") }
+    // Sorted keys, so a token reads the same in every process (the app, the monitor and both shield extensions).
+    static let keyCoder: JSONEncoder = { let e = JSONEncoder(); e.outputFormatting = .sortedKeys; return e }()
+    static func tokenKey(_ t: ApplicationToken) -> String { "a:" + ((try? keyCoder.encode(t))?.base64EncodedString() ?? "") }
+    static func tokenKey(_ t: ActivityCategoryToken) -> String { "c:" + ((try? keyCoder.encode(t))?.base64EncodedString() ?? "") }
+    static func tokenKey(_ t: WebDomainToken) -> String { "w:" + ((try? keyCoder.encode(t))?.base64EncodedString() ?? "") }
     static func webToken(_ key: String) -> WebDomainToken? {
         guard key.hasPrefix("w:"), let data = Data(base64Encoded: String(key.dropFirst(2))) else { return nil }
         return try? JSONDecoder().decode(WebDomainToken.self, from: data)
@@ -242,24 +244,32 @@ enum Weapons {
         return out
     }
     static func passes() -> [String: Double] { (d?.dictionary(forKey: "sentry-passes") as? [String: Double] ?? [:]).filter { $0.value > now() } }
-    static func applySentry() {
+    // force: only from Conquer itself (weaponsResume), when no guarded app can be on screen: clear and set again even if
+    // nothing changed, to repair a shield iOS lost track of (Matthew 2026-11-28).
+    static func applySentry(force: Bool = false) {
         let live = passes()
         d?.set(live, forKey: "sentry-passes")
         guard let t = sentryTarget() else { unlock("sentry"); d?.removeObject(forKey: "sentry-applied"); return }
-        // Only touch the shield when what it guards has changed (Matthew 2026-11-30, 10 PM: Apple's grey "Restricted" screen
-        // over Safari). Every wake-up (a pass watcher with nothing to close, a counter step, opening Conquer) used to clear
-        // and re-set the shield. Clearing it under an app that's on screen and putting it straight back makes iOS show its own
-        // "Restricted" alert instead of ours. Now an unchanged guard is left alone.
-        let sig = ((try? JSONEncoder().encode(t))?.base64EncodedString() ?? "") + "|" + (d?.string(forKey: "sentry-mode") ?? "") + "|" + live.keys.sorted().joined(separator: ",")
-        let st = store("sentry")
-        let up = st.shield.applications != nil || st.shield.applicationCategories != nil || st.shield.webDomains != nil || st.shield.webDomainCategories != nil
-        if up && d?.string(forKey: "sentry-applied") == sig { return }
-        // A real change: clear first, then set (Matthew 2026-11-28: after passes on Safari the guard silently stopped until
-        // the Sentry was switched off and on). Re-setting the same shield on a store iOS has lost track of does nothing.
+        // Only touch the shield when what it guards has changed. Re-setting an unchanged shield while Safari is on screen makes
+        // iOS show its own grey "Restricted" screen instead of ours (Matthew 2026-11-30 and 2026-12-01).
+        // The signature must read the same in every process. Build 27 encoded the whole selection, and Swift lists a Set in a
+        // different order in each process (app, monitor, shield buttons), so every other process saw a "change" and re-set
+        // the shield: the 2026-12-01 log shows "sentry guard set" at 19:22 and 19:25 with nothing changed. Now each piece is
+        // encoded on its own and sorted.
+        let sig = guardSig(t, live: live)
+        if !force && d?.string(forKey: "sentry-applied") == sig { return }
         unlock("sentry")
         lock("sentry", t, except: Set(live.keys.compactMap(appToken)), exceptCats: Set(live.keys.compactMap(catToken)), exceptWebs: Set(live.keys.compactMap(webToken)))
+        let was = d?.string(forKey: "sentry-applied")
         d?.set(sig, forKey: "sentry-applied")
+        if force && was == sig { return }   // a quiet repair from inside Conquer, not a change
         log("sentry guard set" + (live.isEmpty ? "" : ", \(live.count) pass open"))
+    }
+    static func guardSig(_ t: FamilyActivitySelection, live: [String: Double]) -> String {
+        let apps = t.applicationTokens.map { tokenKey($0) }.sorted(), cats = t.categoryTokens.map { tokenKey($0) }.sorted(), webs = t.webDomainTokens.map { tokenKey($0) }.sorted()
+        let open = leftOpen("sentry").map { tokenKey($0) }.sorted()
+        return [apps.joined(separator: ","), cats.joined(separator: ","), webs.joined(separator: ","), open.joined(separator: ","),
+                d?.string(forKey: "sentry-mode") ?? "", live.keys.sorted().joined(separator: ",")].joined(separator: "|")
     }
     // A wait older than 10 minutes starts over.
     static func sentryWaitStarted(_ key: String) -> Double { let t = (d?.dictionary(forKey: "sentry-wait") as? [String: Double])?[key] ?? 0; return t > now() - 600 ? t : 0 }

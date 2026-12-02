@@ -1022,7 +1022,7 @@ function todayMissions(){
     <div class="card"><b class="s15">Your side quests start tomorrow.</b><div class="faint">Conquer counts from the moment you set it up, so the first full day is tomorrow.</div></div>`;
   const list = missionsToday();
   return `<div class="spread" style="margin:22px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><button class="link qpips" style="padding:0;color:var(--dim)" onclick="openArmory('missions')" aria-label="My Side Quests">${questPips(list)}<span class="chev">›</span></button></div>
-    ${list.map(questCard).join('')}`;
+    ${list.map(m => questCard(m, true)).join('')}`;
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
 function quickWeapon(id){ const w = WEAPONS.find(x => x.id === id); if (!w.free && !dynasty()) { openGold('', id); return; } openArmory(id); }
@@ -2658,7 +2658,7 @@ const QUEST_KIND = {early9:'dawn', early10:'dawn', gap2:'vigil', gap3:'vigil', k
 const MEDAL_NAME = {dawn:'Dawn', vigil:'Vigil', hold:'Stronghold'}, MEDAL_SUB = {dawn:'Quiet mornings', vigil:'Hours held', hold:'Soldiers kept'};
 const hmm = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + ' h ' + m + ' m' : h ? h + ' h' : m + ' m'; };
 let stampShown = {};
-function questCard(m){
+function questCard(m, tap){
   const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', off = m.state === 'missed' || m.state === 'cant';
   const rec = (S.missions || {})[today()] || {}, key = today() + m.id;
   let stamp = false;
@@ -2666,7 +2666,8 @@ function questCard(m){
   if (won && stampShown[key] && Date.now() - stampShown[key] < 1500) { stamp = true; setTimeout(() => { if ($('#page')) repaint(); else render(); }, 1600); }
   const line = won ? (stamp ? 'Side quest won' : 'Won at ' + (m.wonAt || '') + ' · ' + MEDAL_NAME[k] + ' medal')
     : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : '';
-  return `<div class="card quest ${won ? 'won gb' : ''} ${off ? 'off' : ''}"><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
+  // On Today each side quest opens My Side Quests (Matthew 2026-12-01).
+  return `<div class="card quest ${won ? 'won gb' : ''} ${off ? 'off' : ''}"${tap ? ` role="button" tabindex="0" style="cursor:pointer" onclick="openArmory('missions')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
     <div class="grow" style="min-width:0"><b class="d qname">${m.name}</b>
       ${line ? `<div class="s15 ${won ? 'gold' : 'faint'}" style="margin-top:4px">${line}</div>` : (m.pill || (m.note && m.note !== 'Checking…' ? m.note : '')) ? `<span class="qpill">${m.pill || m.note}</span>` : ''}
       ${!won && !off && m.bar != null ? `<div class="spread" style="gap:10px;margin-top:10px;align-items:center"><div class="qbar"><i style="width:${Math.round(m.bar * 100)}%"></i></div><span class="faint" style="white-space:nowrap">${m.barText}</span></div>` : ''}

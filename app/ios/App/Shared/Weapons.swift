@@ -478,16 +478,28 @@ enum Weapons {
         var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [DeviceActivityEvent.Name("spent"): ev(m)]
         for t in stride(from: 5, to: m, by: 5) { events[DeviceActivityEvent.Name("used-\(t)")] = ev(t) }
         let schedule = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0), intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true)
-        do { try center.startMonitoring(n, during: schedule, events: events) }
-        catch { center.stopMonitoring([n]); try? center.startMonitoring(n, during: schedule, events: events) }
+        // Logged both ways (Matthew 2026-12-01: "60 min left" after an evening on Safari, and the log had no Treasury lines,
+        // so we couldn't tell a watcher that never started from one that never fired). iOS allows about 20 watchers at once.
+        do { try center.startMonitoring(n, during: schedule, events: events); log("treasury watch on, \(m) min (\(center.activities.count) watchers)") }
+        catch {
+            center.stopMonitoring([n])
+            do { try center.startMonitoring(n, during: schedule, events: events); log("treasury watch on, \(m) min, second try") }
+            catch let e { log("treasury watch FAILED (\(center.activities.count) watchers): \(e.localizedDescription)") }
+        }
+    }
+    // Each app open: if the Treasury is on but its watcher is gone, start it again.
+    static func treasuryEnsure() {
+        guard treasuryMinutes > 0, targets("treasury") != nil, !DeviceActivityCenter().activities.contains(DeviceActivityName("treasury")) else { return }
+        log("treasury watch missing, starting again"); startTreasury()
     }
     static func treasurySpent() {
         guard treasuryMinutes > 0, d?.string(forKey: "treasury-open") != dayString(), let r = targets("treasury") else { return }
+        log("treasury spent, list locked")
         lock("treasury", r); d?.set(dayString(), forKey: "treasury-out")
     }
     static func treasuryOpen() { log("treasury opened for today"); d?.set(dayString(), forKey: "treasury-open"); unlock("treasury"); d?.removeObject(forKey: "treasury-out") }
     // Minutes used today on the Treasury's own list (5-minute steps; the full allowance once spent).
-    static func noteTreasuryUsed(_ m: Int) { let k = "treasury-used-" + dayString(); if m > (d?.integer(forKey: k) ?? 0) { d?.set(m, forKey: k) } }
+    static func noteTreasuryUsed(_ m: Int) { let k = "treasury-used-" + dayString(); if m > (d?.integer(forKey: k) ?? 0) { d?.set(m, forKey: k); log("treasury used \(m)m") } }
     static var treasuryUsedToday: Int { treasuryOut ? treasuryMinutes : (d?.integer(forKey: "treasury-used-" + dayString()) ?? 0) }
     static func treasuryNewDay() { unlock("treasury"); d?.removeObject(forKey: "treasury-out") }
     static var treasuryOut: Bool { d?.string(forKey: "treasury-out") == dayString() }

@@ -1109,7 +1109,7 @@ extension ScreenTimePlugin {
         Self.work.async {
             Weapons.migrateToList()
             if Weapons.applyCeasePending() { Weapons.startCeasefires() }
-            if Weapons.applyTreasuryPending() { Weapons.startTreasury() }
+            if Weapons.applyTreasuryPending() { Weapons.startTreasury() } else { Weapons.treasuryEnsure() }
             if (Weapons.d?.double(forKey: "banish-until") ?? 0) > 0 && Weapons.banishUntil == 0 { Weapons.endBanish() }
             if (Weapons.d?.double(forKey: "wall-until") ?? 0) > 0 && Weapons.fortressUntil == 0 { Conquer.lowerWall(Weapons.d) }
             if (Weapons.d?.double(forKey: "wall-until") ?? 0) == 0 { Conquer.fortressLiveSettle(kind: "fortress", early: false) }

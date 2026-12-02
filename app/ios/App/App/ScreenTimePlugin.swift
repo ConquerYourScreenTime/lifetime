@@ -1641,14 +1641,14 @@ enum Dynasty {
     static func listen() {
         guard updates == nil else { return }
         updates = Task.detached {
-            for await result in Transaction.updates { if case .verified(let t) = result { await t.finish() } }
+            for await result in StoreKit.Transaction.updates { if case .verified(let t) = result { await t.finish() } }
         }
     }
     static func plan(_ id: String) -> String { id == ids["year"] ? "year" : "month" }
     // The current Dynasty entitlement, if any: plan, renewal/expiry time (ms) and the first purchase day.
     static func status() async -> [String: Any] {
-        var best: Transaction?
-        for await result in Transaction.currentEntitlements {
+        var best: StoreKit.Transaction?
+        for await result in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let t) = result, ids.values.contains(t.productID), t.revocationDate == nil else { continue }
             if let e = t.expirationDate, e < Date() { continue }
             if best == nil || (t.expirationDate ?? .distantFuture) > (best!.expirationDate ?? .distantFuture) { best = t }

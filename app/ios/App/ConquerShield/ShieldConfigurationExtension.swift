@@ -9,7 +9,9 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private let cream = UIColor(red: 245 / 255, green: 241 / 255, blue: 230 / 255, alpha: 1)        // #F5F1E6
     // With no blur style, iOS showed flat grey #222 instead of this color (Matthew, build 27),
     // so a dark blur is set and the opaque color goes over it.
-    private let bg = UIColor(red: 14 / 255, green: 10 / 255, blue: 11 / 255, alpha: 1)            // #0E0A0B (59.2)
+    // 59.4: iOS blends this color into its dark blur at roughly half strength (build 28: #0E0A0B came out about #191717;
+    // build 29 about #1B1A1B), so the darkest warm color is set to land near the design's #0E0A0B.
+    private let bg = UIColor(red: 8 / 255, green: 0, blue: 2 / 255, alpha: 1)
     private let btnBg = UIColor(red: 138 / 255, green: 36 / 255, blue: 51 / 255, alpha: 1)         // #8A2433 oxblood, white label (handoff 59)
     private let gold = UIColor(red: 227 / 255, green: 200 / 255, blue: 119 / 255, alpha: 1)        // #E3C877 title (59.2)
     private let subInk = UIColor(red: 201 / 255, green: 192 / 255, blue: 170 / 255, alpha: 1)         // #C9C0AA subtitle (59.2)
@@ -71,7 +73,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         case .fortress(let u): return locked("ShieldFortress", "Fortress holds", "Your list is locked until \(Weapons.clock(u)).")
         case .banish(let u): return locked("ShieldBanish", "Banished", "\(name ?? "Your list") is banished until \(Weapons.clock(u)).")
         case .ceasefire(let u): return locked("ShieldCeasefire", "Ceasefire in force", u.map { "Your list rests until \(Weapons.clock($0))." } ?? "Your list rests for now.")
-        case .treasury: return locked("ShieldTreasury", "The Treasury is closed", "Today's Red time is spent. It reopens at midnight.")
+        case .treasury: return locked("ShieldTreasury", "The Treasury is closed", "Today's time is spent. It reopens at midnight.")
         case .sentry:
             let app = name ?? (web == nil ? "This app" : "This site")
             // A whole-category lock reports the category to the button handler, so the pause is kept per category then.
@@ -85,15 +87,15 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let cost = { (n: Int) in pts <= 0 ? "Your army is spent for today." : "Entering for 15 minutes\ncaptures \(min(n, pts)) of your \(army) soldiers." }
             let first: String
             switch tier(token, category: category, web: web) {
-            case "red": first = "\(app) is \(web == nil ? "a Red app" : "on your Red list").\n\n" + cost(40)
-            case "orange": first = "\(app) is \(web == nil ? "an Orange app" : "on your Orange list").\n\n" + cost(20)
+            case "red": first = cost(40)   // 59.4: the shield no longer names the app's color
+            case "orange": first = cost(20)
             default: first = "The Sentry guards \(app).\n\nEnter anyway?"
             }
             // During the 5-second wait the line asks for a breath; before and after it, it shows the cost.
             let sub = waited > 0 && !ready ? "Take a breath.\n\nWait 5 seconds, then tap Enter." : first
             return ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
                                        title: .init(text: "The Sentry stands guard", color: gold),
-                                       subtitle: .init(text: "\n" + sub, color: subInk),   // a blank line under the title (Matthew: space it out)
+                                       subtitle: .init(text: sub, color: subInk),   // 59.4: no blank line on the Sentry
                                        primaryButtonLabel: .init(text: "Hold the line", color: cream), primaryButtonBackgroundColor: btnBg,
                                        secondaryButtonLabel: waited == 0 ? .init(text: "Wait 5 seconds", color: waitInk) : .init(text: "Enter 15 min", color: gold))
         }

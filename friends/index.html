@@ -140,6 +140,13 @@ body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .sw input:disabled+i{opacity:.6}
 .setrow{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
 .setrow:first-child{border-top:0}
+/* Handoff 62: vibrant Settings. Gold-edged cards, icon tiles, gold switches, gold section labels. */
+.vset .card.vc{background:linear-gradient(180deg,#26222a,#1d1b20);border:1px solid rgba(201,164,92,.22);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px rgba(0,0,0,.35)}
+.vtile{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;margin-right:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.4)}
+.vset .lbl{color:#c9a45c}
+.vset .sw input:checked+i{background:linear-gradient(90deg,#b8913f,#e3c877);box-shadow:0 0 12px rgba(227,200,119,.35)}
+.vset .sw input:disabled+i{opacity:.75}
+.vset .vrival{color:#d9bb62}
 .chev{color:var(--faint);font-size:20px}
 .cal{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0 10px}
 .cal i{aspect-ratio:1;border-radius:6px;background:var(--card2);display:flex;align-items:center;justify-content:center}
@@ -3090,44 +3097,61 @@ function showSalutes(){
 }
 
 // ---------- Settings ----------
+const VICON = {
+  bell:'<path d="M12 4a5 5 0 0 0-5 5v3.5L5.5 15h13L17 12.5V9a5 5 0 0 0-5-5z"/><path d="M10 17.5a2 2 0 0 0 4 0"/>',
+  wave:'<path d="M5 10v4M8.5 7.5v9M12 5v14M15.5 8v8M19 10.5v3"/>',
+  medal:'<circle cx="12" cy="14" r="5"/><path d="M9 4l3 5 3-5M12 12l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+  palette:'<path d="M12 4a8 8 0 1 0 0 16c1.2 0 1.6-1 1-2-.7-1.1 0-2.5 1.4-2.5H17a3 3 0 0 0 3-3C20 7.3 16.4 4 12 4z"/><circle cx="8.5" cy="11" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="15.5" cy="10" r="1"/>',
+  flask:'<path d="M10 4h4M10.5 4v5L6 18a1.5 1.5 0 0 0 1.3 2h9.4A1.5 1.5 0 0 0 18 18l-4.5-9V4"/><path d="M8 15h8"/>',
+  eye:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  crown:'<path d="M4 8l4 4 4-6 4 6 4-4-1.5 10h-13z"/>',
+  trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',
+  lock:'<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>'};
+const VTONE = {oxblood:['#b23a4b','#5e1621','#f5ead6'], copper:['#d9914f','#7a431b','#fff4e6'], gold:['#ecd187','#9c7a35','#2a1e08'], slate:['#5c5966','#2e2c33','#e9e4da']};
+function vtile(ic, t){ const [a, b, c] = VTONE[t]; return `<span class="vtile" style="background:linear-gradient(145deg,${a},${b})" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${VICON[ic]}</svg></span>`; }
 function settingsView(){
   const n = S.notify || {on:false}, rs = S.matches.filter(m => m.active || (m.ended && m.role !== 'a'));
   const since = d => d ? toDate(d).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : '';
   const mc = myCrest();
-  return `${backBar('Settings')}
+  return `<div class="vset">${backBar('Settings')}
     <button class="card gb mycrest" onclick="crestSheet('me')"><span class="crestav glow">${crestSvg(mc, 'Y', 'gold', 52)}</span><div class="grow"><p class="lbl gold" style="margin:0 0 2px">Your crest</p><b class="d" style="font-size:21px">${houseName(mc.emblem) || 'Your house'}</b><div class="faint">Shown on every reveal</div></div><span class="chev">›</span></button>
-    <div class="card" style="padding:4px 16px">
-      <div class="setrow"><div class="grow"><b class="s15">Tell me when results are in</b><div class="faint">Results open for everyone at 8 AM, your time.</div></div>
+    <p class="lbl" style="margin-top:18px">Alerts</p>
+    <div class="card vc" style="padding:4px 16px">
+      <div class="setrow">${vtile('bell', 'oxblood')}<div class="grow"><b class="s15">Tell me when results are in</b><div class="faint">Results open for everyone at 8 AM, your time.</div></div>
         <label class="sw"><input type="checkbox" id="non" ${n.on ? 'checked' : ''} onchange="setNotify()"><i></i></label></div>
-      ${n.on ? `<div class="setrow"><div class="grow"><b class="s15">Battle results alert</b><div class="faint">Results open at 8 AM for everyone. This only sets your alert.</div></div>
+      ${n.on ? `<div class="setrow">${vtile('bell', 'oxblood')}<div class="grow"><b class="s15">Battle results alert</b><div class="faint">Results open at 8 AM for everyone. This only sets your alert.</div></div>
         <select class="hsel" onchange="S.notifyHour=+this.value;save();applyNotify();if(S.advisorPush)advisorPushSet(true)">${[[8,'8 AM'],[9,'9 AM'],[10,'10 AM'],[12,'Noon']].map(h => `<option value="${h[0]}" ${(S.notifyHour || 8) === h[0] ? 'selected' : ''}>${h[1]}</option>`).join('')}</select></div>` : ''}
-      <div class="setrow"><div class="grow"><b class="s15">Sounds and haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
+      <div class="setrow">${vtile('wave', 'copper')}<div class="grow"><b class="s15">Sounds and haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
         <label class="sw"><input type="checkbox" id="fxon" ${S.fx !== false ? 'checked' : ''} onchange="S.fx=this.checked;save()"><i></i></label></div>
-      ${testMode() ? `<div class="setrow"><div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
-        <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
-      <button class="setrow plain" onclick="sentryCheck()"><div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>` : ''}
-      <div class="setrow"><div class="grow"><b class="s15">Side quest won</b><div class="faint">A quiet banner when a side quest is won, even with Conquer closed.</div></div>
+      <div class="setrow">${vtile('medal', 'gold')}<div class="grow"><b class="s15">Side quest won</b><div class="faint">A quiet banner when a side quest is won, even with Conquer closed.</div></div>
         <label class="sw"><input type="checkbox" ${S.questBanner ? 'checked' : ''} onchange="S.questBanner=this.checked;save();ST.questBanner({on:this.checked}).catch(()=>{})"><i></i></label></div>
-      ${dynasty() ? `<div class="setrow"><div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)} · Dynasty</div></div>
+      ${dynasty() ? `<div class="setrow">${vtile('crown', 'gold')}<div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)} · Dynasty</div></div>
         <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>` : ''}
       ${grantActive() ? `<div class="setrow"><div class="grow"><b class="s15">Free week recap</b><div class="faint">On your last day, see what your weapons won.</div></div>
         <label class="sw"><input type="checkbox" ${S.grantRecap ? 'checked' : ''} onchange="S.grantRecap=this.checked;save();grantRecapNote()"><i></i></label></div>` : ''}
-      <button class="setrow plain" onclick="changeTiers()"><div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>
-      <div class="setrow"><div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
+    </div>
+    <p class="lbl" style="margin-top:18px">Battles</p>
+    <div class="card vc" style="padding:4px 16px">
+      <div class="setrow">${vtile('lock', 'slate')}<div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
+      <button class="setrow plain" onclick="changeTiers()">${vtile('palette', 'slate')}<div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>
     </div>
     <p class="lbl" style="margin-top:18px">Your rivalries</p>
-    <div class="card" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15" style="padding:4px 0 0;width:auto;margin:0" onclick="crestSheet('${m.code}')">Change crest</button>`}</div>
+    <div class="card vc" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15 vrival" style="padding:4px 0 0;width:auto;margin:0" onclick="crestSheet('${m.code}')">Change crest</button>`}</div>
       ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')
       : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
     <p class="lbl" style="margin-top:18px">What we share</p>
-    <div class="card"><p class="faint" style="margin:0">Just your army total for the day. Never how long you were on your phone, which apps you used, or anyone's name.</p>
+    <div class="card vc"><p class="faint" style="margin:0">Just your army total for the day. Never how long you were on your phone, which apps you used, or anyone's name.</p>
       <p class="faint" style="margin:8px 0 0">Your last 30 days of battles are always here. With Dynasty, your whole reign stays on this iPhone.</p>
       <p class="faint" style="margin:8px 0 0"><a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy Policy</a></p></div>
-    <div class="card" style="padding:4px 16px">
-      <button class="setrow plain" onclick="toast('Nothing to restore yet.')"><span class="grow s15">Restore purchases</span><span class="chev">›</span></button>
-      <button class="setrow plain" style="color:var(--red)" onclick="confirmDelete()"><span class="grow s15">Delete my data</span></button>
+    <div class="card vc" style="padding:4px 16px">
+      <button class="setrow plain" onclick="toast('Nothing to restore yet.')">${vtile('crown', 'gold')}<span class="grow s15">Restore purchases</span><span class="chev">›</span></button>
+      <button class="setrow plain" style="color:var(--red)" onclick="confirmDelete()">${vtile('trash', 'oxblood')}<span class="grow s15">Delete my data</span></button>
     </div>
-    <p class="faint" style="text-align:center">Soldiers come from the app's own count, which may not match iPhone Screen Time. It's the same for every player.</p>`;
+    ${testMode() ? `<p class="lbl" style="margin-top:18px">Test builds</p>
+    <div class="card vc" style="padding:4px 16px"><div class="setrow">${vtile('flask', 'slate')}<div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
+        <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
+      <button class="setrow plain" onclick="sentryCheck()">${vtile('eye', 'slate')}<div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button></div>` : ''}
+    <p class="faint" style="text-align:center">Soldiers come from the app's own count, which may not match iPhone Screen Time. It's the same for every player.</p></div>`;
 }
 async function setNotify(){ S.notify = {on:$('#non').checked}; save(); await applyNotify(); }
 async function changeTiers(){

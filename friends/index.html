@@ -371,6 +371,9 @@ const fakeST = {
   async status(){ return {authorized: this._d().auth}; },
   async authorize(){ this._d().auth = true; save(); return {authorized:true}; },
   async tierPick({tier, categories, apps, stage}){ const d = this._d(); if (stage) { (d.try = d.try || {})[tier] = categories; } else d.tiers[tier] = categories; save(); return {picked:true, tomorrow: !!d.ready, categories, apps}; },
+  async dynastyStatus(){ return this._d().dyn || {active:false}; },
+  async dynastyBuy({plan}){ const d = this._d(); d.dyn = {active:true, plan, expires: Date.now() + (plan === 'year' ? 365 : 30) * 864e5, since: Date.now()}; save(); return {bought:true, ...d.dyn}; },
+  async dynastyRestore(){ return this._d().dyn || {active:false}; },
   async tierCommit(){ const d = this._d(); Object.assign(d.tiers, d.try || {}); const ok = !!d.try; delete d.try; save(); return {saved:ok, day:today()}; },
   async tierCancel(){ delete this._d().try; save(); return {}; },
   async tierStatus(){ const d = this._d(); const o = {ready: !!d.ready, pending:false, since: d.since}; TIERS.forEach(t => o[t.id] = {apps:0, categories: d.tiers[t.id] || 0}); return o; },
@@ -1422,9 +1425,9 @@ function openGold(from, weapon){
       <div class="plan ${goldPlan === 'year' ? 'on' : ''}" onclick="goldPlan='year';openGold()"><span class="save">Save 16%</span><span class="faint" style="color:var(--dim)">Yearly</span><b class="d" style="font-size:22px">$19.99</b><span class="faint">$1.67 a month</span></div>
       <div class="plan ${goldPlan === 'month' ? 'on' : ''}" onclick="goldPlan='month';openGold()"><span class="faint" style="color:var(--dim)">Monthly</span><b class="d" style="font-size:22px">$1.99</b><span class="faint">Cancel any time</span></div></div>
     ${grantActive() && !subscribed() ? '<p class="gold s15" style="text-align:center;margin:0 0 8px">Your Dynasty begins today, in place of your remaining free days.</p>' : ''}
-    <button class="main gold-btn" onclick="toast('Dynasty isn\\'t on sale yet. It arrives in a later build.')">${keep ? 'Keep my Dynasty' : 'Start my Dynasty'}</button>
+    <button class="main gold-btn" onclick="buyDynasty(this)">${keep ? 'Keep my Dynasty' : 'Start my Dynasty'}</button>
     <p class="faint" style="text-align:center;margin-bottom:4px">${keep ? 'You pay only when you confirm with Apple. $19.99 a year or $1.99 a month, renews until cancelled in Settings. Dynasty never changes who wins.' : '$1.99 a month or $19.99 a year. Renews until cancelled in Settings. Dynasty never changes who wins.'}</p>
-    <p class="faint" style="text-align:center;margin-top:0"><a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="toast('Nothing to restore yet.');return false">Restore purchases</a></p>`);
+    <p class="faint" style="text-align:center;margin-top:0"><a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="restoreDynasty();return false">Restore purchases</a></p>`);
 }
 
 // ---------- Challenge friends (free invites, up to 6 battles at once; design handoff section 16) ----------
@@ -1564,7 +1567,38 @@ function pushWidget(){
 // phone. It is NOT an Apple free trial or introductory offer, so nothing can renew into a paid plan. When it ends, the
 // player is back on the free weapons. Paying only ever starts from "Keep your Dynasty" and Apple's own purchase sheet.
 const GRANT_NEED = 5, GRANT_MS = 7 * 86400000, GRANT_WEAPONS = [['fortress','Fortress mode'],['ceasefire','Ceasefire'],['banish','Banish'],['treasury','Treasury'],['advisor','Royal Advisor'],['herald','Herald']];
-function subscribed(){ return testMode() && !!S.dynastyTest; }   // the paid plan (the test switch until Dynasty is on sale)
+// The paid plan: Apple's subscription (cached from StoreKit; checked again on every launch and return), or the test switch.
+function subscribed(){ return !!(S.dyn && S.dyn.active && (!S.dyn.expires || S.dyn.expires > Date.now())) || (testMode() && !!S.dynastyTest); }
+async function dynastyRefresh(){
+  const r = await ST.dynastyStatus().catch(() => null); if (!r) return;
+  const was = subscribed(); S.dyn = r;
+  if (r.active && !S.dynastySince) { const d = r.since ? dayStr(new Date(r.since)) : today(); S.dynastySince = d > today() ? today() : d; }
+  save(); paidCheck();
+  if (was !== subscribed()) loadWeapons().then(() => { render(); if ($('#page')) repaint(); });
+}
+// Apple's own sheet confirms the purchase. After it: the "Keep your Dynasty" path shows "Your Dynasty continues"; a new
+// Dynasty opens Your reign (Rivals › All time).
+async function buyDynasty(btn){
+  if (btn) btn.disabled = true;
+  const keep = goldFrom === 'keep', plan = goldPlan === 'month' ? 'month' : 'year';
+  let r = null;
+  try { r = await ST.dynastyBuy({plan}); } catch(e) { if (btn) btn.disabled = false; toast(e && e.message ? e.message : 'Apple couldn\'t finish the purchase. Try again.'); return; }
+  if (btn) btn.disabled = false;
+  if (!r || !r.bought) { if (r && r.pending) toast('Waiting for approval. Dynasty starts once it\'s approved.'); return; }
+  S.dyn = {active:true, plan:r.plan || plan, expires:r.expires, since:r.since};
+  if (!S.dynastySince) S.dynastySince = today();
+  save(); paidCheck(); fx('win');
+  await loadWeapons().catch(()=>{});
+  if (keep) { dynastyContinues(S.dyn.plan, S.dyn.expires || Date.now()); render(); return; }
+  closeSheet(); pageState.tab = 'all'; openPage('matches'); render();
+}
+async function restoreDynasty(){
+  const r = await ST.dynastyRestore().catch(() => null);
+  if (!r) { toast('Couldn\'t reach Apple. Try again.'); return; }
+  S.dyn = r; if (r.active && !S.dynastySince) S.dynastySince = today(); save(); paidCheck();
+  await loadWeapons().catch(()=>{}); render(); if ($('#page')) repaint();
+  toast(r.active ? 'Your Dynasty is restored.' : 'No Dynasty found for this Apple ID.');
+}
 function grantActive(){ return !!(S.grant && S.grant.end > Date.now()); }
 // Free week rules (Matthew 2026-11-30, Lawyer-cleared): only for players who have never had paid Dynasty and never claimed it.
 // Already paying: nothing is earned or banked at 5 rivals. Buying during the free week: paid takes over at once and the
@@ -1737,7 +1771,7 @@ function grantRecapNote(){
   const at = Math.min(d.getTime(), end - 2 * 3600000);
   return (ST.grantRecapNote ? ST.grantRecapNote({on: !!S.grantRecap && grantActive(), at: at / 1000}) : Promise.resolve()).catch(()=>{});
 }
-// 49.8 step 4: after Apple confirms. plan 'year'|'month', renews = ms. Not reachable until Dynasty goes on sale.
+// 49.8 step 4: after Apple confirms. plan 'year'|'month', renews = ms.
 function dynastyContinues(plan, renews){
   closeSheet(); closePage();
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
@@ -3151,7 +3185,7 @@ function settingsView(){
       <p class="faint" style="margin:8px 0 0">Your last 30 days of battles are always here. With Dynasty, your whole reign stays on this iPhone.</p>
       <p class="faint" style="margin:8px 0 0"><a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy Policy</a></p></div>
     <div class="card vc" style="padding:4px 16px">
-      <button class="setrow plain" onclick="toast('Nothing to restore yet.')">${vtile('crown', 'gold')}<span class="grow s15">Restore purchases</span><span class="chev">›</span></button>
+      <button class="setrow plain" onclick="restoreDynasty()">${vtile('crown', 'gold')}<span class="grow s15">Restore purchases</span><span class="chev">›</span></button>
       <button class="setrow plain" style="color:var(--red)" onclick="confirmDelete()">${vtile('trash', 'oxblood')}<span class="grow s15">Delete my data</span></button>
     </div>
     ${testMode() ? `<p class="lbl" style="margin-top:18px">Test builds</p>
@@ -3242,9 +3276,10 @@ function demoDays(n){
     applyNotify().catch(()=>{});
     refresh();
     openLinked();
+    dynastyRefresh();
   }
   // Coming back to the app (also after "Break the seal" on the morning notification) refreshes, and the reveal shows by itself.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { refresh(); openLinked(); setTimeout(openLinked, 1500); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { refresh(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
 })();
 </script>
 </body>

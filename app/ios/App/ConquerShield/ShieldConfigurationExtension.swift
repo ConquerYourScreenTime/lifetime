@@ -9,9 +9,10 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private let cream = UIColor(red: 245 / 255, green: 241 / 255, blue: 230 / 255, alpha: 1)        // #F5F1E6
     // With no blur style, iOS showed flat grey #222 instead of this color (Matthew, build 27),
     // so a dark blur is set and the opaque color goes over it.
-    // 59.4: iOS blends this color into its dark blur at roughly half strength (build 28: #0E0A0B came out about #191717;
-    // build 29 about #1B1A1B), so the darkest warm color is set to land near the design's #0E0A0B.
-    private let bg = UIColor(red: 8 / 255, green: 0, blue: 2 / 255, alpha: 1)
+    // iOS lays its own dark blur under this color and blends them (build 28: #0E0A0B showed as about #191717; build 30:
+    // #080002 showed as about #171415). Pure black is the last step this color can take; on screen it should land near
+    // #141213. iOS gives no setting to go darker (59.5).
+    private let bg = UIColor.black
     private let btnBg = UIColor(red: 138 / 255, green: 36 / 255, blue: 51 / 255, alpha: 1)         // #8A2433 oxblood, white label (handoff 59)
     private let gold = UIColor(red: 227 / 255, green: 200 / 255, blue: 119 / 255, alpha: 1)        // #E3C877 title (59.2)
     private let subInk = UIColor(red: 201 / 255, green: 192 / 255, blue: 170 / 255, alpha: 1)         // #C9C0AA subtitle (59.2)
@@ -95,7 +96,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let sub = waited > 0 && !ready ? "Take a breath.\n\nWait 5 seconds, then tap Enter." : first
             return ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
                                        title: .init(text: "The Sentry stands guard", color: gold),
-                                       subtitle: .init(text: sub, color: subInk),   // 59.4: no blank line on the Sentry
+                                       subtitle: .init(text: "\n" + sub, color: subInk),   // 59.5: one blank line under the title again
                                        primaryButtonLabel: .init(text: "Hold the line", color: cream), primaryButtonBackgroundColor: btnBg,
                                        secondaryButtonLabel: waited == 0 ? .init(text: "Wait 5 seconds", color: waitInk) : .init(text: "Enter 15 min", color: gold))
         }

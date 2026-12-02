@@ -2104,7 +2104,7 @@ async function sentryFromList(i){
 // Sends the boxes' places on screen to the phone. A box that is covered (by a sheet, say) or off screen is left out.
 let guardQueued = false;
 function syncGuards(){
-  if (!NATIVE_LABELS || guardQueued) return;
+  if (!NATIVE_LABELS || guardQueued || guardScrolling) return;
   guardQueued = true;
   requestAnimationFrame(() => {
     guardQueued = false;
@@ -2126,8 +2126,18 @@ function syncGuards(){
     ST.guardLabels({items, color: color || '#f5f1e6'}).catch(() => {});
   });
 }
+// While a page scrolls, the phone's labels (Safari's icon and name, drawn by Apple on top of the page) can only follow a
+// frame behind, so they shook (Matthew 2026-12-01: "Safari vibrates when you're scrolling"). They now step aside during
+// a scroll and come back the moment it stops.
+var guardScrollT = 0, guardScrolling = false;   // var: syncGuards can run before this line
+function guardScroll(){
+  if (!guardScrolling && syncGuards.shown) { guardScrolling = true; syncGuards.shown = false; ST.guardLabels({items: [], color: '#f5f1e6'}).catch(() => {}); }
+  else guardScrolling = true;
+  clearTimeout(guardScrollT);
+  guardScrollT = setTimeout(() => { guardScrolling = false; syncGuards(); }, 140);
+}
 if (NATIVE_LABELS) {
-  document.addEventListener('scroll', syncGuards, {capture:true, passive:true});
+  document.addEventListener('scroll', guardScroll, {capture:true, passive:true});
   addEventListener('resize', syncGuards);
   new MutationObserver(syncGuards).observe(document.body || document.documentElement, {childList:true, subtree:true});
 }

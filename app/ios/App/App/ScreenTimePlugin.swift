@@ -1382,7 +1382,8 @@ extension ScreenTimePlugin {
             let day = Weapons.dayString(date)
             out[day] = ["red": d?.integer(forKey: "fmin-red-" + day) ?? 0, "orange": d?.integer(forKey: "fmin-orange-" + day) ?? 0, "full": d?.bool(forKey: "rfull-" + day) ?? false,
                         "quests": ["early10", "keep800", "gap2"].reduce(into: [String: String]()) { q, id in if let v = d?.string(forKey: Weapons.questKey(id, day)) { q[id] = v } },
-                        "hours": d?.dictionary(forKey: "fhour-red-" + day) ?? [:]] as [String: Any]
+                        "hours": d?.dictionary(forKey: "fhour-red-" + day) ?? [:],
+                        "caps": ["red": d?.stringArray(forKey: "fhour-cap-red-" + day) ?? [], "orange": d?.stringArray(forKey: "fhour-cap-orange-" + day) ?? []]] as [String: Any]
         }
         // Proof for Missions: is the Red counter running now, and since when (seconds; 0 = unknown).
         let on = DeviceActivityCenter().activities.contains(DeviceActivityName("tier-red"))

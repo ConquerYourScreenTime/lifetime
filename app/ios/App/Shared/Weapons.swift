@@ -572,6 +572,15 @@ enum Weapons {
         h[k] = (h[k] ?? 0) + gained
         d?.set(h, forKey: key)
         if tier == "red" { d?.set(now(), forKey: "fred-last") }
+        // The Red/Orange sheet's "When the enemy struck today": the time of each 15-minute capture ("fhour-cap-red-2026-12-02" =
+        // ["21:10", "21:25"]). Several steps that iOS delivers together share one time. Purged with the other fhour- keys.
+        let ck = "fhour-cap-" + tier + "-" + dayString()
+        var caps = d?.stringArray(forKey: ck) ?? []
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
+        let at = f.string(from: Date())
+        for _ in 0..<max(1, gained / 15) { caps.append(at) }
+        if caps.count > 96 { caps.removeFirst(caps.count - 96) }
+        d?.set(caps, forKey: ck)
     }
 
     // Which lock is showing on an app right now, for the shield's words. Hard locks come before the Sentry.

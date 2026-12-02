@@ -1012,19 +1012,50 @@ function todayBattle(){
 // A color's sheet (Red/Orange apps sheet v1, Matthew 2026-12-01): what 15 minutes costs, yesterday against today, the fair-play
 // line. No way to Settings from here: changing app colors stays deliberately hard to reach.
 // HELD: "Today's top apps" needs a Screen Time report extension (only Apple's report view may show per-app names and times).
+// Red/Orange apps sheet v3 (Matthew 2026-12-01): when the enemy struck today, last 7 days, yesterday compared.
+const tMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const tClock = t => { const v = tMin(t), h = Math.floor(v / 60) % 12 || 12; return h + ':' + String(v % 60).padStart(2, '0') + (v < 720 ? ' AM' : ' PM'); };
+function strikeLine(caps, min){
+  const n = caps.length; if (!n) return min ? 'Times show from the next capture on.' : 'No attacks yet today.';
+  if (n === 1) return 'One attack, at ' + tClock(caps[0]) + '.';
+  const c = f => caps.filter(t => f(tMin(t))).length, half = x => x * 2 >= n && x >= 2;
+  const late = c(v => v >= 1260), early = c(v => v < 540), lunch = c(v => v >= 660 && v < 840), dinner = c(v => v >= 1020 && v < 1200);
+  if (half(late)) return `${late} of ${n} attacks came after 9 PM.`;
+  if (half(early)) return `${early} of ${n} attacks came before 9 AM.`;
+  if (lunch && dinner && (lunch + dinner) * 5 >= n * 3) return 'Most attacks came around lunch and dinner.';
+  const parts = [['in the morning', v => v >= 300 && v < 720], ['in the afternoon', v => v >= 720 && v < 1020], ['in the evening', v => v >= 1020 && v < 1260], ['overnight', v => v < 300]]
+    .map(([w, f]) => [w, c(f)]).sort((x, y) => y[1] - x[1]);
+  return parts[0][1] * 2 > n ? `Most attacks came ${parts[0][0]}.` : 'The attacks were spread across the day.';
+}
 function openTier(id){
-  const t = TIERS.find(x => x.id === id), min = todayMin[id] || 0;
-  const yd = WH && WH.days && WH.days[addDays(today(), -1)], ymin = yd ? (yd[id] || 0) : null;
+  const t = TIERS.find(x => x.id === id), min = todayMin[id] || 0, d0 = today();
+  const yd = WH && WH.days && WH.days[addDays(d0, -1)], ymin = yd ? (yd[id] || 0) : null;
   let vs = '';
   if (ymin != null) {
     const diff = min - ymin;
-    vs = diff > 0 ? `<div style="color:#c4505e;font-size:14px;margin-top:2px">${hms(diff)} more today. The enemy is gaining ground.</div>`
-      : diff < 0 ? `<div style="color:#b9c99a;font-size:14px;margin-top:2px">${hms(-diff)} less today. You took back ground.</div>` : '';
+    vs = diff > 0 ? `<div style="color:#c4505e;font-size:14px;margin-top:4px">${hms(diff)} more today. The enemy is gaining ground.</div>`
+      : diff < 0 ? `<div style="color:#b9c99a;font-size:14px;margin-top:4px">${hms(-diff)} less today. You took back ground.</div>` : '';
   }
+  const caps = ((WH && WH.days && WH.days[d0] && WH.days[d0].caps) || {})[id] || [];
+  const pos = v => (v / 1440 * 100).toFixed(2) + '%';
+  const marks = caps.map(c => `<span style="position:absolute;top:8px;left:${pos(tMin(c))};width:6px;height:22px;margin-left:-3px;border-radius:3px;background:${t.fill}"></span>`).join('');
+  const labs = [[0, '12 AM', 'none'], [360, '6 AM'], [720, 'Noon'], [1080, '6 PM'], [1440, '12 AM', 'translateX(-100%)']]
+    .map(([v, l, tr]) => `<span style="position:absolute;top:34px;left:${pos(v)};transform:${tr || 'translateX(-50%)'};font-size:11px;color:var(--faint);white-space:nowrap">${l}</span>`).join('');
+  const week = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = addDays(d0, -i), x = WH && WH.days && WH.days[d]; return [d, i ? (x ? x[id] || 0 : 0) : min]; });
+  const mx = Math.max(1, ...week.map(w => w[1]));
+  const bars = week.map(([d, m], i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;font-size:11px;color:${i === 6 ? 'var(--ink)' : 'var(--faint)'};font-weight:${i === 6 ? 600 : 400}">
+      <i style="display:block;width:100%;border-radius:4px;height:${Math.max(2, Math.round(m / mx * 48))}px;background:${i === 6 ? t.fill : '#4a4650'}"></i>${'SMTWTFS'[toDate(d).getDay()]}</div>`).join('');
+  const counts = id === 'red' ? 'Red counts Social and Entertainment apps.' : 'Orange counts Games, Shopping &amp; Food, and Safari.';
   sheet(`<div class="spread"><div class="row" style="gap:12px"><span class="dot" style="background:${t.fill};width:12px;height:12px"></span><h2 style="margin:0">${t.name} apps</h2></div><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
     <p class="dim s15">Each 15 minutes here, the enemy captures <b style="color:var(--ink)">${t.cost} soldiers</b>.</p>
-    ${ymin != null ? `<div class="card"><div class="spread"><span class="s15">Yesterday</span><b class="s15">${hms(ymin)}</b></div>${vs}</div>` : ''}
-    <p class="faint">The same for every player, so every battle is fair.</p>`);
+    <div class="card"><span class="lbl">When the enemy struck today</span>
+      <div style="position:relative;height:46px;margin-top:12px"><span style="position:absolute;left:0;right:0;top:18px;height:2px;border-radius:1px;background:#34343a"></span>${marks}${labs}</div>
+      <div class="s15" style="margin-top:6px">${strikeLine(caps, min)}</div></div>
+    <div class="card"><span class="lbl">Last 7 days</span>
+      <div style="display:flex;align-items:flex-end;gap:10px;height:70px;margin-top:12px">${bars}</div>
+      ${ymin != null ? `<div class="spread" style="margin-top:12px"><span class="s15">Yesterday</span><b class="s15">${hms(ymin)}</b></div>${vs}` : ''}</div>
+    <p class="faint" style="margin-bottom:2px">${counts}</p>
+    <p class="faint" style="margin-top:0">The same for every player, so every battle is fair.</p>`);
 }
 function todayMissions(){
   // P8: counting starts at setup, so on the setup day the quests can't be judged yet.

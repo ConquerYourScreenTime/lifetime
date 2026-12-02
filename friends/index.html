@@ -438,6 +438,8 @@ function weekday(day){ return toDate(day).toLocaleDateString('en-US', {weekday:'
 // The newest day whose result is open: yesterday from 8 AM, the day before until then.
 function resultDay(){ return addDays(today(), new Date().getHours() >= REVEAL_HOUR ? -1 : -2); }
 function points(m){ return Math.max(0, BANK - TIERS.reduce((s,t) => s + Math.floor((m[t.id]||0)/STEP)*t.cost, 0)); }
+// Short form for one-line rows (Red/Orange sheet, Matthew 2026-12-01): "2h", "1h 45m", "45m".
+function hms(min){ min = Math.max(0, Math.round(min || 0)); const h = Math.floor(min / 60), m = min % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + 'm'; }
 function hm(min){ if (!min) return '0 min'; const h = Math.floor(min/60), m = min%60; return (h ? h + ' hr' : '') + (h && m ? ' ' : '') + (m ? m + ' min' : ''); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(n){ return Number(n).toLocaleString('en-US'); }
@@ -984,7 +986,7 @@ function todayView(){
     <div class="rule"><i></i><b></b><span class="s15">of ${fmt(BANK)} soldiers</span></div></div>
   <div class="bar"><i style="width:${pts/BANK*100}%;background:var(--accent)"></i>${spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.fill}"></i>`).join('')}</div>
   <div class="card lines" style="margin-top:14px;padding:2px 16px">
-    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hm(s.min)}</span><span class="num" style="color:${s.t.color};font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:lining-nums">${fmt(s.pts)} captured</span><span class="chev">›</span></button>`).join('')}
+    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hms(s.min)}</span><span class="num" style="color:${s.t.color};font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:lining-nums">${fmt(s.pts)} captured</span><span class="chev">›</span></button>`).join('')}
   </div>
   ${tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''}
   ${todayBattle()}
@@ -1007,14 +1009,22 @@ function todayBattle(){
   return `<button class="card row sealedc tbattle" style="margin-top:14px;text-align:left;font-weight:400;gap:12px" onclick="${unseen ? 'maybeReveal()' : 'openPage(\'matches\')'}">
     <div style="flex:none;display:flex">${seal(34)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Battle with ' + esc(rs[0].name) : 'Your battles'}</b><div class="dim" style="font-size:14px">${line}</div></div><span class="dim" style="font-size:20px">›</span></button>`;
 }
-// A color's sheet: what it costs, which groups it holds, and today's time in it.
+// A color's sheet (Red/Orange apps sheet v1, Matthew 2026-12-01): what 15 minutes costs, yesterday against today, the fair-play
+// line. No way to Settings from here: changing app colors stays deliberately hard to reach.
+// HELD: "Today's top apps" needs a Screen Time report extension (only Apple's report view may show per-app names and times).
 function openTier(id){
-  const t = TIERS.find(x => x.id === id), min = todayMin[id] || 0, cost = Math.floor(min / STEP) * t.cost;
+  const t = TIERS.find(x => x.id === id), min = todayMin[id] || 0;
+  const yd = WH && WH.days && WH.days[addDays(today(), -1)], ymin = yd ? (yd[id] || 0) : null;
+  let vs = '';
+  if (ymin != null) {
+    const diff = min - ymin;
+    vs = diff > 0 ? `<div style="color:#c4505e;font-size:14px;margin-top:2px">${hms(diff)} more today. The enemy is gaining ground.</div>`
+      : diff < 0 ? `<div style="color:#b9c99a;font-size:14px;margin-top:2px">${hms(-diff)} less today. You took back ground.</div>` : '';
+  }
   sheet(`<div class="spread"><div class="row" style="gap:12px"><span class="dot" style="background:${t.fill};width:12px;height:12px"></span><h2 style="margin:0">${t.name} apps</h2></div><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
-    <p class="dim s15">Each 15 minutes costs <b style="color:var(--ink)">${t.cost} soldiers</b>.</p>
-    <div class="card"><p class="lbl" style="margin:0 0 10px">This category holds</p><div>${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint" style="margin:6px 0 0">${esc(t.note)}</p></div>
-    <div class="card spread"><span class="s15">Today</span><b class="s15">${hm(min)} · ${fmt(cost)} captured</b></div>
-    <p class="faint">The same for every player, so every battle is fair. Change your app colors in Settings.</p>`);
+    <p class="dim s15">Each 15 minutes here, the enemy captures <b style="color:var(--ink)">${t.cost} soldiers</b>.</p>
+    ${ymin != null ? `<div class="card"><div class="spread"><span class="s15">Yesterday</span><b class="s15">${hms(ymin)}</b></div>${vs}</div>` : ''}
+    <p class="faint">The same for every player, so every battle is fair.</p>`);
 }
 function todayMissions(){
   // P8: counting starts at setup, so on the setup day the quests can't be judged yet.

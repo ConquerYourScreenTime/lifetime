@@ -396,6 +396,20 @@ enum Weapons {
         d?.set(next, forKey: "cease-list"); d?.removeObject(forKey: "cease-next"); d?.removeObject(forKey: "cease-next-day")
         return true
     }
+    // Each app open: start the Ceasefire watchers again if any switched-on piece is missing (Matthew 2026-12-01: after
+    // build 28 was installed, his phone was watching only the counter and the side quests; Ceasefire and Treasury, which
+    // were only started when set, were gone).
+    static func ceaseEnsure() {
+        var want: [String] = []
+        for (i, w) in ceaseList().enumerated() where (w["on"] as? Bool) == true {
+            guard let s = w["start"] as? Int, let e = w["end"] as? Int, s != e else { continue }
+            let pieces = s < e ? [(s, e)] : [(s, 24 * 60), (0, e)]
+            for (p, piece) in pieces.enumerated() where piece.1 - piece.0 >= 15 { want.append("cease-\(i)-\(p)") }
+        }
+        let have = Set(DeviceActivityCenter().activities.map { $0.rawValue })
+        guard want.contains(where: { !have.contains($0) }) else { return }
+        log("ceasefire watch missing, starting again"); startCeasefires()
+    }
     // One repeating DAILY interval per piece (a window past midnight is split in two). Chosen weekdays are checked when the
     // interval starts (ceaseStarted), not by one watcher per weekday: that used up to 10 of Apple's 20 watchers for one
     // weekday overnight window and could crowd out the side quest watchers (Game Mechanics 2026-11-30).
@@ -409,7 +423,7 @@ enum Weapons {
             for (p, piece) in pieces.enumerated() where piece.1 - piece.0 >= 15 {
                 let a = DateComponents(hour: piece.0 / 60, minute: piece.0 % 60), b = piece.1 >= 24 * 60 ? DateComponents(hour: 23, minute: 59, second: 59) : DateComponents(hour: piece.1 / 60, minute: piece.1 % 60)
                 let name = DeviceActivityName("cease-\(i)-\(p)")
-                do { try center.startMonitoring(name, during: DeviceActivitySchedule(intervalStart: a, intervalEnd: b, repeats: true)) }
+                do { try center.startMonitoring(name, during: DeviceActivitySchedule(intervalStart: a, intervalEnd: b, repeats: true)); log("ceasefire watch on: " + name.rawValue) }
                 catch { log("ceasefire watch failed: \(error.localizedDescription)") }
             }
         }
@@ -487,7 +501,7 @@ enum Weapons {
             catch let e { log("treasury watch FAILED (\(center.activities.count) watchers): \(e.localizedDescription)") }
         }
     }
-    // Each app open: if the Treasury is on but its watcher is gone, start it again.
+    // Each app open: if the Treasury is on but its watcher is gone, start it again (same cause as ceaseEnsure).
     static func treasuryEnsure() {
         guard treasuryMinutes > 0, targets("treasury") != nil, !DeviceActivityCenter().activities.contains(DeviceActivityName("treasury")) else { return }
         log("treasury watch missing, starting again"); startTreasury()

@@ -359,6 +359,7 @@ extension MonitorExtension {
         var fields: [String: Any] = ["uid": ["stringValue": uid], "day": ["stringValue": day],
                                      "points": ["integerValue": String(points)], "at": ["timestampValue": iso]]
         if !device.isEmpty { fields["dev"] = ["stringValue": device] }
+        if defaults?.bool(forKey: "fsent-cc-" + day) == true { fields["cc"] = ["booleanValue": true] }   // handoff 61: colors changed that day
         p.httpBody = try? JSONSerialization.data(withJSONObject: ["fields": fields])
         if request(p) != nil { return true }
         var g = URLRequest(url: url); g.httpMethod = "GET"

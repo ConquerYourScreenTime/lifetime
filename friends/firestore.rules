@@ -3,7 +3,8 @@ rules_version = '2';
 // matches/{code}: a = inviter's anonymous ID, b = joiner's ('' until someone joins), startDay, ended, created.
 // App Review demo battles (demo: true, a: 'conquer-demo') are made only in the Firebase console; players can't
 // create one, because create allows only the keys above.
-// matches/{code}/days/{day}_{uid}: one player's points total for one finished day (dev: the sending iPhone's random ID).
+// matches/{code}/days/{day}_{uid}: one player's points total for one finished day (dev: the sending iPhone's random ID;
+//   cc: true only on a day the player changed their app colors, never which apps).
 //   Once sent it can't be changed (an identical resend is allowed, so older builds keep working).
 // players/{uid}: which iPhone scores this army. scorer counts days from 'from' on, prev the days before
 //   (history protection, part 1: two iPhones on one Apple ID). Only the player can read or write their own.
@@ -44,7 +45,8 @@ service cloud.firestore {
             || request.resource.data.get('dev', '') == (request.resource.data.day >= get(pl()).data.from ? get(pl()).data.scorer : get(pl()).data.prev);
         }
         allow create: if isMember() && m().ended == false
-          && request.resource.data.keys().hasOnly(['uid', 'day', 'points', 'at', 'dev'])
+          && request.resource.data.keys().hasOnly(['uid', 'day', 'points', 'at', 'dev', 'cc'])
+          && request.resource.data.get('cc', true) == true
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.day is string && request.resource.data.day.size() == 10
           && id == request.resource.data.day + '_' + request.auth.uid
@@ -52,7 +54,8 @@ service cloud.firestore {
           && scorerOk();
         // A total can't be changed: only a resend of the same points (older builds resend after the midnight upload).
         allow update: if isMember() && resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['uid', 'day', 'points', 'at', 'dev'])
+          && request.resource.data.keys().hasOnly(['uid', 'day', 'points', 'at', 'dev', 'cc'])
+          && request.resource.data.get('cc', true) == true
           && request.resource.data.uid == resource.data.uid && request.resource.data.day == resource.data.day
           && request.resource.data.points == resource.data.points
           && request.resource.data.get('dev', '') == resource.data.get('dev', '');

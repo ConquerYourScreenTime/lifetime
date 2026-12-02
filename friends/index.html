@@ -2354,7 +2354,8 @@ async function sentryCheck(){
     <p class="lbl" style="margin:14px 0 6px">Today's log (newest last)</p>
     <div class="card" style="font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:300px;overflow:auto">${esc((r.log || []).join('\n')) || 'Empty'}</div>
     <button onclick="copyLog()">Copy today's log</button>`);
-  checkLogText = (r.log || []).join('\n');
+  // The copy carries the Watching line too, so one paste shows which watchers were running (Matthew 2026-12-01).
+  checkLogText = (r.error ? '' : 'Watching: ' + ((r.watching || []).join(', ') || 'nothing') + '\n') + (r.log || []).join('\n');
 }
 let checkLogText = '';
 async function copyLog(){

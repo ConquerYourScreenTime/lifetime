@@ -2509,13 +2509,14 @@ function fortSheet(){
     const n = new Date(), soon = Math.ceil((n.getHours() * 60 + n.getMinutes() + 120) / 15) * 15 % 1440;
     fortDraft = {mode:c.mode, min:c.min || 210, at:c.at != null ? c.at : soon};
   }
+  fortSnap(fortDraft);
   const d = fortDraft, opt = (v, t, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${t}</option>`;
   const hr = Math.floor(d.min / 60), mn = d.min % 60, ah = Math.floor(d.at / 60), am = d.at % 60;
   const wheel = d.mode === 'for'
     ? `<select id="fh" onchange="fortPick()">${[0,1,2,3,4,5,6,7,8].map(h => opt(h, h + (h === 1 ? ' hour' : ' hours'), h === hr)).join('')}</select>
        <select id="fm" onchange="fortPick()">${(hr ? [0,15,30,45] : [15,30,45]).map(m => opt(m, String(m).padStart(2, '0') + ' min', m === mn)).join('')}</select>`
     : `<select id="th" onchange="fortPick()">${[12,1,2,3,4,5,6,7,8,9,10,11].map(h => opt(h % 12, h, h % 12 === ah % 12)).join('')}</select><b class="d" style="font-size:24px">:</b>
-       <select id="tm" onchange="fortPick()">${[0,15,30,45].map(m => opt(m, String(m).padStart(2, '0'), m === am)).join('')}</select>
+       <select id="tm" onchange="fortPick()">${[...new Set([0,15,30,45,am])].sort((x, y) => x - y).map(m => opt(m, String(m).padStart(2, '0'), m === am)).join('')}</select>
        <select id="tp" onchange="fortPick()">${opt(0, 'AM', ah < 12)}${opt(1, 'PM', ah >= 12)}</select>`;
   const mins = d.mode === 'for' ? d.min : minsUntil(d.at), ok = mins >= FORT_MIN && mins <= FORT_MAX;
   const line = d.mode === 'for' ? (ok ? 'Gates open at ' + clock(nowSec() + mins * 60) : d.min < FORT_MIN ? 'At least 15 minutes.' : 'Up to 8 hours.')
@@ -2526,6 +2527,11 @@ function fortSheet(){
     <p class="s15" style="text-align:center;margin:0;color:${ok ? 'var(--ink)' : 'var(--red)'}">${line}</p>
     <p class="faint" style="text-align:center;margin:0">${d.mode === 'for' ? 'From 15 minutes up to 8 hours.' : 'Any time in the next 8 hours.'}</p>
     <button class="main" ${ok ? '' : 'disabled'} onclick="fortSet()">Set</button><button class="link" style="width:100%" onclick="fortDraft=null;closeSheet()">Cancel</button></div>`);
+}
+// "Hold until" never warns: a time under 15 minutes away moves to now + 15, rounded up to the next minute (Matthew 2026-12-02).
+function fortSnap(d){
+  if (d.mode !== 'until' || minsUntil(d.at) >= FORT_MIN) return;
+  const n = new Date(); d.at = Math.ceil(n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60 + FORT_MIN) % 1440;
 }
 function fortPick(){
   const d = fortDraft, v = id => Number($(id).value);

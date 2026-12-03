@@ -2624,7 +2624,7 @@ const MISSION_POOL = [
 ];
 function dayHash(d){ let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 // Handoff 44.7 (Matthew 2026-11-29): the same three every day.
-function missionsFor(d){ return [MISSION_POOL[0][1], {...MISSION_POOL[1][0], name:'Two hours with no Red apps'}, MISSION_POOL[2][0]]; }
+function missionsFor(d){ return [MISSION_POOL[0][1], {...MISSION_POOL[1][0], name:'Two hours with no Red apps after 10 AM'}, MISSION_POOL[2][0]]; }
 // Points by the end of an hour, from the hours the phone recorded (Red 40 and Orange 20 per 15 minutes).
 function pointsBy(d, hour){
   const x = WH && WH.days[d]; if (!x) return BANK;
@@ -2654,6 +2654,7 @@ function missionsToday(){
     if (rec.done[m.id]) { state = 'done'; sub = 'Done at ' + rec.done[m.id]; }
     else if (nq && nq.startsWith('won')) { state = 'done'; sub = 'Done at ' + nq.slice(4); }
     else if (nq === 'lost') { state = 'missed'; sub = 'Not today'; }
+    else if (m.gap && nowSec() < at(10)) { note = 'Starts at 10 AM'; pill = note; }
     else if (!x || !(nowSec() - (WH.readAt || 0) < 300)) { sub = 'Checking…'; }   // old numbers: wait for a fresh read
     else if (m.until) {
       // Steps can arrive late but never early, so Red booked before the deadline is sure; a clean pass needs no Red all day.
@@ -2664,10 +2665,10 @@ function missionsToday(){
       else if (!(x.red > 0) && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
       else cant();
     } else if (m.gap) {
-      // The run starts at the last Red step (or 6 AM). Steps can reach the phone late (Nov 28: overnight YouTube showed up
+      // The run starts at the last Red step (or 10 AM; the morning belongs to "No Red apps before 10 AM", Matthew 2026-12-02). Steps can reach the phone late (Nov 28: overnight YouTube showed up
       // hours later), so the run only counts once it is an hour old: a late step lands first and pushes the start forward.
-      const start = Math.max(WH.redLast || 0, at(6));
-      if (nowSec() < at(6)) { note = 'From 6 AM'; }
+      const start = Math.max(WH.redLast || 0, at(10));
+      if (nowSec() < at(10)) { note = 'Starts at 10 AM'; pill = note; }
       else if (!redProof(start) && !(redLater() && !(x.red > 0))) cant();   // no Red at all today proves the run too
       else {
         const run = Math.max(0, Math.floor((nowSec() - start - 4 * GRACE) / 60));
@@ -2709,7 +2710,7 @@ function missionsSettle(){
       if (nq) { if (nq.startsWith('won')) rec.done[m.id] = nq.slice(4); continue; }
       if (!x.full) continue;   // only the background judge's results for a day whose Red total isn't complete
       if (m.until) { if (!Object.entries(x.hours || {}).some(([h, v]) => +h < m.until && v > 0)) rec.done[m.id] = hhmm2(m.until * 60); }
-      else if (m.gap) { let run = 0; for (let h = 6; h < 24; h++) { run = hr(h) > 0 ? 0 : run + 60; if (run >= m.gap) { rec.done[m.id] = hhmm2((h + 1) * 60); break; } } }
+      else if (m.gap) { let run = 0; for (let h = 10; h < 24; h++) { run = hr(h) > 0 ? 0 : run + 60; if (run >= m.gap) { rec.done[m.id] = hhmm2((h + 1) * 60); break; } } }
       else if (m.keep && pointsBy(d, m.by) >= m.keep) rec.done[m.id] = hhmm2(m.by * 60);
     }
   }

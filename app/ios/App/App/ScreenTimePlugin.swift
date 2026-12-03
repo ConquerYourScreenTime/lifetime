@@ -43,6 +43,8 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "dynastyStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "dynastyBuy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "dynastyRestore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "tierCommit", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "tierCancel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsResync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsMinutes", returnType: CAPPluginReturnPromise),
@@ -683,14 +685,18 @@ extension ScreenTimePlugin {
         let wantCategories = call.getInt("categories") ?? 0, wantApps = call.getInt("apps") ?? 0
         DispatchQueue.main.async {
             var saved = FamilyActivitySelection(includeEntireCategory: true)
-            let key = d?.data(forKey: "tier-next-" + tier) != nil ? "tier-next-" + tier : "tier-" + tier
+            // stage: the Settings "Red and Orange apps" flow (handoff 61) keeps picks aside until the player taps Save.
+            let stage = call.getBool("stage") ?? false
+            let key = stage && d?.data(forKey: "tier-try-" + tier) != nil ? "tier-try-" + tier
+                : d?.data(forKey: "tier-next-" + tier) != nil ? "tier-next-" + tier : "tier-" + tier
             if let data = d?.data(forKey: key), let old = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) { saved = old }
             let picker = TierPickerView(selection: saved, title: titles[tier]!, tier: tier, ticks: ticks, wantCategories: wantCategories, wantApps: wantApps) { picked in
                 self.bridge?.viewController?.dismiss(animated: true)
                 guard let picked = picked, let data = try? JSONEncoder().encode(picked) else { call.resolve(["picked": false]); return }
                 // Before the first start, picks apply right away. After that, they apply from tomorrow.
                 let later = d?.bool(forKey: "friends-ready") == true
-                if later { d?.set(data, forKey: "tier-next-" + tier); d?.set(Friends.dayString(), forKey: "tier-next-day") }
+                if stage { d?.set(data, forKey: "tier-try-" + tier) }
+                else if later { d?.set(data, forKey: "tier-next-" + tier); d?.set(Friends.dayString(), forKey: "tier-next-day") }
                 else { d?.set(data, forKey: "tier-" + tier) }
                 call.resolve(["picked": true, "tomorrow": later, "categories": picked.categoryTokens.count, "apps": picked.applicationTokens.count])
             }
@@ -698,6 +704,20 @@ extension ScreenTimePlugin {
             host.overrideUserInterfaceStyle = .dark  // Apple's list follows this, so it matches the Black and Gold card
             self.bridge?.viewController?.present(host, animated: true)
         }
+    }
+    // Save in the "Red and Orange apps" flow: the staged picks count from midnight (today keeps the old ones), and today's
+    // total tells rivals the colors changed ("fsent-cc-<day>", sent as cc: true, never which apps).
+    @objc func tierCommit(_ call: CAPPluginCall) {
+        let d = UserDefaults(suiteName: Self.group)
+        var n = 0
+        for t in Friends.tiers { if let data = d?.data(forKey: "tier-try-" + t) { d?.set(data, forKey: "tier-next-" + t); d?.removeObject(forKey: "tier-try-" + t); n += 1 } }
+        if n > 0 { d?.set(Friends.dayString(), forKey: "tier-next-day"); d?.set(true, forKey: "fsent-cc-" + Friends.dayString()) }
+        call.resolve(["saved": n > 0, "day": Friends.dayString()])
+    }
+    @objc func tierCancel(_ call: CAPPluginCall) {
+        let d = UserDefaults(suiteName: Self.group)
+        for t in Friends.tiers { d?.removeObject(forKey: "tier-try-" + t) }
+        call.resolve([:])
     }
     // How many apps and categories each tier has (counts only; Apple never tells us which).
     @objc func tierStatus(_ call: CAPPluginCall) {

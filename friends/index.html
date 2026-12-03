@@ -112,6 +112,7 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .tiles.stat>div{padding:14px 6px}.tiles.stat b{font-size:26px;margin:0 0 4px}
 .blog{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
 .blog button{aspect-ratio:1;border-radius:8px;background:var(--card);border:1px solid rgba(236,228,208,.07);display:flex;align-items:center;justify-content:center;padding:0;min-height:0}
+.blog button{position:relative}.blog button i.cc{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--dim)}
 .blog button.e{background:transparent}.blog button.on{border:1.5px solid var(--ink)}
 .blog .dash{color:var(--faint)}.xs svg{width:16px;height:16px;color:var(--dim)}
 .bkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--dim);font-size:13px;margin-top:10px}.bkey span{width:8px}.bkey i{display:inline-flex}
@@ -369,7 +370,9 @@ const fakeST = {
   _d(){ return S.demo = S.demo || {auth:false, tiers:{}, min:{}, since:''}; },
   async status(){ return {authorized: this._d().auth}; },
   async authorize(){ this._d().auth = true; save(); return {authorized:true}; },
-  async tierPick({tier, categories, apps}){ const d = this._d(); d.tiers[tier] = categories; save(); return {picked:true, tomorrow: !!d.ready, categories, apps}; },
+  async tierPick({tier, categories, apps, stage}){ const d = this._d(); if (stage) { (d.try = d.try || {})[tier] = categories; } else d.tiers[tier] = categories; save(); return {picked:true, tomorrow: !!d.ready, categories, apps}; },
+  async tierCommit(){ const d = this._d(); Object.assign(d.tiers, d.try || {}); const ok = !!d.try; delete d.try; save(); return {saved:ok, day:today()}; },
+  async tierCancel(){ delete this._d().try; save(); return {}; },
   async dynastyStatus(){ return this._d().dyn || {active:false}; },
   async dynastyBuy({plan}){ const d = this._d(); d.dyn = {active:true, plan, expires: Date.now() + (plan === 'year' ? 365 : 30) * 864e5, since: Date.now()}; save(); return {bought:true, ...d.dyn}; },
   async dynastyRestore(){ return this._d().dyn || {active:false}; },
@@ -743,7 +746,8 @@ async function checkMatches(){
 }
 async function sendDay(m, day, pts){
   const path = 'matches/' + m.code + '/days/' + day + '_' + S.me.uid;
-  try { await Net.call('PATCH', path, Net.enc({uid:S.me.uid, day, points:pts, at:new Date(), dev:devId})); }
+  const doc = {uid:S.me.uid, day, points:pts, at:new Date(), dev:devId}; if (S.ccDays && S.ccDays[day]) doc.cc = true;   // handoff 61: rivals see the colors changed that day
+  try { await Net.call('PATCH', path, Net.enc(doc)); }
   catch(e) { if (e.status !== 403) throw e; if (!Net.dec(await Net.call('GET', path))) throw e; }   // already sent (by midnight upload or the other iPhone): the first total stands
 }
 function practiceDay(m, day){ let h = 0; for (const c of day + m.code) h = (h*31 + c.charCodeAt(0)) >>> 0; return 600 + (h % 31) * 10; }
@@ -751,7 +755,7 @@ function practiceDay(m, day){ let h = 0; for (const c of day + m.code) h = (h*31
 async function fetchRival(m){
   const list = await Net.call('GET', 'matches/' + m.code + '/days', null, 'pageSize=300');
   const r = S.res[m.code] = S.res[m.code] || {};
-  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) r[d.day] = d.points; else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
+  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) { r[d.day] = d.points; if (d.cc) ((S.rcc = S.rcc || {})[m.code] = S.rcc[m.code] || {})[d.day] = true; } else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
 }
 async function endMatch(m){
   if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + m.code, Net.enc({ended:true}), Net.mask(['ended']));
@@ -967,8 +971,8 @@ async function connectST(){
   if (r.authorized) { S.stDenied = false; setupTier = 0; go('tiers'); } else { S.stDenied = true; save(); render(); }
 }
 // Opens Apple's list with what to tick pinned above it. Resolves true when the counts match what we asked for.
-async function openPicker(t){
-  const r = await ST.tierPick({tier:t.id, ticks:PICK_TICKS[t.id], categories:t.want.categories, apps:t.want.apps}).catch(() => ({picked:false}));
+async function openPicker(t, stage){
+  const r = await ST.tierPick({tier:t.id, ticks:PICK_TICKS[t.id], categories:t.want.categories, apps:t.want.apps, stage:!!stage}).catch(() => ({picked:false}));
   if (!r.picked) return null;
   return r.categories === undefined || (r.categories === t.want.categories && r.apps === t.want.apps);
 }
@@ -1226,7 +1230,7 @@ function nameSheet(title, action, fn){
   };
 }
 
-// What counts (board 4b): view only. Changes happen only in Settings › My app colors.
+// What counts (board 4b): view only. Changes happen only in Settings › Red and Orange apps.
 function openCounts(){
   sheet(`<div class="spread"><h2 style="margin:0">What counts</h2><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
     <p class="dim s15">The same for every player, so every battle is fair.</p>
@@ -1234,7 +1238,7 @@ function openCounts(){
       <div style="margin-top:10px">${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint" style="margin:2px 0 0">${esc(t.note)}</p></div>`).join('')}
     <div class="card"><div class="spread"><div class="row"><span class="dot" style="background:var(--free)"></span><b>Free</b></div><b class="num" style="color:var(--free)">0</b></div>
       <p class="faint" style="margin:8px 0 0">Everything else: texts, calls, Maps, music, work, school, reading and fitness.</p></div>
-    <p class="faint">Something not counting right? Fix it in Settings › My app colors. Changes start the next day.</p>`);
+    <p class="faint">Something not counting right? Fix it in Settings › Red and Orange apps. Changes start the next day.</p>`);
 }
 
 // ---------- Rivals (handoff 37, Matthew 2026-11-29) ----------
@@ -1335,7 +1339,7 @@ function rivalView(){
   const wk = totals(m, weekStart(open), open), t30 = totals(m, addDays(open, -29), open), d = wk.a - wk.b;
   const left = 6 - ((toDate(open).getDay() + 6) % 7), early = new Date().getHours() < REVEAL_HOUR;
   // The last 30 days: wins, losses, the longest run of wins, and each day's mark for the battle log.
-  let wins = 0, losses = 0, run = 0, best = 0, cells = '';
+  let wins = 0, losses = 0, run = 0, best = 0, cells = '', anyCc = false;
   const sel = pageState.logDay && pageState.logDay > addDays(open, -30) && pageState.logDay <= open ? pageState.logDay : null;
   let shown = sel;
   for (let i = 0; i < 30 && !shown; i++) if (pair(m, addDays(open, -i))) shown = addDays(open, -i);
@@ -1346,7 +1350,8 @@ function rivalView(){
     if (day < logFrom) continue;
     if (p && p[0] > p[1]) { wins++; run++; best = Math.max(best, run); } else { run = 0; if (p && p[0] < p[1]) losses++; }
     const mark = !p ? '<span class="dash">–</span>' : p[0] > p[1] ? crown(18, 'gold') : p[0] < p[1] ? crown(18, 'pewter') : `<span class="xs">${WICON.swords}</span>`;
-    cells += `<button class="${p ? '' : 'e'} ${day === shown ? 'on' : ''}" ${p ? `onclick="pageState.logDay='${day}';repaint()"` : 'disabled'} aria-label="${shortDate(day)}">${mark}</button>`;
+    const cc = !!(S.rcc && S.rcc[m.code] && S.rcc[m.code][day]); if (cc) anyCc = true;
+    cells += `<button class="${p ? '' : 'e'} ${day === shown ? 'on' : ''}" ${p ? `onclick="pageState.logDay='${day}';repaint()"` : 'disabled'} aria-label="${shortDate(day)}${cc ? ', app colors changed' : ''}">${mark}${cc ? '<i class="cc"></i>' : ''}</button>`;
   }
   const sp = shown && pair(m, shown);
   const logHead = sp ? `${toDate(shown).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})} · ${fmt(sp[0])} to ${fmt(sp[1])}` : '';
@@ -1376,7 +1381,8 @@ function rivalView(){
     <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
     <div class="blog">${cells}</div>
     <div class="spread faint" style="margin-top:6px"><span>${shortDate(logFrom > open ? open : logFrom)}</span><span>${endLabel}</span></div>
-    <div class="bkey">${crown(16, 'gold')} You won <span></span>${crown(16, 'pewter')} ${nm} won <span></span><i class="xs">${WICON.swords}</i> Stalemate <span></span>– No battle</div>
+    <div class="bkey">${crown(16, 'gold')} You won <span></span>${crown(16, 'pewter')} ${nm} won <span></span><i class="xs">${WICON.swords}</i> Stalemate <span></span>– No battle${anyCc ? ' <span></span><i class="cc" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dim);vertical-align:middle;margin-right:4px"></i>App colors changed' : ''}</div>
+    ${shown && S.rcc && S.rcc[m.code] && S.rcc[m.code][shown] ? `<p class="dim s15" style="margin:6px 0 0">${nm} changed their app colors.</p>` : ''}
     <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
     ${dynasty() ? (rs.length === 1 ? reignExtras() : '') : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
     <p class="faint" style="text-align:center;margin-top:18px">To end this rivalry, go to Settings.</p>`;
@@ -3179,14 +3185,14 @@ function settingsView(){
     <p class="lbl" style="margin-top:18px">Battles</p>
     <div class="card vc" style="padding:4px 16px">
       <div class="setrow">${vtile('lock', 'slate')}<div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
-      <button class="setrow plain" onclick="changeTiers()">${vtile('palette', 'slate')}<div class="grow"><b class="s15">My app colors</b><div class="faint">Changes start tomorrow</div></div><span class="chev">›</span></button>
+      <button class="setrow plain" onclick="changeTiers()">${vtile('palette', 'slate')}<div class="grow"><b class="s15">Red and Orange apps</b><div class="faint">Fix a wrong setup</div></div><span class="chev">›</span></button>
     </div>
     <p class="lbl" style="margin-top:18px">Your rivalries</p>
     <div class="card vc" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15 vrival" style="padding:4px 0 0;width:auto;margin:0" onclick="crestSheet('${m.code}')">Change crest</button>`}</div>
       ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')
       : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
     <p class="lbl" style="margin-top:18px">What we share</p>
-    <div class="card vc"><p class="faint" style="margin:0">Just your army total for the day. Never how long you were on your phone, which apps you used, or anyone's name.</p>
+    <div class="card vc"><p class="faint" style="margin:0">Your rivals see your army total for each day, and a note on any day you change your app colors. No one, not even us, sees how long you were on your phone, which apps you used, or anyone's name.</p>
       <p class="faint" style="margin:8px 0 0">Your last 30 days of battles are always here. With Dynasty, your whole reign stays on this iPhone.</p>
       <p class="faint" style="margin:8px 0 0"><a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy Policy</a></p></div>
     <div class="card vc" style="padding:4px 16px">
@@ -3200,24 +3206,49 @@ function settingsView(){
     <p class="faint" style="text-align:center">Soldiers come from the app's own count, which may not match iPhone Screen Time. It's the same for every player.</p></div>`;
 }
 async function setNotify(){ S.notify = {on:$('#non').checked}; save(); await applyNotify(); }
+// Handoff 61: "Red and Orange apps" in Settings. The same guided check as first setup, Red then Orange, then a review
+// before saving. Nothing changes until Save; the new colors count from midnight, and rivals see the date, never the apps.
+// Both steps are named up front so it's clear Orange follows Red.
+function tierStep(i){
+  return new Promise(res => {
+    sheet(`<div class="stack"><span class="lbl">Step ${i+1} of ${TIERS.length}</span><h2 style="margin-top:0">${TIERS[i].name} apps</h2>
+      ${TIERS.map((t, j) => `<div class="card"${j === i ? '' : ' style="opacity:.45"'}><div class="spread"><div class="row" style="gap:10px"><span class="dot" style="background:${t.fill}"></span><b class="s15">${j+1}. ${t.name} apps</b></div>${j < i ? '<span class="s15" style="color:#b9c99a">✓ Done</span>' : ''}</div>
+        <div class="faint" style="margin-top:4px">Tick: ${PICK_TICKS[t.id].map(esc).join(', ')}</div></div>`).join('')}
+      <button class="main" id="ok">Open Apple's list for ${TIERS[i].name}</button><button class="link" id="no" style="width:100%;text-align:center">Cancel</button></div>`);
+    $('#ok').onclick = () => res(true); $('#no').onclick = () => res(false);
+  });
+}
 async function changeTiers(){
-  for (const t of TIERS) {
-    const ok = await new Promise(res => {
-      sheet(`<div class="stack"><h2>${t.name}: ${t.cost} soldiers per 15 min</h2><div>${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint">This list stays on screen while you tick. Changes start tomorrow.</p><button class="main" id="ok">Open Apple's list</button><button class="link" id="no">Stop</button></div>`);
-      $('#ok').onclick = () => res(true); $('#no').onclick = () => res(false);
-    });
-    closeSheet(); if (!ok) break;
-    let good = await openPicker(t);
+  for (const [i, t] of TIERS.entries()) {
+    const go = await tierStep(i); closeSheet();
+    if (!go) { await ST.tierCancel().catch(() => {}); return; }
+    let good = await openPicker(t, true);
     while (good === false) {
       const again = await new Promise(res => {
-        sheet(`<div class="stack"><h2>That doesn't look right</h2><p class="dim s15">For ${t.name}, tick only: ${t.ticks.map(esc).join(', ')}.</p><button class="main" id="ok">Try again</button><button class="link" id="no">Skip</button></div>`);
+        sheet(`<div class="stack"><h2>That doesn't look right</h2><p class="dim s15">For ${t.name}, tick only: ${t.ticks.map(esc).join(', ')}.</p><button class="main" id="ok">Try again</button><button class="link" id="no">Cancel</button></div>`);
         $('#ok').onclick = () => res(true); $('#no').onclick = () => res(false);
       });
-      closeSheet(); if (!again) break;
-      good = await openPicker(t);
+      closeSheet(); if (!again) { good = null; break; }
+      good = await openPicker(t, true);
     }
+    if (good !== true) { await ST.tierCancel().catch(() => {}); return; }
   }
-  toast('Saved. Your changes start tomorrow.'); refresh();
+  const ok = await new Promise(res => {
+    sheet(`<div class="stack"><h2 style="margin-bottom:0">Your new app colors</h2><p class="dim s15" style="margin-top:0">Both checks passed.</p>
+      ${TIERS.map(t => `<div class="card"><div class="spread"><div class="row" style="gap:10px"><span class="dot" style="background:${t.fill}"></span><b class="s15">${t.name} apps</b></div><span class="s15" style="color:#b9c99a">✓ All set</span></div>
+        <div class="faint" style="margin-top:4px">${t.ticks.map(esc).join(', ')}</div></div>`).join('')}
+      <div class="card" style="margin-top:8px">
+        <div class="row" style="gap:12px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 18 18" style="flex:none;margin-top:2px"><circle cx="9" cy="9" r="7.5" fill="none" stroke="var(--gold)" stroke-width="1.5"/><path d="M9 4.5V9l3 2" stroke="var(--gold)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span class="s15">Your new colors count from midnight. Today's battle keeps your old ones.</span></div>
+        <div class="row" style="gap:12px;align-items:flex-start;margin-top:12px"><svg width="18" height="18" viewBox="0 0 18 18" style="flex:none;margin-top:2px"><path d="M9 1.5l6 2.5v4.5c0 4-2.6 6.6-6 8-3.4-1.4-6-4-6-8V4z" fill="none" stroke="var(--gold)" stroke-width="1.5"/></svg><span class="s15">Your rivals will see that you changed your app colors on this date, never which apps.</span></div></div>
+      <button class="main" id="ok">Save</button><button class="link" id="no" style="width:100%;text-align:center">Cancel</button></div>`);
+    $('#ok').onclick = () => res(true); $('#no').onclick = () => res(false);
+  });
+  closeSheet();
+  if (!ok) { await ST.tierCancel().catch(() => {}); return; }
+  const r = await ST.tierCommit().catch(() => null);
+  if (!r || !r.saved) { toast('Nothing was saved. Try again.'); return; }
+  (S.ccDays = S.ccDays || {})[r.day || today()] = true; save();
+  toast('Saved. Your new colors count from midnight.'); refresh();
 }
 function confirmEnd(code){
   const m = S.matches.find(x => x.code === code); if (!m) return;

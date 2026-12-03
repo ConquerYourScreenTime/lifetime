@@ -92,7 +92,7 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .mycrest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px}
 .crestvs{display:flex;align-items:flex-start;justify-content:center;gap:18px;margin:14px 0 10px}.crestvs>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}.crestvs em{font-family:var(--display);font-style:italic;font-size:26px;color:var(--dim);margin-top:34px}
 .sealwrap.sm70{width:154px;height:154px}.sealwrap.sm70 .bf-l,.sealwrap.sm70 .bf-r{left:7px;top:7px}
-.crestvs.multi{flex-direction:column;align-items:center;gap:6px}.crestvs.multi em{margin:0}.crow6{display:flex;justify-content:center;gap:10px;flex-direction:row!important}.crow6>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:400;font-size:14px;width:50px}.crow6 .faint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:54px}
+.crestvs.multi{flex-direction:column;align-items:center;gap:6px}.crestvs.multi em{margin:0}.crow6{display:flex;flex-wrap:wrap;max-width:350px;justify-content:center;gap:12px 10px;flex-direction:row!important}.crow6>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:400;font-size:14px;width:50px}.crow6 .faint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:54px}
 .rlist .qrow{display:flex;align-items:center;gap:14px}.rlist .qrow .xs svg{width:26px;height:26px}
 .sealwrap.sm{width:176px;height:176px}.sealwrap.sm .bf-l,.sealwrap.sm .bf-r{left:8px;top:8px}
 .av{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#fff;flex:none}
@@ -241,6 +241,9 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .grow-row b{font-size:15px;font-weight:600} .grow-row .faint{font-size:13px}
 .slot{border-radius:18px;padding:14px 16px;margin:10px 0;display:flex;align-items:center;gap:12px}
 .slot.open{background:transparent;border:1px dashed rgba(255,255,255,.18)}
+.howr{border-color:rgba(201,165,74,.35);padding:16px 18px}.hstep{display:flex;gap:12px;margin-top:14px}.hstep b{font-size:16px}.hnum{flex:none;width:28px;height:28px;border-radius:14px;border:1.5px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:13px}
+.clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv-cancel{width:auto;margin:0;padding:8px 2px;color:var(--dim);font-weight:500}
 .slot .ico{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--card2);color:var(--dim)}
 .champ{position:relative;border:1px solid rgba(201,165,74,.5);background:var(--grain-card),linear-gradient(160deg,#25211a,#1a1813);border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center;margin:12px 0}
 .upsell{border:1px dashed rgba(201,165,74,.45);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;width:100%;background:transparent;text-align:left;font-weight:400}
@@ -717,7 +720,7 @@ async function checkCode(code){
   await Net.signIn();
   const doc = Net.dec(await Net.call('GET', 'matches/' + code));
   if (!doc) throw new Error('That code doesn\'t match any invitation. Check it and try again.');
-  if (doc.ended) throw new Error('That invitation has expired. Ask your friend for a new one.');
+  if (doc.ended) throw new Error(doc.b === '' ? 'This challenge was withdrawn.' : 'That invitation has expired. Ask your friend for a new one.');
   if (doc.a === S.me.uid) throw new Error('That\'s your own invitation. Send it to a friend.');
   if (doc.b && doc.b !== S.me.uid) throw new Error('Someone already used that invitation.');
   if (S.matches.some(m => m.code === code)) throw new Error('You\'re already playing with that code.');
@@ -948,7 +951,7 @@ function invitedView(){
     <p class="dim s15">At 8 AM the seal breaks, and you see who kept more. Win the day, take the crown.</p>
     <div class="card"><p class="lbl" style="margin-top:0">What you get</p>
       <div class="perk"><span>◆</span><div>A rivalry with the friend who challenged you</div></div>
-      <div class="perk" style="padding-bottom:0"><span>◆</span><div>Invites of your own, free, for up to 6 rivalries</div></div></div>
+      <div class="perk" style="padding-bottom:0"><span>◆</span><div>Invites of your own, free. Hold up to 6 rivalries, or 12 with Dynasty.</div></div></div>
     <button class="main" onclick="claimSeat()">Accept the challenge</button>
     <p class="faint" style="text-align:center">Free to play. Ages 13 and up.</p>`;
 }
@@ -1231,13 +1234,17 @@ function repaint(){ const o = $('#page'); if (o && PAGES[o.dataset.view]) o.quer
 function backBar(title){ return `<h1>${title}</h1>`; }
 function sheet(html){ const cur = $('#sheet .sheet'); if (cur) { cur.innerHTML = html; return; } const o = document.createElement('div'); o.className = 'overlay'; o.id = 'sheet'; o.innerHTML = `<div class="sheet">${html}</div>`; o.addEventListener('click', e => { if (e.target === o) closeSheet(); }); document.body.appendChild(o); }
 function closeSheet(){ const o = $('#sheet'); if (o) o.remove(); }
-function nameSheet(title, action, fn){
+// need: the name is required (handoff 66: "Make the invite" stays off until a name is typed; no "Your friend" fallback).
+function nameSheet(title, action, fn, need){
   sheet(`<div class="stack"><h2>${title}</h2><label class="faint" for="fname">What do you call them? Only you see this.</label>
-    <input type="text" id="fname" maxlength="20" placeholder="Sam" autocomplete="off"><p class="faint" id="err" style="color:var(--red);margin:0"></p>
-    <button class="main" id="go">${action}</button><button class="link" onclick="closeSheet()">Cancel</button></div>`);
+    <input type="text" id="fname" maxlength="20" placeholder="${need ? 'Their name' : 'Sam'}" autocomplete="off"><p class="faint" id="err" style="color:var(--red);margin:0"></p>
+    <button class="main" id="go"${need ? ' disabled' : ''}>${action}</button><button class="link" onclick="closeSheet()">Cancel</button></div>`);
+  const nm = () => ($('#fname').value || '').trim();
+  if (need) $('#fname').oninput = () => { $('#go').disabled = !nm(); };
   $('#go').onclick = async () => {
+    if (need && !nm()) return;
     const b = $('#go'); b.disabled = true;
-    try { await fn(($('#fname').value || '').trim() || 'Your friend'); closeSheet(); }
+    try { await fn(nm() || 'Your friend'); closeSheet(); }
     catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
   };
 }
@@ -1326,7 +1333,7 @@ function matchesView(){
     <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>
     ${body}
     ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
-    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? `${rs.length} of ${MAX_RIVALS} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. ` : ''}One army counts in every rivalry.</p>`;
+    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. ` : ''}One army counts in every rivalry.</p>`;
 }
 function goldPitch(){
   return `<div class="card" style="text-align:center;padding:28px 20px">
@@ -1437,41 +1444,71 @@ function openGold(from, weapon){
   const weapons = [...GOLD_WEAPONS].sort((a, b) => (b[0] === goldWeapon) - (a[0] === goldWeapon));
   const wBox = `<div class="gbox"><p class="lbl gold">Weapons against screen time</p>${weapons.map(row).join('')}
     <div class="grow-row"><span class="dim" style="font-size:14px">Plus Treasury, Banish, Royal Advisor and Herald</span></div></div>`;
-  const rBox = `<div class="gbox"><p class="lbl gold">Your record</p>${GOLD_RECORD.map(row).join('')}</div>`;
+  const rBox = `<div class="gbox"><p class="lbl gold">Your record</p>${GOLD_RECORD.map(row).join('')}</div>`
+    + `<div class="gbox"><p class="lbl gold">Your rivals</p><div class="grow-row"><div class="grow"><b>Up to 12 rivals</b><div class="faint">6 without Dynasty</div></div></div></div>`;   // handoff 67
   sheet(`<div class="spread"><span></span><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
     <div style="text-align:center">${crown(48)}<p class="lbl gold" style="margin-top:12px">Dynasty</p>
     <h1 style="margin-top:2px;font-size:28px;letter-spacing:-.6px">${keep ? 'Keep your Dynasty.' : rec ? 'Keep your whole record.' : 'Arm yourself.'}</h1>
     ${keep ? '' : grantLine()}
     <p class="dim s15">${keep ? `Keep every weapon after ${grantActive() ? new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'}) : 'this week'} with Dynasty.` : rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'Every weapon against screen time, ready when you need it. Your full record comes too.'}</p></div>
-    ${keep ? wBox : rec ? rBox + wBox : wBox + rBox}
+    ${keep ? wBox + rBox : rec ? rBox + wBox : wBox + rBox}
     <div class="plans">
       <div class="plan ${goldPlan === 'year' ? 'on' : ''}" onclick="goldPlan='year';openGold()"><span class="save">Save 16%</span><span class="faint" style="color:var(--dim)">Yearly</span><b class="d" style="font-size:22px">$19.99</b><span class="faint">$1.67 a month</span></div>
       <div class="plan ${goldPlan === 'month' ? 'on' : ''}" onclick="goldPlan='month';openGold()"><span class="faint" style="color:var(--dim)">Monthly</span><b class="d" style="font-size:22px">$1.99</b><span class="faint">Cancel any time</span></div></div>
     ${grantActive() && !subscribed() ? '<p class="gold s15" style="text-align:center;margin:0 0 8px">Your Dynasty begins today, in place of your remaining free days.</p>' : ''}
     <button class="main gold-btn" onclick="buyDynasty(this)">${keep ? 'Keep my Dynasty' : 'Start my Dynasty'}</button>
-    <p class="faint" style="text-align:center;margin-bottom:4px">${keep ? 'You pay only when you confirm with Apple. $19.99 a year or $1.99 a month, renews until cancelled in Settings. Dynasty never changes who wins.' : '$1.99 a month or $19.99 a year. Renews until cancelled in Settings. Dynasty never changes who wins.'}</p>
+    <p class="faint" style="text-align:center;margin-bottom:4px">${keep ? 'You pay only when you confirm with Apple. $19.99 a year or $1.99 a month, renews until cancelled in Settings. Dynasty never changes who wins.' : '$1.99 a month or $19.99 a year. Renews until cancelled in Settings. Dynasty never changes who wins.'} If Dynasty ends, your rivalries keep going. New ones can start once you have fewer than 6.</p>
     <p class="faint" style="text-align:center;margin-top:0"><a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="restoreDynasty();return false">Restore purchases</a></p>`);
 }
 
-// ---------- Challenge friends (free invites, up to 6 battles at once; design handoff section 16) ----------
+// ---------- Challenge friends (free invites; up to 6 rivalries at once, 12 with Dynasty; design handoff 16 and 66) ----------
+// Handoff 66 (Matthew + Game Mechanics 2026-12-03): 6 free, 12 with Dynasty (the free week counts). If Dynasty ends,
+// every rivalry keeps going, but no new invite or join until the player is under 6. Rivals never see the count.
+function maxRivals(){ return dynasty() ? 12 : MAX_RIVALS; }
+function rivalryCount(){ return rivals().length + waiting().length; }
 function invitesView(){
-  const row = m => m.active
-    ? `<div class="slot"><div class="ico" style="background:var(--free)">${ICON.check}</div><div class="grow"><b>${esc(m.name)}</b><div class="faint">Joined</div></div></div>`
-    : `<div class="slot"><div class="ico">${ICON.clock}</div><div class="grow"><b>${esc(m.name)} · waiting</b><div class="faint">Sent ${m.made === today() ? 'today' : weekday(m.made)}. Nudge them?</div></div>
-      <button class="small" onclick="shareInvite('${m.code}', true)">Nudge</button></div>`;
-  const n = rivals().length + waiting().length, room = n < MAX_RIVALS;
-  return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1>
-    <p class="dim s15">Invite as many friends as you like. Each one who joins becomes a rivalry of its own, up to 6 at a time.</p>
-    ${Net.on() ? own().filter(m => !m.ended).map(row).join('') + `<p class="faint" style="text-align:center">${n} of ${MAX_RIVALS} rivalries · ${room ? 'room for ' + (MAX_RIVALS - n) + ' more' : 'all full'}</p>`
-      + (room ? `<button class="main" onclick="newInvite()">Invite a friend</button>` : '') : '<p class="faint">Playing with friends isn\'t switched on in this build.</p>'}
-    ${room && Net.on() ? `<div style="text-align:center"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>` : ''}
-    ${testMode() && room ? `<div style="text-align:center"><button class="link" onclick="addPractice()">Test builds: add a pretend rival</button></div>` : ''}
-    <p class="faint" style="text-align:center">Each code works once. Invites are always free.</p>`;
+  const max = maxRivals(), n = rivalryCount(), room = n < max, on = Net.on();
+  const lapsed = !dynasty() && n > MAX_RIVALS;   // handoff 67.4: Dynasty ended with more than 6
+  const live = rivals().map(m => `<div class="slot card"><span style="display:flex;flex:none">${rivalCrest(m, 34)}</span><div class="grow"><b>${esc(m.name)}</b><div class="faint">In battle</div></div></div>`);
+  const wait = waiting().map(m => `<div class="slot card" style="gap:8px;padding-right:10px"><div class="ico">${ICON.clock}</div><div class="grow" style="min-width:0"><b class="clip">${esc(m.name)} · waiting</b><div class="faint clip">Sent ${m.made === today() ? 'today' : weekday(m.made)}.</div></div>
+      <button class="small" style="padding:9px 12px" onclick="shareInvite('${m.code}', true)">Nudge</button><button class="link inv-cancel" onclick="cancelInvite('${m.code}', this)">Cancel</button></div>`);
+  const count = lapsed ? `${n} rivalries · 6 without Dynasty` : `${n} of ${max} rivalries${n ? ' · ' + (room ? 'room for ' + (max - n) + ' more' : 'all full') : ''}`;
+  const how = `<div class="card howr"><p class="lbl gold" style="margin:0 0 6px">How a rivalry works</p>${[
+      ['Send your challenge', 'Your friend gets a link sealed in wax.'],
+      ['Battle every day', 'You each start with 1,000 soldiers. Red and Orange apps capture them.'],
+      ['The seal breaks at 8 AM', 'See whose army stands stronger, and claim the crown.']].map((r, i) =>
+      `<div class="hstep"><span class="hnum">${i + 1}</span><div><b>${r[0]}</b><div class="dim s15">${r[1]}</div></div></div>`).join('')}</div>
+    <div class="gslots" style="flex-wrap:wrap;margin-top:18px">${Array.from({length:max}, () => `<div>${emptySlot(44)}<span class="faint">Open</span></div>`).join('')}</div>`;
+  const head = lapsed ? `<h1>Your ranks are full</h1><p class="dim s15">Your ${n} rivalries keep going. Without Dynasty you can hold 6, so new ones can start once you have fewer than 6.</p>`
+    : room
+    ? `<h1>Challenge friends</h1><p class="dim s15">${dynasty() ? 'Each friend who joins becomes a rivalry of its own. With Dynasty, hold up to 12 at once.' : 'Each friend who joins becomes a rivalry of its own. Hold up to 6 at once, or 12 with Dynasty.'}</p>`
+    : `<h1>Your ranks are full</h1><p class="dim s15">${dynasty() ? 'Twelve rivalries is the most at once. Cancel a waiting invite to challenge someone new.' : 'Six rivalries is the most at once. Cancel a waiting invite to challenge someone new, or hold up to 12 with Dynasty.'}</p>`;
+  if (!on) return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="faint">Playing with friends isn't switched on in this build.</p>`;
+  return `${backBtn('Rivals', "openPage('matches')")}${head}
+    ${n ? live.join('') + wait.join('') : how}
+    <p class="faint" style="text-align:center;margin:10px 0">${count}</p>
+    ${room ? `<button class="main" onclick="newInvite()">Invite a friend</button>
+      <div style="text-align:center"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>
+      ${testMode() ? `<div style="text-align:center"><button class="link" onclick="addPractice()">Test builds: add a pretend rival</button></div>` : ''}
+      <p class="faint" style="text-align:center">Each code works once. Invites are always free.</p>`
+    : lapsed ? `<button class="main oxbtn" onclick="openGold('')">Keep your Dynasty</button><p class="faint" style="text-align:center">Dynasty lets you hold up to 12 rivals.</p>`
+    : dynasty() ? '' : `<button class="main oxbtn" onclick="openGold('')">Hold up to 12 with Dynasty</button>`}`;
 }
-function roomForOne(){ if (rivals().length + waiting().length >= MAX_RIVALS) { toast('You can play up to 6 rivals at once.'); return false; } return true; }
+function roomForOne(){ if (rivalryCount() >= maxRivals()) { if ($('#page') && $('#page').dataset.view === 'invites') repaint(); else openPage('invites'); return false; } return true; }
+// Cancel withdraws a waiting invite and frees its slot (handoff 66). The invite page then says "This challenge was
+// withdrawn." If the friend joined in the meantime, the rivalry stands instead.
+async function cancelInvite(code, btn){
+  const m = waiting().find(x => x.code === code); if (!m) return;
+  btn.disabled = true;
+  try {
+    const doc = Net.dec(await Net.call('GET', 'matches/' + code));
+    if (doc && doc.b) { await checkMatches(); repaint(); refresh(); return; }
+    await endMatch(m); repaint(); refresh();
+  } catch(e) { btn.disabled = false; toast(netErr(e)); }
+}
 function newInvite(){
   if (!roomForOne()) return;
-  nameSheet('Who\'s it for?', 'Make the invite', async name => { const m = await createMatch(name); repaint(); shareInvite(m.code); });
+  nameSheet('Who\'s it for?', 'Make the invite', async name => { const m = await createMatch(name); repaint(); shareInvite(m.code); }, true);
 }
 // The suggested message and a link to the invite page, which Messages shows as the cream card with the wax seal.
 // The page has no names and no price; the code rides in the link. Wording: design handoff section 16.

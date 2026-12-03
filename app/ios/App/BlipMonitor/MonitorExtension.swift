@@ -345,7 +345,7 @@ extension MonitorExtension {
         if let u = s["scoreUntil"], day >= u { log("friends: \(day) is scored on the other iPhone"); return }
         let m = Friends.tiers.map { defaults?.integer(forKey: "fmin-" + $0 + "-" + day) ?? 0 }
         let points = Friends.points(red: m[0], orange: m[1])
-        // Conquer build 4: up to 6 one-on-one matches, comma-separated codes. One upload per match, one sign-in for all.
+        // Conquer build 4: up to 12 one-on-one matches (Dynasty; 6 free), comma-separated codes. One upload per match, one sign-in for all.
         let codes = match.split(separator: ",").map(String.init).filter { !$0.isEmpty }
         if sendPoints(apiKey: key, project: project, refresh: refresh, uid: uid, matches: codes, day: day, points: points, device: s["device"] ?? "") {
             defaults?.set(true, forKey: "fsent-" + day); log("friends: sent \(day) to \(codes.count)")
@@ -375,7 +375,7 @@ extension MonitorExtension {
         t.httpBody = ("grant_type=refresh_token&refresh_token=" + enc).data(using: .utf8)
         guard let tok = request(t), let id = tok["id_token"] as? String else { return false }
         var ok = true
-        for match in matches.prefix(6) { ok = sendOne(id: id, project: project, uid: uid, match: match, day: day, points: points, device: device) && ok }
+        for match in matches.prefix(12) { ok = sendOne(id: id, project: project, uid: uid, match: match, day: day, points: points, device: device) && ok }
         return ok
     }
     // Day totals can't be changed once sent (Firestore rules): if one is already there, the first total stands.

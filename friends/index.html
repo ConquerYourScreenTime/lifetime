@@ -2825,8 +2825,8 @@ const QUEST_SHEETS = {
     const head = (won, pill) => `${qhero('vigil', won)}<div class="qkick">Side quest · Vigil medal</div><h2 class="qt">${esc(m.name)}</h2>
       <div style="text-align:center">${won ? `<span class="qwonpill">${pill}</span>` : `<span class="qdpill">${pill}</span>`}</div>`;
     const card = (big, bar, l, r, line) => `<div class="card qcard" style="margin-top:18px"><span class="lbl">Your watch</span><div class="big"${m.state === 'done' ? '' : ' style="color:var(--ink)"'}>${big}</div>
-      ${bar}<div class="spread faint" style="font-size:12px;margin-top:8px"><span>${l}</span><span>${r}</span></div>${line ? `<div class="s15" style="margin-top:10px">${line}</div>` : ''}</div>`;
-    if (m.state === 'done') return head(true, 'Watch held') + card('2 h held', '<div class="qfill"></div>', '', 'Won at ' + esc(m.wonAt), '') + qtally('vigil');
+      ${bar}${l || r ? `<div class="spread faint" style="font-size:12px;margin-top:8px"><span>${l}</span><span>${r}</span></div>` : ''}${line ? `<div class="s15" style="margin-top:${l || r ? 10 : 12}px">${line}</div>` : ''}</div>`;
+    if (m.state === 'done') return head(true, 'Watch held') + card('2 h held', '<div class="qfill"></div>', '', '', 'The enemy waited at the gates and found no way&nbsp;in.') + qtally('vigil');
     if (now < at10) return head(false, 'Starts at 10 AM') + card('Begins at 10 AM', '<div class="qtrack"></div>', '10 AM', 'Wins at 12 PM at the earliest',
       'Dawn guards the morning first. From 10 AM, hold off the enemy for any two hours in a row.') + qtally('vigil');
     if (m.state !== 'open' || !m.gstart) return null;

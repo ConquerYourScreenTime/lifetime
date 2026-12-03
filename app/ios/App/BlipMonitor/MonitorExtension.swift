@@ -21,15 +21,16 @@ struct FortressAttributes: ActivityAttributes {
 class MonitorExtension: DeviceActivityMonitor {
     // Banish's morning card (handoff 65). Dec 3: at 7:03 AM the Lock Screen still said "Banished until 7 AM": the stale date
     // alone didn't redraw the card. So when the Banish watcher ends, the card is ended here with the won state, which iOS
-    // shows right away and keeps on the Lock Screen (up to 4 hours). Waits briefly so the extension isn't stopped first.
+    // shows right away, for 10 minutes. Waits briefly so the extension isn't stopped first.
     private func banishMorningCard() {
         guard #available(iOS 16.2, *) else { return }
         let done = DispatchSemaphore(value: 0)
         Task {
             for a in Activity<FortressAttributes>.activities where a.content.state.kind == "banish" {
                 let st = a.content.state
+                let bye = st.end.addingTimeInterval(10 * 60)   // shows for 10 minutes, then goes (handoff 65.1)
                 await a.end(ActivityContent(state: FortressAttributes.ContentState(start: st.start, end: st.end, won: true, kind: "banish"), staleDate: nil),
-                            dismissalPolicy: .default)
+                            dismissalPolicy: bye > Date() ? .after(bye) : .immediate)
             }
             done.signal()
         }

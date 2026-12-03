@@ -1032,8 +1032,10 @@ enum Conquer {
                 let st = a.content.state
                 if early || st.end > Date().addingTimeInterval(5) { await a.end(nil, dismissalPolicy: .immediate); continue }
                 let won = FortressAttributes.ContentState(start: st.start, end: st.end, won: true, kind: kind)
-                // Banish's morning card stays on the Lock Screen (iOS keeps it up to 4 hours) so it's there when you wake up.
-                await a.end(ActivityContent(state: won, staleDate: nil), dismissalPolicy: kind == "banish" ? .default : .after(max(Date(), st.end).addingTimeInterval(15 * 60)))
+                // Banish's morning card shows for 10 minutes after the end time, then goes (handoff 65.1); gone at once if that's past.
+                let bye = st.end.addingTimeInterval(10 * 60)
+                await a.end(ActivityContent(state: won, staleDate: nil),
+                            dismissalPolicy: kind == "banish" ? (bye > Date() ? .after(bye) : .immediate) : .after(max(Date(), st.end).addingTimeInterval(15 * 60)))
             }
         }
     }

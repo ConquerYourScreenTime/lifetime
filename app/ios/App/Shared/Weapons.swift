@@ -130,7 +130,7 @@ enum Weapons {
     //           that runs its full 2 hours = won. Only windows that end by midnight count.
     // Results: "quest-<day>-<id>" = "won 10:00 AM" or "lost". The app reads them; its own check (74b6a61) and the midnight
     // settle stay as a safety net. Steps are 15 minutes, as everywhere in the game.
-    static let questNames = ["early10": "No Red apps before 10 AM", "keep800": "Keep 800 soldiers until 6 PM", "gap2": "Two hours with no Red apps after 10 AM"]
+    static let questNames = ["early10": "No Red apps before 10 AM", "keep800": "Keep 800 soldiers until 6 PM", "gap2": "Two hours with no Red apps"]
     static func questKey(_ id: String, _ day: String = dayString()) -> String { "quest-\(day)-\(id)" }
     static func questSet(_ id: String, won: Bool) {
         let k = questKey(id); guard d?.string(forKey: k) == nil else { return }

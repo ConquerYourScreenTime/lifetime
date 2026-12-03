@@ -440,9 +440,11 @@ private let oxblood = Color(hex: "#6A1A26")
 private struct FortressArt: View {
     let size: CGFloat
     var kind = "fortress"
+    var open = false   // Banish's morning card: the gate with the portcullis raised (handoff 65)
     var body: some View {
         if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
-           let img = UIImage(contentsOfFile: dir.appendingPathComponent(kind + "-art.png").path) {
+           let img = UIImage(contentsOfFile: dir.appendingPathComponent(kind + (open ? "-open" : "") + "-art.png").path)
+                ?? UIImage(contentsOfFile: dir.appendingPathComponent(kind + "-art.png").path) {
             Image(uiImage: img).resizable().scaledToFit().frame(width: size, height: size * 70 / 64)
         } else {
             Crown().frame(width: size * 0.8)
@@ -490,13 +492,14 @@ private struct FortressBody: View {
     var art: CGFloat = 42, title: CGFloat = 21, timer: CGFloat = 30, short = false
     var body: some View {
         let banish = s.kind == "banish"
-        let head = banish ? (won ? "The night is conquered" : "Banished until \(hourText(s.end))") : (won ? "Your fortress held" : "Drawbridge up")
-        let sub = banish ? (won ? "Your apps are back. Well fought." : short ? "Your list stays locked tonight" : "Everything on your list stays locked tonight.")
+        // Banish morning (handoff 65, Matthew 2026-12-03): title in white ink, not gold, so it doesn't read as "go use your apps".
+        let head = banish ? (won ? "The gates are open" : "Banished until \(hourText(s.end))") : (won ? "Your fortress held" : "Drawbridge up")
+        let sub = banish ? (won ? "You held the night. Now go win the day." : short ? "Your list stays locked tonight" : "Everything on your list stays locked tonight.")
             : (won ? "The gates are open." : "Gates open at \(clockText(s.end))")
         HStack(spacing: 12) {
-            FortressArt(size: art, kind: s.kind)
+            FortressArt(size: art, kind: s.kind, open: banish && won)
             VStack(alignment: .leading, spacing: 3) {
-                Text(head).font(Display.lining(title)).foregroundColor(won ? gold : ink).lineLimit(1).minimumScaleFactor(0.75)
+                Text(head).font(Display.lining(title)).foregroundColor(won && !banish ? gold : ink).lineLimit(1).minimumScaleFactor(0.75)
                 Text(sub).font(.system(size: 13)).foregroundColor(faint).lineLimit(2).minimumScaleFactor(0.8)
             }
             Spacer(minLength: 4)
@@ -517,6 +520,8 @@ struct FortressLive: Widget {
                 FortressBody(s: ctx.state, won: won)
                 if !won && ctx.state.kind == "banish" {
                     Text("Your apps return in the morning.").font(.system(size: 12.5)).foregroundColor(faint)
+                } else if won && ctx.state.kind == "banish" {
+                    Text("Your apps are back.").font(.system(size: 12.5)).foregroundColor(faint)
                 } else if !won {
                     FortressBar(s: ctx.state)
                     Text("Lowering it early takes 30 seconds.").font(.system(size: 12.5)).foregroundColor(faint)

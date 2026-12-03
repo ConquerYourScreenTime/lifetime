@@ -1988,6 +1988,17 @@ async function forgedPng(k, w){
     return c.toDataURL('image/png').split(',')[1];
   } catch (e) { return ''; }
 }
+// Banish's morning card art (handoff 65): the gate with the portcullis raised, drawn at the closed gate's size.
+const BANISH_OPEN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="W" height="H" viewBox="0 0 112 130" preserveAspectRatio="xMidYMid meet"> <defs> <linearGradient id="iv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1ece0"/><stop offset=".5" stop-color="#d9d2c2"/><stop offset="1" stop-color="#a9a291"/></linearGradient> <radialGradient id="lt" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#f6e4a8"/><stop offset=".4" stop-color="#b8913a"/><stop offset="1" stop-color="#2a2010"/></radialGradient> <clipPath id="op"><path d="M24 128 V52 A32 32 0 0 1 88 52 V128 Z"/></clipPath> </defs> <path d="M24 128 V52 A32 32 0 0 1 88 52 V128 Z" fill="url(#lt)"/> <g clip-path="url(#op)" fill="url(#iv)"> <rect x="34" y="10" width="5" height="40"/><rect x="46" y="10" width="5" height="40"/><rect x="57" y="10" width="5" height="40"/><rect x="68" y="10" width="5" height="40"/><rect x="79" y="10" width="5" height="40"/> <rect x="20" y="26" width="72" height="4.5"/><rect x="20" y="42" width="72" height="4.5"/> </g> <g fill="url(#iv)"><path d="M33.5 50 h6 l-3 6z M45.5 50 h6 l-3 6z M56.5 50 h6 l-3 6z M67.5 50 h6 l-3 6z M78.5 50 h6 l-3 6z"/></g> <path d="M12 128 V52 A44 44 0 0 1 100 52 V128 H88 V52 A32 32 0 0 0 24 52 V128 Z" fill="url(#iv)"/> <path d="M17 60 A40 40 0 0 1 40 17" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/> </svg>`;
+async function openGatePng(w){
+  try {
+    const h = Math.round(w * 70 / 64), img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(BANISH_OPEN_SVG.replace('width="W" height="H"', `width="${w}" height="${h}"`));
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    return c.toDataURL('image/png').split(',')[1];
+  } catch (e) { return ''; }
+}
 function forged(k,on,w){const g=forgeDefs(on);return `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70">${g.d}${FORGE_ART[k](g)}</svg>`;}
 const WEAPONS = [
   {id:'sentry', name:'The Sentry', icon:'shield', free:true},
@@ -2558,7 +2569,7 @@ async function raiseWall(){
 async function banishMorning(min){ await ST.banishMorning({minutes:min}).catch(()=>{}); await loadWeapons(); repaint(); }
 async function banishNow(){
   if (!hasList()) { pickWeaponList(); return; }
-  try { const r = await ST.banishStart({art: await forgedPng('banish', 126)}); toast('Banished until ' + clock(r.until) + '.'); }
+  try { const r = await ST.banishStart({art: await forgedPng('banish', 126), artOpen: await openGatePng(126)}); toast('Banished until ' + clock(r.until) + '.'); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons(); repaint();
 }

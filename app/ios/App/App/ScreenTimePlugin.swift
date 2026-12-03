@@ -1032,7 +1032,8 @@ enum Conquer {
                 let st = a.content.state
                 if early || st.end > Date().addingTimeInterval(5) { await a.end(nil, dismissalPolicy: .immediate); continue }
                 let won = FortressAttributes.ContentState(start: st.start, end: st.end, won: true, kind: kind)
-                await a.end(ActivityContent(state: won, staleDate: nil), dismissalPolicy: .after(max(Date(), st.end).addingTimeInterval(15 * 60)))
+                // Banish's morning card stays on the Lock Screen (iOS keeps it up to 4 hours) so it's there when you wake up.
+                await a.end(ActivityContent(state: won, staleDate: nil), dismissalPolicy: kind == "banish" ? .default : .after(max(Date(), st.end).addingTimeInterval(15 * 60)))
             }
         }
     }
@@ -1292,6 +1293,11 @@ extension ScreenTimePlugin {
         if let b64 = call.getString("art"), let data = Data(base64Encoded: b64),
            let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group) {
             try? data.write(to: dir.appendingPathComponent("banish-art.png"), options: .atomic)
+        }
+        // The open gate for the morning card (handoff 65), same size as the closed one.
+        if let b64 = call.getString("artOpen"), let data = Data(base64Encoded: b64),
+           let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.group) {
+            try? data.write(to: dir.appendingPathComponent("banish-open-art.png"), options: .atomic)
         }
         Conquer.fortressLiveStart(start: Date(), end: Date(timeIntervalSince1970: until), kind: "banish")
         call.resolve(["until": until])

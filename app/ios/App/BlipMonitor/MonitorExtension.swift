@@ -3,11 +3,40 @@ import FamilyControls
 import ManagedSettings
 import WidgetKit
 import Foundation
+import ActivityKit
 
 // Runs in the background, separately from the app. iOS calls eventDidReachThreshold each
 // time the day's total screen time passes another 5 minutes ("m5", "m10", ...).
 // We keep only the highest step for the day, in the shared App Group, on this phone.
+// Keep FortressAttributes identical to the copies in ScreenTimePlugin.swift and BlipWidget.swift.
+struct FortressAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var start: Date
+        var end: Date
+        var won: Bool
+        var kind: String   // "fortress" or "banish"
+    }
+}
+
 class MonitorExtension: DeviceActivityMonitor {
+    // Banish's morning card (handoff 65). Dec 3: at 7:03 AM the Lock Screen still said "Banished until 7 AM": the stale date
+    // alone didn't redraw the card. So when the Banish watcher ends, the card is ended here with the won state, which iOS
+    // shows right away and keeps on the Lock Screen (up to 4 hours). Waits briefly so the extension isn't stopped first.
+    private func banishMorningCard() {
+        guard #available(iOS 16.2, *) else { return }
+        let done = DispatchSemaphore(value: 0)
+        Task {
+            for a in Activity<FortressAttributes>.activities where a.content.state.kind == "banish" {
+                let st = a.content.state
+                await a.end(ActivityContent(state: FortressAttributes.ContentState(start: st.start, end: st.end, won: true, kind: "banish"), staleDate: nil),
+                            dismissalPolicy: .default)
+            }
+            done.signal()
+        }
+        _ = done.wait(timeout: .now() + 5)
+        log("banish morning card")
+    }
+
     let defaults = UserDefaults(suiteName: "group.io.github.gamesbyvidal.lifetime")
 
     private func today() -> String {
@@ -41,7 +70,7 @@ class MonitorExtension: DeviceActivityMonitor {
         }
         // Other weapons (Shared/Weapons.swift).
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseEnded(activity.rawValue) }
-        if activity == DeviceActivityName("banish") { Weapons.unlock("banish"); defaults?.removeObject(forKey: "banish-until") }
+        if activity == DeviceActivityName("banish") { Weapons.unlock("banish"); defaults?.removeObject(forKey: "banish-until"); banishMorningCard() }
         if activity == DeviceActivityName("sentry-pass") { Weapons.passWatchEnded() }
         if activity == DeviceActivityName("sentry-use") { Weapons.passSweep("use end"); return }
         if activity.rawValue.hasPrefix("q-") { Weapons.questEnd(activity); return }

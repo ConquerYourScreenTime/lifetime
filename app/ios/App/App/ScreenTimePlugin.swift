@@ -1593,19 +1593,27 @@ private struct LeaveOpenPickerView: View {
             Text("Leave these unlocked").font(.custom("PlayfairDisplay-Bold", size: 28)).foregroundColor(ConquerStyle.ink)
             Text("You picked these groups. Tick any apps inside them that should stay open.").font(.system(size: 15)).foregroundColor(ConquerStyle.dim)
                 .fixedSize(horizontal: false, vertical: true)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(groups, id: \.self) { g in
-                        Label(g).labelStyle(.titleOnly).font(.system(size: 14, weight: .semibold)).foregroundColor(ConquerStyle.ink)
-                            .padding(.horizontal, 12).padding(.vertical, 6).background(ConquerStyle.card).clipShape(Capsule())
-                    }
+            // The picked groups as full-width rows (icon + name). A horizontal ScrollView here had no height of its own, so it
+            // took most of the screen and gave Apple's token labels almost no width (a tall empty box with a clipped "G"),
+            // which also squeezed the picker below (Matthew 2026-12-02). Each row now has a fixed height and the full width.
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(groups.enumerated()), id: \.offset) { i, g in
+                    Label(g).labelStyle(.titleAndIcon).font(.system(size: 15, weight: .semibold)).foregroundColor(ConquerStyle.ink)
+                        .frame(maxWidth: .infinity, minHeight: 36, maxHeight: 36, alignment: .leading)
+                        .overlay(alignment: .top) { if i > 0 { Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1) } }
                 }
             }
+            .padding(.horizontal, 14).padding(.vertical, 4)
+            .background(ConquerStyle.card).clipShape(RoundedRectangle(cornerRadius: 16))
+            .fixedSize(horizontal: false, vertical: true)
             Text("Messages, WhatsApp, Phone and Maps are good ones to leave open.").font(.system(size: 14)).foregroundColor(ConquerStyle.ink)
                 .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .background(ConquerStyle.card).overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.1), lineWidth: 1))
                 .clipShape(RoundedRectangle(cornerRadius: 16))
+                .fixedSize(horizontal: false, vertical: true)
+            // Apple's picker gets all the height that's left, so its search bar and rows aren't squeezed.
             FamilyActivityPicker(selection: $selection)
+                .frame(maxWidth: .infinity, maxHeight: .infinity).layoutPriority(1)
             Button { done(selection) } label: {
                 Text("Done").font(.system(size: 17, weight: .semibold)).foregroundColor(Color(red: 0x14/255, green: 0x12/255, blue: 0x10/255))
                     .frame(maxWidth: .infinity).padding(.vertical, 15).background(ConquerStyle.ink).clipShape(RoundedRectangle(cornerRadius: 16))

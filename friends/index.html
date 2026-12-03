@@ -517,7 +517,7 @@ function crestSheet(code){
     <div class="cprev"><span class="crestav glow">${crestSvg(d, letter, 'gold', 96)}</span><div class="dim s15" style="min-height:20px">${houseName(d.emblem)}</div></div>
     <p class="lbl" style="margin:0">Color</p>
     <div class="cswatch">${Object.keys(CREST_COLORS).map(c => `<button class="${d.color === c ? 'on' : ''}" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[c][0]},${CREST_COLORS[c][1]})" aria-label="${c}" onclick="crestDraft.color='${c}';crestSheet('${code}')"></button>`).join('')}</div>
-    <p class="lbl" style="margin:0">Emblem</p>
+    <p class="lbl" style="margin:8px 0 0">Emblem</p>
     <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 34)}</i><span>${label(e)}</span></button>`).join('')}</div>
     <p class="faint" style="margin:0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the crests you choose.'}</p></div>`);
 }

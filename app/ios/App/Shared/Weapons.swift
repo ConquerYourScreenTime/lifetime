@@ -126,11 +126,11 @@ enum Weapons {
     // Each quest has its own watcher, so a quest is settled even if Conquer is never opened:
     //  q-early  midnight to 10 AM, repeats daily. 15 minutes of Red in it = lost; reaching 10 AM without that = won.
     //  q-keep   midnight to 6 PM, repeats daily. Red and Orange steps in it; more than 200 soldiers captured = lost; 6 PM = won.
-    //  q-gap    a 2-hour window from 6 AM (or from the last Red step). 15 minutes of Red restarts it from that moment; a window
+    //  q-gap    a 2-hour window from 10 AM (or from the last Red step; Matthew 2026-12-02: the morning belongs to q-early). 15 minutes of Red restarts it from that moment; a window
     //           that runs its full 2 hours = won. Only windows that end by midnight count.
     // Results: "quest-<day>-<id>" = "won 10:00 AM" or "lost". The app reads them; its own check (74b6a61) and the midnight
     // settle stay as a safety net. Steps are 15 minutes, as everywhere in the game.
-    static let questNames = ["early10": "No Red apps before 10 AM", "keep800": "Keep 800 soldiers until 6 PM", "gap2": "Two hours with no Red apps"]
+    static let questNames = ["early10": "No Red apps before 10 AM", "keep800": "Keep 800 soldiers until 6 PM", "gap2": "Two hours with no Red apps after 10 AM"]
     static func questKey(_ id: String, _ day: String = dayString()) -> String { "quest-\(day)-\(id)" }
     static func questSet(_ id: String, won: Bool) {
         let k = questKey(id); guard d?.string(forKey: k) == nil else { return }
@@ -167,15 +167,15 @@ enum Weapons {
                 try center.startMonitoring(DeviceActivityName("q-keep"), during: daily(18), events: ev)
             }
         } catch { d?.set(true, forKey: "quest-watch-failed"); log("quest watch failed: \(error.localizedDescription)") }
-        if force || !running.contains("q-gap") { questGap(from: max(Date(), Calendar.current.startOfDay(for: Date()).addingTimeInterval(6 * 3600))) }
+        if force || !running.contains("q-gap") { questGap(from: max(Date(), Calendar.current.startOfDay(for: Date()).addingTimeInterval(10 * 3600))) }
     }
     // A fresh 2-hour window for "Two hours with no Red apps". None once today's is settled or the window would pass midnight.
     static func questGap(from start: Date) {
         let center = DeviceActivityCenter(), n = DeviceActivityName("q-gap")
         let end = start.addingTimeInterval(2 * 3600), cal = Calendar.current
         guard d?.string(forKey: questKey("gap2")) == nil, cal.isDate(end, inSameDayAs: start), let red = selection("tier-red") else {
-            // Tomorrow's first window: 6 to 8 AM.
-            if let t = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date()))?.addingTimeInterval(6 * 3600) { questGapWindow(t, center, n) }
+            // Tomorrow's first window: 10 AM to noon.
+            if let t = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date()))?.addingTimeInterval(10 * 3600) { questGapWindow(t, center, n) }
             return
         }
         questGapWindow(start, center, n, red: red)
@@ -213,7 +213,7 @@ enum Weapons {
             // A window replaced by a fresh one (Red again) is not an end; only one that ran its 2 hours wins.
             guard now.timeIntervalSince1970 >= (d?.double(forKey: "q-gap-end") ?? .infinity) - 60 else { return }
             questSet("gap2", won: true)
-            questGap(from: now)   // today's is settled, so this schedules tomorrow's 6 AM window
+            questGap(from: now)   // today's is settled, so this schedules tomorrow's 10 AM window
         default: break
         }
     }

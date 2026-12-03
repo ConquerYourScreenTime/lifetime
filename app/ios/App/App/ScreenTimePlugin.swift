@@ -913,8 +913,8 @@ extension ScreenTimePlugin {
     // is up; BlipMonitor lowers it when the "wall" interval ends, even if the app is closed. Scoring is unchanged.
     @objc func wallStart(_ call: CAPPluginCall) {
         let d = UserDefaults(suiteName: Self.group)
-        // Handoff 39: 30 minutes to 8 hours (the Live Activity limit). Older pages send whole hours.
-        let minutes = max(30, min(480, call.getInt("minutes") ?? (call.getInt("hours") ?? 1) * 60))
+        // Handoff 39: 15 minutes (Apple's shortest schedule; the interval starts a minute early, so it's 16) to 8 hours (the Live Activity limit). Older pages send whole hours.
+        let minutes = max(15, min(480, call.getInt("minutes") ?? (call.getInt("hours") ?? 1) * 60))
         guard let sel = Weapons.targets("wall") else { call.reject("No weapons list picked"); return }
         let now = Date(), end = now.addingTimeInterval(Double(minutes) * 60)
         Weapons.lock("wall", sel)

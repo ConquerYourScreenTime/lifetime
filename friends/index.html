@@ -2478,8 +2478,8 @@ async function copyLog(){
   toast(ok ? 'Copied. Paste it into a message.' : 'Copying didn\'t work. Take screenshots instead.');
 }
 async function sentryMode(mode){ await ST.sentrySet({mode}).catch(()=>{}); await loadWeapons(); repaint(); }
-// ---------- Fortress length (handoff 39): 1, 2 or 4 hours, or a custom "hold for" / "hold until" (30 min to 8 h) ----------
-const FORT_MIN = 30, FORT_MAX = 480;
+// ---------- Fortress length (handoff 39): 1, 2 or 4 hours, or a custom "hold for" / "hold until" (15 min to 8 h) ----------
+const FORT_MIN = 15, FORT_MAX = 480;   // 15 = Apple's shortest DeviceActivity schedule (Matthew 2026-12-02)
 const hmShort = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + ' h ' + m + ' min' : h ? h + (h === 1 ? ' hour' : ' hours') : m + ' min'; };
 const hmLong = min => { const h = Math.floor(min / 60), m = min % 60; return [h ? h + (h === 1 ? ' hour' : ' hours') : '', m ? m + ' minutes' : ''].filter(Boolean).join(' '); };
 // Minutes from now until the next time it is `at` (minutes from midnight).
@@ -2518,13 +2518,13 @@ function fortSheet(){
        <select id="tm" onchange="fortPick()">${[0,15,30,45].map(m => opt(m, String(m).padStart(2, '0'), m === am)).join('')}</select>
        <select id="tp" onchange="fortPick()">${opt(0, 'AM', ah < 12)}${opt(1, 'PM', ah >= 12)}</select>`;
   const mins = d.mode === 'for' ? d.min : minsUntil(d.at), ok = mins >= FORT_MIN && mins <= FORT_MAX;
-  const line = d.mode === 'for' ? (ok ? 'Gates open at ' + clock(nowSec() + mins * 60) : d.min < FORT_MIN ? 'At least 30 minutes.' : 'Up to 8 hours.')
-    : (ok ? 'Drawbridge up for ' + hmLong(mins) : mins < FORT_MIN ? 'Pick a time at least 30 minutes away.' : 'Pick a time in the next 8 hours.');
+  const line = d.mode === 'for' ? (ok ? 'Gates open at ' + clock(nowSec() + mins * 60) : d.min < FORT_MIN ? 'At least 15 minutes.' : 'Up to 8 hours.')
+    : (ok ? 'Drawbridge up for ' + hmLong(mins) : mins < FORT_MIN ? 'Pick a time at least 15 minutes away.' : 'Pick a time in the next 8 hours.');
   sheet(`<div class="stack"><h2 style="margin:4px 0 0">How long is the drawbridge up?</h2>
     <div class="tabs fseg"><button class="${d.mode === 'for' ? 'on' : ''}" onclick="fortDraft.mode='for';fortSheet()">Hold for</button><button class="${d.mode === 'until' ? 'on' : ''}" onclick="fortDraft.mode='until';fortSheet()">Hold until</button></div>
     <div class="fwheel">${wheel}</div>
     <p class="s15" style="text-align:center;margin:0;color:${ok ? 'var(--ink)' : 'var(--red)'}">${line}</p>
-    <p class="faint" style="text-align:center;margin:0">${d.mode === 'for' ? 'From 30 minutes up to 8 hours.' : 'Any time in the next 8 hours.'}</p>
+    <p class="faint" style="text-align:center;margin:0">${d.mode === 'for' ? 'From 15 minutes up to 8 hours.' : 'Any time in the next 8 hours.'}</p>
     <button class="main" ${ok ? '' : 'disabled'} onclick="fortSet()">Set</button><button class="link" style="width:100%" onclick="fortDraft=null;closeSheet()">Cancel</button></div>`);
 }
 function fortPick(){

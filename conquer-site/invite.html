@@ -33,6 +33,8 @@ small{color:#9a937f;font-size:13px;margin-top:14px}
 </head>
 <body>
 <main>
+<div id="gone" style="display:none;width:100%;padding-top:30vh"><h1>This challenge was withdrawn.</h1></div>
+<div id="live" style="width:100%;display:flex;flex-direction:column;align-items:center">
 <img src="invite-card.jpg" alt="Hear ye, hear ye. A challenge for the crown: “I can conquer my screen time better than you. Prove me wrong.”">
 <h1>Do you accept?</h1>
 <p>Each day you both start with an army of 1,000 soldiers. Social and video apps capture the most. At 8 AM, the seal breaks and you see whose army stood stronger.</p>
@@ -43,6 +45,7 @@ small{color:#9a937f;font-size:13px;margin-top:14px}
 <a class="btn" href="https://apps.apple.com/app/id6828258627">Get the app</a>
 <ol id="steps"><li><b>Copy your code</b> above.</li><li><b>Get Conquer</b>. It's free.</li><li>Open it, and it offers to <b>paste your code</b>. Your rivalry begins.</li></ol>
 <small>Free to play. Ages 13 and up.</small>
+</div>
 </main>
 <script>
 var c=(new URLSearchParams(location.search).get('c')||'').replace(/[^A-Za-z0-9-]/g,'').toUpperCase().slice(0,14);
@@ -53,6 +56,24 @@ btn.addEventListener('click',function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).then(done,fallback);}else{fallback();}
   function fallback(){var r=document.createRange();r.selectNodeContents(codeEl);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');done();}catch(e){}}
 });
+// Handoff 66: a cancelled invite (ended, nobody joined) says "This challenge was withdrawn." No reason, no name.
+// Reading a match needs a sign-in (Firestore rules), so the page uses an anonymous one, kept on this browser.
+(function(){
+  if(!/^[A-Z0-9]{6}$/.test(c))return;
+  var K='AIzaSyCQ0da_3F86Y2dAtHE0CJSQRZDgboM4XAo',P='blip-6f2df',T='conquer-invite-auth';
+  function post(u,b,form){return fetch(u,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:b}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+  function token(){
+    var saved=null;try{saved=localStorage.getItem(T);}catch(e){}
+    var p=saved?post('https://securetoken.googleapis.com/v1/token?key='+K,'grant_type=refresh_token&refresh_token='+encodeURIComponent(saved),true).then(function(j){return {id:j.id_token,r:j.refresh_token};})
+      :post('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+K,JSON.stringify({returnSecureToken:true})).then(function(j){return {id:j.idToken,r:j.refreshToken};});
+    return p.then(function(t){try{localStorage.setItem(T,t.r);}catch(e){}return t.id;});
+  }
+  token().then(function(id){return fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/matches/'+c,{headers:{Authorization:'Bearer '+id}});})
+    .then(function(r){return r.ok?r.json():null;}).then(function(d){
+      var f=d&&d.fields;if(!f)return;
+      if(f.ended&&f.ended.booleanValue===true&&f.b&&f.b.stringValue===''){document.getElementById('live').style.display='none';document.getElementById('gone').style.display='block';}
+    }).catch(function(){});
+})();
 </script>
 </body>
 </html>

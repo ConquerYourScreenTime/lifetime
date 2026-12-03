@@ -128,6 +128,18 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .tabbar svg{width:26px;height:26px}
 body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet.qs{background:radial-gradient(130% 45% at 50% 0,rgba(201,165,74,.16),transparent 62%),linear-gradient(#19171b,#121114);border-top:1px solid rgba(201,165,74,.35)}
+.qs .grab{width:40px;height:5px;border-radius:3px;background:#4a4650;margin:-8px auto 0}
+.qhero{position:relative;display:flex;justify-content:center;margin:6px 0 10px}.qhero::before{content:'';position:absolute;width:190px;height:190px;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(201,165,74,.32),transparent 65%);pointer-events:none}.qhero>*{position:relative}
+.qkick{color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:600;text-transform:uppercase;text-align:center}
+.qs h2.qt{font-family:var(--display);font-size:25px;text-align:center;margin:6px 0 8px}
+.qwonpill{display:inline-block;padding:5px 16px;border-radius:999px;background:linear-gradient(90deg,#c9a54a,#e6c878);color:#1a1408;font-weight:600;font-size:15px}
+.qcard{border:1px solid rgba(201,165,74,.35)!important}.qcard .big{font-family:var(--display);font-size:24px;letter-spacing:0;font-weight:700;color:var(--gold);margin:8px 0 12px}
+.qdpill{display:inline-block;padding:5px 16px;border-radius:999px;background:#2a2830;color:var(--ink);font-weight:600;font-size:15px}
+.qhero.iron::before{background:radial-gradient(circle,rgba(201,165,74,.12),transparent 65%)}
+.qtrack{height:6px;border-radius:3px;background:#34323a;overflow:hidden}.qtrack i{display:block;height:100%;border-radius:3px;background:var(--ivory,#ece4d0)}
+.qcard .big .of{font-family:-apple-system,system-ui,sans-serif;font-size:16px;font-weight:400;color:var(--dim)}
+.qfill{height:6px;border-radius:3px;background:linear-gradient(90deg,#c9a54a,#e6c878)}
 .sheet{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
 .page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;animation:fade .15s}
 .page .app{padding-top:calc(8px + env(safe-area-inset-top))}
@@ -2647,13 +2659,14 @@ function missionsToday(){
   const at = h => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).getTime() / 1000, midnight = at(0);
   const rec = (S.missions = S.missions || {})[d] = (S.missions || {})[d] || {done:{}, best:0};
   return missionsFor(d).map(m => {
-    let state = 'open', note = '', prog = null, sub = '', pill = '', bar = null, barText = '';
+    let state = 'open', note = '', prog = null, sub = '', pill = '', bar = null, barText = '', gstart = null;
     const cant = () => { state = 'cant'; sub = 'Can\'t confirm. Screen Time didn\'t report in time.'; };
     // The background judge (its own watcher per quest) has the final word when it has settled the quest.
     const nq = x && x.quests && x.quests[m.id];
     if (rec.done[m.id]) { state = 'done'; sub = 'Done at ' + rec.done[m.id]; }
     else if (nq && nq.startsWith('won')) { state = 'done'; sub = 'Done at ' + nq.slice(4); }
     else if (nq === 'lost') { state = 'missed'; sub = 'Not today'; }
+    else if (m.gap && nowSec() < at(10)) { note = 'From 10 AM'; pill = note; }
     else if (!x || !(nowSec() - (WH.readAt || 0) < 300)) { sub = 'Checking…'; }   // old numbers: wait for a fresh read
     else if (m.until) {
       // Steps can arrive late but never early, so Red booked before the deadline is sure; a clean pass needs no Red all day.
@@ -2664,12 +2677,13 @@ function missionsToday(){
       else if (!(x.red > 0) && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
       else cant();
     } else if (m.gap) {
-      // The run starts at the last Red step (or 6 AM). Steps can reach the phone late (Nov 28: overnight YouTube showed up
+      // The run starts at the last Red step (or 10 AM; the morning belongs to "No Red apps before 10 AM", Matthew 2026-12-02). Steps can reach the phone late (Nov 28: overnight YouTube showed up
       // hours later), so the run only counts once it is an hour old: a late step lands first and pushes the start forward.
-      const start = Math.max(WH.redLast || 0, at(6));
-      if (nowSec() < at(6)) { note = 'From 6 AM'; }
+      const start = Math.max(WH.redLast || 0, at(10));
+      if (nowSec() < at(10)) { note = 'From 10 AM'; pill = note; }
       else if (!redProof(start) && !(redLater() && !(x.red > 0))) cant();   // no Red at all today proves the run too
       else {
+        gstart = start;
         const run = Math.max(0, Math.floor((nowSec() - start - 4 * GRACE) / 60));
         rec.best = Math.max(rec.best || 0, run);
         if (rec.best >= m.gap) { state = 'done'; sub = 'Done at ' + clock(nowSec()); }
@@ -2687,7 +2701,7 @@ function missionsToday(){
     // A background quest watcher couldn't start (Apple's limit of 20): say so instead of failing quietly.
     if (state === 'open' && WH && WH.questFail) sub = 'Checked when you open Conquer';
     if (state === 'done' && !rec.done[m.id]) rec.done[m.id] = sub.replace('Done at ', '');
-    return {...m, state, note, prog, sub, pill, bar, barText, wonAt: rec.done[m.id] || ''};
+    return {...m, state, note, prog, sub, pill, bar, barText, wonAt: rec.done[m.id] || '', gstart};
   });
 }
 // A day that ended without Conquer being opened after its deadlines (Matthew 2026-11-30): on the next open, each earlier day
@@ -2709,7 +2723,7 @@ function missionsSettle(){
       if (nq) { if (nq.startsWith('won')) rec.done[m.id] = nq.slice(4); continue; }
       if (!x.full) continue;   // only the background judge's results for a day whose Red total isn't complete
       if (m.until) { if (!Object.entries(x.hours || {}).some(([h, v]) => +h < m.until && v > 0)) rec.done[m.id] = hhmm2(m.until * 60); }
-      else if (m.gap) { let run = 0; for (let h = 6; h < 24; h++) { run = hr(h) > 0 ? 0 : run + 60; if (run >= m.gap) { rec.done[m.id] = hhmm2((h + 1) * 60); break; } } }
+      else if (m.gap) { let run = 0; for (let h = 10; h < 24; h++) { run = hr(h) > 0 ? 0 : run + 60; if (run >= m.gap) { rec.done[m.id] = hhmm2((h + 1) * 60); break; } } }
       else if (m.keep && pointsBy(d, m.by) >= m.keep) rec.done[m.id] = hhmm2(m.by * 60);
     }
   }
@@ -2767,12 +2781,79 @@ function questCard(m, tap){
   if (won && stampShown[key] && Date.now() - stampShown[key] < 1500) { stamp = true; setTimeout(() => { if ($('#page')) repaint(); else render(); }, 1600); }
   const line = won ? (stamp ? 'Side quest won' : 'Won at ' + (m.wonAt || '') + ' · ' + MEDAL_NAME[k] + ' medal')
     : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : '';
-  // On Today each side quest opens My Side Quests (Matthew 2026-12-01).
-  return `<div class="card quest ${won ? 'won gb' : ''} ${off ? 'off' : ''}"${tap ? ` role="button" tabindex="0" style="cursor:pointer" onclick="openArmory('missions')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
+  // On Today each side quest opens its own sheet (handoff 64); quests without a finished sheet still open My Side Quests.
+  return `<div class="card quest ${won ? 'won gb' : ''} ${off ? 'off' : ''}"${tap ? ` role="button" tabindex="0" style="cursor:pointer" onclick="openQuest('${m.id}')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
     <div class="grow" style="min-width:0"><b class="d qname">${m.name}</b>
       ${line ? `<div class="s15 ${won ? 'gold' : 'faint'}" style="margin-top:4px">${line}</div>` : (m.pill || (m.note && m.note !== 'Checking…' ? m.note : '')) ? `<span class="qpill">${m.pill || m.note}</span>` : ''}
       ${!won && !off && m.bar != null ? `<div class="spread" style="gap:10px;margin-top:10px;align-items:center"><div class="qbar"><i style="width:${Math.round(m.bar * 100)}%"></i></div><span class="faint" style="white-space:nowrap">${m.barText}</span></div>` : ''}
       ${!won && !off && m.note === 'Checking…' ? '<div class="faint" style="margin-top:4px">Waiting for Screen Time</div>' : ''}</div></div>`;
+}
+// ---------- Side quest sheets (handoff 64, Matthew 2026-12-02): tapping a quest on Today opens a sheet like Red/Orange ----------
+function questSheet(body){
+  sheet(`<div class="grab"></div><div style="display:flex;justify-content:flex-end;margin-top:-4px"><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>${body}
+    <button class="main" style="margin-top:22px" onclick="closeSheet();openArmory('missions')">Open My Side Quests</button>
+    <p class="faint" style="text-align:center;font-size:13px;margin:12px 0 0">Medals never change your army or who wins.</p>`);
+  const el = $('#sheet .sheet'); if (el) el.classList.add('qs');
+}
+const qhero = (k, won) => `<div class="qhero${won ? '' : ' iron'}" style="margin-top:-24px">${medal(k, won ? 'gold' : 'iron', 78)}</div>`;
+const qtally = k => `<div class="row" style="gap:10px;margin-top:14px">${medal(k, 'gold', 24)}<span class="s15 dim">${MEDAL_NAME[k]} medals won: <b style="color:var(--ink)">${medalCounts()[k]}</b></span></div>`;
+const qhead = (m, k, won, pill, dim) => `<div class="qhero${won ? '' : ' iron'}" style="margin-top:-24px${dim ? ';opacity:.6' : ''}">${medal(k, won ? 'gold' : 'iron', 78)}</div>
+  <div class="qkick">Side quest · ${MEDAL_NAME[k]} medal</div><h2 class="qt">${esc(m.name)}</h2>
+  <div style="text-align:center"><span class="${won ? 'qwonpill' : 'qdpill'}">${pill}</span></div>`;
+const qcardHtml = (lbl, big, gold, bar, l, r, line) => `<div class="card qcard" style="margin-top:18px"><span class="lbl">${lbl}</span><div class="big"${gold ? '' : ' style="color:var(--ink)"'}>${big}</div>
+  ${bar}${l || r ? `<div class="spread faint" style="font-size:12px;margin-top:8px"><span>${l}</span><span>${r}</span></div>` : ''}${line ? `<div class="s15" style="margin-top:10px">${line}</div>` : ''}</div>`;
+const QCARD_LBL = {dawn: m => 'Red apps before ' + hhmm(m.until * 60), vigil: () => 'Your watch', hold: () => 'Your army'};
+// Not today and Can't confirm look the same for every quest (handoff 64.3).
+function questEndSheet(m, k){
+  if (m.state === 'missed') return qhead(m, k, false, 'Not today', true) + qcardHtml(QCARD_LBL[k](m), k === 'hold' ? 'The stronghold fell' : 'The enemy broke through', false, '', '', '', 'Tomorrow brings new side quests.') + qtally(k);
+  return qhead(m, k, false, 'Can\'t confirm', true) + qcardHtml(QCARD_LBL[k](m), 'No report from Screen Time', false, '', '', '', 'This happens sometimes. It never changes your army or who wins.') + qtally(k);
+}
+const QUEST_SHEETS = {
+  // Dawn (mockup "side quest sheet dawn v3", handoff 64.3 for in progress): won and in progress.
+  dawn(m){
+    const lbl = 'Red apps before ' + hhmm(m.until * 60), line = 'A quiet start sets up the whole day\'s battle.';
+    if (m.state === 'done') return qhead(m, 'dawn', true, 'Morning conquered') + qcardHtml(lbl, 'No soldiers captured', true, '<div class="qfill"></div>', '12 AM', hhmm(m.until * 60), line) + qtally('dawn');
+    const d = new Date(), mid = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000, end = mid + m.until * 3600, now = nowSec();
+    if (m.state !== 'open' || now >= end || m.note === 'Checking…') return null;
+    return qhead(m, 'dawn', false, hmm(Math.ceil((end - now) / 60)) + ' to go')
+      + qcardHtml(lbl, 'No soldiers captured yet', false, `<div class="qtrack"><i style="width:${((now - mid) / (end - mid) * 100).toFixed(1)}%"></i></div>`, '12 AM', hhmm(m.until * 60), line) + qtally('dawn');
+  },
+  // Vigil (mockup "side quest sheet vigil v3", handoff 64.2): before 10 AM, watch in progress, and won (Dawn pattern).
+  vigil(m){
+    const now = nowSec(), d = new Date(), at10 = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 10).getTime() / 1000;
+    const head = (won, pill) => `${qhero('vigil', won)}<div class="qkick">Side quest · Vigil medal</div><h2 class="qt">${esc(m.name)}</h2>
+      <div style="text-align:center">${won ? `<span class="qwonpill">${pill}</span>` : `<span class="qdpill">${pill}</span>`}</div>`;
+    const card = (big, bar, l, r, line) => `<div class="card qcard" style="margin-top:18px"><span class="lbl">Your watch</span><div class="big"${m.state === 'done' ? '' : ' style="color:var(--ink)"'}>${big}</div>
+      ${bar}<div class="spread faint" style="font-size:12px;margin-top:8px"><span>${l}</span><span>${r}</span></div>${line ? `<div class="s15" style="margin-top:10px">${line}</div>` : ''}</div>`;
+    if (m.state === 'done') return head(true, 'Watch held') + card('2 h held', '<div class="qfill"></div>', '', 'Won at ' + esc(m.wonAt), '') + qtally('vigil');
+    if (now < at10) return head(false, 'Starts at 10 AM') + card('Begins at 10 AM', '<div class="qtrack"></div>', '10 AM', 'Wins at 12 PM at the earliest',
+      'Dawn guards the morning first. From 10 AM, hold off the enemy for any two hours in a row.') + qtally('vigil');
+    if (m.state !== 'open' || !m.gstart) return null;
+    const held = Math.min(119, Math.max(0, Math.floor((now - m.gstart) / 60)));
+    return head(false, hmm(120 - held) + ' to go')
+      + card(`${hmm(held)} <span class="of">of 2 h held</span>`, `<div class="qtrack"><i style="width:${(held / 120 * 100).toFixed(1)}%"></i></div>`,
+        'Started ' + clock(m.gstart), 'Wins at ' + clock(m.gstart + 7200), 'If the enemy captures soldiers, your watch starts over.')
+      + '<p class="faint" style="font-size:14px;margin:8px 4px 0">Counts from 10 AM, once Dawn is done.</p>' + qtally('vigil');
+  },
+  // Stronghold (mockup "side quest sheet stronghold v3", handoff 64.3): in progress and won.
+  hold(m){
+    const line = 'Hold the afternoon, and the evening is yours.', by = hhmm(m.by * 60);
+    if (m.state === 'done') return qhead(m, 'hold', true, 'Walls held') + qcardHtml('Your army', 'Stood ' + fmt(pointsBy(today(), m.by)) + ' strong at ' + by, true, '<div class="qfill"></div>', '', '', line) + qtally('hold');
+    const d = new Date(), end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), m.by).getTime() / 1000, now = nowSec(), army = todayMin.points;
+    if (m.state !== 'open' || now >= end || m.note === 'Checking…') return null;
+    const pct = v => (Math.min(1000, Math.max(0, v)) / 10).toFixed(1) + '%';
+    const bar = `<div style="position:relative;padding-bottom:18px"><div class="qtrack"><i style="width:${pct(army)}"></i></div>
+      <span style="position:absolute;top:-3px;left:${pct(m.keep)};width:2px;height:12px;margin-left:-1px;background:var(--gold)"></span>
+      <span style="position:absolute;top:14px;left:${pct(m.keep)};transform:translateX(-50%);font-size:11px;color:var(--gold);white-space:nowrap">Hold ${fmt(m.keep)}</span></div>`;
+    return qhead(m, 'hold', false, hmm(Math.ceil((end - now) / 60)) + ' to go') + qcardHtml('Your army', 'Stands ' + fmt(army) + ' strong', false, bar, '', '', line)
+      + `<p class="faint" style="font-size:14px;margin:8px 4px 0">If your army falls below ${fmt(m.keep)} before ${by}, the stronghold falls.</p>` + qtally('hold');
+  },
+};
+function openQuest(id){
+  const m = missionsToday().find(x => x.id === id), k = QUEST_KIND[id];
+  const body = m && QUEST_SHEETS[k] && (m.state === 'missed' || m.state === 'cant' ? questEndSheet(m, k) : QUEST_SHEETS[k](m));
+  if (!body) { openArmory('missions'); return; }
+  fx('tap'); questSheet(body);
 }
 function questPips(list){ return list.map(m => medal(QUEST_KIND[m.id] || 'dawn', m.state === 'done' ? 'gold' : 'iron', 18)).join(''); }
 function medalCounts(){

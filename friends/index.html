@@ -2770,6 +2770,7 @@ function medal(kind,state,w){ // state: 'iron'|'gold'
 
 // ---------- Premium side quests (handoff 44): forged medals, one card per quest, the stamp, the medal case ----------
 const QUEST_KIND = {early9:'dawn', early10:'dawn', gap2:'vigil', gap3:'vigil', keep800:'hold', keep900:'hold'};
+const MEDAL_WIN = {dawn:'Morning conquered', vigil:'Watch held', hold:'Walls held'};   // handoff 64.5
 const MEDAL_NAME = {dawn:'Dawn', vigil:'Vigil', hold:'Stronghold'}, MEDAL_SUB = {dawn:'Quiet mornings', vigil:'Hours held', hold:'Soldiers kept'};
 const hmm = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + ' h ' + m + ' m' : h ? h + ' h' : m + ' m'; };
 let stampShown = {};
@@ -2779,7 +2780,7 @@ function questCard(m, tap){
   let stamp = false;
   if (won && !(rec.stamped || {})[m.id]) { (rec.stamped = rec.stamped || {})[m.id] = true; save(); stampShown[key] = Date.now(); fx('tap'); }
   if (won && stampShown[key] && Date.now() - stampShown[key] < 1500) { stamp = true; setTimeout(() => { if ($('#page')) repaint(); else render(); }, 1600); }
-  const line = won ? (stamp ? 'Side quest won' : 'Won at ' + (m.wonAt || '') + ' · ' + MEDAL_NAME[k] + ' medal')
+  const line = won ? (stamp ? 'Side quest won' : MEDAL_WIN[k] + ' · ' + MEDAL_NAME[k] + ' medal')
     : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : '';
   // On Today each side quest opens its own sheet (handoff 64); quests without a finished sheet still open My Side Quests.
   return `<div class="card quest ${won ? 'won gb' : ''} ${off ? 'off' : ''}"${tap ? ` role="button" tabindex="0" style="cursor:pointer" onclick="openQuest('${m.id}')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>

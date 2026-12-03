@@ -87,7 +87,7 @@ button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
 button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
 .cprev{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0}
 .cswatch{display:flex;justify-content:space-between}.cswatch button{width:36px;height:36px;border-radius:50%;padding:0;margin:0;border:2px solid transparent;flex:none}.cswatch button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
-.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 6px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;margin:0;color:var(--dim);font-size:12px;width:auto}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;margin:0;color:var(--dim);font-size:12px;width:auto}
 .cgrid i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid transparent;box-sizing:border-box}.cgrid button.on i{border-color:var(--ink)}.cgrid button.on span{color:var(--ink)}
 .mycrest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px}
 .crestvs{display:flex;align-items:flex-start;justify-content:center;gap:18px;margin:14px 0 10px}.crestvs>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}.crestvs em{font-family:var(--display);font-style:italic;font-size:26px;color:var(--dim);margin-top:34px}
@@ -314,7 +314,7 @@ function crownPolys(fills){ return CROWN_PTS.map((p, i) => `<polygon points="${p
 // ---------- rival crests (handoff section 45; art from Design/rival-crests.js). Local only: never uploaded. ----------
 let CN=0;
 const CREST_COLORS={oxblood:['#9a2a3a','#4a0f18'],copper:['#c47a3d','#6b3a16'],sapphire:['#2f5aa8','#132a5a'],emerald:['#2f8a5e','#0f3f2a'],amethyst:['#7a4aa0','#33184d'],slate:['#5e6878','#262b33']};
-const CREST_DETAIL={wolf:'<path d="M32 30 V49 M22.5 22 L26 28 M41.5 22 L38 28 M21 38.5 L25 37 M43 38.5 L39 37"/>',stag:'<path d="M32 36 V48 M22 26 L19 24 M42 26 L45 24 M24 23 L22 19 M40 23 L42 19"/>',eagle:'<path d="M20 29 L25 32 M17 30 L22 33 M44 29 L39 32 M47 30 L42 33 M32 31 V45 M30 41 L32 43 L34 41"/>',serpent:'<path d="M28 35 Q31 34 33 35 M30 45 Q33 46 35 45"/>',tower:'<path d="M25.5 38 H38.5 M25.5 44 H38.5 M30 32 V38 M34 38 V44"/>',flame:'',compass:'',moon:'',swords:''};
+const CREST_DETAIL={wolf:'<path d="M32 30 V49 M22.5 22 L26 28 M41.5 22 L38 28 M21 38.5 L25 37 M43 38.5 L39 37"/>',stag:'<path d="M32 36 V48 M22 26 L19 24 M42 26 L45 24 M24 23 L22 19 M40 23 L42 19"/>',eagle:'<path d="M20 29 L25 32 M17 30 L22 33 M44 29 L39 32 M47 30 L42 33 M32 31 V45 M30 41 L32 43 L34 41"/>',serpent:'<path d="M28 35 Q31 34 33 35 M30 45 Q33 46 35 45"/>',tower:'<path d="M25.5 38 H38.5 M25.5 44 H38.5 M30 32 V38 M34 38 V44"/>',flame:'',compass:'',moon:'',swords:'',bear:'<path d="M32 21 V40 M27 40 L32 38.5 L37 40 L35.5 46.5 L32 48.5 L28.5 46.5 Z"/>'};
 const CREST_XF={};
 const CREST_EMBLEMS={
  wolf:'<path d="M20 18 L27 30 Q23 33 19 39 L25 40.5 L29 48 L32 55 L35 48 L39 40.5 L45 39 Q41 33 37 30 L44 18 L35.5 27 Q32 26 28.5 27 Z"/><path d="M26.5 36 L30 37.5 L29 38.6 Z M37.5 36 L34 37.5 L35 38.6 Z" fill="#2a2620"/><path d="M30.3 50.5 L32 53 L33.7 50.5 Z" fill="#2a2620"/>',
@@ -325,6 +325,7 @@ const CREST_EMBLEMS={
  flame:'<path d="M32 21 Q37 28 37 33 Q40 30 40 27 Q46 35 44 43 Q42 52 32 54 Q22 52 20 43 Q19 36 24 31 Q24 35 27 37 Q26 28 32 21 Z"/><path d="M32 36 Q36 41 35 46 Q34 50 32 50 Q29 50 29 46 Q29 42 32 36 Z" fill="#000" opacity=".35"/>',
  compass:'<path d="M32 18 L35 34 L32 37 L29 34 Z M32 56 L29 40 L32 37 L35 40 Z M14 37 L29 34 L32 37 L29 40 Z M50 37 L35 40 L32 37 L35 34 Z"/><path d="M32 37 L41 28 L36.5 37 Z M32 37 L23 46 L27.5 37 Z M32 37 L23 28 L32 32.5 Z M32 37 L41 46 L32 41.5 Z" opacity=".7"/><circle cx="32" cy="37" r="2.2" fill="#000" opacity=".45"/>',
  moon:'<path d="M37 21 Q25 23 24 37 Q25 51 37 53 Q27 56 20 49 Q14 42 16 33 Q19 22 30 20 Q34 20 37 21 Z"/>',
+ bear:'<path d="M18 23 L21.5 16.5 L27.5 20.5 L32 19.5 L36.5 20.5 L42.5 16.5 L46 23 L44 28.5 L47 36 L43 45 L37 50.5 L32 53.5 L27 50.5 L21 45 L17 36 L20 28.5 Z"/><path d="M20.8 22 L22.2 19 L25.3 21.3 Z M43.2 22 L41.8 19 L38.7 21.3 Z" fill="#2a2620"/><path d="M25 32.5 L29.5 34.3 L28.4 35.7 Z M39 32.5 L34.5 34.3 L35.6 35.7 Z" fill="#2a2620"/><path d="M30 41 H34 L32 44 Z" fill="#2a2620"/>',   // handoff 69, abstract like the wolf
  swords:'<g transform="translate(32 33) scale(0.8) translate(-32 -30.5)"><g transform="rotate(-40 32 30.5)"><path d="M30.6 10 L32 6.5 L33.4 10 V43 H30.6 Z"/><path d="M24.5 43 H39.5 L38.5 46 H25.5 Z"/><path d="M30.9 46 H33.1 V53 H30.9 Z"/><circle cx="32" cy="55" r="2.2"/></g><g transform="rotate(40 32 30.5) translate(64 0) scale(-1 1)"><path d="M30.6 10 L32 6.5 L33.4 10 V43 H30.6 Z"/><path d="M24.5 43 H39.5 L38.5 46 H25.5 Z"/><path d="M30.9 46 H33.1 V53 H30.9 Z"/><circle cx="32" cy="55" r="2.2"/></g></g>',   // handoff 68, broad swords
  crown:'<path d="M18 46 L16 28 L24 36 L32 22 L40 36 L48 28 L46 46 Z"/><rect x="18" y="47.5" width="28" height="4" rx="1"/>'};
 function crest(opts,w){ // opts: {color, emblem|null, letter, rim:'gold'|'iron'}
@@ -475,7 +476,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&
 function fmt(n){ return Number(n).toLocaleString('en-US'); }
 function initial(n){ return esc((n || '?').trim().charAt(0).toUpperCase()); }
 const CREST_ORDER = ['copper','sapphire','emerald','amethyst','slate','oxblood'];
-const EMBLEM_LIST = ['wolf','lion','stag','eagle','serpent','tower','flame','compass','moon','swords'];
+const EMBLEM_LIST = ['wolf','lion','bear','stag','eagle','serpent','tower','flame','compass','moon','swords'];
 function crestOf(m){
   S.crests = S.crests || {};
   if (!S.crests[m.code]) {

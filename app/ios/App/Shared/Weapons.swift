@@ -132,11 +132,13 @@ enum Weapons {
     // settle stay as a safety net. Steps are 15 minutes, as everywhere in the game.
     static let questNames = ["early10": "No Red apps before 10 AM", "keep800": "Keep 800 soldiers until 6 PM", "gap2": "Two hours with no Red apps"]
     static func questKey(_ id: String, _ day: String = dayString()) -> String { "quest-\(day)-\(id)" }
-    static func questSet(_ id: String, won: Bool) {
-        let k = questKey(id); guard d?.string(forKey: k) == nil else { return }
+    // at: when it was settled (default now). Its day is the quest's day, so a callback iOS delivers after midnight
+    // still lands on the day the window ran (12-03: yesterday's late-evening Vigil showed as won at 8 AM).
+    static func questSet(_ id: String, won: Bool, at: Date = Date()) {
+        let k = questKey(id, dayString(at)); guard d?.string(forKey: k) == nil else { return }
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "h:mm a"
-        d?.set(won ? "won " + f.string(from: Date()) : "lost", forKey: k)
-        log("quest \(id) \(won ? "won" : "lost")")
+        d?.set(won ? "won " + f.string(from: at) : "lost", forKey: k)
+        log("quest \(id) \(won ? "won" : "lost") for \(dayString(at))")
         // Optional banner (Settings, off by default). Only shows if Conquer's notifications are allowed; never asks itself.
         if won, d?.bool(forKey: "quest-banner") == true {
             let c = UNMutableNotificationContent(); c.title = "Side quest won"; c.body = (questNames[id] ?? "A side quest") + "."; c.sound = nil
@@ -170,9 +172,10 @@ enum Weapons {
         if force || !running.contains("q-gap") { questGap(from: max(Date(), Calendar.current.startOfDay(for: Date()).addingTimeInterval(10 * 3600))) }
     }
     // A fresh 2-hour window for "Two hours with no Red apps". None once today's is settled or the window would pass midnight.
-    static func questGap(from start: Date) {
-        let center = DeviceActivityCenter(), n = DeviceActivityName("q-gap")
-        let end = start.addingTimeInterval(2 * 3600), cal = Calendar.current
+    static func questGap(from requested: Date) {
+        let center = DeviceActivityCenter(), n = DeviceActivityName("q-gap"), cal = Calendar.current
+        let start = max(requested, cal.startOfDay(for: requested).addingTimeInterval(10 * 3600))   // never before 10 AM
+        let end = start.addingTimeInterval(2 * 3600)
         guard d?.string(forKey: questKey("gap2")) == nil, cal.isDate(end, inSameDayAs: start), let red = selection("tier-red") else {
             // Tomorrow's first window: 10 AM to noon.
             if let t = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date()))?.addingTimeInterval(10 * 3600) { questGapWindow(t, center, n) }
@@ -211,8 +214,9 @@ enum Weapons {
         case "q-keep": if mins >= 17 * 60 + 59 && mins < 20 * 60 { questSet("keep800", won: true) }
         case "q-gap":
             // A window replaced by a fresh one (Red again) is not an end; only one that ran its 2 hours wins.
-            guard now.timeIntervalSince1970 >= (d?.double(forKey: "q-gap-end") ?? .infinity) - 60 else { return }
-            questSet("gap2", won: true)
+            let end = d?.double(forKey: "q-gap-end") ?? .infinity
+            guard now.timeIntervalSince1970 >= end - 60 else { return }
+            questSet("gap2", won: true, at: Date(timeIntervalSince1970: min(end, now.timeIntervalSince1970)))   // the window's own day (never crosses midnight)
             questGap(from: now)   // today's is settled, so this schedules tomorrow's 10 AM window
         default: break
         }

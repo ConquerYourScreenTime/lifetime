@@ -2513,7 +2513,7 @@ function fortSheet(){
   const hr = Math.floor(d.min / 60), mn = d.min % 60, ah = Math.floor(d.at / 60), am = d.at % 60;
   const wheel = d.mode === 'for'
     ? `<select id="fh" onchange="fortPick()">${[0,1,2,3,4,5,6,7,8].map(h => opt(h, h + (h === 1 ? ' hour' : ' hours'), h === hr)).join('')}</select>
-       <select id="fm" onchange="fortPick()">${[0,15,30,45].map(m => opt(m, String(m).padStart(2, '0') + ' min', m === mn)).join('')}</select>`
+       <select id="fm" onchange="fortPick()">${(hr ? [0,15,30,45] : [15,30,45]).map(m => opt(m, String(m).padStart(2, '0') + ' min', m === mn)).join('')}</select>`
     : `<select id="th" onchange="fortPick()">${[12,1,2,3,4,5,6,7,8,9,10,11].map(h => opt(h % 12, h, h % 12 === ah % 12)).join('')}</select><b class="d" style="font-size:24px">:</b>
        <select id="tm" onchange="fortPick()">${[0,15,30,45].map(m => opt(m, String(m).padStart(2, '0'), m === am)).join('')}</select>
        <select id="tp" onchange="fortPick()">${opt(0, 'AM', ah < 12)}${opt(1, 'PM', ah >= 12)}</select>`;
@@ -2529,7 +2529,7 @@ function fortSheet(){
 }
 function fortPick(){
   const d = fortDraft, v = id => Number($(id).value);
-  if (d.mode === 'for') d.min = v('#fh') * 60 + v('#fm');
+  if (d.mode === 'for') d.min = Math.max(FORT_MIN, v('#fh') * 60 + v('#fm'));   // 0 hours offers 15, 30 or 45 min only (no red warning)
   else d.at = (v('#th') + (v('#tp') ? 12 : 0)) * 60 + v('#tm');
   fortSheet();
 }

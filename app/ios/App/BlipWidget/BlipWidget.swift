@@ -3,6 +3,7 @@ import SwiftUI
 import ActivityKit
 import UIKit
 import CoreText
+import AppIntents
 
 // Conquer Your Screen Time widgets (design handoff 2026-11-25, Widgets board; build 4).
 //  - Lock Screen: a line above the clock ("Leading 4 of 6 this week"), a ring with points left, and a wide widget
@@ -433,6 +434,31 @@ struct FortressAttributes: ActivityAttributes {
     }
 }
 
+// "Mission accomplished" on the finished Fortress and Banish cards (Matthew 2026-12-04, iOS 17): one tap clears the card.
+// Keep this identical in BlipWidget.swift and ScreenTimePlugin.swift (the button lives in the widget, the app runs it).
+@available(iOS 17.0, *)
+struct FortressDoneIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Mission accomplished"
+    @Parameter(title: "Kind") var kind: String
+    init() { kind = "fortress" }
+    init(kind: String) { self.kind = kind }
+    func perform() async throws -> some IntentResult {
+        for a in Activity<FortressAttributes>.activities where a.content.state.kind == kind { await a.end(nil, dismissalPolicy: .immediate) }
+        return .result()
+    }
+}
+private struct DoneButton: View {
+    let kind: String
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            Button(intent: FortressDoneIntent(kind: kind)) {
+                Text("Mission accomplished").font(.system(size: 14, weight: .semibold)).foregroundColor(Color(hex: "#141210"))
+                    .frame(maxWidth: .infinity).padding(.vertical, 9).background(Capsule().fill(Color(hex: "#ECE4D0")))
+            }.buttonStyle(.plain)
+        }
+    }
+}
+
 private let copper = Color(hex: "#C47A3D")
 private let oxblood = Color(hex: "#6A1A26")
 
@@ -526,6 +552,7 @@ struct FortressLive: Widget {
                     FortressBar(s: ctx.state)
                     Text("Lowering it early takes 30 seconds.").font(.system(size: 12.5)).foregroundColor(faint)
                 }
+                if won { DoneButton(kind: ctx.state.kind) }
             }
             .padding(16)
             .background(LinearGradient(colors: [Color(hex: "#141216"), Color(hex: "#0C0B0E")], startPoint: .top, endPoint: .bottom))
@@ -541,6 +568,7 @@ struct FortressLive: Widget {
                         FortressHeader(won: won, kind: ctx.state.kind, crown: 16)
                         FortressBody(s: ctx.state, won: won, art: 38, title: 19, timer: 28, short: true)
                         if !won && ctx.state.kind != "banish" { FortressBar(s: ctx.state) }
+                        if won { DoneButton(kind: ctx.state.kind) }
                     }
                 }
             } compactLeading: {

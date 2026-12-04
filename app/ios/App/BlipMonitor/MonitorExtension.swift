@@ -38,13 +38,17 @@ class MonitorExtension: DeviceActivityMonitor {
         log("banish morning card")
     }
 
-    // Fortress card (Matthew 2026-12-04): it stayed on the Lock Screen after the Fortress ended. It now goes by itself the
-    // moment the wall comes down, with no swipe and without opening Conquer.
+    // Fortress card (Matthew 2026-12-04): it stayed on the Lock Screen after the Fortress ended. When the wall comes down the
+    // victory card ("Your fortress held") shows for 5 minutes, then goes by itself; "Mission accomplished" clears it sooner.
     private func fortressCardGone() {
         guard #available(iOS 16.2, *) else { return }
         let done = DispatchSemaphore(value: 0)
         Task {
-            for a in Activity<FortressAttributes>.activities where a.content.state.kind == "fortress" { await a.end(nil, dismissalPolicy: .immediate) }
+            for a in Activity<FortressAttributes>.activities where a.content.state.kind == "fortress" {
+                let st = a.content.state, bye = max(Date(), st.end).addingTimeInterval(5 * 60)
+                await a.end(ActivityContent(state: FortressAttributes.ContentState(start: st.start, end: st.end, won: true, kind: "fortress"), staleDate: nil),
+                            dismissalPolicy: .after(bye))
+            }
             done.signal()
         }
         _ = done.wait(timeout: .now() + 5)
@@ -52,13 +56,13 @@ class MonitorExtension: DeviceActivityMonitor {
     }
 
     // Any background run after a card's time is up clears it too, in case the end itself was missed: the Fortress at its
-    // end time, Banish after its 10-minute morning card.
+    // 5-minute victory card, Banish after its 10-minute morning card.
     private func pastCardsGone() {
         guard #available(iOS 16.2, *) else { return }
         let now = Date()
         let old = Activity<FortressAttributes>.activities.filter { a in
             let st = a.content.state
-            return st.kind == "banish" ? st.end.addingTimeInterval(10 * 60) <= now : st.end <= now
+            return st.end.addingTimeInterval(st.kind == "banish" ? 10 * 60 : 5 * 60) <= now
         }
         guard !old.isEmpty else { return }
         let done = DispatchSemaphore(value: 0)

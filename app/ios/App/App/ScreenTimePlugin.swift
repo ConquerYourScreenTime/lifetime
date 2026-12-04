@@ -8,6 +8,7 @@ import ManagedSettings
 import UserNotifications
 import WidgetKit
 import ActivityKit
+import AppIntents
 import AVFoundation
 import UIKit
 import MessageUI
@@ -437,6 +438,20 @@ struct FortressAttributes: ActivityAttributes {
         var end: Date
         var won: Bool
         var kind: String   // "fortress" or "banish"
+    }
+}
+
+// "Mission accomplished" on the finished Fortress and Banish cards (Matthew 2026-12-04, iOS 17): one tap clears the card.
+// Keep this identical in BlipWidget.swift and ScreenTimePlugin.swift (the button lives in the widget, the app runs it).
+@available(iOS 17.0, *)
+struct FortressDoneIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Mission accomplished"
+    @Parameter(title: "Kind") var kind: String
+    init() { kind = "fortress" }
+    init(kind: String) { self.kind = kind }
+    func perform() async throws -> some IntentResult {
+        for a in Activity<FortressAttributes>.activities where a.content.state.kind == kind { await a.end(nil, dismissalPolicy: .immediate) }
+        return .result()
     }
 }
 

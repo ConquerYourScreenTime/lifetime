@@ -50,7 +50,7 @@ private func dayString(_ d: Date) -> String {
     f.dateFormat = "yyyy-MM-dd"; return f.string(from: d)
 }
 
-struct Row: Hashable { let name: String; let diff: Int }
+struct Row: Hashable { let name: String; let diff: Int; var won: Bool = false }
 
 struct ConquerEntry: TimelineEntry {
     let date: Date
@@ -89,7 +89,7 @@ struct Provider: TimelineProvider {
             && at > 0 && date.timeIntervalSince1970 < at + 3 * 3600
         let rows = (info["rows"] as? [[String: Any]] ?? []).compactMap { r -> Row? in
             guard let n = r["n"] as? String, let v = r["d"] as? Int else { return nil }
-            return Row(name: n, diff: v)
+            return Row(name: n, diff: v, won: (r["w"] as? Bool) ?? (v > 0))   // 70.3: a shared day's crown is gold
         }
         return ConquerEntry(date: date, ready: ready,
                             red: d?.integer(forKey: "fmin-red-" + day) ?? 0, orange: d?.integer(forKey: "fmin-orange-" + day) ?? 0,
@@ -293,8 +293,8 @@ struct GoldMedium: View {
             VStack(alignment: .leading, spacing: e.rows.count > 4 ? 2 : 5) {
                 ForEach(e.rows, id: \.self) { r in
                     HStack(spacing: 5) {
-                        if r.diff > 0 { Crown().frame(width: 13) } else { Crown(fills: crownPewter).frame(width: 13) }
-                        Text(r.name).font(.system(size: 12)).foregroundColor(r.diff > 0 ? ink : faint).lineLimit(1).minimumScaleFactor(0.8)
+                        if r.won { Crown().frame(width: 13) } else { Crown(fills: crownPewter).frame(width: 13) }
+                        Text(r.name).font(.system(size: 12)).foregroundColor(r.won ? ink : faint).lineLimit(1).minimumScaleFactor(0.8)
                         Spacer(minLength: 4)
                         Text((r.diff > 0 ? "+" : r.diff < 0 ? "−" : "") + fmt(abs(r.diff))).font(.system(size: 12)).monospacedDigit()
                             .foregroundColor(r.diff > 0 ? gold : faint).lineLimit(1).fixedSize().layoutPriority(1)

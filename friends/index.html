@@ -1641,7 +1641,7 @@ function pushWidget(){
   const open = resultDay(), dc = dayCrowns(open), wl = weekLeads();
   const revealed = (S.seen || '') >= open && dc.of > 0;
   // Rival names and margins only after the seal is broken; names never leave this phone.
-  const rows = revealed ? rivals().filter(m => pair(m, open)).map(m => ({n:m.name, d:S.mine[open] - them(m, open)})) : [];
+  const rows = revealed ? rivals().filter(m => pair(m, open)).map(m => ({n:m.name, d:S.mine[open] - them(m, open), w:dayWon(pair(m, open))})) : [];
   ST.conquerWidget({rivals:rivals().length, held:dc.won, of:dc.of, weekLead:wl.lead, weekOf:wl.of, me: revealed ? S.mine[open] : 0,
     revealed, revealedAt: revealed ? Math.round((S.seenAt || 0) / 1000) : 0, resultDay:open, rows}).catch(()=>{});
 }

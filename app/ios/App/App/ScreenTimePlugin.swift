@@ -898,7 +898,7 @@ extension ScreenTimePlugin {
         for k in ["rivals", "held", "of", "weekLead", "weekOf", "revealedAt", "me"] { if let v = call.getInt(k) { info[k] = v } }
         info["rows"] = (call.getArray("rows", JSObject.self) ?? []).prefix(6).compactMap { o -> [String: Any]? in
             guard let n = o["n"] as? String, let dv = o["d"] as? Int else { return nil }
-            return ["n": n, "d": dv]
+            return ["n": n, "d": dv, "w": (o["w"] as? Bool) ?? (dv > 0)]   // w: a crown won (a shared day too, 70.3)
         }
         info["revealed"] = call.getBool("revealed") ?? false
         info["resultDay"] = call.getString("resultDay") ?? ""

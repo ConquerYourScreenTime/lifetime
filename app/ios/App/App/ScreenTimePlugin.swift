@@ -985,6 +985,9 @@ extension ScreenTimePlugin {
         DispatchQueue.main.async {
             switch kind {
             case "seal": UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+            case "sealHeavy":   // handoff 70: an unbroken army (all 1,000 kept) breaks the seal harder
+                let g = UIImpactFeedbackGenerator(style: .heavy); g.impactOccurred(intensity: 1)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.11) { UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 1) }
             case "win": UINotificationFeedbackGenerator().notificationOccurred(.success); Conquer.chime()
             case "loss": UIImpactFeedbackGenerator(style: .soft).impactOccurred()
             case "tap": UISelectionFeedbackGenerator().selectionChanged()

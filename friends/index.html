@@ -269,11 +269,24 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .vs .score{font-family:var(--display);font-weight:700;font-size:34px;font-variant-numeric:lining-nums tabular-nums}
 .vs .won{box-shadow:inset 0 0 0 2px var(--gold)}
 .vs .lost{box-shadow:inset 0 0 0 2px var(--pewter)}
+.vs .won.gl{box-shadow:inset 0 0 0 2px var(--gold),0 0 26px rgba(201,165,74,.32)}
+.reveal.gedge{box-shadow:inset 0 0 0 2px rgba(201,165,74,.75),inset 0 0 70px rgba(201,165,74,.2);background:radial-gradient(60% 34% at 50% 30%,rgba(201,165,74,.16),transparent 75%),var(--bg)}
+.reveal.gshare{box-shadow:inset 0 0 0 3px rgba(201,165,74,.9),inset 0 0 90px rgba(201,165,74,.3);background:radial-gradient(85% 60% at 50% 32%,#2a2312,var(--bg) 78%)}
+.upill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(201,165,74,.7);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;margin-top:12px}
+.lwrap{position:relative;width:200px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:6px 0 8px}.lwrap>svg{position:absolute;inset:0}
+.shrow{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:300px;height:230px;margin:4px 0 6px}.shrow>.lw{position:absolute;left:20px;top:-10px;line-height:0;opacity:.95}
+.shrow .sc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;filter:drop-shadow(0 0 14px rgba(232,205,126,.45))}
+.swords{width:96px;height:96px;filter:drop-shadow(0 0 10px rgba(232,205,126,.55));position:relative;top:-16px}
+.swords .sl,.swords .sr{transform-box:view-box;transform-origin:32px 30.5px;animation:sw-l 2.2s cubic-bezier(.3,.7,.3,1) .5s both}
+.swords .sr{animation-name:sw-r}
+@keyframes sw-l{0%{transform:rotate(-95deg);opacity:0}40%{transform:rotate(-40deg);opacity:1}62%{transform:rotate(-40deg)}100%{transform:translateY(7px) rotate(-62deg)}}
+@keyframes sw-r{0%{transform:rotate(95deg);opacity:0}40%{transform:rotate(40deg);opacity:1}62%{transform:rotate(40deg)}100%{transform:translateY(7px) rotate(62deg)}}
 .vs .cr{height:24px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:6px}
 .rlist{width:100%;border-radius:20px;padding:4px 16px;margin:18px 0 8px;text-align:left}
 .rlist .mrow{padding:11px 0}
 @media (prefers-reduced-motion: reduce){
   .bf-cf{display:none}.bf-bob{animation:none}.bf-pop,.bf-up{animation:none}
+  .swords .sl{animation:none;transform:rotate(-40deg)}.swords .sr{animation:none;transform:rotate(40deg)}
   .sealwrap .bf-l,.sealwrap .bf-r{transition:none}.bf-open .bf-l,.bf-open .bf-r{transform:none}
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -539,9 +552,20 @@ function them(m, d){ return (S.res[m.code] || {})[d]; }
 // One shared day: both totals in, and the day is in this match. A late joiner compares only shared days.
 function pair(m, d){ const a = S.mine[d], b = them(m, d); return m.startDay && d >= m.startDay && a != null && b != null ? [a, b] : null; }
 function totals(m, from, to){ let a = 0, b = 0, n = 0; for (let d = from; d <= to; d = addDays(d, 1)) { const p = pair(m, d); if (p) { a += p[0]; b += p[1]; n++; } } return {a, b, n}; }
-function dayCrowns(d){ let won = 0, of = 0; for (const m of rivals()) { const p = pair(m, d); if (p) { of++; if (p[0] > p[1]) won++; } } return {won, of}; }
+// Handoff 70 (Game Mechanics + Matthew 2026-12-03): a perfect day (both armies kept all 1,000) is a shared victory: both take
+// the day's crown and both streaks go on. Any other level day stays a stalemate. Shared weeks (70.1): all 7 days perfect.
+const perfect = p => !!p && p[0] === BANK && p[1] === BANK;
+const dayWon = p => !!p && (p[0] > p[1] || perfect(p));
+const dayLost = p => !!p && p[0] < p[1];
+// Every day from..to (a whole week, or a whole month: 70.2) perfect, so a rivalry that began partway never shares that period.
+function weekShared(m, from, to){ for (let d = from; d <= to; d = addDays(d, 1)) if (!perfect(pair(m, d))) return false; return from <= to; }
+const weekWon = (m, t, from, to) => !!t.n && (t.a > t.b || weekShared(m, from, to));
+function jointCrown(w){ return `<span class="jcrown" style="display:inline-flex;align-items:flex-end">${crown(w)}<span style="margin-left:${-Math.round(w * .46)}px">${crown(w)}</span></span>`; }
+// The battle log's day mark: a laurel around the crown when you kept all 1,000 and won (70 A); two crowns on a shared day.
+function dayMark(p, w){ return !p ? '<span class="dash">–</span>' : perfect(p) ? jointCrown(Math.round(w * .8)) : p[0] > p[1] ? (p[0] === BANK ? `<span class="lmark" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${w}px;height:${w}px"><span style="position:absolute;left:${-w * .35}px;top:${-w * .35}px;line-height:0">${laurel(Math.round(w * 1.7))}</span>${crown(Math.round(w * .72), 'gold')}</span>` : crown(w, 'gold')) : p[0] < p[1] ? crown(w, 'pewter') : `<span class="xs">${WICON.swords}</span>`; }
+function dayCrowns(d){ let won = 0, of = 0; for (const m of rivals()) { const p = pair(m, d); if (p) { of++; if (dayWon(p)) won++; } } return {won, of}; }
 function weekLeads(){ const open = resultDay(), ws = weekStart(open); let lead = 0, of = 0; for (const m of rivals()) { const t = totals(m, ws, open); if (t.n) { of++; if (t.a > t.b) lead++; } } return {lead, of}; }
-function streak(m){ let n = 0; for (let d = resultDay(); n < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || p[0] <= p[1]) break; n++; } return n; }
+function streak(m){ let n = 0; for (let d = resultDay(); n < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!dayWon(p)) break; n++; } return n; }
 
 // ---------- online service (Firebase Auth + Firestore REST, no SDK) ----------
 const Net = {
@@ -1267,7 +1291,7 @@ function openCounts(){
 function tug(a, b){ const t = a + b, w = t > 0 ? Math.round(a / t * 100) : 50; return `<div class="tug"><i style="width:${w}%"></i></div>`; }
 const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
 // Their run of wins up to the newest result (the mirror of streak()).
-function theirStreak(m){ let n = 0; for (let d = resultDay(); n < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || p[0] >= p[1]) break; n++; } return n; }
+function theirStreak(m){ let n = 0; for (let d = resultDay(); n < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || !(p[1] > p[0] || perfect(p))) break; n++; } return n; }
 // Handoff 52: which days the week card covers (revealed for both players), and the one still sealed before 8 AM.
 function wkDays(m, open){
   const ws = weekStart(open), got = [];
@@ -1369,8 +1393,8 @@ function rivalView(){
   for (let i = 29; i >= 0; i--) {
     const day = addDays(open, -i), p = pair(m, day);
     if (day < logFrom) continue;
-    if (p && p[0] > p[1]) { wins++; run++; best = Math.max(best, run); } else { run = 0; if (p && p[0] < p[1]) losses++; }
-    const mark = !p ? '<span class="dash">–</span>' : p[0] > p[1] ? crown(18, 'gold') : p[0] < p[1] ? crown(18, 'pewter') : `<span class="xs">${WICON.swords}</span>`;
+    if (dayWon(p)) { wins++; run++; best = Math.max(best, run); } else { run = 0; if (dayLost(p)) losses++; }
+    const mark = dayMark(p, 18);
     const cc = !!(S.rcc && S.rcc[m.code] && S.rcc[m.code][day]); if (cc) anyCc = true;
     cells += `<button class="${p ? '' : 'e'} ${day === shown ? 'on' : ''}" ${p ? `onclick="pageState.logDay='${day}';repaint()"` : 'disabled'} aria-label="${shortDate(day)}${cc ? ', app colors changed' : ''}">${mark}${cc ? '<i class="cc"></i>' : ''}</button>`;
   }
@@ -1415,8 +1439,8 @@ function maybeDay30(){
   S.day30 = true; save();
   let days = 0, weeks = 0; const open = resultDay();
   for (const m of rivals()) {
-    for (let i = 0; i < 30; i++) { const p = pair(m, addDays(open, -i)); if (p && p[0] > p[1]) days++; }
-    for (let w = addDays(weekStart(open), -7), k = 0; k < 4; k++, w = addDays(w, -7)) { const t = totals(m, w, addDays(w, 6)); if (t.n && t.a > t.b) weeks++; }
+    for (let i = 0; i < 30; i++) { const p = pair(m, addDays(open, -i)); if (dayWon(p)) days++; }
+    for (let w = addDays(weekStart(open), -7), k = 0; k < 4; k++, w = addDays(w, -7)) { const t = totals(m, w, addDays(w, 6)); if (weekWon(m, t, w, addDays(w, 6))) weeks++; }
   }
   sheet(`<div style="text-align:center">${crown(64)}<p class="lbl gold" style="margin-top:14px">Day 30</p><h2 style="font-size:28px">Your first 30 days are in</h2>
     <p class="dim s15">You won ${days} ${days === 1 ? 'day' : 'days'} and ${weeks} weekly ${weeks === 1 ? 'crown' : 'crowns'}. Free play keeps the last 30 days. Start your Dynasty: every crown from today, kept forever.</p>
@@ -1852,7 +1876,7 @@ const longDate = d => toDate(d).toLocaleDateString('en-US', {month:'long', day:'
 // ---------- Dynasty "Your reign" (handoff 40). Everything counts from the reign's first day, never earlier. ----------
 function reignStats(m){
   const from = reignFrom(m), open = resultDay(); let won = 0, lost = 0;
-  for (let d = from; d <= open; d = addDays(d, 1)) { const p = pair(m, d); if (p) { if (p[0] > p[1]) won++; else if (p[0] < p[1]) lost++; } }
+  for (let d = from; d <= open; d = addDays(d, 1)) { const p = pair(m, d); if (p) { if (dayWon(p)) won++; else if (dayLost(p)) lost++; } }
   return {...totals(m, from, open), won, lost, from};
 }
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1879,7 +1903,7 @@ function recordBook(){
   const open = resultDay(); let big = 0, bigDay = '', best = 0, comeback = 0, cbDay = '', won = 0, fought = 0;
   for (const m of rivals()) { let run = 0;
     for (let d = reignFrom(m); d <= open; d = addDays(d, 1)) { const p = pair(m, d); if (!p) { run = 0; continue; } fought++;
-      if (p[0] > p[1]) { won++; run++; best = Math.max(best, run); } else run = 0;
+      if (dayWon(p)) { won++; run++; best = Math.max(best, run); } else run = 0;
       if (p[0] > big) { big = p[0]; bigDay = d; } }
     // Biggest comeback: the largest deficit inside a finished week that you went on to win.
     for (let w = weekStart(reignFrom(m)); addDays(w, 6) <= open; w = addDays(w, 7)) {
@@ -2956,7 +2980,7 @@ function showCatchup(ds){
   const short = d => toDate(d).toLocaleDateString('en-US', {weekday:'short'});
   const span = weekday(ds[0]) + ' to ' + weekday(ds[ds.length - 1]) + '\u2019s battles, all at once.';
   const cz = ds.length > 4 ? 18 : 22, cw = ds.length > 5 ? 30 : ds.length > 4 ? 34 : 40;
-  const cell = (m, d) => { const p = pair(m, d); return !p ? '<span class="dash">–</span>' : p[0] > p[1] ? crown(cz, 'gold') : p[0] < p[1] ? crown(cz, 'pewter') : `<span class="xs">${WICON.swords}</span>`; };
+  const cell = (m, d) => dayMark(pair(m, d), cz);
   const grid = `<div class="card awaygrid" style="width:100%;max-width:400px;padding:8px 16px;text-align:left">
     <div class="agrow ahead"><span class="grow"></span>${ds.map(d => `<span class="agc faint" style="width:${cw}px">${short(d)}</span>`).join('')}</div>
     ${rs.map(m => `<button class="agrow plain" onclick="closeCatchup();pageState.rival='${m.code}';openPage('rival')">${rivalCrest(m, 34)}<b class="grow agn">${esc(m.name)}</b>${ds.map(d => `<span class="agc" style="width:${cw}px">${cell(m, d)}</span>`).join('')}</button>`).join('')}</div>`;
@@ -2964,9 +2988,11 @@ function showCatchup(ds){
   let week = '', weekWon = false;
   if (sun) {
     const rows = rivals().map(m => ({m, t:totals(m, weekStart(sun), sun)})).filter(x => x.t.n);
-    weekWon = rows.some(x => x.t.a > x.t.b);
+    rows.forEach(x => x.sh = weekShared(x.m, weekStart(sun), sun));
+    weekWon = rows.some(x => x.t.a > x.t.b || x.sh);
     if (rows.length) week = `<p class="lbl" style="width:100%;max-width:400px;text-align:left;margin:20px 0 8px">LAST WEEK\u2019S CROWNS</p>
       <div class="card" style="width:100%;max-width:400px;padding:4px 16px;text-align:left">${rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
+        if (x.sh) return `<div class="mrow"><div class="grow"><b>You shared the week with ${esc(x.m.name)}</b><div class="faint">Both unbroken all week</div></div>${jointCrown(26)}</div>`;
         return `<div class="mrow"><div class="grow"><b>${w ? 'You took the week from ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>`;
   }
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal'; o.style.overflowY = 'auto';
@@ -2998,7 +3024,7 @@ function showReveal(day){
 }
 function breakSeal(day, rs, head){
   const b = $('#sealbtn'); b.onclick = null; b.classList.remove('bf-bob'); b.classList.add('bf-open');
-  fx('seal');
+  fx(rs.length === 1 && S.mine[day] === BANK ? 'sealHeavy' : 'seal');   // handoff 70: an unbroken army breaks the seal harder
   S.seen = [S.seen || '', day].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar();
   setTimeout(() => showResult(day, rs, head), reduced() ? 0 : 650);
 }
@@ -3010,7 +3036,7 @@ function confetti(o){
 }
 // Handoff 58.4: on a won battle, a gold streak chip (3+ days in a row) and a comeback chip when you trailed earlier in the week.
 function revealChips(m, day){
-  let run = 0; for (let d = day; run < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || p[0] <= p[1]) break; run++; }
+  let run = 0; for (let d = day; run < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!dayWon(p)) break; run++; }
   let a = 0, b = 0, behind = '';
   for (let d = weekStart(day); d <= day; d = addDays(d, 1)) { const p = pair(m, d); if (!p) continue; a += p[0]; b += p[1]; if (d < day && a < b) behind = d; }
   const chips = [run >= 3 ? `<span class="rchip gold">${crown(16)}${run} days in a row</span>` : '', behind && a > b ? `<span class="rchip">Comeback: you were behind on ${weekday(behind)}</span>` : ''].filter(Boolean);
@@ -3023,12 +3049,26 @@ function showResult(day, rs, head){
   if (rs.length === 1) {
     const m = rs[0], b = them(m, day), diff = Math.abs(me - b), won = me > b, tie = me === b;
     const wk = totals(m, weekStart(day), day), wd = wk.a - wk.b;
+    if (me === BANK && b === BANK) {   // handoff 70 B: shared victory
+      o.classList.add('gshare'); o.style.background = '';
+      o.innerHTML = sharedStage({label:head, kicker:'Shared victory', m, title:'Victory to you both', line:'Both armies stood unbroken.',
+        extra:`<div class="vs bf-up"><div class="won gl"><div class="cr">${crown(28)}</div><div class="dim s15">Your army</div><div class="score">${fmt(me)}</div></div>
+          <div class="won gl"><div class="cr">${crown(28)}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
+          <p class="gold s15 bf-up" style="margin:0">You each take today's crown.</p>`,
+        buttons: sharedSalute(m, day) + `<button class="row" style="justify-content:center;gap:10px" onclick="victorySheet('day','${day}')">${crown(22, 'currentColor')}Send a victory message</button><button class="link" onclick="revealDone()">Done</button>`});
+      fx('win'); if (!S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); }
+      return;
+    }
+    const unb = won && me === BANK;   // handoff 70 A: you kept all 1,000
+    if (unb) o.classList.add('gedge');
     o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>
-      <div class="bf-pop" style="margin:10px 0 4px">${crown(72, won ? 'gold' : 'pewter')}</div>
+      ${unb ? `<p class="lbl gold" style="margin:2px 0 0">Unbroken</p><div class="lwrap bf-pop">${laurel(200)}<div class="d" style="font-size:48px;line-height:1;color:#e8cd7e;position:relative">${fmt(BANK)}</div><div class="faint" style="position:relative">soldiers</div></div>`
+        : `<div class="bf-pop" style="margin:10px 0 4px">${crown(72, won ? 'gold' : 'pewter')}</div>`}
       <div class="d bf-pop" style="font-size:50px;line-height:1.05;color:${won ? 'var(--gold)' : 'var(--ink)'}">${won ? 'You defeated ' + esc(m.name) : tie ? 'Stalemate' : esc(m.name) + ' won this battle'}</div>
-      <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${tie ? 'Both armies stood ' + fmt(me) + ' strong.' : (won ? 'in battle. ' : '') + fmt(me) + ' to ' + fmt(b) + '.'}</p>
+      <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${unb ? 'Not one soldier fell.' : tie ? 'Both armies stood ' + fmt(me) + ' strong.' : (won ? 'in battle. ' : '') + fmt(me) + ' to ' + fmt(b) + '.'}</p>
+      ${!won && !tie && b === BANK ? `<div class="upill bf-up">${crown(18)}${esc(m.name)}'s army stood unbroken.</div>` : ''}
       ${won ? revealChips(m, day) : ''}
-      <div class="vs bf-up"><div class="${won ? 'won' : ''}"><div class="cr">${won ? crown(28) : ''}</div><div class="dim s15">Your army</div><div class="score">${fmt(me)}</div></div>
+      <div class="vs bf-up"><div class="${won ? 'won' : ''}${unb ? ' gl' : ''}"><div class="cr">${won ? crown(28) : ''}</div><div class="dim s15">Your army</div><div class="score">${fmt(me)}</div></div>
         <div class="${!won && !tie ? 'lost' : ''}"><div class="cr">${!won && !tie ? crown(28, 'pewter') : ''}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
       ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${(wl => wd > 0 ? 'Rivalry ' + wl + ': you lead by ' + fmt(wd) + ' soldiers' : wd < 0 ? 'Rivalry ' + wl + ': ' + esc(m.name) + ' leads by ' + fmt(-wd) + ' soldiers' : 'Rivalry ' + wl + ': all square')(weekStart(day) < weekStart(today()) ? 'last week' : 'this week')}</p>` : ''}
       <p class="faint bf-up">New day, a fresh 1,000 soldiers for both of you.</p></div>
@@ -3039,17 +3079,37 @@ function showResult(day, rs, head){
     if (won) { confetti(o); fx('win'); if (!S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); } } else fx('loss');
     return;
   }
-  const res = rs.map(m => ({m, b:them(m, day)})), wins = res.filter(r => me > r.b).length, lost = res.filter(r => me < r.b);
+  const res = rs.map(m => ({m, b:them(m, day)})), wins = res.filter(r => me > r.b || (me === BANK && r.b === BANK)).length, lost = res.filter(r => me < r.b);
   const delay = i => reduced() ? 0 : .35 + i * .45;
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;text-align:left;align-items:stretch;overflow:auto"><p class="lbl">${head}</p>
     <div class="spread bf-pop" style="align-items:center"><div class="d" style="font-size:64px;line-height:1.05;color:${wins ? 'var(--gold)' : 'var(--ink)'}">${wins} of ${res.length}</div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 56)}</span></div>
     <p class="dim s15">${wins ? `You hold ${wins} of ${res.length} crowns today.` : 'No crowns today. Tomorrow is a new battle.'} Your army of ${fmt(me)} marched into every battle.</p>
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
+      if (t && me === BANK) return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav glow">${crestSvg(crestOf(r.m), initial(r.m.name), 'gold', 38)}</span><div class="grow"><b>Shared victory with ${esc(r.m.name)}</b><div class="faint">Both armies stood unbroken.</div></div>${jointCrown(22)}</div>`;
       return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(r.m), initial(r.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b><div class="num faint">${fmt(me)} to ${fmt(r.b)}</div></div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p>${grantNudge(day, res, me)}</div>
     <div style="width:100%;max-width:400px" class="stack">${wins ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
   if (wins && !S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); }
+}
+// Handoff 70 B / 70.1 / 70.2: the shared-victory stage. Both crests under one laurel, the swords cross, then lower into a salute.
+function swordsSvg(){ const one = CREST_SWORD; return `<svg class="swords" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="swg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc8e"/><stop offset=".55" stop-color="#c9a54a"/><stop offset="1" stop-color="#8a6d2c"/></linearGradient></defs>
+  <g fill="url(#swg)" transform="translate(32 33) scale(0.8) translate(-32 -30.5)"><g class="sl">${one}</g><g class="sr"><g transform="translate(64 0) scale(-1 1)">${one}</g></g></g></svg>`; }
+const CREST_SWORD = '<path d="M30.6 10 L32 6.5 L33.4 10 V43 H30.6 Z"/><path d="M24.5 43 H39.5 L38.5 46 H25.5 Z"/><path d="M30.9 46 H33.1 V53 H30.9 Z"/><circle cx="32" cy="55" r="2.2"/>';
+function sharedStage(x){
+  const m = x.m;
+  return `<div class="stage"><p class="lbl gold">${x.label}</p><p class="lbl gold" style="margin:2px 0 0;letter-spacing:3px">${x.kicker}</p>
+    <div class="shrow bf-pop"><span class="lw">${laurel(260)}</span>
+      <div class="sc"><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 62)}</span>You</div>${swordsSvg()}<div class="sc"><span class="crestav glow">${crestSvg(crestOf(m), initial(m.name), 'gold', 62)}</span>${esc(m.name)}</div></div>
+    <div class="d bf-pop" style="font-size:44px;line-height:1.05;color:#e8cd7e">${x.title}</div>
+    <p class="dim bf-up" style="font-size:20px;margin:6px 0 0;text-wrap:balance">${x.line}</p>${x.extra || ''}</div>
+    <div style="width:100%;max-width:400px" class="stack">${x.buttons}</div>`;
+}
+// "Salute <name>" on a shared crown: one salute per battle day (a week or month uses its last day). No "Add a message":
+// the salute's own message is written for a loss.
+function sharedSalute(m, day){
+  return (S.saluted || {})[salKey(m, day)] ? `<button disabled>Salute sent 🫡</button>`
+    : `<button class="main" id="salbtn" onclick="saluteSend('${m.code}','${day}',true)">Salute ${esc(m.name)}</button>`;
 }
 function closeReveal(){
   const r = $('#reveal'); if (r) r.remove();
@@ -3143,22 +3203,22 @@ async function victorySheet(kind, day){
 function crownQueue(day, rs){
   const next = addDays(day, 1), q = [];
   if (weekStart(next) === next) {
-    const all = rs.map(m => ({m, t:totals(m, weekStart(day), day)})).filter(x => x.t.n);
-    const wins = all.filter(x => x.t.a > x.t.b);
+    const all = rs.map(m => ({m, t:totals(m, weekStart(day), day), sh:weekShared(m, weekStart(day), day)})).filter(x => x.t.n);
+    const wins = all.filter(x => x.t.a > x.t.b || x.sh);
     // Handoff 58.1: 2+ weekly crowns = one combined screen (the 53/55 summary) with one "Send a victory message".
     // One crown keeps its own screen, then the summary of every rivalry's week (53), so Monday never reveals nothing.
     if (wins.length >= 2) q.push({kind:'weeksum', per:'week', rows:all, combined:true});
-    else { wins.forEach(x => q.push({kind:'week', m:x.m, t:x.t})); if (all.length > wins.length) q.push({kind:'weeksum', per:'week', rows:all}); }
+    else { wins.forEach(x => q.push(x.sh ? {kind:'shared', per:'week', m:x.m} : {kind:'week', m:x.m, t:x.t})); if (all.length > wins.length) q.push({kind:'weeksum', per:'week', rows:all}); }
   }
   if (toDate(next).getDate() === 1) {
-    const ms = day.slice(0, 8) + '01', all = rs.map(m => ({m, t:totals(m, ms, day)})).filter(x => x.t.n);
-    const wins = all.filter(x => x.t.a > x.t.b), mon = toDate(day).toLocaleDateString('en-US', {month:'long'});
+    const ms = day.slice(0, 8) + '01', all = rs.map(m => ({m, t:totals(m, ms, day), sh:weekShared(m, ms, day)})).filter(x => x.t.n);
+    const wins = all.filter(x => x.t.a > x.t.b || x.sh), mon = toDate(day).toLocaleDateString('en-US', {month:'long'});
     // Handoff 55.2: the month's summary is Dynasty only (free players never see named months), after the week's summary.
     // Handoff 58.1: 2+ monthly crowns = that one summary with one victory message. Free players get no month screens at all:
     // free never names a calendar month (they have the 30-Day Champion instead).
     if (!dynasty()) {}
     else if (wins.length >= 2) q.push({kind:'weeksum', per:'month', rows:all, mon, combined:true});
-    else { wins.forEach(x => q.push({kind:'month', m:x.m, t:x.t})); if (all.length > wins.length) q.push({kind:'weeksum', per:'month', rows:all, mon}); }
+    else { wins.forEach(x => q.push(x.sh ? {kind:'shared', per:'month', m:x.m, mon} : {kind:'month', m:x.m, t:x.t})); if (all.length > wins.length) q.push({kind:'weeksum', per:'month', rows:all, mon}); }
   }
   // Handoff 56: Crown of the Year, Dynasty only, revealed January 1. Nothing for 2026 (the game launched that December): the first is 2027's.
   const yr = day.slice(0, 4);
@@ -3181,11 +3241,21 @@ function revealDone(){
   const nx = revealQ.shift();
   if (!nx) { closeReveal(); return; }
   const o = $('#reveal'); if (!o) return;
-  o.style.background = '';
+  o.style.background = ''; o.classList.remove('gedge', 'gshare');
+  if (nx.kind === 'shared') {   // handoff 70.1 / 70.2: the only rival's shared week or month
+    const n = esc(nx.m.name), wk = nx.per === 'week';
+    o.classList.add('gshare');
+    o.innerHTML = sharedStage({label: (wk ? 'LAST WEEK' : nx.mon.toUpperCase()) + ' · ' + n.toUpperCase(), kicker: wk ? 'Shared week' : 'Shared month', m:nx.m,
+      title: wk ? 'You shared the week with ' + n : 'You shared ' + nx.mon + ' with ' + n,
+      line: wk ? 'Seven days, not one soldier lost. The weekly crown goes to you both.' : 'Every day this month, not one soldier lost. The monthly crown goes to you both.',
+      buttons: sharedSalute(nx.m, revealDay) + '<button class="link" onclick="revealDone()">Done</button>'});
+    fx('win');
+    return;
+  }
   if (nx.kind === 'weeksum') {
     // Handoff 53 (last weeks battles v1): won any = gold "2 of 5" with your crest; none = centered iron crest, no gold.
     // Handoff 55: every one won (2+ rivals) = the clean sweep; the month's summary uses the same three states with month wording.
-    const P = nx.per, won = nx.rows.filter(x => x.t.a > x.t.b).length, of = nx.rows.length, sweep = won === of;
+    const P = nx.per, won = nx.rows.filter(x => x.t.a > x.t.b || x.sh).length, of = nx.rows.length, sweep = won === of;
     const lbl = `${P === 'year' ? nx.yr : P === 'month' ? nx.mon.toUpperCase() : 'LAST WEEK'}'S BATTLES · ${plural(of, 'RIVAL', 'RIVALS')}`;
     const adj = P === 'year' ? 'year' : P === 'month' ? 'monthly' : 'weekly', since = P === 'year' ? sinceLine(nx.yr) : '';
     const rowT = (w, t, n) => P === 'year' ? (w ? `You took ${nx.yr} from ${n}` : t ? `Level year with ${n}` : `${n} took ${nx.yr}`) : w ? `You took the ${P} from ${n}` : t ? `Level ${P} with ${n}` : `${n} took the ${P}`;
@@ -3202,10 +3272,11 @@ function revealDone(){
     const bs = P !== 'week' ? ' style="font-size:15.5px;font-weight:600"' : '';
     o.innerHTML = `<div class="stage">${top}
       <div class="card bf-up" style="width:100%;max-width:400px;padding:4px 16px;margin-top:16px;text-align:left">${nx.rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b, n = esc(x.m.name);
+        if (x.sh) return `<div class="mrow qrow" style="background:linear-gradient(90deg,rgba(201,165,74,.16),transparent);margin:0 -16px;padding-left:16px;padding-right:16px"><span class="crestav glow">${crestSvg(crestOf(x.m), initial(x.m.name), 'gold', 38)}</span><div class="grow"><b${bs}>${P === 'week' ? 'You shared the week with ' + n : 'You shared ' + nx.mon + ' with ' + n}</b><div class="faint">Both unbroken all ${P}</div></div>${jointCrown(26)}</div>`;
         return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b${bs}>${sweep ? n : rowT(w, t, n)}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
       ${(nx.fresh || []).map(m => `<p class="faint bf-up" style="width:100%;max-width:400px;margin:10px 0 0;text-align:${won && !sweep ? 'left' : 'center'}">Your first full year with ${esc(m.name)} begins now.</p>`).join('')}
       <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won && !sweep ? 'left' : 'center'}">${since ? since + ' ' : ''}A new ${P} of battles starts today.</p></div>
-      <div style="width:100%;max-width:400px" class="stack">${nx.combined ? victoryBtn(P, revealDay) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
+      <div style="width:100%;max-width:400px" class="stack">${(shs => nx.combined ? shs.map(x => sharedSalute(x.m, revealDay)).join('') + (nx.rows.some(x => x.t.a > x.t.b && !x.sh) ? (shs.length ? victoryBtn(P, revealDay).replace('class="main row"', 'class="row"') : victoryBtn(P, revealDay)) : '') + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>')(nx.rows.filter(x => x.sh))}</div>`;
     if (nx.combined) confetti(o);
     fx(won ? 'win' : 'loss');
     return;
@@ -3251,7 +3322,7 @@ function saluteBlock(m, day){
   return `<p class="faint" style="margin:0;text-align:center">${n} will see it in Conquer. You can add a message.</p><button class="main" id="salbtn" onclick="saluteSend('${m.code}','${day}')">Salute the victor</button>`;
 }
 let revealSalutes = [];
-async function saluteSend(code, day){
+async function saluteSend(code, day, shared){
   const m = S.matches.find(x => x.code === code), b = $('#salbtn'); if (!m || !b) return;
   b.disabled = true;
   try {
@@ -3259,7 +3330,7 @@ async function saluteSend(code, day){
   } catch (e) { if (e.status !== 403) { b.disabled = false; toast('The salute did not go through. Try again.'); return; } }
   (S.saluted = S.saluted || {})[salKey(m, day)] = true; save(); fx('tap');
   const box = b.parentNode; const p = box.querySelector('p.faint'); if (p) p.remove();
-  b.outerHTML = `<button disabled>Salute sent 🫡</button><button class="link" onclick="saluteMsg('${code}')">Add a message</button>`;
+  b.outerHTML = shared ? `<button disabled>Salute sent 🫡</button>` : `<button disabled>Salute sent 🫡</button><button class="link" onclick="saluteMsg('${code}')">Add a message</button>`;
 }
 function saluteMsg(code){
   const m = S.matches.find(x => x.code === code); if (!m) return;
@@ -3272,7 +3343,7 @@ async function fetchSalutes(){
   S.salChecked = Date.now(); const seen = S.salSeen = S.salSeen || {};
   for (const m of rivals()) {
     if (m.role === 'p' || !m.other) continue;
-    const wins = [1, 2, 3].map(i => addDays(today(), -i)).filter(d => { const p = pair(m, d); return p && p[0] > p[1] && !seen[salKey(m, d)]; });
+    const wins = [1, 2, 3].map(i => addDays(today(), -i)).filter(d => { const p = pair(m, d); return dayWon(p) && !seen[salKey(m, d)]; });
     if (!wins.length) continue;
     const list = await Net.call('GET', 'matches/' + m.code + '/salutes', null, 'pageSize=50').catch(() => null);
     for (const doc of (list && list.documents) || []) { const d = Net.dec(doc);

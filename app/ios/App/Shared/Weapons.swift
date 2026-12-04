@@ -262,7 +262,9 @@ enum Weapons {
         // encoded on its own and sorted.
         let sig = guardSig(t, live: live)
         if !force && d?.string(forKey: "sentry-applied") == sig { return }
-        unlock("sentry")
+        // One write, no clear first (Matthew 2026-12-03: when a pass ran out inside the app, sometimes our Sentry card showed,
+        // sometimes Apple's plain "Restricted" one). Clearing the whole guard and setting it again a moment later briefly
+        // unlocks every guarded app; lock() sets every shield field, so the clear isn't needed.
         lock("sentry", t, except: Set(live.keys.compactMap(appToken)), exceptCats: Set(live.keys.compactMap(catToken)), exceptWebs: Set(live.keys.compactMap(webToken)))
         let was = d?.string(forKey: "sentry-applied")
         d?.set(sig, forKey: "sentry-applied")

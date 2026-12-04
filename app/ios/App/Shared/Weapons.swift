@@ -442,22 +442,22 @@ enum Weapons {
     static func ceaseHeadsUp() {
         let center = UNUserNotificationCenter.current()
         center.getPendingNotificationRequests { pending in
-            center.removePendingNotificationRequests(withIdentifiers: pending.map { $0.identifier }.filter { $0.hasPrefix(headsUpPrefix) })
-            for (i, w) in ceaseList().enumerated() where (w["on"] as? Bool) == true {
+            center.removePendingNotificationRequests(withIdentifiers: pending.map { $0.identifier }.filter { $0.hasPrefix(Weapons.headsUpPrefix) })
+            for (i, w) in Weapons.ceaseList().enumerated() where (w["on"] as? Bool) == true {
                 guard let s = w["start"] as? Int, let e = w["end"] as? Int, s != e else { continue }
                 let c = UNMutableNotificationContent()
                 c.title = "Ceasefire approaches"
-                c.body = "In 2 minutes, your apps stand down until \(shortClock(e))."
+                c.body = "In 2 minutes, your apps stand down until \(Weapons.shortClock(e))."
                 c.sound = nil
                 var m = s - 2, back = 0
                 if m < 0 { m += 24 * 60; back = 1 }   // a window at midnight: the heads-up is the evening before
-                if let days = ceaseDays(w) {
+                if let days = Weapons.ceaseDays(w) {
                     for wd in days {
                         var dc = DateComponents(hour: m / 60, minute: m % 60); dc.weekday = back == 1 ? (wd == 1 ? 7 : wd - 1) : wd
-                        center.add(UNNotificationRequest(identifier: headsUpPrefix + "\(i)-\(wd)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
+                        center.add(UNNotificationRequest(identifier: Weapons.headsUpPrefix + "\(i)-\(wd)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
                     }
                 } else {
-                    center.add(UNNotificationRequest(identifier: headsUpPrefix + "\(i)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: m / 60, minute: m % 60), repeats: true)))
+                    center.add(UNNotificationRequest(identifier: Weapons.headsUpPrefix + "\(i)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: m / 60, minute: m % 60), repeats: true)))
                 }
             }
         }

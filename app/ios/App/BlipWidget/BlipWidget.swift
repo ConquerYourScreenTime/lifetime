@@ -451,9 +451,21 @@ private struct DoneButton: View {
     let kind: String
     var body: some View {
         if #available(iOS 17.0, *) {
+            // Handoff 72, look A (Matthew 2026-12-04): crown-gold capsule, dark crown + "Claim victory" in Playfair.
+            let darkInk = Color(hex: "#24170b")
             Button(intent: FortressDoneIntent(kind: kind)) {
-                Text("Claim victory").font(.system(size: 14, weight: .semibold)).foregroundColor(Color(hex: "#141210"))
-                    .frame(maxWidth: .infinity).padding(.vertical, 9).background(Capsule().fill(Color(hex: "#ECE4D0")))
+                HStack(spacing: 8) {
+                    Crown(mono: darkInk).frame(width: 18)
+                    Text("Claim victory").font(Display.font(15.5)).foregroundColor(darkInk)
+                }
+                .frame(maxWidth: .infinity).frame(height: 40)
+                .background(
+                    Capsule().fill(LinearGradient(stops: [.init(color: Color(hex: "#f6e4a8"), location: 0), .init(color: Color(hex: "#e6cb80"), location: 0.4),
+                                                          .init(color: Color(hex: "#c9a54a"), location: 0.75), .init(color: Color(hex: "#b8913a"), location: 1)],
+                                                  startPoint: .top, endPoint: .bottom))
+                        .overlay(Capsule().inset(by: 0.5).trim(from: 0, to: 1).stroke(LinearGradient(colors: [Color.white.opacity(0.5), Color.white.opacity(0)], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.12)), lineWidth: 1))
+                        .shadow(color: Color(red: 201 / 255, green: 165 / 255, blue: 74 / 255).opacity(0.25), radius: 14)
+                )
             }.buttonStyle(.plain)
         }
     }
@@ -568,7 +580,7 @@ struct FortressLive: Widget {
                         FortressHeader(won: won, kind: ctx.state.kind, crown: 16)
                         FortressBody(s: ctx.state, won: won, art: 38, title: 19, timer: 28, short: true)
                         if !won && ctx.state.kind != "banish" { FortressBar(s: ctx.state) }
-                        if won { DoneButton(kind: ctx.state.kind) }
+                        if won { DoneButton(kind: ctx.state.kind).padding(.top, 2) }   // 12pt under the content (handoff 72)
                     }
                 }
             } compactLeading: {

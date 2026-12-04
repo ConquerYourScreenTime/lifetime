@@ -74,7 +74,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         case .fortress(let u): return locked("ShieldFortress", "Fortress holds", "Your list is locked until \(Weapons.clock(u)).")
         case .banish(let u): return locked("ShieldBanish", "Banished", "\(name ?? "Your list") is banished until \(Weapons.clock(u)).")
         case .ceasefire(let u): let who = name.flatMap { $0.isEmpty ? nil : $0 } ?? "This app"   // 59.6: tailored to the guarded app
-            return locked("ShieldCeasefire", "Ceasefire in force", u.map { "\(who) stands down until \(Weapons.clock($0))." } ?? "\(who) stands down for now."   // 71.1)
+            return locked("ShieldCeasefire", "Ceasefire in force", u.map { "\(who) stands down until \(Weapons.clock($0))." } ?? "\(who) stands down for now.")   // 71.1
         case .treasury: return locked("ShieldTreasury", "The Treasury is closed", "Today's time is spent. It reopens at midnight.")
         case .sentry:
             let app = name ?? (web == nil ? "This app" : "This site")

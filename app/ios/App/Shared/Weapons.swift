@@ -413,7 +413,7 @@ enum Weapons {
             for (p, piece) in pieces.enumerated() where piece.1 - piece.0 >= 15 { want.append("cease-\(i)-\(p)") }
         }
         let have = Set(DeviceActivityCenter().activities.map { $0.rawValue })
-        guard want.contains(where: { !have.contains($0) }) else { return }
+        guard want.contains(where: { !have.contains($0) }) else { ceaseHeadsUp(); return }
         log("ceasefire watch missing, starting again"); startCeasefires()
     }
     // One repeating DAILY interval per piece (a window past midnight is split in two). Chosen weekdays are checked when the
@@ -433,6 +433,39 @@ enum Weapons {
                 catch { log("ceasefire watch failed: \(error.localizedDescription)") }
             }
         }
+        ceaseHeadsUp()
+    }
+    // Handoff 71.7: a quiet banner 2 minutes before each switched-on Ceasefire window, on that window's days only.
+    // Ceasefire only, never the Sentry. iOS shows its own plain "Restricted" card when a lock starts inside an app,
+    // so this gives the player a moment to leave first. Shows only if Conquer's notifications are allowed.
+    static let headsUpPrefix = "conquer-cease-headsup-"
+    static func ceaseHeadsUp() {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { pending in
+            center.removePendingNotificationRequests(withIdentifiers: pending.map { $0.identifier }.filter { $0.hasPrefix(headsUpPrefix) })
+            for (i, w) in ceaseList().enumerated() where (w["on"] as? Bool) == true {
+                guard let s = w["start"] as? Int, let e = w["end"] as? Int, s != e else { continue }
+                let c = UNMutableNotificationContent()
+                c.title = "Ceasefire approaches"
+                c.body = "In 2 minutes, your apps stand down until \(shortClock(e))."
+                c.sound = nil
+                var m = s - 2, back = 0
+                if m < 0 { m += 24 * 60; back = 1 }   // a window at midnight: the heads-up is the evening before
+                if let days = ceaseDays(w) {
+                    for wd in days {
+                        var dc = DateComponents(hour: m / 60, minute: m % 60); dc.weekday = back == 1 ? (wd == 1 ? 7 : wd - 1) : wd
+                        center.add(UNNotificationRequest(identifier: headsUpPrefix + "\(i)-\(wd)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
+                    }
+                } else {
+                    center.add(UNNotificationRequest(identifier: headsUpPrefix + "\(i)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: m / 60, minute: m % 60), repeats: true)))
+                }
+            }
+        }
+    }
+    // "7 AM" or "7:30 AM", with a non-breaking space before AM/PM (handoff 71.7).
+    static func shortClock(_ minutes: Int) -> String {
+        let h = (minutes / 60) % 24, mm = minutes % 60, h12 = h % 12 == 0 ? 12 : h % 12
+        return (mm == 0 ? "\(h12)" : String(format: "%d:%02d", h12, mm)) + "\u{00A0}" + (h < 12 ? "AM" : "PM")
     }
     // When the current ceasefire ends (minutes from midnight), for the shield's text.
     static func ceaseEndsAt() -> Double? {

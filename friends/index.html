@@ -1455,7 +1455,7 @@ let goldPlan = 'year', goldFrom = '', goldWeapon = '';
 const GOLD_WEAPONS = [
   ['fortress', 'Fortress mode', 'Lock your list for a few hours', true],
   ['sentry', 'The Sentry on every app on your list', 'SENTRY_NOW', false],
-  ['ceasefire', 'Ceasefire', 'Your list locks at set times each day', true]];
+  ['ceasefire', 'Ceasefire', 'Your apps stand down at set times each day', true]];
 const GOLD_RECORD = [
   ['alltime', 'An all-time crown with every rival', 'Counts from the day you join', true],
   ['history', 'Your full rivalry history', 'You see the last 30 days now', false],
@@ -2120,7 +2120,7 @@ function weaponLine(id){
     case 'ceasefire': {
       const on = (s.cease || []).filter(c => c.on);
       if (s.ceaseOn) return ['Your list is locked for now', 'On now', true];
-      return [on.length ? on.map(c => c.name).join(' and ') + (on.length === 1 ? ' hours' : '') : 'Your list locks at set times', on.length ? 'Next ' + hhmm(nextCease(on)) : 'Off'];
+      return [on.length ? on.map(c => c.name).join(' and ') + (on.length === 1 ? ' hours' : '') : 'Your apps stand down at set times', on.length ? 'Next ' + hhmm(nextCease(on)) : 'Off'];
     }
     case 'banish': return s.banish > nowSec() ? ['Your list is locked', 'Until ' + clock(s.banish), true] : ['Lock your list until morning', ''];
     case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your list locks after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - (s.treasuryUsed || 0)) + ' min left'])
@@ -2357,7 +2357,7 @@ function weaponPage(id){
       const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT;
       const strip = Array.from({length:48}, (_, i) => { const t = i * 30; const c = list.find(c => c.on && (c.start < c.end ? t >= c.start && t < c.end : t >= c.start || t < c.end)); return `<i style="background:${c ? (CEASE_COLOR[list.indexOf(c) % 3]) : 'transparent'}"></i>`; }).join('');
       const cur = s.ceaseOn ? ceaseNow(list) : null;
-      return weaponHead('Ceasefire', 'Everything on your list locks at set times, every day, without you lifting a finger.')
+      return weaponHead('Ceasefire', 'Your apps stand down at set times, every day, without you lifting a finger.')
         + (s.ceaseOn ? `<div class="card" style="text-align:center;padding:22px 18px"><h2 style="margin-top:0">${cur ? esc(cur.name) + ' ceasefire' : 'Ceasefire'} until ${s.ceaseEnds ? clock(s.ceaseEnds) : hhmm2(cur ? cur.end : 0)}</h2>
           <p class="dim s15" style="margin:0">Everything on your list is locked for now.</p></div>
           <button onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 30-second wait. ${ceaseAgain(list)}</p>` : '')
@@ -2370,7 +2370,7 @@ function weaponPage(id){
         <p class="faint" style="margin:6px 0 10px">Tap a ceasefire to change it.</p>
         ${list.length < 6 ? '<button onclick="ceaseOpen(null)">+ Add a ceasefire</button>' : ''}
         ${s.ceasePending ? '<p class="faint">Your changes start tomorrow.</p>' : ''}
-        ${guardList('What it locks', {weapon:'ceasefire'})}
+        ${guardList('Which apps stand down', {weapon:'ceasefire'})}
         ${foot('Anything you didn\'t pick stays open. Emergency calls always work. Changes start the next day.')}`;
     }
     case 'banish': {
@@ -2459,7 +2459,7 @@ function ceaseSheet(){
       <select id="cm" onchange="ceaseWheel()">${[0,15,30,45].map(m => opt(m, String(m).padStart(2, '0'), m === t % 60)).join('')}</select>
       <select id="cp" onchange="ceaseWheel()">${opt(0, 'AM', t < 720)}${opt(1, 'PM', t >= 720)}</select></div>
     <div class="dchips">${CHIP_DAYS.map(([n, l, full]) => `<button class="${d.days.includes(n) ? 'on' : ''}" aria-label="${full}" onclick="ceaseDay(${n})">${l}</button>`).join('')}</div>
-    <p class="s15" style="text-align:center;margin:0;color:${len ? 'var(--ink)' : 'var(--red)'}">${len ? 'Your list locks for ' + hrs + ', ' + dayTxt + '.' : 'A ceasefire needs a start and an end.'}</p>
+    <p class="s15" style="text-align:center;margin:0;color:${len ? 'var(--ink)' : 'var(--red)'}">${len ? 'Your apps stand down for ' + hrs + ', ' + dayTxt + '.' : 'A ceasefire needs a start and an end.'}</p>
     ${d.i == null ? '' : `<button class="link" style="color:#c4505e;padding-left:0;text-align:left" onclick="ceaseDelete()">Delete this ceasefire</button>`}</div>`);
 }
 function ceaseWheel(){ const v = id => Number($(id).value); ceaseDraft[ceaseDraft.sel] = (v('#ch') + (v('#cp') ? 12 : 0)) * 60 + v('#cm'); ceaseSheet(); }
@@ -2479,7 +2479,7 @@ function ceaseSaveDraft(){
 }
 function ceaseDelete(){
   const d = ceaseDraft; if (!d || d.i == null) return;
-  sheet(`<div class="stack" style="text-align:center"><h2>Delete ${esc(d.name || 'this ceasefire')}?</h2><p class="dim s15">It stops locking your list.</p>
+  sheet(`<div class="stack" style="text-align:center"><h2>Delete ${esc(d.name || 'this ceasefire')}?</h2><p class="dim s15">Your apps won't stand down at these times anymore.</p>
     <button class="main" style="background:#c4505e;color:#fff" onclick="ceaseDeleteNow()">Delete</button><button class="link" style="width:100%" onclick="ceaseSheet()">Keep it</button></div>`);
 }
 function ceaseDeleteNow(){ const i = ceaseDraft.i, list = ceaseList(); list.splice(i, 1); ceaseDraft = null; closeSheet(); saveCease(list); }

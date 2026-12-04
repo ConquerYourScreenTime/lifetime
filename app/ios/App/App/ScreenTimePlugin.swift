@@ -1038,7 +1038,7 @@ enum Conquer {
                 // Banish's morning card shows for 10 minutes after the end time, then goes (handoff 65.1); gone at once if that's past.
                 let bye = st.end.addingTimeInterval(10 * 60)
                 await a.end(ActivityContent(state: won, staleDate: nil),
-                            dismissalPolicy: kind == "banish" ? (bye > Date() ? .after(bye) : .immediate) : .after(max(Date(), st.end).addingTimeInterval(15 * 60)))
+                            dismissalPolicy: kind == "banish" ? (bye > Date() ? .after(bye) : .immediate) : .immediate)   // Fortress: gone at once (Matthew 2026-12-04)
             }
         }
     }

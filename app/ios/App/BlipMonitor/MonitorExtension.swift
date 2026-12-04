@@ -38,6 +38,35 @@ class MonitorExtension: DeviceActivityMonitor {
         log("banish morning card")
     }
 
+    // Fortress card (Matthew 2026-12-04): it stayed on the Lock Screen after the Fortress ended. It now goes by itself the
+    // moment the wall comes down, with no swipe and without opening Conquer.
+    private func fortressCardGone() {
+        guard #available(iOS 16.2, *) else { return }
+        let done = DispatchSemaphore(value: 0)
+        Task {
+            for a in Activity<FortressAttributes>.activities where a.content.state.kind == "fortress" { await a.end(nil, dismissalPolicy: .immediate) }
+            done.signal()
+        }
+        _ = done.wait(timeout: .now() + 5)
+        log("fortress card ended")
+    }
+
+    // Any background run after a card's time is up clears it too, in case the end itself was missed: the Fortress at its
+    // end time, Banish after its 10-minute morning card.
+    private func pastCardsGone() {
+        guard #available(iOS 16.2, *) else { return }
+        let now = Date()
+        let old = Activity<FortressAttributes>.activities.filter { a in
+            let st = a.content.state
+            return st.kind == "banish" ? st.end.addingTimeInterval(10 * 60) <= now : st.end <= now
+        }
+        guard !old.isEmpty else { return }
+        let done = DispatchSemaphore(value: 0)
+        Task { for a in old { await a.end(nil, dismissalPolicy: .immediate) }; done.signal() }
+        _ = done.wait(timeout: .now() + 5)
+        log("old weapon cards ended (\(old.count))")
+    }
+
     let defaults = UserDefaults(suiteName: "group.io.github.gamesbyvidal.lifetime")
 
     private func today() -> String {
@@ -68,6 +97,7 @@ class MonitorExtension: DeviceActivityMonitor {
             ManagedSettingsStore(named: ManagedSettingsStore.Name("wall")).clearAllSettings()
             defaults?.removeObject(forKey: "wall-until")
             WidgetCenter.shared.reloadAllTimelines()
+            fortressCardGone()
         }
         // Other weapons (Shared/Weapons.swift).
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseEnded(activity.rawValue) }
@@ -81,6 +111,7 @@ class MonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
+        pastCardsGone()
         log(activity.rawValue + " start (monitor)")
         // Safety net: if the counter isn't running when another watcher starts (midnight or a restart), start it again here,
         // so a day still counts even if Blip isn't opened (Nov 15: daily was missing from midnight until Blip was opened).
@@ -176,6 +207,7 @@ class MonitorExtension: DeviceActivityMonitor {
 
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
+        pastCardsGone()
         if activity == DeviceActivityName("sentry-use") { Weapons.passSweep("used 15m"); return }
         if activity.rawValue.hasPrefix("q-") { Weapons.questStep(event, activity); return }
         Weapons.passSweep("step")

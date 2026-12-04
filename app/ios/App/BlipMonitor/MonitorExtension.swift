@@ -55,7 +55,7 @@ class MonitorExtension: DeviceActivityMonitor {
         log("fortress card ended")
     }
 
-    // Any background run after a card's time is up clears it too, in case the end itself was missed: the Fortress at its
+    // Any background run after a card's time is up clears it too, in case the end itself was missed: the Fortress after its
     // 5-minute victory card, Banish after its 10-minute morning card.
     private func pastCardsGone() {
         guard #available(iOS 16.2, *) else { return }

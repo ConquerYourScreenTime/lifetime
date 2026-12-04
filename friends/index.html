@@ -259,7 +259,7 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .bf-bob{animation:bf-bob 3s ease-in-out infinite}
 @keyframes bf-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .bf-cf{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:bf-fall 2.8s cubic-bezier(.3,.6,.6,1) both;pointer-events:none}
-@keyframes bf-fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}80%{opacity:1}100%{transform:translate3d(var(--dx,0px),110vh,0) rotate(720deg);opacity:0}}
+@keyframes bf-fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}80%{opacity:1}100%{transform:translate3d(var(--dx,0px),var(--fy,110vh),0) rotate(720deg);opacity:0}}
 .bf-pop{animation:bf-pop .7s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes bf-pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 .bf-up{animation:bf-up .6s ease-out both}
@@ -317,7 +317,7 @@ TIERS[0].want = {categories:2, apps:0}; TIERS[1].want = {categories:2, apps:1};
 const PICK_TICKS = {red:['Social','Entertainment'], orange:['Games','Shopping & Food','Safari (search for it)']};
 const KEY = 'blip-friends';
 const AV_COLORS = ['#5b6b8a','#7a5b8a','#5b8a7a','#8a6a5b','#6a7a5b','#8a5b64'];
-const PRACTICE_NAMES = ['Pat','Robin','Casey','Jamie','Drew','Quinn'];
+const PRACTICE_NAMES = ['Pat','Robin','Casey','Jamie','Drew','Quinn','Avery','Riley','Morgan','Sage','Blake','Rowan'];   // T2-P10: 12, one per rival slot
 
 // ---------- the crown (the shipped app icon's crown, AppIcon in bf776f6) and the wax seal ----------
 const CROWN_PTS = ['20,66 13,29 34,52','13,29 34,52 26,66 20,66','34,52 50,24 50,58','50,24 66,52 50,58','34,52 50,58 26,66','66,52 50,58 74,66','50,58 26,66 74,66','66,52 87,29 80,66 74,66','87,29 80,66 74,66','19,70 81,70 79,74 21,74','21,74 79,74 81,78 19,78','50,14.9 45.2,20.5 50,20.5','50,14.9 54.8,20.5 50,20.5','45.2,20.5 50,26.1 50,20.5','54.8,20.5 50,26.1 50,20.5','13,20.6 9.2,25.2 13,25.2','13,20.6 16.8,25.2 13,25.2','9.2,25.2 13,29.8 13,25.2','16.8,25.2 13,29.8 13,25.2','87,20.6 83.2,25.2 87,25.2','87,20.6 90.8,25.2 87,25.2','83.2,25.2 87,29.8 87,25.2','90.8,25.2 87,29.8 87,25.2'];
@@ -1085,7 +1085,12 @@ function strikeLine(caps, min){
 }
 function openTier(id){
   const t = TIERS.find(x => x.id === id), min = todayMin[id] || 0, d0 = today();
-  const yd = WH && WH.days && WH.days[addDays(d0, -1)], ymin = yd ? (yd[id] || 0) : null;
+  const yd = WH && WH.days && WH.days[addDays(d0, -1)];
+  // T2-P3: compare with yesterday at this time of day. Yesterday's capture times give that (one per 15 minutes); without
+  // them, the line waits for the evening, when most of the day is in.
+  const ycaps = yd && yd.caps && yd.caps[id], nowM = new Date().getHours() * 60 + new Date().getMinutes();
+  const ymin = !yd ? null : ycaps && ycaps.length * 15 >= (yd[id] || 0) - 14 ? Math.min(yd[id] || 0, ycaps.filter(c => tMin(c) <= nowM).length * 15)
+    : nowM >= 1260 ? (yd[id] || 0) : null;
   let vs = '';
   if (ymin != null) {
     const diff = min - ymin;
@@ -1159,7 +1164,7 @@ function weaponState(id){
   if (!open) return {on:false, text:'Dynasty'};
   if (id === 'sentry' && openPasses().length) { const p = openPasses()[0]; return {on:true, text:mmss(p.until - nowSec()) + ' left', html:passLeft(p) + ' left'}; }
   switch (id) {
-    case 'sentry': return line[2] ? {on:true, text:'On guard'} : {on:false, text:'Ready'};
+    case 'sentry': return line[2] ? {on:true, text:'On guard'} : {on:false, text:'Off'};   // T2-P6: the same word as the Armory
     case 'ceasefire': return s.ceaseOn ? {on:true, text:'On now'} : (s.cease || []).some(c => c.on) ? {on:true, text:line[1]} : {on:false, text:'Ready'};
     case 'treasury': return s.treasuryNow ? {on:true, text:s.treasuryOut ? 'Spent' : line[1]} : {on:false, text:'Ready'};
     case 'missions': { const n = missionsToday().filter(x => x.state === 'done').length; return n ? {on:true, text:n + ' of 3 won'} : {on:false, text:'Ready'}; }
@@ -1359,7 +1364,7 @@ function matchesView(){
     <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>
     ${body}
     ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
-    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. ` : ''}One army counts in every rivalry.</p>`;
+    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `) : ''}One army counts in every rivalry.</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
 }
 function goldPitch(){
   return `<div class="card" style="text-align:center;padding:28px 20px">
@@ -1563,8 +1568,8 @@ async function doJoin(){
 function addPractice(){
   if (!roomForOne()) return;
   const used = S.matches.filter(m => m.role === 'p').map(m => m.name);
-  const name = PRACTICE_NAMES.find(n => !used.includes(n)) || 'Pat';
-  S.matches.push({code:'P' + Date.now().toString(36).toUpperCase(), name, role:'p', practice:true, active:true, startDay:today(), made:today()});
+  const name = PRACTICE_NAMES.find(n => !used.includes(n)) || 'Pat ' + (used.length + 1);
+  S.matches.push({code:'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), name, role:'p', practice:true, active:true, startDay:today(), made:today()});
   save(); toast(name + ' is a pretend rival who usually keeps 600 to 900 soldiers.'); askNotify(); repaint(); refresh();
 }
 
@@ -2736,6 +2741,8 @@ function redProof(from){ return !!(WH && WH.redOn && WH.redSince && WH.redSince 
 function redLater(){ return !!(WH && WH.pastCounts && WH.redOn && WH.redSince && nowSec() - WH.redSince >= GRACE && WH.readAt && nowSec() - WH.readAt < 300); }
 function missionsToday(){
   const d = today(), now = new Date(), x = (WH && WH.days[d]) || null;
+  // T2-P7: on setup day the side quests haven't started (the card says so), so nothing is judged, won or given a medal.
+  if (tierInfo && tierInfo.since && tierInfo.since >= d) return missionsFor(d).map(m => ({...m, state:'open', note:'', prog:null, sub:'', pill:'', bar:null, barText:'', wonAt:'', gstart:null}));
   const at = h => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).getTime() / 1000, midnight = at(0);
   const rec = (S.missions = S.missions || {})[d] = (S.missions || {})[d] || {done:{}, best:0};
   return missionsFor(d).map(m => {
@@ -2992,8 +2999,8 @@ function showCatchup(ds){
     weekWon = rows.some(x => x.t.a > x.t.b || x.sh);
     if (rows.length) week = `<p class="lbl" style="width:100%;max-width:400px;text-align:left;margin:20px 0 8px">LAST WEEK\u2019S CROWNS</p>
       <div class="card" style="width:100%;max-width:400px;padding:4px 16px;text-align:left">${rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
-        if (x.sh) return `<div class="mrow"><div class="grow"><b>You shared the week with ${esc(x.m.name)}</b><div class="faint">Both unbroken all week</div></div>${jointCrown(26)}</div>`;
-        return `<div class="mrow"><div class="grow"><b>${w ? 'You took the week from ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>`;
+        if (x.sh) return `<div class="mrow qrow"><span class="crestav glow">${crestSvg(crestOf(x.m), initial(x.m.name), 'gold', 38)}</span><div class="grow"><b>You shared the week with ${esc(x.m.name)}</b><div class="faint">Both unbroken all week</div></div>${jointCrown(26)}</div>`;
+        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You took the week from ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>`;
   }
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal'; o.style.overflowY = 'auto';
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;padding-top:20px;flex:none"><div style="width:100%;max-width:400px;text-align:left"><p class="lbl">WHILE YOU WERE AWAY · ${plural(ds.length, 'DAY', 'DAYS')}</p>
@@ -3031,8 +3038,10 @@ function breakSeal(day, rs, head){
 function confetti(o){
   if (reduced()) return;
   const cols = ['#c9a54a','#f2dc97','#e8cd7e','#fff7dc','#b8913a'];
+  // Playtest 2 improvement 7: the confetti fades out above the buttons, so the victory message and its quote stay clear.
+  const st = o.querySelector('.stack'), fy = st ? Math.max(120, st.getBoundingClientRect().top - o.getBoundingClientRect().top - 12) + 'px' : '110vh';
   for (let i = 0; i < 36; i++) { const c = document.createElement('i'); c.className = 'bf-cf';
-    c.style.cssText = `left:${Math.random()*100}%;background:${cols[i % cols.length]};animation-delay:${Math.random()*.6}s;--dx:${Math.round(Math.random()*120-60)}px`; o.appendChild(c); }
+    c.style.cssText = `left:${Math.random()*100}%;background:${cols[i % cols.length]};animation-delay:${Math.random()*.6}s;--dx:${Math.round(Math.random()*120-60)}px;--fy:${fy}`; o.appendChild(c); }
 }
 // Handoff 58.4: on a won battle, a gold streak chip (3+ days in a row) and a comeback chip when you trailed earlier in the week.
 function revealChips(m, day){
@@ -3081,14 +3090,19 @@ function showResult(day, rs, head){
   }
   const res = rs.map(m => ({m, b:them(m, day)})), wins = res.filter(r => me > r.b || (me === BANK && r.b === BANK)).length, lost = res.filter(r => me < r.b);
   const delay = i => reduced() ? 0 : .35 + i * .45;
-  o.innerHTML = `<div class="stage" style="justify-content:flex-start;text-align:left;align-items:stretch;overflow:auto"><p class="lbl">${head}</p>
-    <div class="spread bf-pop" style="align-items:center"><div class="d" style="font-size:64px;line-height:1.05;color:${wins ? 'var(--gold)' : 'var(--ink)'}">${wins} of ${res.length}</div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 56)}</span></div>
-    <p class="dim s15">${wins ? `You hold ${wins} of ${res.length} crowns today.` : 'No crowns today. Tomorrow is a new battle.'} Your army of ${fmt(me)} marched into every battle.</p>
+  // T2-P11 (handoff 70 A with several rivals): kept all 1,000 = "Unbroken", the laurel around your crest, "Not one soldier fell."
+  const unb = me === BANK, shs = res.filter(r => unb && r.b === BANK);
+  if (unb) o.classList.add('gedge');
+  o.innerHTML = `<div class="stage" style="justify-content:flex-start;text-align:left;align-items:stretch;overflow:auto"><p class="lbl">${head}</p>${unb ? '<p class="lbl gold" style="margin:2px 0 0">Unbroken</p>' : ''}
+    <div class="spread bf-pop" style="align-items:center"><div class="d" style="font-size:64px;line-height:1.05;color:${wins ? 'var(--gold)' : 'var(--ink)'}">${wins} of ${res.length}</div>${unb
+      ? `<span class="crestav glow" style="margin-right:18px">${(c => laurelWrap(crest({color:c.color, emblem:c.emblem, letter:'Y', rim:'gold'}, 52), 52))(myCrest())}</span>`
+      : `<span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 56)}</span>`}</div>
+    <p class="dim s15">${wins ? `You hold ${wins} of ${res.length} crowns today.` : 'No crowns today. Tomorrow is a new battle.'} ${unb ? 'Not one soldier fell.' : `Your army of ${fmt(me)} marched into every battle.`}</p>
     <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
       if (t && me === BANK) return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav glow">${crestSvg(crestOf(r.m), initial(r.m.name), 'gold', 38)}</span><div class="grow"><b>Shared victory with ${esc(r.m.name)}</b><div class="faint">Both armies stood unbroken.</div></div>${jointCrown(22)}</div>`;
-      return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(r.m), initial(r.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b><div class="num faint">${fmt(me)} to ${fmt(r.b)}</div></div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
+      return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(r.m), initial(r.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b><div class="num faint">${fmt(me)} to ${fmt(r.b)}</div>${!w && !t && r.b === BANK ? `<div class="faint">${esc(r.m.name)}'s army stood unbroken.</div>` : ''}</div>${t ? `<span class="xs">${WICON.swords}</span>` : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p>${grantNudge(day, res, me)}</div>
-    <div style="width:100%;max-width:400px" class="stack">${wins ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
+    <div style="width:100%;max-width:400px" class="stack">${wins ? shs.map(r => sharedSalute(r.m, day)).join('') + (shs.length ? victoryBtn('day', day).replace('class="main row"', 'class="row"') : victoryBtn('day', day)) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
   if (wins && !S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); }
 }
@@ -3109,7 +3123,7 @@ function sharedStage(x){
 // the salute's own message is written for a loss.
 function sharedSalute(m, day){
   return (S.saluted || {})[salKey(m, day)] ? `<button disabled>Salute sent 🫡</button>`
-    : `<button class="main" id="salbtn" onclick="saluteSend('${m.code}','${day}',true)">Salute ${esc(m.name)}</button>`;
+    : `<button class="main" id="salbtn-${m.code}" onclick="saluteSend('${m.code}','${day}',true)">Salute ${esc(m.name)}</button>`;
 }
 function closeReveal(){
   const r = $('#reveal'); if (r) r.remove();
@@ -3319,11 +3333,11 @@ function saluteBlock(m, day){
   if (st === 'sent') return `<button disabled>Salute sent 🫡</button><button class="link" onclick="saluteMsg('${m.code}')">Add a message</button>`;
   if (!st) return '';
   revealSalutes.push(salKey(m, day));
-  return `<p class="faint" style="margin:0;text-align:center">${n} will see it in Conquer. You can add a message.</p><button class="main" id="salbtn" onclick="saluteSend('${m.code}','${day}')">Salute the victor</button>`;
+  return `<p class="faint" style="margin:0;text-align:center">${n} will see it in Conquer. You can add a message.</p><button class="main" id="salbtn-${m.code}" onclick="saluteSend('${m.code}','${day}')">Salute the victor</button>`;
 }
 let revealSalutes = [];
 async function saluteSend(code, day, shared){
-  const m = S.matches.find(x => x.code === code), b = $('#salbtn'); if (!m || !b) return;
+  const m = S.matches.find(x => x.code === code), b = $('#salbtn-' + code); if (!m || !b) return;
   b.disabled = true;
   try {
     if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + code + '/salutes/' + day + '_' + S.me.uid, Net.enc({uid:S.me.uid, day, at:new Date()}));

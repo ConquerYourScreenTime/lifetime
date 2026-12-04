@@ -441,11 +441,11 @@ struct FortressAttributes: ActivityAttributes {
     }
 }
 
-// "Mission accomplished" on the finished Fortress and Banish cards (Matthew 2026-12-04, iOS 17): one tap clears the card.
+// "Claim victory" on the finished Fortress and Banish cards (Matthew 2026-12-04, iOS 17): one tap clears the card.
 // Keep this identical in BlipWidget.swift and ScreenTimePlugin.swift (the button lives in the widget, the app runs it).
 @available(iOS 17.0, *)
 struct FortressDoneIntent: LiveActivityIntent {
-    static let title: LocalizedStringResource = "Mission accomplished"
+    static let title: LocalizedStringResource = "Claim victory"
     @Parameter(title: "Kind") var kind: String
     init() { kind = "fortress" }
     init(kind: String) { self.kind = kind }

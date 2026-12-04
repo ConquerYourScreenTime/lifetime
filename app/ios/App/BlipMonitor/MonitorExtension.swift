@@ -39,7 +39,7 @@ class MonitorExtension: DeviceActivityMonitor {
     }
 
     // Fortress card (Matthew 2026-12-04): it stayed on the Lock Screen after the Fortress ended. When the wall comes down the
-    // victory card ("Your fortress held") shows for 5 minutes, then goes by itself; "Mission accomplished" clears it sooner.
+    // victory card ("Your fortress held") shows for 5 minutes, then goes by itself; "Claim victory" clears it sooner.
     private func fortressCardGone() {
         guard #available(iOS 16.2, *) else { return }
         let done = DispatchSemaphore(value: 0)

@@ -2294,10 +2294,16 @@ async function sentryFromList(i){
 }
 // Sends the boxes' places on screen to the phone. A box that is covered (by a sheet, say) or off screen is left out.
 let guardQueued = false;
+// Starts as "shown": if the page reloaded (iOS does this to a backgrounded web view), labels from before can still be on the
+// phone, and the first sync must clear them.
+syncGuards.shown = true;
 function syncGuards(){
   if (!NATIVE_LABELS || guardQueued) return;
   guardQueued = true;
-  requestAnimationFrame(() => {
+  // A frame callback can be held back while Conquer is in the background, which left an app label floating over a page
+  // that had changed (Matthew 2026-12-04: a "Safari" label over the side quests). A timer runs it if the frame doesn't.
+  let done = false;
+  const run = () => { if (done) return; done = true;
     guardQueued = false;
     const items = [], vh = innerHeight, vw = innerWidth;
     let color = '';
@@ -2315,11 +2321,15 @@ function syncGuards(){
     if (!items.length && !syncGuards.shown) return;
     syncGuards.shown = items.length > 0;
     ST.guardLabels({items, color: color || '#f5f1e6'}).catch(() => {});
-  });
+  };
+  requestAnimationFrame(run); setTimeout(run, 120);
 }
 if (NATIVE_LABELS) {
   document.addEventListener('scroll', syncGuards, {capture:true, passive:true});
   addEventListener('resize', syncGuards);
+  // Self-repair: while any label shows, check every second that each still sits on its box (unchanged labels aren't redrawn).
+  setInterval(() => { if (syncGuards.shown || document.querySelector('[data-guard]')) syncGuards(); }, 1000);
+  document.addEventListener('visibilitychange', () => { guardQueued = false; syncGuards(); });
   new MutationObserver(syncGuards).observe(document.body || document.documentElement, {childList:true, subtree:true});
 }
 function swt(on, fn, dis){ return `<label class="sw ivory"><input type="checkbox" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''} onchange="${fn}"><i></i></label>`; }

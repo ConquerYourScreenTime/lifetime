@@ -2327,8 +2327,6 @@ function syncGuards(){
 if (NATIVE_LABELS) {
   document.addEventListener('scroll', syncGuards, {capture:true, passive:true});
   addEventListener('resize', syncGuards);
-  // Self-repair: while any label shows, check every second that each still sits on its box (unchanged labels aren't redrawn).
-  setInterval(() => { if (syncGuards.shown || document.querySelector('[data-guard]')) syncGuards(); }, 1000);
   document.addEventListener('visibilitychange', () => { guardQueued = false; syncGuards(); });
   new MutationObserver(syncGuards).observe(document.body || document.documentElement, {childList:true, subtree:true});
 }

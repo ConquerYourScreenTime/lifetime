@@ -788,7 +788,7 @@ extension ScreenTimePlugin {
         var info: [String: String] = [:]
         let need = ["apiKey", "projectId", "refreshToken", "uid", "match"]
         // device, scoreFrom, scoreUntil (optional): this iPhone's ID and the days it scores (history protection, part 1).
-        for k in need + ["device", "scoreFrom", "scoreUntil"] { if let v = call.getString(k), !v.isEmpty { info[k] = v } }
+        for k in need + ["device", "scoreFrom", "scoreUntil", "title"] { if let v = call.getString(k), !v.isEmpty { info[k] = v } }
         if need.allSatisfy({ info[$0] != nil }) { d?.set(info, forKey: "friends-sync") } else { d?.removeObject(forKey: "friends-sync") }
         call.resolve()
     }

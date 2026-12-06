@@ -272,6 +272,12 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .vs .won.gl{box-shadow:inset 0 0 0 2px var(--gold),0 0 26px rgba(201,165,74,.32)}
 .reveal.gedge{box-shadow:inset 0 0 0 2px rgba(201,165,74,.75),inset 0 0 70px rgba(201,165,74,.2);background:radial-gradient(60% 34% at 50% 30%,rgba(201,165,74,.16),transparent 75%),var(--bg)}
 .reveal.gshare{box-shadow:inset 0 0 0 3px rgba(201,165,74,.9),inset 0 0 90px rgba(201,165,74,.3);background:radial-gradient(85% 60% at 50% 32%,#2a2312,var(--bg) 78%)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1a1a1f}.seg button{flex:1;margin:0;min-height:40px;border-radius:9px;background:transparent;color:var(--dim);font-family:var(--display);font-weight:700;font-size:16px}.seg button.on{background:#ece4d0;color:#141210}
+.ttlcard{display:block;width:100%;text-align:left;padding:16px 18px;margin:0 0 14px;font-weight:400;border:1px solid rgba(201,165,74,.35)}
+.ttlbar{height:6px;border-radius:3px;background:#34343a;overflow:hidden}.ttlbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#b8913a,#e8cd7e)}
+.ttllist{padding:0;overflow:hidden}.ttlrow{display:flex;align-items:baseline;gap:10px;padding:13px 16px;border-top:1px solid var(--line)}.ttlrow:first-child{border-top:0}
+.ttlrow b{font-size:19px}.ttlrow.got b{color:var(--gold)}.ttlrow.cur{background:rgba(201,165,74,.1)}.ttlrow.cur b{color:#e8cd7e}.ttlrow.next b{color:var(--ink)}.ttlrow.later b{color:var(--dim)}
+.rtitle{font-family:var(--display);font-weight:700;font-size:13.5px;color:#b5ad99;margin-left:6px}.stitle{font-family:var(--display);font-weight:700;font-size:12.5px;color:#b5ad99;margin-top:-4px}.stitle.me{color:var(--gold)}
 .spill{flex:none;border:1px solid rgba(201,165,74,.7);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;width:auto;min-height:0;margin:0}.spill:disabled{border-color:var(--line);color:var(--dim)}
 .upill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(201,165,74,.7);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;margin-top:12px}
 .lwrap{position:relative;width:200px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:6px 0 8px}.lwrap>svg{position:absolute;inset:0}
@@ -725,7 +731,7 @@ function syncNative(){
   const codes = rivals().filter(m => m.role !== 'p').map(m => m.code);
   const sc = scoreDays();
   if (!Net.on() || !codes.length || !S.me || !sc) return ST.friendsSync({}).catch(()=>{});
-  return ST.friendsSync({apiKey:CFG.apiKey, projectId:CFG.projectId, refreshToken:S.me.refresh, uid:S.me.uid, match:codes.join(','), device:devId, scoreFrom:sc.from, scoreUntil:sc.until}).catch(()=>{});
+  return ST.friendsSync({apiKey:CFG.apiKey, projectId:CFG.projectId, refreshToken:S.me.refresh, uid:S.me.uid, match:codes.join(','), device:devId, scoreFrom:sc.from, scoreUntil:sc.until, title:myTitleKey()}).catch(()=>{});
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -789,15 +795,18 @@ async function checkMatches(){
 async function sendDay(m, day, pts){
   const path = 'matches/' + m.code + '/days/' + day + '_' + S.me.uid;
   const doc = {uid:S.me.uid, day, points:pts, at:new Date(), dev:devId}; if (S.ccDays && S.ccDays[day]) doc.cc = true;   // handoff 61: rivals see the colors changed that day
+  const ti = myTitleKey(); if (ti) doc.ti = ti;   // handoff 75: the title (and King/Queen form), never the medal count
   try { await Net.call('PATCH', path, Net.enc(doc)); }
-  catch(e) { if (e.status !== 403) throw e; if (!Net.dec(await Net.call('GET', path))) throw e; }   // already sent (by midnight upload or the other iPhone): the first total stands
+  catch(e) { if (e.status !== 403) throw e;
+    if (doc.ti) { delete doc.ti; try { await Net.call('PATCH', path, Net.enc(doc)); return; } catch (e2) { if (e2.status !== 403) throw e2; } }   // server rules without titles yet
+    if (!Net.dec(await Net.call('GET', path))) throw e; }   // already sent (by midnight upload or the other iPhone): the first total stands
 }
 function practiceDay(m, day){ let h = 0; for (const c of day + m.code) h = (h*31 + c.charCodeAt(0)) >>> 0; return 600 + (h % 31) * 10; }
 // One read per match fetches every total the rival has sent (the server keeps 40 days).
 async function fetchRival(m){
   const list = await Net.call('GET', 'matches/' + m.code + '/days', null, 'pageSize=300');
   const r = S.res[m.code] = S.res[m.code] || {};
-  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) { r[d.day] = d.points; if (d.cc) ((S.rcc = S.rcc || {})[m.code] = S.rcc[m.code] || {})[d.day] = true; } else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
+  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) { r[d.day] = d.points; if (d.ti && (!(S.rtitle = S.rtitle || {})[m.code] || S.rtitle[m.code].day <= d.day)) S.rtitle[m.code] = {day:d.day, ti:d.ti}; if (d.cc) ((S.rcc = S.rcc || {})[m.code] = S.rcc[m.code] || {})[d.day] = true; } else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
 }
 async function endMatch(m){
   if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + m.code, Net.enc({ended:true}), Net.mask(['ended']));
@@ -892,6 +901,7 @@ async function refresh(){
   render();
   pushWidget();
   maybeReveal();
+  titleCheck();
   showSalutes();
   await grantEndCheck(); grantNote(); grantCheck(); grantRecapCheck();
   const was = nStatus; await readNotify(); if (was !== nStatus) render(); notifyPending();
@@ -1355,7 +1365,7 @@ function matchesView(){
       const line = mine ? `Crown held ${plural(mine, 'day', 'days')}` : theirs ? `${esc(r.m.name)} took ${theirs === 1 ? (isYest ? 'yesterday' : weekday(open)) : 'the last ' + theirs + ' days'}`
         : pp ? 'Level ' + dayWord.replace(/^on /, '') : 'Waiting for ' + esc(r.m.name) + '\'s army';
       return `<button class="card rrow ${d > 0 ? 'lead' : ''}" onclick="pageState.rival='${r.m.code}';openPage('rival')"><div class="row" style="gap:12px">${avatar(r.m)}
-        <div class="grow" style="min-width:0"><div class="spread"><b>${esc(r.m.name)}</b><b class="num ${d > 0 ? 'gold' : ''}">${d === 0 ? 'Level' : sign(d)}</b></div><div class="dim s15">${line}</div>${tug(r.a, r.b)}</div><span class="chev">›</span></div></button>`;
+        <div class="grow" style="min-width:0"><div class="spread"><b>${esc(r.m.name)}${rivalTitle(r.m) ? `<span class="rtitle">${rivalTitle(r.m)}</span>` : ''}</b><b class="num ${d > 0 ? 'gold' : ''}">${d === 0 ? 'Level' : sign(d)}</b></div><div class="dim s15">${line}</div>${tug(r.a, r.b)}</div><span class="chev">›</span></div></button>`;
     };
     body = `${headX}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? shareWeekBtn('', 'margin-top:14px') : ''}`;
   }
@@ -2843,7 +2853,7 @@ function missionStreak(){
 function missionsPage(){
   const list = missionsToday();
   return weaponHead('My Side Quests', 'Three small side quests a day. Each side quest you finish earns a medal.', 'For everyone')
-    + medalCase()
+    + titleCard() + medalCase()
     + `<div class="spread" style="margin:18px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><span class="qpips">${questPips(list)}</span></div>
     ${list.map(questCard).join('')}
     ${foot('The same three side quests every morning. Medals never change your army or who wins.')}`;
@@ -2961,6 +2971,62 @@ function medalCounts(){
   for (const r of Object.values(S.missions || {})) for (const id in (r.done || {})) if (QUEST_KIND[id]) c[QUEST_KIND[id]]++;
   return c;
 }
+// ---------- Handoff 75: medal ranks. A title from total side quest medals, shown to rivals (title + form only). ----------
+const RANKS = [
+  {k:'squire', n:10, t:['Squire','Squire'], line:'Ten medals won. Your climb to the throne begins.'},
+  {k:'knight', n:30, t:['Knight','Knight'], line:'Thirty medals won. Rise, Knight.'},
+  {k:'captain', n:75, t:['Captain','Captain'], line:'Seventy-five medals won. The battlefield knows your name.'},
+  {k:'baron', n:150, t:['Baron','Baroness'], line:'A hundred and fifty medals won. Your word is law in your lands.'},
+  {k:'marshal', n:250, t:['Marshal','Marshal'], line:'Two hundred and fifty medals won. Your name is spoken across the realm.'},
+  {k:'duke', n:400, t:['Duke','Duchess'], line:'Four hundred medals won. Your rivals tremble at your name.'},
+  {k:'conqueror', n:600, t:['Conqueror','Conqueror'], line:'Six hundred medals won. The throne is within sight.'},
+  {k:'king', n:1000, t:['King','Queen'], line:'A thousand medals won. Long live the King.', lineQ:'A thousand medals won. Long live the Queen.'},
+];
+const titleForm = () => S.titleForm === 'q' ? 1 : 0;
+function rankIdx(n){ let i = -1; RANKS.forEach((r, j) => { if (n >= r.n) i = j; }); return i; }
+function rankName(i, f){ return i < 0 ? '' : RANKS[i].t[f == null ? titleForm() : f]; }
+function myTitle(){ return rankName(rankIdx(medals())); }
+// What rivals get: "duke" or "duke:q". Never the medal count.
+function myTitleKey(){ const i = rankIdx(medals()); return i < 0 ? '' : RANKS[i].k + (titleForm() ? ':q' : ''); }
+function rivalTitle(m){ const v = ((S.rtitle || {})[m.code] || {}).ti || ''; const [k, f] = v.split(':'), i = RANKS.findIndex(r => r.k === k); return i < 0 ? '' : rankName(i, f === 'q' ? 1 : 0); }
+function titleCard(){
+  const n = medals(), i = rankIdx(n), nx = RANKS[i + 1], from = i < 0 ? 0 : RANKS[i].n;
+  const pct = nx ? Math.max(0, Math.min(100, (n - from) / (nx.n - from) * 100)) : 100;
+  const an = w => (/^[AEIOU]/.test(w) ? 'an ' : 'a ') + w;
+  const line = !nx ? 'The highest title in the land.' : `${nx.n - n} more ${nx.n - n === 1 ? 'medal' : 'medals'} to become ${an(rankName(i + 1))}.`;
+  return `<button class="card ttlcard" onclick="titlesSheet()"><div class="spread"><span class="lbl gold" style="margin:0">Your title</span><span class="faint" style="font-size:14px">See all titles ›</span></div>
+    <div class="d gold" style="font-size:28px;line-height:1.2;margin:4px 0 10px">${i < 0 ? 'No title yet' : rankName(i)}</div>
+    <div class="ttlbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="dim s15" style="margin-top:10px">${line}</div></button>`;
+}
+function titlesSheet(){
+  const n = medals(), i = rankIdx(n);
+  sheet(`<p class="lbl" style="text-align:center;margin:6px 0 4px">Your titles</p><p class="dim s15" style="text-align:center;margin:0 0 14px">Every medal you win counts toward your next title.</p>
+    <div class="card ttllist">${RANKS.map((r, j) => `<div class="ttlrow ${j === i ? 'cur' : j < i ? 'got' : j === i + 1 ? 'next' : 'later'}"><b class="d">${rankName(j)}</b><span class="faint">${r.n.toLocaleString('en-US')} medals</span><span class="grow"></span>
+      <span class="${j <= i ? 'gold' : 'dim'}" style="font-size:13px">${j === i ? 'Your title' : j < i ? 'Earned' : j === i + 1 ? 'Next · ' + (r.n - n) + ' to go' : ''}</span></div>`).join('')}</div>
+    <p class="faint" style="text-align:center;font-size:13px;margin:12px 0 4px">Shown as ${titleForm() ? 'Queen' : 'King'}. You can change it in Settings.</p>
+    <button class="link" style="width:100%" onclick="closeSheet()">Done</button>`);
+}
+// Once per title, after any seal reveal; if several were crossed at once, only the highest.
+function titleCheck(){
+  if (S.setup && S.titleSynced !== myTitleKey()) { S.titleSynced = myTitleKey(); save(); syncNative(); }   // the midnight upload sends it too
+  if ($('#reveal') || !S.setup) return;
+  const i = rankIdx(medals());
+  if (S.titleSeen == null) { S.titleSeen = i; save(); if (i < 0) return; S.titleSeen = -1; }
+  if (i <= S.titleSeen) return;
+  S.titleSeen = i; save();
+  closePage(); closeSheet();
+  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
+  o.style.background = 'radial-gradient(80% 45% at 50% 40%,rgba(201,165,74,.22),transparent 72%),var(--bg)';
+  const first = i === 0, r = RANKS[i], mc = myCrest();
+  o.innerHTML = `<div class="stage"><p class="lbl gold">${first ? 'Your first title' : 'A new rank'}</p>
+    <span class="bf-pop" style="margin:18px 0 10px;filter:drop-shadow(0 0 22px rgba(232,205,126,.4))">${laurelWrap(crest({color:mc.color, emblem:mc.emblem, letter:'Y', rim:'gold'}, 100), 150)}</span>
+    <div class="d bf-pop" style="font-size:56px;line-height:1.1;color:var(--ink)">${rankName(i)}</div>
+    <p class="dim bf-up" style="font-size:18px;margin:10px 0 0;text-wrap:balance">${titleForm() && r.lineQ ? r.lineQ : r.line}</p>
+    <p class="faint bf-up" style="margin-top:14px">${first ? 'Your rivals see your title.' : 'Your rivals will see it under your crest.'}</p></div>
+    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal()">Done</button></div>`;
+  document.body.appendChild(o); fx('win');
+}
+function setTitleForm(f){ S.titleForm = f; save(); syncNative(); repaint(); }
 function medalCase(){
   const c = medalCounts(), ws = weekStart(today());
   const week = CHIP_DAYS.map(([n, l], i) => { const d = addDays(ws, i), r = (S.missions || {})[d] || {}, done = Object.keys(r.done || {}).length;
@@ -3032,9 +3098,10 @@ function showReveal(day){
   const old = $('#reveal'); if (old) old.remove();
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
   const head = esc(weekday(day)).toUpperCase() + (rs.length === 1 ? '\'S BATTLE · ' + esc(rs[0].name).toUpperCase() : '\'S BATTLES · ' + rs.length + ' RIVALS');
-  const mine = `<div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 72)}</span>You</div>`;
-  const vs = rs.length === 1 ? `<div class="crestvs">${mine}<em>vs</em><div>${rivalCrest(rs[0], 72)}${esc(rs[0].name)}</div></div>`
-    : `<div class="crestvs multi">${mine}<em>vs</em><div class="crow6">${rs.map(m => `<div><span class="crestav">${crestSvg(crestOf(m), initial(m.name), 'iron', 44)}</span><span class="faint">${esc(m.name)}</span></div>`).join('')}</div></div>`;
+  const st = (t, me) => t ? `<span class="stitle${me ? ' me' : ''}">${t}</span>` : '';   // handoff 75
+  const mine = `<div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 72)}</span>You${st(myTitle(), true)}</div>`;
+  const vs = rs.length === 1 ? `<div class="crestvs">${mine}<em>vs</em><div>${rivalCrest(rs[0], 72)}${esc(rs[0].name)}${st(rivalTitle(rs[0]))}</div></div>`
+    : `<div class="crestvs multi">${mine}<em>vs</em><div class="crow6">${rs.map(m => `<div><span class="crestav">${crestSvg(crestOf(m), initial(m.name), 'iron', 44)}</span><span class="faint">${esc(m.name)}</span>${st(rivalTitle(m))}</div>`).join('')}</div></div>`;
   o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>${vs}
     <button class="sealwrap ${rs.length === 1 ? 'sm' : 'sm70'} bf-bob" id="sealbtn" aria-label="Break the seal"><div class="bf-l">${seal(rs.length === 1 ? 160 : 140)}</div><div class="bf-r">${seal(rs.length === 1 ? 160 : 140)}</div></button>
     <h2 style="margin-top:28px">Tap to break the seal</h2><p class="dim s15" style="margin:0">${rs.length === 1 ? 'Both scores are in.' : 'All ' + rs.length + ' results are in.'}</p></div>`;
@@ -3143,6 +3210,7 @@ function closeReveal(){
   if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
   revealQ = []; render();
   if (unseenDays().length) { maybeReveal(); return; }   // another missed day waits behind this one
+  setTimeout(titleCheck, 400);
   showSalutes(); grantCheck(); grantRecapCheck(); grantEndShow(); notifyPending();
 }
 
@@ -3473,6 +3541,10 @@ function settingsView(){
   const mc = myCrest();
   return `<div class="vset">${backBar('Settings')}
     <button class="card gb mycrest" onclick="crestSheet('me')"><span class="crestav glow">${crestSvg(mc, 'Y', 'gold', 52)}</span><div class="grow"><p class="lbl gold" style="margin:0 0 2px">Your crest</p><b class="d" style="font-size:21px">${houseName(mc.emblem) || 'Your house'}</b><div class="faint">Shown on every reveal</div></div><span class="chev">›</span></button>
+    <p class="lbl" style="margin-top:18px">Your title</p>
+    <div class="card vc" style="padding:14px 16px"><b class="s15">Ranks shown as</b><div class="faint">Your rivals see this under your crest.</div>
+      <div class="seg" style="margin-top:12px"><button class="${titleForm() ? '' : 'on'}" onclick="setTitleForm('k')">King</button><button class="${titleForm() ? 'on' : ''}" onclick="setTitleForm('q')">Queen</button></div>
+      <p class="faint" style="font-size:13px;margin:12px 0 0">Baron or Baroness, Duke or Duchess, King or Queen. Squire, Knight, Captain, Marshal and Conqueror are the same for everyone.</p></div>
     <p class="lbl" style="margin-top:18px">Alerts</p>
     <div class="card vc" style="padding:4px 16px">
       <div class="setrow">${vtile('bell', 'oxblood')}<div class="grow"><b class="s15">Tell me when results are in</b><div class="faint">Results open for everyone at 8 AM, your time.</div></div>

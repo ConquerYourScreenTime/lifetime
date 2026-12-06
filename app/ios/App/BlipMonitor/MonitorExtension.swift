@@ -426,6 +426,14 @@ extension MonitorExtension {
                                      "points": ["integerValue": String(points)], "at": ["timestampValue": iso]]
         if !device.isEmpty { fields["dev"] = ["stringValue": device] }
         if defaults?.bool(forKey: "fsent-cc-" + day) == true { fields["cc"] = ["booleanValue": true] }   // handoff 61: colors changed that day
+        // Handoff 75: the title and its King/Queen form ("duke:q"), never the medal count. If the server's rules don't
+        // take titles yet, the total is sent again without it.
+        if let ti = (defaults?.dictionary(forKey: "friends-sync") as? [String: String])?["title"], !ti.isEmpty {
+            fields["ti"] = ["stringValue": ti]
+            p.httpBody = try? JSONSerialization.data(withJSONObject: ["fields": fields])
+            if request(p) != nil { return true }
+            fields["ti"] = nil
+        }
         p.httpBody = try? JSONSerialization.data(withJSONObject: ["fields": fields])
         if request(p) != nil { return true }
         var g = URLRequest(url: url); g.httpMethod = "GET"

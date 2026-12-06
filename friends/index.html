@@ -2783,7 +2783,10 @@ function missionsToday(){
         const run = Math.max(0, Math.floor((nowSec() - start - 4 * GRACE) / 60));
         rec.best = Math.max(rec.best || 0, run);
         if (rec.best >= m.gap) { state = 'done'; sub = 'Done at ' + clock(nowSec()); }
-        else { prog = rec.best / m.gap; note = (m.gap - rec.best) + ' min to go'; sub = hm(rec.best) + ' so far'; pill = 'In a row · since ' + clock(start); bar = prog; barText = hmm(rec.best) + ' of ' + hmm(m.gap); }
+        // The card shows the same time held as the quest's sheet (Matthew 2026-12-05: the sheet said 46 m, the card 0 m).
+        // The win itself still waits for late Screen Time reports (rec.best, above).
+        else { const shown = Math.min(m.gap - 1, Math.max(0, Math.floor((nowSec() - start) / 60)));
+          prog = shown / m.gap; note = (m.gap - shown) + ' min to go'; sub = hm(shown) + ' so far'; pill = 'In a row · since ' + clock(start); bar = prog; barText = hmm(shown) + ' of ' + hmm(m.gap); }
       }
     } else if (m.keep) {
       // Points only go down, so points now (same counter as Today) at or above the mark after the deadline prove it.

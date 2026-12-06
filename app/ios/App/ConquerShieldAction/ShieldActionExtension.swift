@@ -15,6 +15,12 @@ class ShieldActionExtension: ShieldActionDelegate {
         completionHandler(respond(action, Weapons.tokenKey(category), Weapons.why(nil, category: category)))
     }
     private func respond(_ action: ShieldAction, _ key: String, _ why: Weapons.Why) -> ShieldActionResponse {
+        // Right after a pass ran out, the card on screen may be Apple's grey "Restricted" one, whose OK lands here as the
+        // main button. Ask for a redraw once, so our Sentry card takes its place (see Weapons.noteRelock).
+        let relocked = Weapons.takeRelock(key)
+        if action == .primaryButtonPressed, case .sentry = why, let ago = relocked {
+            Weapons.log("shield tap main \(ago)s after a pass ended, card redrawn"); return .defer
+        }
         if action == .primaryButtonPressed, case .sentry = why { Weapons.countHold() }
         guard action == .secondaryButtonPressed, case .sentry = why else { Weapons.log("shield tap " + (action == .primaryButtonPressed ? "hold" : "enter")); return .close }
         let waited = Weapons.sentryWaitStarted(key)

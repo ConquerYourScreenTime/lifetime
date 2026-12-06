@@ -18,22 +18,19 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private let subInk = UIColor(red: 201 / 255, green: 192 / 255, blue: 170 / 255, alpha: 1)         // #C9C0AA subtitle (59.2)
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
-        note("app " + (application.bundleIdentifier ?? "?"))
         return make(application.token, category: nil, name: application.localizedDisplayName)
     }
     override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
-        note("app in group " + (application.bundleIdentifier ?? "?"))
         return make(application.token, category: category.token, name: application.localizedDisplayName)
     }
-    // TestFlight Screen Time check: a "shield ..." line each time iOS asks this extension for a shield, so a plain Apple
-    // "Restricted" alert with no line next to it means iOS never called us.
-    private func note(_ what: String) { Weapons.log("shield " + what) }
+    // No log lines from here: iPhone doesn't let this extension write to the App Group, so each attempt only read the
+    // whole day's log and failed, slowing down the one moment that has to be fast (a slow answer gets Apple's stock card).
     // Websites in Safari: the same shields as apps, named by the site (Matthew 2026-11-30).
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-        note("site"); return make(nil, category: nil, name: webDomain.domain, web: webDomain.token)
+        return make(nil, category: nil, name: webDomain.domain, web: webDomain.token)
     }
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
-        note("site in group"); return make(nil, category: category.token, name: webDomain.domain, web: webDomain.token)
+        return make(nil, category: category.token, name: webDomain.domain, web: webDomain.token)
     }
 
     // The app icon crown with its gold glow (handoff section 21). Every shield uses it.
@@ -63,8 +60,6 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return ""
     }
 
-    // iOS doesn't let this extension write to the App Group (the 2026-12-01 log has no "shield app" lines at all), so its
-    // log lines never appear. They stay only in case a later iOS allows it.
     private func make(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
         build(token, category: category, name: name, web: web)
     }

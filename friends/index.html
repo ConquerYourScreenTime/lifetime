@@ -1357,7 +1357,7 @@ function matchesView(){
       return `<button class="card rrow ${d > 0 ? 'lead' : ''}" onclick="pageState.rival='${r.m.code}';openPage('rival')"><div class="row" style="gap:12px">${avatar(r.m)}
         <div class="grow" style="min-width:0"><div class="spread"><b>${esc(r.m.name)}</b><b class="num ${d > 0 ? 'gold' : ''}">${d === 0 ? 'Level' : sign(d)}</b></div><div class="dim s15">${line}</div>${tug(r.a, r.b)}</div><span class="chev">›</span></div></button>`;
     };
-    body = `${headX}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}`;
+    body = `${headX}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? shareWeekBtn('', 'margin-top:14px') : ''}`;
   }
   const n = rs.length + waiting().length;
   return `${backBar('Your rivals')}
@@ -1422,7 +1422,7 @@ function rivalView(){
       ${tug(wk.a, wk.b)}${wkDays(m, open)}
       <div class="spread" style="margin-top:10px"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? (weekStart(open) < weekStart(today()) ? 'No battles last week' : 'No battles yet this week') : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
         <span class="dim s15">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Weekly crowns: Monday 8 AM'}</span></div>
-</div>
+</div>${shareWeekBtn('', 'margin-top:12px')}
     ${early && m.startDay && m.startDay <= addDays(today(), -1) ? '' : todaySeal([m])}
     ${early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}
     ${grantBanner(true)}
@@ -3014,7 +3014,7 @@ function showCatchup(ds){
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal'; o.style.overflowY = 'auto';
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;padding-top:20px;flex:none"><div style="width:100%;max-width:400px;text-align:left"><p class="lbl">WHILE YOU WERE AWAY · ${plural(ds.length, 'DAY', 'DAYS')}</p>
       <div class="d" style="font-size:34px;line-height:1.1">You held <span class="${won ? 'gold' : ''}">${won} of ${of}</span> crowns</div><p class="dim s15" style="margin:6px 0 16px">${span}</p></div>
-    ${grid}${week}<p class="faint" style="width:100%;max-width:400px;text-align:left">Tap a rival to see each battle.</p></div>
+    ${grid}${week}${sun ? shareWeekBtn('', 'width:100%;max-width:400px;margin-top:12px') : ''}<p class="faint" style="width:100%;max-width:400px;text-align:left">Tap a rival to see each battle.</p></div>
     <div style="width:100%;max-width:400px" class="stack">${weekWon ? victoryBtn('week', sun) + '<button class="link" onclick="closeCatchup()">Done</button>' : '<button class="main" onclick="closeCatchup()">Done</button>'}</div>`;
   document.body.appendChild(o);
   S.seen = [S.seen || '', ds[ds.length - 1]].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar();
@@ -3210,6 +3210,72 @@ async function scrollPng(kind, day){
   caps('CONQUER YOUR SCREEN TIME', BOT - 82, 21, 7, 'rgba(70,52,30,.6)');
   return c.toDataURL('image/png');
 }
+// ---------- Handoff 74: the weekly battle report share card (look B, no numbers). Free for everyone. ----------
+// Last week = the latest full Monday-to-Sunday week that has been revealed. Shown only with a weekly crown (shared counts)
+// or an unbroken day. No rival names or scores; no digits but the dates.
+const NUM_WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const numWord = n => NUM_WORDS[n] || String(n), capWord = n => { const w = numWord(n); return w.charAt(0).toUpperCase() + w.slice(1); };
+function weekReport(){
+  const sun = addDays(weekStart(resultDay()), -1), mon = weekStart(sun);
+  if (resultDay() < sun) return null;
+  const rows = rivals().map(m => ({t:totals(m, mon, sun), sh:weekShared(m, mon, sun)})).filter(x => x.t.n);
+  const won = rows.filter(x => x.t.a > x.t.b || x.sh).length;
+  let ub = 0; for (let d = mon; d <= sun; d = addDays(d, 1)) if (S.mine[d] === BANK && rivals().some(m => pair(m, d))) ub++;
+  if (!won && !ub) return null;
+  return {mon, sun, won, of:rows.length, ub};
+}
+function shareWeekBtn(cls, style){ return weekReport() ? `<button class="${cls || ''}" ${style ? `style="${style}"` : ''} onclick="weekReportSheet()">Share your week</button>` : ''; }
+async function weekReportPng(r){
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), cx = W / 2;
+  try { await Promise.all([document.fonts.load("italic 700 60px 'Playfair Display'"), document.fonts.load("700 120px 'Playfair Display'")]); } catch (e) {}
+  let gr = g.createRadialGradient(cx, 560, 60, cx, 760, 1250); gr.addColorStop(0, '#5a1622'); gr.addColorStop(.55, '#2e0c14'); gr.addColorStop(1, '#14080b');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(201,165,74,.75)'; g.lineWidth = 4; g.strokeRect(56, 56, W - 112, H - 112);
+  g.strokeStyle = 'rgba(201,165,74,.4)'; g.lineWidth = 2; g.strokeRect(80, 80, W - 160, H - 160);
+  const caps = (t, y, size, sp, col, font) => {
+    g.font = font || `600 ${size}px -apple-system, 'Helvetica Neue', Arial, sans-serif`; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const ws = [...t].map(ch => g.measureText(ch).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+    let x = cx - tw / 2; [...t].forEach((ch, i) => { g.fillText(ch, x, y); x += ws[i] + sp; });
+  };
+  const md = d => toDate(d).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+  caps('THE WEEK’S BATTLE REPORT', 300, 36, 11, '#e3c877');
+  g.font = "400 38px -apple-system, 'Helvetica Neue', Arial, sans-serif"; g.fillStyle = 'rgba(245,241,230,.7)'; g.textAlign = 'center'; g.fillText(md(r.mon) + ' to ' + md(r.sun), cx, 372);
+  const mc = myCrest(), cr = await svgImg(crest({color:mc.color, emblem:mc.emblem, letter:'Y', rim:'gold'}, 300));
+  g.save(); g.shadowColor = 'rgba(232,205,126,.45)'; g.shadowBlur = 60; g.drawImage(cr, cx - 150, 430, 300, 300 * 72 / 64); g.restore();
+  const head = r.won ? [capWord(r.won) + ' weekly', r.won === 1 ? 'crown' : 'crowns'] : [capWord(r.ub) + (r.ub === 1 ? ' day' : ' days'), 'unbroken'];
+  g.font = "700 150px 'Playfair Display', Georgia, serif"; g.fillStyle = '#e8cd7e'; g.textAlign = 'center';
+  g.fillText(head[0], cx, 920, W - 200); g.fillText(head[1], cx, 1070, W - 200);
+  let y = 1120;
+  if (r.won) {
+    const n = r.of, cw = Math.min(150, Math.floor((W - 260) / n) - 20), ch = Math.round(cw * 68 / 84), gap = 24, tw = n * cw + (n - 1) * gap;
+    const gold = await svgImg(crown(cw, 'gold')), pew = await svgImg(crown(cw, 'pewter'));
+    for (let i = 0; i < n; i++) g.drawImage(i < r.won ? gold : pew, cx - tw / 2 + i * (cw + gap), y + 20, cw, ch);
+    y += ch + 70;
+  } else y += 40;
+  const l = g.createLinearGradient(cx - 320, 0, cx + 320, 0); l.addColorStop(0, 'rgba(201,165,74,0)'); l.addColorStop(.5, 'rgba(201,165,74,.8)'); l.addColorStop(1, 'rgba(201,165,74,0)');
+  g.fillStyle = l; g.fillRect(cx - 320, y, 640, 3);
+  const line = !r.won ? ['Not one soldier fell.'] : r.ub ? [capWord(r.ub) + (r.ub === 1 ? ' day' : ' days') + ' unbroken.', 'Not one soldier fell.'] : ['I came. I saw.', 'I conquered.'];
+  g.font = "italic 700 76px 'Playfair Display', Georgia, serif"; g.fillStyle = '#f5f1e6';
+  line.forEach((t, i) => g.fillText(t, cx, y + 115 + i * 92, W - 220));
+  caps('CONQUER YOUR SCREEN TIME', H - 215, 34, 12, '#e3c877');
+  g.font = "400 34px -apple-system, 'Helvetica Neue', Arial, sans-serif"; g.fillStyle = 'rgba(245,241,230,.65)'; g.textAlign = 'center';
+  g.fillText('conqueryourscreentime.github.io/conquer', cx, H - 158);
+  return c.toDataURL('image/png');
+}
+async function weekReportSheet(){
+  const r = weekReport(); if (!r) return;
+  sheet(`<div class="stack" style="align-items:center"><p class="lbl" style="margin:4px 0 0;text-align:center">Your week’s battle report</p>
+    <div id="wrprev" style="width:100%;max-width:240px;margin:0 auto;aspect-ratio:1080/1920;display:flex;align-items:center;justify-content:center"><span class="faint">Drawing…</span></div>
+    <button class="main" id="sendwr" disabled>Share your week</button><button class="link" style="width:100%" onclick="closeSheet()">Not now</button></div>`);
+  $('#sheet').style.zIndex = 40;
+  let png = ''; try { png = await weekReportPng(r); } catch (e) {}
+  if (!$('#sendwr')) return;
+  if (!png) { $('#wrprev').innerHTML = '<span class="faint">The report could not be drawn.</span>'; return; }
+  $('#wrprev').innerHTML = `<img src="${png}" alt="Your week's battle report" style="width:100%;height:auto;border-radius:6px">`;
+  const b = $('#sendwr'); b.disabled = false;
+  b.onclick = async () => { b.disabled = true; await ST.messageCompose({png: png.split(',')[1], sheet: true}).catch(()=>{}); closeSheet(); };
+}
 async function victorySheet(kind, day){
   sheet(`<div class="stack" style="align-items:center"><p class="lbl" style="margin:4px 0 0;text-align:center">Your victory scroll</p>
     <div id="scrollprev" style="width:100%;max-width:300px;margin:0 auto;aspect-ratio:1080/1500;display:flex;align-items:center;justify-content:center"><span class="faint">Unrolling…</span></div>
@@ -3300,7 +3366,7 @@ function revealDone(){
         return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b${bs}>${sweep ? n : rowT(w, t, n)}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
       ${(nx.fresh || []).map(m => `<p class="faint bf-up" style="width:100%;max-width:400px;margin:10px 0 0;text-align:${won && !sweep ? 'left' : 'center'}">Your first full year with ${esc(m.name)} begins now.</p>`).join('')}
       <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won && !sweep ? 'left' : 'center'}">${since ? since + ' ' : ''}A new ${P} of battles starts today.</p></div>
-      <div style="width:100%;max-width:400px" class="stack">${(shs => nx.combined ? shs.map(x => sharedSalute(x.m, revealDay)).join('') + (nx.rows.some(x => x.t.a > x.t.b && !x.sh) ? (shs.length ? victoryBtn(P, revealDay).replace('class="main row"', 'class="row"') : victoryBtn(P, revealDay)) : '') + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>')(nx.rows.filter(x => x.sh))}</div>`;
+      <div style="width:100%;max-width:400px" class="stack">${(shs => nx.combined ? shs.map(x => sharedSalute(x.m, revealDay)).join('') + (nx.rows.some(x => x.t.a > x.t.b && !x.sh) ? (shs.length ? victoryBtn(P, revealDay).replace('class="main row"', 'class="row"') : victoryBtn(P, revealDay)) : '') + (P === 'week' ? shareWeekBtn() : '') + '<button class="link" onclick="revealDone()">Done</button>' : (P === 'week' ? shareWeekBtn() : '') + '<button class="main" onclick="revealDone()">Done</button>')(nx.rows.filter(x => x.sh))}</div>`;
     if (nx.combined) confetti(o);
     fx(won ? 'win' : 'loss');
     return;
@@ -3330,7 +3396,7 @@ function revealDone(){
     <div class="vs bf-up"><div class="won"><div class="cr">${crown(28)}</div><div class="dim s15">Your ${W}</div><div class="score">${fmt(nx.t.a)}</div></div>
       <div><div class="cr"></div><div class="dim s15">${n}'s ${W}</div><div class="score">${fmt(nx.t.b)}</div></div></div>
     <p class="faint bf-up">A new ${W} of battles starts today.</p></div>
-    <div style="width:100%;max-width:400px" class="stack">${victoryBtn(k, revealDay)}<button class="link" onclick="revealDone()">Done</button></div>`;
+    <div style="width:100%;max-width:400px" class="stack">${victoryBtn(k, revealDay)}${k === 'week' && !revealQ.some(x => x.per === 'week') ? shareWeekBtn() : ''}<button class="link" onclick="revealDone()">Done</button></div>`;
   confetti(o); fx('win');
 }
 // "Counted since you joined Dynasty on June 3." only when the reign began after January 1 of that year.

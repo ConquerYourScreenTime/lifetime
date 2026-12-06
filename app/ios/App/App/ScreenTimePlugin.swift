@@ -972,7 +972,8 @@ extension ScreenTimePlugin {
         DispatchQueue.main.async {
             guard let vc = self.bridge?.viewController else { call.resolve(["sent": false]); return }
             let top = vc.presentedViewController ?? vc
-            if MFMessageComposeViewController.canSendText() && (png == nil || MFMessageComposeViewController.canSendAttachments()) {
+            // sheet: true = the share sheet (Messages, Instagram Stories, Save Image...), for the weekly battle report (handoff 74).
+            if !call.getBool("sheet", false) && MFMessageComposeViewController.canSendText() && (png == nil || MFMessageComposeViewController.canSendAttachments()) {
                 let m = MFMessageComposeViewController()
                 if !text.isEmpty { m.body = text }
                 if let png = png { m.addAttachmentData(png, typeIdentifier: "public.png", filename: "Victory.png") }

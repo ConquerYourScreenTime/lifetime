@@ -3570,10 +3570,6 @@ function settingsView(){
   const mc = myCrest();
   return `<div class="vset">${backBar('Settings')}
     <button class="card gb mycrest" onclick="crestSheet('me')"><span class="crestav glow">${crestSvg(mc, 'Y', 'gold', 52)}</span><div class="grow"><p class="lbl gold" style="margin:0 0 2px">Your crest</p><b class="d" style="font-size:21px">${houseName(mc.emblem) || 'Your house'}</b><div class="faint">Shown on every reveal</div></div><span class="chev">›</span></button>
-    <p class="lbl" style="margin-top:18px">Your title</p>
-    <div class="card vc" style="padding:14px 16px"><b class="s15">Ranks shown as</b><div class="faint">Your rivals see this under your crest.</div>
-      <div class="seg" style="margin-top:12px"><button class="${titleForm() ? '' : 'on'}" onclick="setTitleForm('k')">King</button><button class="${titleForm() ? 'on' : ''}" onclick="setTitleForm('q')">Queen</button></div>
-      <p class="faint" style="font-size:13px;margin:12px 0 0">Baron or Baroness, Duke or Duchess, King or Queen. Squire, Knight, Captain, Marshal and Conqueror are the same for everyone.</p></div>
     <p class="lbl" style="margin-top:18px">Alerts</p>
     <div class="card vc" style="padding:4px 16px">
       <div class="setrow">${vtile('bell', 'oxblood')}<div class="grow"><b class="s15">Tell me when results are in</b><div class="faint">Results open for everyone at 8 AM, your time.</div></div>
@@ -3594,6 +3590,10 @@ function settingsView(){
       <div class="setrow">${vtile('lock', 'slate')}<div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
       <button class="setrow plain" onclick="changeTiers()">${vtile('palette', 'slate')}<div class="grow"><b class="s15">Red and Orange apps</b><div class="faint">Fix a wrong setup</div></div><span class="chev">›</span></button>
     </div>
+    <p class="lbl" style="margin-top:18px">Your title</p>
+    <div class="card vc" style="padding:14px 16px"><b class="s15">Ranks shown as</b><div class="faint">Your rivals see this under your crest.</div>
+      <div class="seg" style="margin-top:12px"><button class="${titleForm() ? '' : 'on'}" onclick="setTitleForm('k')">King</button><button class="${titleForm() ? 'on' : ''}" onclick="setTitleForm('q')">Queen</button></div>
+      <p class="faint" style="font-size:13px;margin:12px 0 0">Baron or Baroness, Duke or Duchess, King or Queen. Squire, Knight, Captain, Marshal and Conqueror are the same for everyone.</p></div>
     <p class="lbl" style="margin-top:18px">Your rivalries</p>
     <div class="card vc" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15 vrival" style="padding:4px 0 0;width:auto;margin:0" onclick="crestSheet('${m.code}')">Change crest</button>`}</div>
       ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')

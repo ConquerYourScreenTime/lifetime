@@ -201,17 +201,22 @@ enum Weapons {
         guard let red = red ?? selection("tier-red") else { return }
         let parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second], cal = Calendar.current
         let end = start.addingTimeInterval(2 * 3600)
-        d?.set(end.timeIntervalSince1970, forKey: "q-gap-end")
+        d?.set(end.timeIntervalSince1970, forKey: "q-gap-end"); d?.set(now(), forKey: "q-gap-set")
         center.stopMonitoring([n])
         do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start), intervalEnd: cal.dateComponents(parts, from: end), repeats: false),
-                                     events: [DeviceActivityEvent.Name("red15"): questEvent(red, 15)]) }
+                                     events: [DeviceActivityEvent.Name("red15"): DeviceActivityEvent(applications: red.applicationTokens, categories: red.categoryTokens, webDomains: [], threshold: DateComponents(minute: 15))]) }
         catch { d?.set(true, forKey: "quest-watch-failed"); log("quest gap watch failed: \(error.localizedDescription)") }
     }
     // Called by BlipMonitor.
     static func questStep(_ event: DeviceActivityEvent.Name, _ activity: DeviceActivityName) {
         switch activity.rawValue {
         case "q-early": questSet("early10", won: false)
-        case "q-gap": questGap(from: Date())   // Red again: the 2 hours start over from now
+        case "q-gap":
+            // The window counts only Red used after it starts (no past activity): with it, iPhone counted the whole day's Red
+            // and fired at once, so each fresh window ended within seconds (Matthew's log 2026-12-06: q-gap restarted every
+            // 30 s from 5:38 PM). 15 minutes of Red can't happen in under 10, so a faster step is ignored.
+            if now() - (d?.double(forKey: "q-gap-set") ?? 0) < 600 { log("quest gap step ignored (window just set)"); return }
+            questGap(from: Date())   // Red again: the 2 hours start over from now
         case "q-keep":
             let day = dayString(), e = event.rawValue, m = Int(e.dropFirst()) ?? 0
             let k = "qk-\(day)-" + String(e.prefix(1)); if m > (d?.integer(forKey: k) ?? 0) { d?.set(m, forKey: k) }

@@ -3210,7 +3210,7 @@ function closeReveal(){
   if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
   revealQ = []; render();
   if (unseenDays().length) { maybeReveal(); return; }   // another missed day waits behind this one
-  setTimeout(titleCheck, 400);
+  setTimeout(() => { titleCheck(); showSalutes(); }, 400);
   showSalutes(); grantCheck(); grantRecapCheck(); grantEndShow(); notifyPending();
 }
 
@@ -3505,21 +3505,50 @@ function saluteMsg(code){
 let saluteNews = [];
 async function fetchSalutes(){
   if (!Net.on() || !S.me || S.salChecked > Date.now() - 10 * 60 * 1000) return;
-  S.salChecked = Date.now(); const seen = S.salSeen = S.salSeen || {};
+  S.salChecked = Date.now(); const seen = S.salSeen = S.salSeen || {}, rseen = S.retSeen = S.retSeen || {};
   for (const m of rivals()) {
     if (m.role === 'p' || !m.other) continue;
-    const wins = [1, 2, 3].map(i => addDays(today(), -i)).filter(d => { const p = pair(m, d); return dayWon(p) && !seen[salKey(m, d)]; });
-    if (!wins.length) continue;
+    const days = [1, 2, 3].map(i => addDays(today(), -i));
+    const wins = days.filter(d => dayWon(pair(m, d)) && !seen[salKey(m, d)]);
+    // Handoff 76: a salute I sent on a lost day can come back ("<Name> returns your salute.").
+    const sent = days.filter(d => dayLost(pair(m, d)) && (S.saluted || {})[salKey(m, d)] && !rseen[salKey(m, d)]);
+    if (!wins.length && !sent.length) continue;
     const list = await Net.call('GET', 'matches/' + m.code + '/salutes', null, 'pageSize=50').catch(() => null);
-    for (const doc of (list && list.documents) || []) { const d = Net.dec(doc);
-      if (d && d.uid === m.other && wins.includes(d.day) && !seen[salKey(m, d.day)]) { seen[salKey(m, d.day)] = true; saluteNews.push(m.name); } }
+    for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d || d.uid !== m.other) continue;
+      if (wins.includes(d.day) && !seen[salKey(m, d.day)]) { seen[salKey(m, d.day)] = true; saluteNews.push({code:m.code, day:d.day}); }
+      else if (sent.includes(d.day) && !rseen[salKey(m, d.day)]) { rseen[salKey(m, d.day)] = true; returnNews.push(m.name); } }
   }
   save();
 }
+let returnNews = [];
+// Handoff 76: each salute a winner receives is its own card, shown once, in turn, after any pending reveal.
 function showSalutes(){
-  if (!saluteNews.length || $('#reveal')) return;
-  const n = [...new Set(saluteNews)]; saluteNews = [];
-  toast(n.length === 1 ? n[0] + ' salutes your victory. 🫡' : listNames(n) + ' salute your victories. 🫡');
+  if ($('#reveal')) return;
+  if (returnNews.length) { const n = [...new Set(returnNews)]; returnNews = []; toast(n.length === 1 ? n[0] + ' returns your salute.' : listNames(n) + ' return your salutes.'); }
+  const nx = saluteNews.shift(); if (!nx) return;
+  const m = S.matches.find(x => x.code === nx.code); if (!m) { showSalutes(); return; }
+  const n = esc(m.name), wd = weekday(nx.day);
+  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
+  o.style.background = 'radial-gradient(120% 60% at 50% 30%,#241b10 0%,#141210 50%,var(--bg) 78%)';
+  o.innerHTML = `<div class="stage"><p class="lbl">${esc(wd).toUpperCase()}'S BATTLE · ${n.toUpperCase()}</p>
+    <div class="bf-pop" style="width:240px;height:190px;display:flex;flex-direction:column;align-items:center;margin:14px 0 6px">${crown(52)}
+      <span class="crestav glow" style="margin-top:8px;transform:rotate(-8deg);transform-origin:50% 100%">${crestSvg(crestOf(m), initial(m.name), 'gold', 110)}</span></div>
+    <p class="lbl gold" style="margin-top:18px">A salute</p>
+    <div class="d bf-up" style="font-size:40px;line-height:1.1">${n} salutes the victor</div>
+    <p class="dim bf-up" style="font-size:20px;margin:6px 0 0">of ${esc(wd)}'s battle.</p>
+    <p class="faint bf-up" style="margin-top:16px">Return it, and ${n} sees your salute in Conquer.</p></div>
+    <div style="width:100%;max-width:400px" class="stack">${(S.salReturned || {})[salKey(m, nx.day)] || (S.saluted || {})[salKey(m, nx.day)] ? '<button disabled>Salute returned 🫡</button>'
+      : `<button class="main" id="retbtn" onclick="returnSalute('${m.code}','${nx.day}')">Return the salute</button>`}<button class="link" onclick="saluteCardDone()">Done</button></div>`;
+  document.body.appendChild(o); fx('tap');
+}
+function saluteCardDone(){ const r = $('#reveal'); if (r) r.remove(); if (saluteNews.length) showSalutes(); else render(); }
+async function returnSalute(code, day){
+  const m = S.matches.find(x => x.code === code), b = $('#retbtn'); if (!m || !b) return;
+  b.disabled = true;
+  try { if (Net.on()) await Net.call('PATCH', 'matches/' + code + '/salutes/' + day + '_' + S.me.uid, Net.enc({uid:S.me.uid, day, at:new Date()})); }
+  catch (e) { if (e.status !== 403) { b.disabled = false; toast('The salute did not go through. Try again.'); return; } }   // 403: already sent once
+  (S.salReturned = S.salReturned || {})[salKey(m, day)] = true; save(); fx('tap');
+  b.outerHTML = '<button disabled>Salute returned 🫡</button>';
 }
 
 // ---------- Settings ----------

@@ -606,7 +606,7 @@ enum Friends {
     static func purge(_ d: UserDefaults?) {
         guard let d = d, let cutoff = Calendar.current.date(byAdding: .day, value: -keepDays, to: Date()) else { return }
         let oldest = dayString(cutoff)
-        for key in d.dictionaryRepresentation().keys where key.hasPrefix("fmin-") || key.hasPrefix("fhour-") || key.hasPrefix("fsent-") || key.hasPrefix("at-tier-") {
+        for key in d.dictionaryRepresentation().keys where key.hasPrefix("fmin-") || key.hasPrefix("fhour-") || key.hasPrefix("fsent-") || key.hasPrefix("at-tier-") || key.hasPrefix("fhist-") || key.hasPrefix("fburst-") {
             let day = key.split(separator: "-").suffix(3).joined(separator: "-")
             if day < oldest { d.removeObject(forKey: key) }
         }
@@ -760,12 +760,30 @@ extension ScreenTimePlugin {
         let applied = Friends.applyPending(d)
         var due = applied
         if #available(iOS 17.4, *) { due = due || Date().timeIntervalSince1970 - (d?.double(forKey: "friends-resync") ?? 0) > 600 }
+        // Recount today after a fake-step burst (BlipMonitor sets "frecount-due"), and once on the first open of this build
+        // (Matthew 2026-12-06: a burst turned 45m of Red into 270m). Not while a burst is still going (5 minutes).
+        if #available(iOS 17.4, *), d?.bool(forKey: "frecount-due") == true || d?.string(forKey: "frecount-build") != "1",
+           Date().timeIntervalSince1970 - (d?.double(forKey: "fburst-" + Friends.dayString()) ?? 0) >= 300 {
+            Self.recountToday(d); due = true
+        }
         guard due else { call.resolve(["resynced": false]); return }
         d?.set(Date().timeIntervalSince1970, forKey: "friends-resync")
         Self.work.async {
             do { try Friends.startWatchers(d); call.resolve(["resynced": true, "applied": applied]) }
             catch { call.resolve(["resynced": false]) }
         }
+    }
+    // Clears today's Red and Orange minutes (and their hours and capture times); the watcher restart that follows makes
+    // iPhone re-send today's real steps from its own totals (includesPastActivity), which count again from zero.
+    static func recountToday(_ d: UserDefaults?) {
+        let day = Friends.dayString()
+        var was: [String] = []
+        for t in Friends.tiers {
+            was.append(t + " \(d?.integer(forKey: "fmin-" + t + "-" + day) ?? 0)m")
+            for k in ["fmin-", "at-tier-", "fhist-", "fhour-", "fhour-cap-"] { d?.removeObject(forKey: k + t + "-" + day) }
+        }
+        d?.removeObject(forKey: "frecount-due"); d?.set("1", forKey: "frecount-build")
+        Weapons.log("recount today (was " + was.joined(separator: ", ") + ")")
     }
     // day: "YYYY-MM-DD". Minutes per tier (15-minute steps) and the day's points, on this phone only.
     @objc func friendsMinutes(_ call: CAPPluginCall) {

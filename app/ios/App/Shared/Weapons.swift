@@ -662,6 +662,21 @@ enum Weapons {
         d?.set(caps, forKey: ck)
     }
 
+    // Undoes addHour for steps a fake burst slipped in. steps: [time, minutes before, hour] per accepted step, oldest
+    // first; upTo: the tier's minutes before the undo. Each step's gain comes off its hour, and its capture times go.
+    static func dropHours(_ tier: String, _ steps: [[Double]], _ upTo: Int) {
+        let key = "fhour-" + tier + "-" + dayString(), ck = "fhour-cap-" + tier + "-" + dayString()
+        var h = d?.dictionary(forKey: key) as? [String: Int] ?? [:]
+        var caps = d?.stringArray(forKey: ck) ?? []
+        for (i, s) in steps.enumerated() where s.count == 3 {
+            let after = i + 1 < steps.count ? Int(steps[i + 1][1]) : upTo
+            let gained = max(0, after - Int(s[1])), k = String(Int(s[2]))
+            h[k] = max(0, (h[k] ?? 0) - gained); if h[k] == 0 { h.removeValue(forKey: k) }
+            for _ in 0..<max(1, gained / 15) where !caps.isEmpty { caps.removeLast() }
+        }
+        d?.set(h, forKey: key); d?.set(caps, forKey: ck)
+    }
+
     // Which lock is showing on an app right now, for the shield's words. Hard locks come before the Sentry.
     enum Why { case fortress(Double), ceasefire(Double?), banish(Double), treasury, sentry }
     static func why(_ app: ApplicationToken?, category: ActivityCategoryToken? = nil, web: WebDomainToken? = nil) -> Why {

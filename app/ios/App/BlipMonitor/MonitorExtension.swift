@@ -192,6 +192,32 @@ class MonitorExtension: DeviceActivityMonitor {
         defaults?.set(h, forKey: key)
     }
 
+    // A fake-step burst began: block new highs for 5 minutes, undo what each tier took in the last 2 minutes, and ask the
+    // app to recount today on its next open.
+    private func burstStarted(_ burstKey: String) {
+        let nowT = Date().timeIntervalSince1970
+        if nowT - (defaults?.double(forKey: burstKey) ?? 0) >= 300 { log("fake-step burst, new highs blocked for 5 min") }
+        defaults?.set(nowT, forKey: burstKey)
+        defaults?.set(true, forKey: "frecount-due")
+        for tier in Friends.tiers {
+            let hk = "fhist-" + tier + "-" + today(), key = "fmin-" + tier + "-" + today()
+            var hist = defaults?.array(forKey: hk) as? [[Double]] ?? []
+            guard let first = hist.firstIndex(where: { $0.count == 3 && $0[0] >= nowT - 120 }) else { continue }
+            let back = Int(hist[first][1]), cur = defaults?.integer(forKey: key) ?? 0
+            guard back < cur else { continue }
+            Weapons.dropHours(tier, Array(hist[first...]), cur)
+            hist.removeSubrange(first...)
+            defaults?.set(hist, forKey: hk)
+            defaults?.set(back, forKey: key)
+            var rec = defaults?.dictionary(forKey: "at-tier-" + tier + "-" + today()) as? [String: Double] ?? [:]
+            rec["m"] = Double(back); defaults?.set(rec, forKey: "at-tier-" + tier + "-" + today())
+            log(tier + " back to \(back)m (undid \(cur - back)m from the burst)")
+        }
+        let r = defaults?.integer(forKey: "fmin-red-" + today()) ?? 0, o = defaults?.integer(forKey: "fmin-orange-" + today()) ?? 0
+        Weapons.scheduleHerald(points: Friends.points(red: r, orange: o))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     // Same counter as ScreenTimePlugin.startMonitor (picked categories + apps, one event per 5 minutes, whole day, repeating).
     private func restartDaily() {
         guard let data = defaults?.data(forKey: "selection"),
@@ -247,7 +273,22 @@ class MonitorExtension: DeviceActivityMonitor {
             let tier = String(activity.rawValue.dropFirst(5))
             let key = "fmin-" + tier + "-" + today()
             let before = defaults?.integer(forKey: key) ?? 0
-            guard m > before, possible(m, name: activity.rawValue) else { return }
+            guard m > before else { return }
+            // Fake-step bursts (Matthew 2026-12-06, 3:43 PM: iPhone fired 570m, 720m, 630m... at once, and the smaller fake
+            // steps in the same burst got past the clock rule, so 45m of Red became 270m). One impossible step marks the
+            // whole burst: for 5 minutes no tier takes a new high, and highs taken in the 2 minutes before it are undone.
+            // The next Conquer open recounts today from iPhone's own totals (Friends.recount in ScreenTimePlugin).
+            let burstKey = "fburst-" + today(), nowT = Date().timeIntervalSince1970
+            if nowT - (defaults?.double(forKey: burstKey) ?? 0) < 300 { log(tier + " \(m)m ignored (fake-step burst)"); return }
+            let other = defaults?.integer(forKey: "fmin-" + (tier == "red" ? "orange" : "red") + "-" + today()) ?? 0
+            let sinceMidnight = (nowT - Calendar.current.startOfDay(for: Date()).timeIntervalSince1970) / 60
+            // One app at a time: Red and Orange together can't pass the minutes since midnight.
+            if Double(m + other) > sinceMidnight + 15 { log(tier + " \(m)m ignored (Red + Orange past the clock)"); burstStarted(burstKey); return }
+            guard possible(m, name: activity.rawValue) else { burstStarted(burstKey); return }
+            var hist = defaults?.array(forKey: "fhist-" + tier + "-" + today()) as? [[Double]] ?? []
+            hist.append([nowT, Double(before), Double(Calendar.current.component(.hour, from: Date()))])
+            if hist.count > 40 { hist.removeFirst(hist.count - 40) }
+            defaults?.set(hist, forKey: "fhist-" + tier + "-" + today())
             defaults?.set(m, forKey: key); log(tier + " \(m)m")   // TestFlight check: when each step arrived
             Weapons.addHour(tier, m - before)   // Royal Advisor and Missions read these hours (on the phone only)
             let r = defaults?.integer(forKey: "fmin-red-" + today()) ?? 0, o = defaults?.integer(forKey: "fmin-orange-" + today()) ?? 0
@@ -332,7 +373,7 @@ enum Friends {
     static func purge(_ d: UserDefaults?) {
         guard let d = d, let cutoff = Calendar.current.date(byAdding: .day, value: -keepDays, to: Date()) else { return }
         let oldest = dayString(cutoff)
-        for key in d.dictionaryRepresentation().keys where key.hasPrefix("fmin-") || key.hasPrefix("fhour-") || key.hasPrefix("fsent-") || key.hasPrefix("at-tier-") {
+        for key in d.dictionaryRepresentation().keys where key.hasPrefix("fmin-") || key.hasPrefix("fhour-") || key.hasPrefix("fsent-") || key.hasPrefix("at-tier-") || key.hasPrefix("fhist-") || key.hasPrefix("fburst-") {
             let day = key.split(separator: "-").suffix(3).joined(separator: "-")
             if day < oldest { d.removeObject(forKey: key) }
         }

@@ -783,6 +783,7 @@ extension ScreenTimePlugin {
             for k in ["fmin-", "at-tier-", "fhist-", "fhour-", "fhour-cap-"] { d?.removeObject(forKey: k + t + "-" + day) }
         }
         d?.removeObject(forKey: "frecount-due"); d?.set("1", forKey: "frecount-build")
+        d?.removeObject(forKey: "fburst-" + day); d?.set(Date().timeIntervalSince1970, forKey: "frecount-at")
         Weapons.log("recount today (was " + was.joined(separator: ", ") + ")")
     }
     // day: "YYYY-MM-DD". Minutes per tier (15-minute steps) and the day's points, on this phone only.

@@ -170,7 +170,11 @@ class MonitorExtension: DeviceActivityMonitor {
         // Logged-only watchers (picked, all, web: 15-minute steps) re-send a whole day's steps after a restart, out of order,
         // so for them the cap is the minutes since midnight. The scored counter ("daily") keeps the strict rule.
         let sinceMidnight = (now - Calendar.current.startOfDay(for: Date()).timeIntervalSince1970) / 60
-        let cap = name.hasPrefix("tier-") ? lastM + (now - lastT) / 60 + 15 : name == "daily" ? lastM + (now - lastT) / 60 + 5 : max(lastM + (now - lastT) / 60 + 15, sinceMidnight + 5)
+        // Right after a recount (ScreenTimePlugin.recountToday), iPhone re-sends the whole day's steps at once and out of
+        // order (Matthew's log 2026-12-06 17:19: 30m, 60m, 45m in one second), so for 10 minutes the tier cap is the
+        // minutes since midnight instead (Red + Orange together are still held to the clock by the caller).
+        let replay = now - (defaults?.double(forKey: "frecount-at") ?? 0) < 600
+        let cap = name.hasPrefix("tier-") ? (replay ? sinceMidnight + 5 : lastM + (now - lastT) / 60 + 15) : name == "daily" ? lastM + (now - lastT) / 60 + 5 : max(lastM + (now - lastT) / 60 + 15, sinceMidnight + 5)
         if Double(m) > cap {
             let minute = floor(now / 60)
             if rec["warned"] != minute { rec["warned"] = minute; defaults?.set(rec, forKey: atKey); log(name + " jump to \(m)m ignored (faster than the clock)") }

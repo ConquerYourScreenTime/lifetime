@@ -66,20 +66,34 @@ enum Weapons {
     }
     static func store(_ name: String) -> ManagedSettingsStore { ManagedSettingsStore(named: ManagedSettingsStore.Name(name)) }
 
-    static func lock(_ name: String, _ s: FamilyActivitySelection, except: Set<ApplicationToken> = [], exceptCats: Set<ActivityCategoryToken> = [], exceptWebs: Set<WebDomainToken> = []) {
+    static func lock(_ name: String, _ s: FamilyActivitySelection, except: Set<ApplicationToken> = [], exceptCats: Set<ActivityCategoryToken> = [], exceptWebs: Set<WebDomainToken> = [], force: Bool = false) {
         let st = store(name)
         // The one-app Sentry has no groups; every other lock keeps its list's "leave these unlocked" apps open.
         let except = name == "sentry" && d?.string(forKey: "sentry-mode") == "one" ? except : except.union(leftOpen(name))
         let apps = s.applicationTokens.subtracting(except), cats = s.categoryTokens.subtracting(exceptCats)
-        st.shield.applications = apps.isEmpty ? nil : apps
-        st.shield.applicationCategories = cats.isEmpty ? nil : .specific(cats, except: except)
         // Websites (Safari) follow the same passes: a site with an open pass is left out, whether it was picked itself or
         // through a category (Matthew 2026-11-30: guarded sites only got a plain "Locked" screen with no way in).
         let webs = s.webDomainTokens.subtracting(exceptWebs)
-        st.shield.webDomainCategories = cats.isEmpty ? nil : .specific(cats, except: exceptWebs)
-        st.shield.webDomains = webs.isEmpty ? nil : webs
+        // Write only the parts that changed (Matthew 2026-12-05, keeping the app-level guard): each rewrite can make iPhone
+        // re-lock Safari through another path and show Apple's "Restricted" card. What was written last is kept per part.
+        let keys = { (t: [String]) in t.sorted().joined(separator: ",") }
+        let parts: [(String, String, () -> Void)] = [
+            ("apps", keys(apps.map { tokenKey($0) }), { st.shield.applications = apps.isEmpty ? nil : apps }),
+            ("cats", keys(cats.map { tokenKey($0) }) + "|" + keys(except.map { tokenKey($0) }), { st.shield.applicationCategories = cats.isEmpty ? nil : .specific(cats, except: except) }),
+            ("wcats", keys(cats.map { tokenKey($0) }) + "|" + keys(exceptWebs.map { tokenKey($0) }), { st.shield.webDomainCategories = cats.isEmpty ? nil : .specific(cats, except: exceptWebs) }),
+            ("webs", keys(webs.map { tokenKey($0) }), { st.shield.webDomains = webs.isEmpty ? nil : webs })]
+        var wrote: [String] = []
+        for (part, sig, write) in parts {
+            let k = "shield-\(name)-\(part)"
+            if !force, let was = d?.string(forKey: k), was == sig { continue }
+            write(); d?.set(sig, forKey: k); wrote.append(part)
+        }
+        if name == "sentry" && !wrote.isEmpty { log("sentry wrote " + wrote.joined(separator: "+")) }
     }
-    static func unlock(_ name: String) { store(name).clearAllSettings() }
+    static func unlock(_ name: String) {
+        store(name).clearAllSettings()
+        for p in ["apps", "cats", "wcats", "webs"] { d?.removeObject(forKey: "shield-\(name)-\(p)") }
+    }
 
     // Sentry waits and passes are kept per app ("a:...") or, when the lock came from a whole category, per category ("c:...").
     // Sorted keys, so a token reads the same in every process (the app, the monitor and both shield extensions).
@@ -265,7 +279,7 @@ enum Weapons {
         // One write, no clear first (Matthew 2026-12-03: when a pass ran out inside the app, sometimes our Sentry card showed,
         // sometimes Apple's plain "Restricted" one). Clearing the whole guard and setting it again a moment later briefly
         // unlocks every guarded app; lock() sets every shield field, so the clear isn't needed.
-        lock("sentry", t, except: Set(live.keys.compactMap(appToken)), exceptCats: Set(live.keys.compactMap(catToken)), exceptWebs: Set(live.keys.compactMap(webToken)))
+        lock("sentry", t, except: Set(live.keys.compactMap(appToken)), exceptCats: Set(live.keys.compactMap(catToken)), exceptWebs: Set(live.keys.compactMap(webToken)), force: force)
         let was = d?.string(forKey: "sentry-applied")
         d?.set(sig, forKey: "sentry-applied")
         if force && was == sig { return }   // a quiet repair from inside Conquer, not a change

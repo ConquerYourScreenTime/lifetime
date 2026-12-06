@@ -98,7 +98,7 @@ class MonitorExtension: DeviceActivityMonitor {
         log(activity.rawValue + " end")
         // Fortress mode (Dynasty): the time the player chose is up, so the wall comes down.
         if activity == DeviceActivityName("wall") {
-            ManagedSettingsStore(named: ManagedSettingsStore.Name("wall")).clearAllSettings()
+            Weapons.unlock("wall")
             defaults?.removeObject(forKey: "wall-until")
             WidgetCenter.shared.reloadAllTimelines()
             fortressCardGone()

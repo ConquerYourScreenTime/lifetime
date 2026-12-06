@@ -1068,7 +1068,7 @@ enum Conquer {
         }
     }
     static func lowerWall(_ d: UserDefaults?) {
-        ManagedSettingsStore(named: ManagedSettingsStore.Name("wall")).clearAllSettings()
+        Weapons.unlock("wall")
         DeviceActivityCenter().stopMonitoring([DeviceActivityName("wall")])
         d?.removeObject(forKey: "wall-until")
     }

@@ -255,7 +255,7 @@ enum Weapons {
     static func passList() -> [(String, Double)] { passes().sorted { $0.value < $1.value }.map { ($0.key, $0.value) } }
     static func closePasses() {
         log("sentry passes closed (\(passes().count))")
-        d?.set([String: Double](), forKey: "sentry-passes"); d?.removeObject(forKey: "sentry-relock")
+        d?.set([String: Double](), forKey: "sentry-passes")
         DeviceActivityCenter().stopMonitoring([DeviceActivityName("sentry-pass"), DeviceActivityName("sentry-use")])
         applySentry()
     }
@@ -271,7 +271,6 @@ enum Weapons {
     // nothing changed, to repair a shield iOS lost track of (Matthew 2026-11-28).
     static func applySentry(force: Bool = false) {
         let live = passes()
-        noteRelock((d?.dictionary(forKey: "sentry-passes") as? [String: Double] ?? [:]).keys.filter { live[$0] == nil })
         d?.set(live, forKey: "sentry-passes")
         guard let t = sentryTarget() else { unlock("sentry"); d?.removeObject(forKey: "sentry-applied"); return }
         // Only touch the shield when what it guards has changed. Re-setting an unchanged shield while Safari is on screen makes
@@ -290,29 +289,6 @@ enum Weapons {
         d?.set(sig, forKey: "sentry-applied")
         if force && was == sig { return }   // a quiet repair from inside Conquer, not a change
         log("sentry guard set" + (live.isEmpty ? "" : ", \(live.count) pass open"))
-    }
-    // Apple's own grey "Restricted" card (Matthew 2026-12-03, 23:24). When the guard goes back up over an app that is on
-    // screen, iPhone sometimes draws its stock card instead of asking our shield extension. Other apps report the same and
-    // Apple has no fix. The stock card's OK button still reaches our button handler as the main button, so the first
-    // main-button tap in the two minutes after a pass ran out asks iPhone to draw the card again (.defer), and that
-    // brings up our Sentry card in place, with Safari still open. The handler can't tell which card was showing (the
-    // extension that draws the card can't write here), so when our own card was up, the first "Hold the line" in those
-    // two minutes redraws it and the second one closes the app. Any tap on the card uses the redraw up.
-    static let relockWindow = 120.0
-    static func noteRelock<S: Sequence>(_ keys: S) where S.Element == String {
-        var r = (d?.dictionary(forKey: "sentry-relock") as? [String: Double] ?? [:]).filter { $0.value > now() - relockWindow }
-        var any = false
-        for k in keys { r[k] = now(); any = true }
-        if any { d?.set(r, forKey: "sentry-relock") }
-    }
-    // Seconds since this app's pass ran out, if that was within the window and no button has been tapped since; else nil.
-    // Reading it uses it up.
-    static func takeRelock(_ key: String) -> Int? {
-        var r = d?.dictionary(forKey: "sentry-relock") as? [String: Double] ?? [:]
-        guard let t = r.removeValue(forKey: key) else { return nil }
-        d?.set(r, forKey: "sentry-relock")
-        let ago = now() - t
-        return ago >= 0 && ago <= relockWindow ? Int(ago) : nil
     }
     static func guardSig(_ t: FamilyActivitySelection, live: [String: Double]) -> String {
         let apps = t.applicationTokens.map { tokenKey($0) }.sorted(), cats = t.categoryTokens.map { tokenKey($0) }.sorted(), webs = t.webDomainTokens.map { tokenKey($0) }.sorted()
@@ -397,7 +373,6 @@ enum Weapons {
         guard raw.values.contains(where: { $0 <= soon }) else { return }
         let keep = raw.filter { $0.value > soon }
         log("sentry pass sweep (\(why)), \(raw.count - keep.count) closed, \(keep.count) still open")
-        noteRelock(raw.keys.filter { keep[$0] == nil })
         d?.set(keep, forKey: "sentry-passes")
         applySentry()
         if !keep.isEmpty { watchPasses(); watchPassUse() }
@@ -406,7 +381,6 @@ enum Weapons {
         let soon = now() + 90
         let keep = passes().filter { $0.value > soon }
         log("sentry pass watch fired, \(passes().count - keep.count) closed, \(keep.count) still open")
-        noteRelock(passes().keys.filter { keep[$0] == nil })
         d?.set(keep, forKey: "sentry-passes")
         applySentry()
         if !keep.isEmpty { watchPasses() }

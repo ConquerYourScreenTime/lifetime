@@ -312,11 +312,11 @@ enum Weapons {
         if list.count > 1500 { list.removeFirst(list.count - 1500) }
         d.set(list, forKey: key)
     }
-    // 4.3 seconds after "Wait 5 seconds" (handoff 33; Matthew 2026-12-06: 4.3, was 4.4, 4.5, 4.6, 4.7, 4.8, 5.0, 5.2; Enter unlocks at 5): a quiet banner says the wait is over.
+    // readyDelay (3.6 s) after "Wait 5 seconds" (handoff 33; Matthew 2026-12-06: 4.3, was 4.4, 4.5, 4.6, 4.7, 4.8, 5.0, 5.2; Enter unlocks at 5): a quiet banner says the wait is over.
     // No sound. It only shows if the player allowed Conquer's notifications.
     static let readyID = "conquer-sentry-ready"
-    // Seconds after "Wait 5 seconds": the banner (default 4.3) and Enter unlocking (default 5). TestFlight sliders set them.
-    static var readyDelay: Double { let v = d?.double(forKey: "sentry-ready-delay") ?? 0; return v > 0 ? v : 4.3 }
+    // Seconds after "Wait 5 seconds": the banner (default 3.6, Matthew 2026-12-07) and Enter unlocking (default 5). TestFlight sliders set them.
+    static var readyDelay: Double { let v = d?.double(forKey: "sentry-ready-delay") ?? 0; return v > 0 ? v : 3.6 }
     static var enterDelay: Double { let v = d?.double(forKey: "sentry-enter-delay") ?? 0; return v > 0 ? v : 5 }
     static func sentryReadyNote() {
         let c = UNMutableNotificationContent()

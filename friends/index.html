@@ -440,7 +440,7 @@ const fakeST = {
   async weaponsResume(){ return {}; },
   async sentryPick(){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
   async sentrySet({mode}){ this._w().sentry.mode = mode; save(); return {}; },
-  async sentryTiming(o){ const w = this._w(); w.timing = Object.assign({ready:4.3, enter:5}, w.timing, o || {}); save(); return w.timing; },
+  async sentryTiming(o){ const w = this._w(); w.timing = Object.assign({ready:3.6, enter:5}, w.timing, o || {}); save(); return w.timing; },
   async messageCompose({png, text}){ toast(png ? 'Messages opens with the scroll.' : 'Messages opens: ' + text); return {sent:false}; },
   async banishStop(){ this._w().banish = 0; save(); return {}; },
   async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:''}; },
@@ -3619,7 +3619,7 @@ function settingsView(){
 // TestFlight timing sliders for the Sentry (Matthew 2026-12-06): seconds after "Wait 5 seconds".
 let sentryTimes = null;
 function sentryTimingRow(k, title, sub){
-  if (!sentryTimes) { (ST.sentryTiming ? ST.sentryTiming({}) : Promise.resolve(null)).then(t => { if (t) { sentryTimes = t; repaint(); } }).catch(()=>{}); sentryTimes = {ready:4.3, enter:5, loading:true}; }
+  if (!sentryTimes) { (ST.sentryTiming ? ST.sentryTiming({}) : Promise.resolve(null)).then(t => { if (t) { sentryTimes = t; repaint(); } }).catch(()=>{}); sentryTimes = {ready:3.6, enter:5, loading:true}; }
   const v = (+sentryTimes[k] || 0).toFixed(1);
   return `<div class="setrow" style="flex-wrap:wrap">${vtile('clock', 'slate')}<div class="grow"><b class="s15">${title} <span id="st-${k}">${v}</span> s</b><div class="faint">${sub}</div></div>
     <input type="range" min="3" max="6" step="0.1" value="${v}" style="width:100%;margin:8px 0 4px" oninput="$('#st-${k}').textContent=(+this.value).toFixed(1)" onchange="setSentryTiming('${k}', +this.value)"></div>`;

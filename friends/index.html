@@ -440,6 +440,7 @@ const fakeST = {
   async weaponsResume(){ return {}; },
   async sentryPick(){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
   async sentrySet({mode}){ this._w().sentry.mode = mode; save(); return {}; },
+  async sentryTiming(o){ const w = this._w(); w.timing = Object.assign({ready:4.3, enter:5}, w.timing, o || {}); save(); return w.timing; },
   async messageCompose({png, text}){ toast(png ? 'Messages opens with the scroll.' : 'Messages opens: ' + text); return {sent:false}; },
   async banishStop(){ this._w().banish = 0; save(); return {}; },
   async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:''}; },
@@ -3553,6 +3554,7 @@ async function returnSalute(code, day){
 
 // ---------- Settings ----------
 const VICON = {
+  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   bell:'<path d="M12 4a5 5 0 0 0-5 5v3.5L5.5 15h13L17 12.5V9a5 5 0 0 0-5-5z"/><path d="M10 17.5a2 2 0 0 0 4 0"/>',
   wave:'<path d="M5 10v4M8.5 7.5v9M12 5v14M15.5 8v8M19 10.5v3"/>',
   medal:'<circle cx="12" cy="14" r="5"/><path d="M9 4l3 5 3-5M12 12l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
@@ -3609,8 +3611,23 @@ function settingsView(){
     ${testMode() ? `<p class="lbl" style="margin-top:18px">Test builds</p>
     <div class="card vc" style="padding:4px 16px"><div class="setrow">${vtile('flask', 'slate')}<div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
         <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
-      <button class="setrow plain" onclick="sentryCheck()">${vtile('eye', 'slate')}<div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button></div>` : ''}
+      <button class="setrow plain" onclick="sentryCheck()">${vtile('eye', 'slate')}<div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>
+      ${sentryTimingRow('ready', 'Banner after', 'When "The Sentry awaits your orders" arrives')}
+      ${sentryTimingRow('enter', 'Enter unlocks after', 'When the Enter button lets you in')}</div>` : ''}
     <p class="faint" style="text-align:center">Soldiers come from the app's own count, which may not match iPhone Screen Time. It's the same for every player.</p></div>`;
+}
+// TestFlight timing sliders for the Sentry (Matthew 2026-12-06): seconds after "Wait 5 seconds".
+let sentryTimes = null;
+function sentryTimingRow(k, title, sub){
+  if (!sentryTimes) { (ST.sentryTiming ? ST.sentryTiming({}) : Promise.resolve(null)).then(t => { if (t) { sentryTimes = t; repaint(); } }).catch(()=>{}); sentryTimes = {ready:4.3, enter:5, loading:true}; }
+  const v = (+sentryTimes[k] || 0).toFixed(1);
+  return `<div class="setrow" style="flex-wrap:wrap">${vtile('clock', 'slate')}<div class="grow"><b class="s15">${title} <span id="st-${k}">${v}</span> s</b><div class="faint">${sub}</div></div>
+    <input type="range" min="3" max="6" step="0.1" value="${v}" style="width:100%;margin:8px 0 4px" oninput="$('#st-${k}').textContent=(+this.value).toFixed(1)" onchange="setSentryTiming('${k}', +this.value)"></div>`;
+}
+async function setSentryTiming(k, v){
+  const t = await (ST.sentryTiming ? ST.sentryTiming({[k]: v}) : Promise.resolve(null)).catch(() => null);
+  if (t) sentryTimes = t;
+  toast((k === 'ready' ? 'Banner after ' : 'Enter unlocks after ') + v.toFixed(1) + ' seconds.');
 }
 async function setNotify(){ S.notify = {on:$('#non').checked}; save(); await applyNotify(); }
 // Handoff 61: "Red and Orange apps" in Settings. The same guided check as first setup, Red then Orange, then a review

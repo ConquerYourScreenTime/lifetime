@@ -83,7 +83,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             // A site always keeps its own key: the button handler only ever hears which site, never its category.
             let key = web.map { Weapons.tokenKey($0) } ?? (byApp ? Weapons.tokenKey(token!) : category.map { Weapons.tokenKey($0) } ?? token.map { Weapons.tokenKey($0) } ?? "")
             let waited = Weapons.sentryWaitStarted(key)
-            let ready = waited > 0 && Weapons.now() - waited >= 5
+            let ready = waited > 0 && Weapons.now() - waited >= Weapons.enterDelay
             // Handoff 59 (sentry shield premium v1): gold "The Sentry stands guard", what entering costs out of today's army.
             let pts = points(), army = NumberFormatter.localizedString(from: NSNumber(value: pts), number: .decimal)
             let cost = { (n: Int) in pts <= 0 ? "Your army is spent for today." : "Entering for 15 minutes\ncaptures \(min(n, pts)) of your \(army) soldiers." }

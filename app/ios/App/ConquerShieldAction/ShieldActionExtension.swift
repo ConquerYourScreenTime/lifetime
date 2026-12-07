@@ -19,7 +19,7 @@ class ShieldActionExtension: ShieldActionDelegate {
         guard action == .secondaryButtonPressed, case .sentry = why else { Weapons.log("shield tap " + (action == .primaryButtonPressed ? "hold" : "enter")); return .close }
         let waited = Weapons.sentryWaitStarted(key)
         if waited == 0 { Weapons.log("shield tap enter, wait started"); Weapons.sentryStartWait(key); Weapons.sentryReadyNote(); return .defer }
-        if Weapons.now() - waited < 5 { Weapons.log("shield tap enter, still waiting"); return .defer }
+        if Weapons.now() - waited < Weapons.enterDelay { Weapons.log("shield tap enter, still waiting"); return .defer }
         Weapons.log("shield tap enter, pass")
         Weapons.sentryPass(key)
         return .defer

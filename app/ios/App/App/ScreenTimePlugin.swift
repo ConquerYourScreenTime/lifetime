@@ -70,6 +70,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "weaponsResume", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentrySet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sentryTiming", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "banishStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "banishMorning", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ceaseSet", returnType: CAPPluginReturnPromise),
@@ -1326,6 +1327,13 @@ extension ScreenTimePlugin {
         Weapons.d?.set(["one", "all"].contains(mode) ? mode : "off", forKey: "sentry-mode")
         Weapons.applySentry()
         call.resolve()
+    }
+    // TestFlight timing sliders (Matthew 2026-12-06): when the "awaits your orders" banner comes and when Enter unlocks,
+    // in seconds after "Wait 5 seconds". Pass nothing to read the current values.
+    @objc func sentryTiming(_ call: CAPPluginCall) {
+        if let r = call.getDouble("ready") { Weapons.d?.set(min(8, max(2, r)), forKey: "sentry-ready-delay") }
+        if let e = call.getDouble("enter") { Weapons.d?.set(min(8, max(2, e)), forKey: "sentry-enter-delay") }
+        call.resolve(["ready": Weapons.readyDelay, "enter": Weapons.enterDelay])
     }
     @objc func banishStart(_ call: CAPPluginCall) {
         let until = Weapons.banish()

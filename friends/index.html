@@ -424,6 +424,7 @@ const fakeST = {
   async keychainSet({key, value, sync}){ const k = this._kc(); k[(sync ? 's:' : 'd:') + key] = value; localStorage.setItem('conquer-fake-keychain', JSON.stringify(k)); return {ok:true}; },
   async keychainDelete({key, sync}){ const k = this._kc(); delete k[(sync ? 's:' : 'd:') + key]; localStorage.setItem('conquer-fake-keychain', JSON.stringify(k)); return {}; },
   _ic(){ try { return JSON.parse(localStorage.getItem('conquer-fake-icloud') || '{}'); } catch(e){ return {}; } },
+  async ageCheck(){ return {status:'not-required'}; },
   async cloudGet({key}){ const v = this._ic()[key]; return v == null ? {} : {value:v}; },
   async cloudSet({key, value}){ const k = this._ic(); k[key] = value; localStorage.setItem('conquer-fake-icloud', JSON.stringify(k)); return {ok:true}; },
   async cloudDelete({key}){ const k = this._ic(); delete k[key]; localStorage.setItem('conquer-fake-icloud', JSON.stringify(k)); return {}; },
@@ -1712,8 +1713,20 @@ async function dynastyRefresh(){
 }
 // Apple's own sheet confirms the purchase. After it: the "Keep your Dynasty" path shows "Your Dynasty continues"; a new
 // Dynasty opens Your reign (Rivals › All time).
+// Age check (Lawyer 2026-12-07): asked once, where Apple says the law needs it. The answer stays on this phone
+// (never sent to our server, never in the log). A minor buys Dynasty only on an account a parent set up
+// (Family Sharing, where Apple's Ask to Buy gets the parent's OK).
+async function ageCheck(){
+  if (S.age && S.age.status !== 'unavailable') return S.age;
+  const r = await ST.ageCheck().catch(() => null);
+  if (r && r.status) { S.age = {status:r.status, by:r.by || ''}; save(); }
+  return S.age || {status:'unavailable'};
+}
+function buyBlocked(){ return !!(S.age && S.age.status === 'minor' && S.age.by !== 'guardian'); }
 async function buyDynasty(btn){
   if (btn) btn.disabled = true;
+  await ageCheck();
+  if (buyBlocked()) { if (btn) btn.disabled = false; toast(AGE_BLOCK_LINE); return; }
   const keep = goldFrom === 'keep', plan = goldPlan === 'month' ? 'month' : 'year';
   let r = null;
   try { r = await ST.dynastyBuy({plan}); } catch(e) { if (btn) btn.disabled = false; toast(e && e.message ? e.message : 'Apple couldn\'t finish the purchase. Try again.'); return; }
@@ -1726,6 +1739,7 @@ async function buyDynasty(btn){
   if (keep) { dynastyContinues(S.dyn.plan, S.dyn.expires || Date.now()); render(); return; }
   closeSheet(); pageState.tab = 'all'; openPage('matches'); render();
 }
+const AGE_BLOCK_LINE = 'Dynasty needs a parent\'s OK. Ask a parent to add you to their Family Sharing, then try again.';   // DRAFT: Matthew + Lawyer to approve
 async function restoreDynasty(){
   const r = await ST.dynastyRestore().catch(() => null);
   if (!r) { toast('Couldn\'t reach Apple. Try again.'); return; }
@@ -3747,6 +3761,7 @@ function demoDays(n){
   load(); await restore();
   await deviceId().catch(()=>{});
   render();
+  if (IS_APP && !S.age) ageCheck().catch(()=>{});
   if (!S.me && Net.on()) restoreArmy().then(ok => { if (ok) { toast('Welcome back. Your battles are restored.'); if (S.setup) { syncNative(); refresh(); } else render(); } }).catch(()=>{});
   ST.env().then(e => { S.testflight = !!(e && e.testflight); if (!S.setup) render(); }).catch(()=>{});
   if (S.setup) {

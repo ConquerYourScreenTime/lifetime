@@ -14,6 +14,9 @@ import UIKit
 import MessageUI
 import Security
 import StoreKit
+#if canImport(DeclaredAgeRange)
+import DeclaredAgeRange
+#endif
 
 // Bridge between the game (index.html) and Apple's Screen Time API.
 // Only "the day's total passed N minutes" comes back; never which apps were used.
@@ -56,6 +59,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "keychainSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keychainDelete", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ageCheck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudDelete", returnType: CAPPluginReturnPromise),
         // Conquer Your Screen Time (build 4)
@@ -1787,6 +1791,37 @@ extension ScreenTimePlugin {
                 }
             } catch { call.reject(error.localizedDescription) }
         }
+    }
+    // Age check (Lawyer, 2026-12-07: Texas SB 2420 and the state laws after it). Apple's Declared Age Range, only where
+    // Apple says the law needs it (isEligibleForAgeFeatures). The answer stays on this phone: never sent, never logged.
+    // status: "not-required" | "unavailable" | "declined" | "adult" | "minor"; by: "self" | "guardian" | "confirmed".
+    @objc func ageCheck(_ call: CAPPluginCall) {
+        #if canImport(DeclaredAgeRange)
+        if #available(iOS 26.2, *) {
+            Task { @MainActor in
+                do {
+                    guard try await AgeRangeService.shared.isEligibleForAgeFeatures else { call.resolve(["status": "not-required"]); return }
+                    guard let vc = self.bridge?.viewController else { call.resolve(["status": "unavailable"]); return }
+                    switch try await AgeRangeService.shared.requestAgeRange(ageGates: 13, 16, 18, in: vc) {
+                    case .declinedSharing: call.resolve(["status": "declined"])
+                    case .sharing(let r):
+                        let decl: AgeRangeService.AgeRangeDeclaration? = r.ageRangeDeclaration
+                        var by = "confirmed"
+                        switch decl {
+                        case .guardianDeclared?: by = "guardian"
+                        case .selfDeclared?, nil: by = "self"
+                        default: break
+                        }
+                        let minor = r.lowerBound == nil || (r.upperBound.map { $0 < 18 } ?? false)
+                        call.resolve(["status": minor ? "minor" : "adult", "by": by])
+                    @unknown default: call.resolve(["status": "unavailable"])
+                    }
+                } catch { call.resolve(["status": "unavailable"]) }
+            }
+            return
+        }
+        #endif
+        call.resolve(["status": "unavailable"])
     }
     @objc func dynastyRestore(_ call: CAPPluginCall) {
         Task {

@@ -284,10 +284,8 @@ class MonitorExtension: DeviceActivityMonitor {
             // The next Conquer open recounts today from iPhone's own totals (Friends.recount in ScreenTimePlugin).
             let burstKey = "fburst-" + today(), nowT = Date().timeIntervalSince1970
             if nowT - (defaults?.double(forKey: burstKey) ?? 0) < 300 { log(tier + " \(m)m ignored (fake-step burst)"); return }
-            let other = defaults?.integer(forKey: "fmin-" + (tier == "red" ? "orange" : "red") + "-" + today()) ?? 0
-            let sinceMidnight = (nowT - Calendar.current.startOfDay(for: Date()).timeIntervalSince1970) / 60
-            // One app at a time: Red and Orange together can't pass the minutes since midnight.
-            if Double(m + other) > sinceMidnight + 15 { log(tier + " \(m)m ignored (Red + Orange past the clock)"); burstStarted(burstKey); return }
+            // No Red + Orange clock rule: iPhone's own totals can overlap (Matthew's log 2026-12-07: Red 105m + Orange 105m
+            // by 2:41 AM, confirmed by iPhone's recount), so that rule flagged real steps as a burst. Each tier keeps its own cap.
             guard possible(m, name: activity.rawValue) else { burstStarted(burstKey); return }
             var hist = defaults?.array(forKey: "fhist-" + tier + "-" + today()) as? [[Double]] ?? []
             hist.append([nowT, Double(before), Double(Calendar.current.component(.hour, from: Date()))])

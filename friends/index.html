@@ -1746,6 +1746,8 @@ let bannerFull = false;   // full card for the rest of the visit it was first sh
 function grantBanner(onRival){
   if (!grantEligible()) return '';   // only players who can still earn it ever see the card
   const n = Math.min(grantRivals().length, GRANT_NEED), left = GRANT_NEED - n;
+  // All rivals in: the unlock moment takes over, never "Recruit 0 more".
+  if (left <= 0) { setTimeout(grantCheck, 0); return ''; }
   // Improvement 7: on a rival's page the full card shows once, then folds into one line.
   if (onRival && S.bannerSeen && !bannerFull) return `<button class="card row" style="width:100%;gap:12px;text-align:left;margin-top:12px" onclick="openPage('invites')">${crown(22, 'gold')}<span class="grow s15">${n} of ${GRANT_NEED} rivals · ${left} more to claim a free week of Dynasty</span><span class="chev">›</span></button>`;
   if (onRival && !S.bannerSeen) { S.bannerSeen = true; bannerFull = true; save(); }

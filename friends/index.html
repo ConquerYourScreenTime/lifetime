@@ -423,6 +423,10 @@ const fakeST = {
   async keychainGet({key, sync}){ const v = this._kc()[(sync ? 's:' : 'd:') + key]; return v == null ? {} : {value:v}; },
   async keychainSet({key, value, sync}){ const k = this._kc(); k[(sync ? 's:' : 'd:') + key] = value; localStorage.setItem('conquer-fake-keychain', JSON.stringify(k)); return {ok:true}; },
   async keychainDelete({key, sync}){ const k = this._kc(); delete k[(sync ? 's:' : 'd:') + key]; localStorage.setItem('conquer-fake-keychain', JSON.stringify(k)); return {}; },
+  _ic(){ try { return JSON.parse(localStorage.getItem('conquer-fake-icloud') || '{}'); } catch(e){ return {}; } },
+  async cloudGet({key}){ const v = this._ic()[key]; return v == null ? {} : {value:v}; },
+  async cloudSet({key, value}){ const k = this._ic(); k[key] = value; localStorage.setItem('conquer-fake-icloud', JSON.stringify(k)); return {ok:true}; },
+  async cloudDelete({key}){ const k = this._ic(); delete k[key]; localStorage.setItem('conquer-fake-icloud', JSON.stringify(k)); return {}; },
   async notifySchedule(){ return {granted:true}; }, async notifyStatus(){ return {status: S.notifyFake || 'unknown'}; }, async openAppSettings(){ toast('Opens iPhone Settings for Conquer.'); }, async grantRecapNote(){ return {scheduled:true}; }, async remindOff(){ return {}; },
   async conquerWidget(){ return {}; }, async haptic(){ return {}; },
   async wallStart({hours, minutes}){ const until = Date.now()/1000 + (minutes || hours*60)*60; this._d().wall = until; save(); return {until}; },
@@ -460,7 +464,7 @@ const Prefs = nativePlugin('Preferences');
 // ---------- save ----------
 let S = null;
 function load(){ try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ S = null; } S = S || {}; migrate(); }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (Prefs) Prefs.set({key:KEY, value:JSON.stringify(S)}).catch(()=>{}); if (S.me && typeof backupSoon === 'function') backupSoon(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} if (Prefs) Prefs.set({key:KEY, value:JSON.stringify(S)}).catch(()=>{}); if (S.me && typeof backupSoon === 'function') { backupSoon(); historySoon(); } }
 async function restore(){
   if (!Prefs || localStorage.getItem(KEY)) return;
   try { const r = await Prefs.get({key:KEY}); if (r && r.value) { localStorage.setItem(KEY, r.value); load(); } } catch(e){}
@@ -640,7 +644,33 @@ async function backupArmy(){
   const r = await ST.keychainSet({key:KC_ARMY, value:JSON.stringify({armies}), sync:true}).catch(() => null);
   if (r && r.ok !== false) kcLast = sig;
 }
+// ---------- history protection, part 2: Dynasty history in the player's own iCloud ----------
+// The server keeps 40 days; Dynasty keeps every day on this phone, so a copy goes to iCloud key-value storage
+// (the player's own iCloud, never our server). Totals, rival names and battles only; no app names or minutes.
+const IC_HIST = uid => 'conquer-history-' + uid;
+let icLast = '', icTimer = 0;
+function historySoon(){ clearTimeout(icTimer); icTimer = setTimeout(() => backupHistory().catch(()=>{}), 5000); }
+async function backupHistory(){
+  if (!S.me || !S.me.uid || !dynasty()) return;
+  const h = {v:1, since:S.dynastySince || '', mine:S.mine || {}, res:S.res || {}, matches:S.matches.filter(m => m.role !== 'p')};
+  const val = JSON.stringify(h); if (val === icLast) return;
+  if (val.length > 900000) return;   // iCloud key-value storage holds about 1 MB
+  const r = await ST.cloudSet({key:IC_HIST(S.me.uid), value:val}).catch(() => null);
+  if (r) icLast = val;
+}
+// After an army comes back: days, results and finished rivalries the server no longer has.
+async function restoreHistory(uid){
+  const r = await ST.cloudGet({key:IC_HIST(uid)}).catch(() => null);
+  let h; try { h = r && r.value && JSON.parse(r.value); } catch(e){ h = null; }
+  if (!h || h.v !== 1) return;
+  S.mine = {...(h.mine || {}), ...(S.mine || {})};
+  S.res = S.res || {};
+  for (const c in (h.res || {})) S.res[c] = {...h.res[c], ...(S.res[c] || {})};
+  for (const m of (h.matches || [])) if (!S.matches.some(x => x.code === m.code)) S.matches.push(m);
+  if (h.since && (!S.dynastySince || h.since < S.dynastySince)) S.dynastySince = h.since;
+}
 async function forgetArmy(uid){
+  await ST.cloudDelete({key:IC_HIST(uid)}).catch(()=>{}); icLast = '';
   const armies = await kcArmies(); delete armies[uid];
   if (Object.keys(armies).length) await ST.keychainSet({key:KC_ARMY, value:JSON.stringify({armies}), sync:true}).catch(()=>{});
   else await ST.keychainDelete({key:KC_ARMY, sync:true}).catch(()=>{});
@@ -659,6 +689,7 @@ async function restoreArmy(){
   if (a.myCrest && !S.myCrest) S.myCrest = a.myCrest;
   S.crests = {...(a.crests || {}), ...(S.crests || {})};
   await rebuildMatches(a.names || {}).catch(() => { S.rebuildLater = a.names || {}; });   // offline: try again on the next refresh
+  await restoreHistory(uid);
   S.restored = today(); save();
   return true;
 }

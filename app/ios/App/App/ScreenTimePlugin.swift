@@ -55,6 +55,9 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "keychainGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keychainSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keychainDelete", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudDelete", returnType: CAPPluginReturnPromise),
         // Conquer Your Screen Time (build 4)
         CAPPluginMethod(name: "notifySchedule", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "grantRecapNote", returnType: CAPPluginReturnPromise),
@@ -843,6 +846,28 @@ extension ScreenTimePlugin {
     @objc func keychainDelete(_ call: CAPPluginCall) {
         guard let key = call.getString("key") else { call.resolve([:]); return }
         SecItemDelete(kcQuery(key, call.getBool("sync") ?? false) as CFDictionary)
+        call.resolve([:])
+    }
+
+    // ---------- History protection, part 2 (iCloud key-value storage) ----------
+    // Dynasty history older than the server's 40 days lives only on the phone, so a copy goes to the player's own
+    // iCloud (key-value storage, about 1 MB, never our server). Without the iCloud entitlement this simply doesn't sync.
+    @objc func cloudGet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key") else { call.resolve([:]); return }
+        let kv = NSUbiquitousKeyValueStore.default
+        kv.synchronize()
+        if let v = kv.string(forKey: key) { call.resolve(["value": v]) } else { call.resolve([:]) }
+    }
+    @objc func cloudSet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key"), let v = call.getString("value") else { call.resolve(["ok": false]); return }
+        let kv = NSUbiquitousKeyValueStore.default
+        kv.set(v, forKey: key)
+        call.resolve(["ok": kv.synchronize()])
+    }
+    @objc func cloudDelete(_ call: CAPPluginCall) {
+        guard let key = call.getString("key") else { call.resolve([:]); return }
+        let kv = NSUbiquitousKeyValueStore.default
+        kv.removeObject(forKey: key); kv.synchronize()
         call.resolve([:])
     }
 

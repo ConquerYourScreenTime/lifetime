@@ -138,7 +138,7 @@ enum Weapons {
 
     // ---------- Side quests judged in the background (Matthew 2026-11-30, via Game Mechanics) ----------
     // Each quest has its own watcher, so a quest is settled even if Conquer is never opened:
-    //  q-early  midnight to 10 AM, repeats daily. 15 minutes of Red in it = lost; reaching 10 AM without that = won.
+    //  q-early  midnight to 10 AM, repeats daily. Any Red (1 minute) in it = lost; reaching 10 AM without that = won.
     //  q-keep   midnight to 6 PM, repeats daily. Red and Orange steps in it; more than 200 soldiers captured = lost; 6 PM = won.
     //  q-gap    a 2-hour window from 10 AM (or from the last Red step; Matthew 2026-12-02: the morning belongs to q-early). Any Red (1 minute) restarts it from that moment; a window
     //           that runs its full 2 hours = won. Only windows that end by midnight count.
@@ -174,7 +174,7 @@ enum Weapons {
         d?.removeObject(forKey: "quest-watch-failed")
         do {
             if force || !running.contains("q-early") {
-                try center.startMonitoring(DeviceActivityName("q-early"), during: daily(10), events: [DeviceActivityEvent.Name("red15"): questEvent(red, 15)])
+                try center.startMonitoring(DeviceActivityName("q-early"), during: daily(10), events: [DeviceActivityEvent.Name("red1"): questEvent(red, 1)])   // any Red before 10 AM loses it (Matthew 2026-12-07)
             }
             if force || !running.contains("q-keep") {
                 var ev: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]

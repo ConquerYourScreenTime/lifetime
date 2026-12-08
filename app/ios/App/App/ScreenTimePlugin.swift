@@ -766,18 +766,18 @@ extension ScreenTimePlugin {
         let d = UserDefaults(suiteName: Self.group)
         guard d?.bool(forKey: "friends-ready") == true, AuthorizationCenter.shared.authorizationStatus == .approved else { call.resolve(["resynced": false]); return }
         let applied = Friends.applyPending(d)
-        var due = applied
+        var due = applied, recounted = false
         if #available(iOS 17.4, *) { due = due || Date().timeIntervalSince1970 - (d?.double(forKey: "friends-resync") ?? 0) > 600 }
         // Recount today after a fake-step burst (BlipMonitor sets "frecount-due"), and once on the first open of this build
         // (Matthew 2026-12-06: a burst turned 45m of Red into 270m). Not while a burst is still going (5 minutes).
         if #available(iOS 17.4, *), d?.bool(forKey: "frecount-due") == true || d?.string(forKey: "frecount-build") != "1",
            Date().timeIntervalSince1970 - (d?.double(forKey: "fburst-" + Friends.dayString()) ?? 0) >= 300 {
-            Self.recountToday(d); due = true
+            Self.recountToday(d); due = true; recounted = true
         }
         guard due else { call.resolve(["resynced": false]); return }
         d?.set(Date().timeIntervalSince1970, forKey: "friends-resync")
         Self.work.async {
-            do { try Friends.startWatchers(d); call.resolve(["resynced": true, "applied": applied]) }
+            do { try Friends.startWatchers(d); call.resolve(["resynced": true, "applied": applied, "recounted": recounted]) }
             catch { call.resolve(["resynced": false]) }
         }
     }

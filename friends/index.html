@@ -910,10 +910,24 @@ function armyMarch(){
   };
   requestAnimationFrame(step);
 }
+// Re-reads today's minutes after a recount and redraws Today if the count changed.
+async function rereadToday(){
+  if (busy) return;
+  const mm = await ST.friendsMinutes({day:today()}).catch(() => null);
+  if (mm && JSON.stringify(mm) !== JSON.stringify(todayMin)) { todayMin = mm; render(); pushWidget(); }
+}
 async function refresh(){
   if (busy) return; busy = true;
   try {
-    await ST.friendsResync().catch(()=>{});
+    const rs = await ST.friendsResync().catch(() => null);
+    // A recount clears today and iPhone re-sends the real steps over the next few seconds, so reading now would show 0
+    // (Matthew 2026-12-08 5:38 PM: 1,000 soldiers and 0m right after a recount, while the log had Red 60m, Orange 135m).
+    // Keep "Counting your soldiers" up a little longer, then read; read again later in case more steps arrive.
+    if (rs && rs.recounted) {
+      armyCounting = true; render();
+      await new Promise(r => setTimeout(r, 6000));
+      [20000, 60000].forEach(ms => setTimeout(rereadToday, ms));
+    }
     await ST.weaponsResume().catch(()=>{});
     await loadWeapons().catch(()=>{});   // Today shows missions and active weapons
     tierInfo = await ST.tierStatus().catch(() => null);

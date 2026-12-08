@@ -1762,7 +1762,7 @@ async function buyDynasty(btn){
   if (keep) { dynastyContinues(S.dyn.plan, S.dyn.expires || Date.now()); render(); return; }
   closeSheet(); pageState.tab = 'all'; openPage('matches'); render();
 }
-const AGE_BLOCK_LINE = 'Dynasty needs a parent\'s OK. Ask a parent to add you to their Family Sharing, then try again.';   // DRAFT: Matthew + Lawyer to approve
+const AGE_BLOCK_LINE = 'Dynasty needs a parent\'s OK. Ask a parent to add you to their Family Sharing, then try again.';   // approved by Matthew 12-07
 async function restoreDynasty(){
   const r = await ST.dynastyRestore().catch(() => null);
   if (!r) { toast('Couldn\'t reach Apple. Try again.'); return; }
@@ -3754,6 +3754,7 @@ function removeEnded(code){ const m = S.matches.find(x => x.code === code); if (
 function confirmDelete(){
   const names = rivals().map(m => m.name);
   sheet(`<div class="stack"><h2>Delete my data?</h2><p class="dim s15">This deletes your account and all your daily scores from our server, and clears the app on this phone.</p>
+    <p class="dim s15">It also removes your Conquer backup from iCloud. It doesn't cancel Dynasty. You can cancel in your iPhone Settings.</p>
     <ul class="dim s15" style="padding-left:20px;margin:0">${names.length ? `<li>Your ${names.length === 1 ? 'rivalry' : 'rivalries'} with ${esc(listNames(names))} will end.</li>` : ''}<li>Your wins and history will be gone.</li></ul>
     <button class="danger" id="del" onclick="doDelete()">Delete everything</button><button class="link" onclick="closeSheet()">Cancel</button></div>`);
 }

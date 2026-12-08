@@ -974,7 +974,11 @@ function render(){
   app.innerHTML = todayView();
   repaint(); tabBar();
 }
-function testMode(){ return !IS_APP || S.testflight; }
+// STORE_BUILD: true for the build sent to App Review. App Review installs builds the same way TestFlight does
+// (sandbox receipt), so S.testflight alone would show reviewers the test tools, including the free Dynasty switch.
+// Set it back to false for TestFlight-only builds that need the test tools.
+const STORE_BUILD = true;
+function testMode(){ return !IS_APP || (!STORE_BUILD && S.testflight); }
 
 // ---------- welcome, invitation and setup ----------
 function setupView(){

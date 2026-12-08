@@ -59,6 +59,8 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .big{font-family:var(--display);font-weight:700;font-size:96px;line-height:1;letter-spacing:-2px;font-variant-numeric:lining-nums tabular-nums;margin:6px 0 2px}
 .bar{height:14px;border-radius:7px;background:var(--card);overflow:hidden;margin:22px 0 6px;display:flex}
 .bar i{display:block;height:100%}
+.bar.counting{background:linear-gradient(90deg,rgba(201,165,74,.06),rgba(201,165,74,.32),rgba(201,165,74,.06));background-size:300px 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{from{background-position:-300px 0}to{background-position:300px 0}}
 .lines>div{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
 .lines>div:first-child{border-top:0;padding-top:2px} .lines>div:last-child{padding-bottom:2px}
 .num{font-weight:600;font-variant-numeric:tabular-nums}
@@ -893,6 +895,21 @@ async function trimOld(){
 
 // ---------- the daily cycle: send finished days, fetch rivals' totals, find what to reveal ----------
 let tierInfo = null, todayMin = {red:0, orange:0, points:BANK}, busy = false, offline = false, wallUntil = 0;
+// Handoff 79 "Army marches in": until the first read of this app session, Today shows "Counting your soldiers"; when the
+// read lands the number counts up from 0 (1.4 s, ease-out), then the Red and Orange rows appear. Never a 1,000-then-drop.
+let armyCounting = true, armyAnim = 0;
+const ARMY_MS = 1400;
+function armyMarch(){
+  const t0 = armyAnim, to = todayMin.points;
+  const step = () => {
+    if (armyAnim !== t0) return;
+    const t = Math.min(1, (Date.now() - t0) / ARMY_MS), e = 1 - Math.pow(1 - t, 3), v = Math.round(to * e);
+    const n = document.getElementById('armynum'), b = document.getElementById('armybar');
+    if (n) n.textContent = fmt(v); if (b) b.style.width = (v / BANK * 100) + '%';
+    if (t < 1) requestAnimationFrame(step); else { armyAnim = 0; render(); }
+  };
+  requestAnimationFrame(step);
+}
 async function refresh(){
   if (busy) return; busy = true;
   try {
@@ -900,7 +917,13 @@ async function refresh(){
     await ST.weaponsResume().catch(()=>{});
     await loadWeapons().catch(()=>{});   // Today shows missions and active weapons
     tierInfo = await ST.tierStatus().catch(() => null);
+    const firstRead = armyCounting;
     todayMin = await ST.friendsMinutes({day:today()}).catch(() => todayMin);
+    if (firstRead) {
+      armyCounting = false;
+      const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still) { armyAnim = Date.now(); render(); armyMarch(); }
+    }
     wallUntil = dynasty() ? ((await ST.wallStatus().catch(() => ({until:0}))).until || 0) : 0;
     offline = false;
     await checkMatches().catch(() => { offline = true; });
@@ -930,7 +953,7 @@ async function refresh(){
       await fetchSalutes().catch(()=>{});
     }
     save();
-  } finally { busy = false; }
+  } finally { busy = false; armyCounting = false; }   // a failed read keeps the last value
   render();
   pushWidget();
   maybeReveal();
@@ -1074,7 +1097,7 @@ function finishSetup(){ S.setup = true; delete S.setupStep; save(); refresh(); }
 // ---------- Today ----------
 // Today (handoff section 30): My army in soldiers, Red and Orange rows that open their category, then weapons, then missions.
 function todayView(){
-  const m = todayMin, pts = m.points;
+  const m = todayMin, pts = m.points, counting = armyCounting && S.setup, marching = !!armyAnim, hold = counting || marching;
   const spent = TIERS.map(t => ({t, min:m[t.id]||0, pts:Math.floor((m[t.id]||0)/STEP)*t.cost}));
   return `
   <div class="top"><span></span><div class="crest" aria-hidden="true">${crown(24)}<span>Conquer</span></div></div>
@@ -1082,11 +1105,11 @@ function todayView(){
   ${grantChip()}
   ${scoreBanner()}
   <div style="margin-top:12px"><span class="lbl">My army</span>
-    <div class="big">${fmt(pts)}</div>
-    <div class="rule"><i></i><b></b><span class="s15">of ${fmt(BANK)} soldiers</span></div></div>
-  <div class="bar"><i style="width:${pts/BANK*100}%;background:var(--accent)"></i>${spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.fill}"></i>`).join('')}</div>
+    <div class="big" id="armynum"${counting ? ' style="opacity:.12"' : ''}>${counting || marching ? '0' : fmt(pts)}</div>
+    <div class="rule"><i></i><b></b><span class="s15">${counting ? 'Counting your soldiers' : `of ${fmt(BANK)} soldiers`}</span></div></div>
+  <div class="bar${counting ? ' counting' : ''}">${counting ? '' : `<i id="armybar" style="width:${marching ? 0 : pts/BANK*100}%;background:var(--accent)"></i>${hold ? '' : spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.fill}"></i>`).join('')}`}</div>
   <div class="card lines" style="margin-top:14px;padding:2px 16px">
-    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps · ${hms(s.min)}</span><span class="num" style="color:${s.t.color};font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:lining-nums">${fmt(s.pts)} captured</span><span class="chev">›</span></button>`).join('')}
+    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps${hold ? '' : ' · ' + hms(s.min)}</span>${hold ? '<span class="dim s15">Counting…</span>' : `<span class="num" style="color:${s.t.color};font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:lining-nums">${fmt(s.pts)} captured</span>`}<span class="chev">›</span></button>`).join('')}
   </div>
   ${tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''}
   ${todayBattle()}
@@ -3774,7 +3797,7 @@ function demoDays(n){
     dynastyRefresh();
   }
   // Coming back to the app (also after "Break the seal" on the morning notification) refreshes, and the reveal shows by itself.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { refresh(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { if (!busy) { armyCounting = true; armyAnim = 0; render(); } refresh(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
 })();
 </script>
 </body>

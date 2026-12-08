@@ -140,7 +140,7 @@ enum Weapons {
     // Each quest has its own watcher, so a quest is settled even if Conquer is never opened:
     //  q-early  midnight to 10 AM, repeats daily. 15 minutes of Red in it = lost; reaching 10 AM without that = won.
     //  q-keep   midnight to 6 PM, repeats daily. Red and Orange steps in it; more than 200 soldiers captured = lost; 6 PM = won.
-    //  q-gap    a 2-hour window from 10 AM (or from the last Red step; Matthew 2026-12-02: the morning belongs to q-early). 15 minutes of Red restarts it from that moment; a window
+    //  q-gap    a 2-hour window from 10 AM (or from the last Red step; Matthew 2026-12-02: the morning belongs to q-early). Any Red (1 minute) restarts it from that moment; a window
     //           that runs its full 2 hours = won. Only windows that end by midnight count.
     // Results: "quest-<day>-<id>" = "won 10:00 AM" or "lost". The app reads them; its own check (74b6a61) and the midnight
     // settle stay as a safety net. Steps are 15 minutes, as everywhere in the game.
@@ -204,8 +204,14 @@ enum Weapons {
         d?.set(end.timeIntervalSince1970, forKey: "q-gap-end"); d?.set(now(), forKey: "q-gap-set")
         center.stopMonitoring([n])
         do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start), intervalEnd: cal.dateComponents(parts, from: end), repeats: false),
-                                     events: [DeviceActivityEvent.Name("red15"): DeviceActivityEvent(applications: red.applicationTokens, categories: red.categoryTokens, webDomains: [], threshold: DateComponents(minute: 15))]) }
+                                     events: [DeviceActivityEvent.Name("red1"): gapEvent(red)]) }
         catch { d?.set(true, forKey: "quest-watch-failed"); log("quest gap watch failed: \(error.localizedDescription)") }
+    }
+    // Any Red use (1 minute) restarts the window (Matthew 2026-12-07: the medal means no Red apps at all; up to 14 minutes
+    // used to slip through). Only Red used after the window starts counts.
+    private static func gapEvent(_ red: FamilyActivitySelection) -> DeviceActivityEvent {
+        if #available(iOS 17.4, *) { return DeviceActivityEvent(applications: red.applicationTokens, categories: red.categoryTokens, webDomains: [], threshold: DateComponents(minute: 1), includesPastActivity: false) }
+        return DeviceActivityEvent(applications: red.applicationTokens, categories: red.categoryTokens, webDomains: [], threshold: DateComponents(minute: 1))
     }
     // Called by BlipMonitor.
     static func questStep(_ event: DeviceActivityEvent.Name, _ activity: DeviceActivityName) {
@@ -214,8 +220,8 @@ enum Weapons {
         case "q-gap":
             // The window counts only Red used after it starts (no past activity): with it, iPhone counted the whole day's Red
             // and fired at once, so each fresh window ended within seconds (Matthew's log 2026-12-06: q-gap restarted every
-            // 30 s from 5:38 PM). 15 minutes of Red can't happen in under 10, so a faster step is ignored.
-            if now() - (d?.double(forKey: "q-gap-set") ?? 0) < 600 { log("quest gap step ignored (window just set)"); return }
+            // 30 s from 5:38 PM). A minute of Red can't happen in under 50 seconds, so a faster step is ignored.
+            if now() - (d?.double(forKey: "q-gap-set") ?? 0) < 50 { log("quest gap step ignored (window just set)"); return }
             questGap(from: Date())   // Red again: the 2 hours start over from now
         case "q-keep":
             let day = dayString(), e = event.rawValue, m = Int(e.dropFirst()) ?? 0

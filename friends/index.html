@@ -2017,6 +2017,16 @@ function recordBook(){
       for (let d = from; d <= addDays(w, 6); d = addDays(d, 1)) { const p = pair(m, d); if (p) { a += p[0]; b += p[1]; if (a - b < low) { low = a - b; lowDay = d; } } }
       if (-low > comeback) { comeback = -low; cbDay = lowDay; } }
   }
+  // Handoff 80: until one Dynasty battle has a result, one welcome card instead of four empty tiles (it looked broken).
+  if (!fought) {
+    const first = reignSince() >= today(), rs = rivals(), who = rs.length === 1 ? esc(rs[0].name) : 'your rivals';
+    return `<p class="lbl" style="margin:22px 0 8px">Record book</p>
+      <div class="card gb" style="text-align:center;padding:22px 18px;border:1px solid rgba(201,165,74,.45)">${crown(34)}
+        <p class="lbl gold" style="margin:10px 0 4px">Dynasty</p>
+        <div class="d" style="font-size:26px;line-height:1.2">${first ? 'Your record book opens today' : 'Your record book is open'}</div>
+        <p class="dim s15" style="margin:10px 0 0">${first ? "From tomorrow's battle on" : 'From your next battle on'}, your largest army, longest streak and biggest comeback against ${who} are kept here for good.</p>
+        ${first ? '<p class="faint" style="margin:10px 0 0">First entry: tomorrow at 8 AM</p>' : ''}</div>`;
+  }
   const tile = (n, t, sub) => `<div class="card"><b class="d">${n}</b><div class="s15">${t}</div><div class="faint">${sub}</div></div>`;
   return `<p class="lbl" style="margin:22px 0 8px">Record book</p><div class="rbook">
     ${tile(big ? fmt(big) : '–', 'Largest army', bigDay ? toDate(bigDay).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}) : 'None yet')}

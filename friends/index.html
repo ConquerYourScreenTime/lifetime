@@ -1028,23 +1028,33 @@ function setupView(){
     <button class="main" onclick="connectST()">Connect Screen Time</button>
     ${S.stDenied ? '<p class="faint">Screen Time wasn\'t allowed. You can turn it on in Settings › Screen Time, then try again.</p>' : ''}`;
   if (st === 'tiers') {
-    const t = TIERS[setupTier], next = TIERS[setupTier+1];
+    // Handoff 83 (Matthew 2026-12-08): one line, the cost, and a picture of Apple's list with the right rows ticked (not tappable).
+    const t = TIERS[setupTier], red = t.id === 'red', last = setupTier === TIERS.length - 1;
+    const tick = '<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#0a84ff"/><path d="M6.5 11.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const empty = '<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10.2" fill="none" stroke="#5a5a5e" stroke-width="1.6"/></svg>';
+    const sep = 'border-top:.5px solid rgba(255,255,255,.12);', hd = 'font:600 12px -apple-system,Inter,sans-serif;color:rgba(255,255,255,.4);letter-spacing:.04em';
+    const row = (name, on, i, chev = true) => `<div style="display:flex;align-items:center;gap:12px;padding:0 14px;height:44px;${i ? sep : ''}${on ? `background:${red ? 'rgba(138,36,51,.28)' : 'rgba(196,120,60,.22)'};` : ''}">${on ? tick : empty}<span style="flex:1;font:${on ? 600 : 400} 16px -apple-system,Inter,sans-serif;color:${on ? '#fff' : 'rgba(255,255,255,.55)'}">${name}</span>${on ? `<span style="font:700 11px Inter,sans-serif;letter-spacing:.12em;color:${red ? '#e0707f' : '#e7a06a'}">TICK</span>` : ''}${chev ? '<span style="color:rgba(255,255,255,.3);font-size:18px">›</span>' : ''}</div>`;
+    const list = red
+      ? [['All Apps & Categories', 0], ['Social', 1], ['Games', 0], ['Entertainment', 1], ['Creativity', 0], ['Education', 0]].map((r, i) => row(r[0], r[1], i)).join('')
+        + '<div style="position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,rgba(28,28,30,0),#1c1c1e)"></div>'
+      : row('Games', 1, 0) + row('Entertainment', 0, 1)
+        + `<div style="height:22px;${sep}display:flex;align-items:center;padding-left:48px;color:rgba(255,255,255,.3);font-size:14px;letter-spacing:.2em">···</div>`
+        + row('Shopping & Food', 1, 0)
+        + `<div style="padding:14px 14px 8px;${hd};${sep}">THEN SEARCH</div>`
+        + `<div style="margin:0 10px 8px;height:36px;border-radius:10px;background:#2c2c2e;display:flex;align-items:center;gap:8px;padding:0 10px;font:400 16px -apple-system,Inter,sans-serif;color:#fff"><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="5.2" fill="none" stroke="#8e8e93" stroke-width="1.8"/><path d="M10.8 10.8L14.5 14.5" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round"/></svg>Safari<span style="width:1.5px;height:19px;background:#0a84ff;margin-left:-6px"></span></div>`
+        + row('Safari', 1, 1, false);
     return `
     <p class="lbl" style="margin-top:32px">Step ${setupTier+1} of ${TIERS.length}</p>
     <h1>Pick your ${t.name} apps</h1>
-    ${setupTier === 0 ? '<p class="dim s15">Only two kinds of apps cost soldiers. Everything else is free. Everyone plays with the same costs.</p>' : ''}
-    <div class="card">
-      <div class="spread"><div class="row"><span class="dot" style="background:${t.fill}"></span><b>${t.name}</b></div><div><b class="num" style="color:${t.color}">−${t.cost}</b> <span class="faint">per 15 min</span></div></div>
-      <p class="faint" style="margin-top:12px">In Apple's list, tick:</p>
-      <div>${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div>
-    </div>
-    ${next ? `<div class="card" style="opacity:.6"><div class="spread"><div class="row"><span class="dot" style="background:${next.fill}"></span><b>${next.name} · next</b></div><div><b class="num">−${next.cost}</b> <span class="faint">per 15 min</span></div></div>
-      <div style="margin-top:10px">${next.ticks.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div></div>` : ''}
-    <p class="faint"><b style="color:var(--free)">Free:</b> texts, calls, Maps, work, school, reading, fitness and everything else.</p>
-    <p class="faint">What to tick stays at the top of Apple's list, so there's nothing to remember.</p>
+    <p class="dim s15">${red ? "Tick these two in Apple's list. Everyone plays with the same costs." : 'Tick these two, then search for Safari and tick it too.'}</p>
+    <div style="display:flex;align-items:center;gap:8px;margin:14px 0 12px"><span class="dot" style="background:${t.fill}"></span><b class="num" style="color:${t.color};font-size:18px">−${t.cost} soldiers</b><span class="faint">per 15 min</span></div>
+    <div aria-hidden="true" style="position:relative;border-radius:14px;overflow:hidden;background:#1c1c1e;border:1px solid rgba(255,255,255,.08);pointer-events:none">
+      <div style="padding:9px 14px 7px;${hd}">APPLE'S LIST</div>${list}</div>
+    <p class="faint" style="margin-top:16px"><b style="color:var(--free)">Free:</b> texts, calls, Maps, work, school, reading, fitness and everything else.</p>
     ${S.tickWrong ? `<p class="faint" style="color:var(--red)">That doesn't look right. Tick only the ones listed, then tap Done.</p>` : ''}
-    <div style="height:12px"></div>
-    <button class="main" onclick="pickTier()">${S.tickWrong ? 'Try again' : 'Open Apple\'s list'}</button>`;
+    <div style="height:8px"></div>
+    <button class="main" onclick="pickTier()">${S.tickWrong ? 'Try again' : 'Open Apple\'s list'}</button>
+    <p class="faint" style="text-align:center;margin-top:12px">${last ? 'Last step' : 'Next: ' + TIERS[setupTier+1].name + ' apps'}</p>`;
   }
   if (st === 'ready') return `
     <div style="margin-top:56px">${crown(56)}</div>
@@ -1583,7 +1593,7 @@ function openGold(from, weapon){
     <div style="text-align:center;margin-top:-30px">${crown(30)}<p class="lbl gold" style="margin-top:4px">Dynasty</p>
     <h1 style="margin-top:0;font-size:28px;letter-spacing:-.6px">${keep ? 'Keep your Dynasty.' : rec ? 'Keep your whole record.' : 'Arm yourself.'}</h1>
     ${keep ? '' : grantLine()}
-    <p class="dim s15" style="margin-top:2px">${keep ? `Keep every weapon after ${grantActive() ? new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'}) : 'this week'} with Dynasty.` : rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'More weapons, and a record that lasts.'}</p></div>
+    <p class="dim s15" style="margin-top:2px">${keep ? `Keep every weapon after ${grantActive() ? new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'}) : 'this week'} with Dynasty.` : rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'More weapons against screen time, and a record that lasts.'}</p></div>
     <div style="background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;margin:14px 0 6px">
       <div style="display:flex;border-bottom:1px solid rgba(255,255,255,.08)"><div class="grow"></div>${head(0)}${head(1)}</div>
       ${R.map(row).join('')}</div>

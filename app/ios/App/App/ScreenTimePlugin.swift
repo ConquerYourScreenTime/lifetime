@@ -644,7 +644,9 @@ private struct TierPickerView: View {
     let done: (FamilyActivitySelection?) -> Void
     private var cats: Int { selection.categoryTokens.count }
     private var apps: Int { selection.applicationTokens.count }
-    private var matches: Bool { cats == wantCategories && apps == wantApps }
+    // Apps can't be counted exactly: with includeEntireCategory, iPhone may list each app of a ticked category as well
+    // (Matthew 2026-12-08: Social + Entertainment only, still "doesn't look right"). Categories must match; apps at least.
+    private var matches: Bool { cats == wantCategories && apps >= wantApps }
     private var tierColor: Color { tier == "red" ? ConquerStyle.red : ConquerStyle.orange }
     var body: some View {
         NavigationView {

@@ -1004,22 +1004,34 @@ function testMode(){ return !IS_APP || (!STORE_BUILD && S.testflight); }
 // ---------- welcome, invitation and setup ----------
 function setupView(){
   const st = S.setupStep || 'welcome';
-  if (st === 'welcome') return `
-    <div style="display:flex;align-items:center;gap:10px;margin-top:40px">${crown(30)}<span class="d" style="font-size:22px">Conquer Your Screen Time</span></div>
-    <h1 style="font-size:40px;margin:44px 0 22px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
-    <div class="dim s15" style="line-height:1.45">
-      <p>You and your friends each start the day with an army of <b style="color:var(--ink)">1,000 soldiers</b>.</p>
-      <p>Social and video apps capture your soldiers. Texts, calls and Maps never do.</p>
-      <p>At 8 AM, you'll see who kept more.</p></div>
-    <div class="stack" style="margin-top:44px">
-      <button class="main" onclick="go('connect')">Start playing</button>
-      ${S.showCode ? `<label for="wcode" class="faint" style="margin-top:12px">Your friend's 6-letter code</label>
+  if (st === 'welcome') {
+    // Handoff 84 (Matthew 2026-12-09): sample battle card (illustration only), three steps, buttons at the bottom.
+    const step = (i, t, d) => `<div style="display:flex;gap:12px;align-items:center;margin-top:12px"><div style="flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid rgba(201,165,74,.55);display:flex;align-items:center;justify-content:center">${i}</div><div><b style="font-size:16px">${t}</b><div class="faint">${d}</div></div></div>`;
+    const shield = '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2l6 2.2v5c0 4-2.7 6.6-6 8.2-3.3-1.6-6-4.2-6-8.2v-5z" fill="none" stroke="#c9a54a" stroke-width="1.6"/></svg>';
+    const dots = '<span style="display:flex;gap:3px"><span style="width:9px;height:9px;border-radius:5px;background:var(--red)"></span><span style="width:9px;height:9px;border-radius:5px;background:var(--orange)"></span></span>';
+    return `<div style="min-height:calc(100vh - 40px);display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:10px;margin-top:40px">${crown(26)}<span class="d" style="font-size:20px">Conquer Your Screen Time</span></div>
+    <div style="flex:1;min-height:10px;max-height:40px"></div>
+    <h1 style="font-size:40px;margin:0 0 22px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
+    <div class="card" aria-hidden="true" style="display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;padding:18px 10px 16px;border-color:rgba(201,165,74,.35);margin:0;pointer-events:none">
+      <div style="display:flex;flex-direction:column;align-items:center"><div style="display:flex">${crestSvg(myCrest(), 'Y', 'gold', 46)}</div><div class="faint" style="margin-top:6px;line-height:18px">You</div><div style="height:38px;display:flex;align-items:center"><b class="d" style="font-size:32px;line-height:1">820</b></div><div class="faint" style="line-height:18px">soldiers</div></div>
+      <div class="d" style="color:var(--gold);font-size:18px;text-align:center">vs</div>
+      <div style="display:flex;flex-direction:column;align-items:center"><div style="opacity:.4;display:flex">${crestSvg({color:'sapphire', emblem:'lion'}, 'P', 'iron', 46)}</div><div class="faint" style="margin-top:6px;line-height:18px">Pat</div><div style="height:38px;display:flex;align-items:center">${seal(34)}</div><div class="faint" style="color:var(--gold);line-height:18px">Revealed at 8 AM</div></div>
+    </div>
+    <div style="margin-top:10px">
+      ${step(shield, 'Start each day with 1,000 soldiers', 'You and every friend, side by side')}
+      ${step(dots, 'Red and Orange apps capture them', 'Texts, calls and Maps never do')}
+      ${step(seal(22), 'The seal breaks at 8 AM', 'See whose army stands stronger')}
+    </div>
+    <div style="flex:1;min-height:20px;max-height:80px"></div>
+    <button class="main" style="margin:0" onclick="go('connect')">Start playing</button>
+    ${S.showCode ? `<div class="stack" style="margin-top:12px"><label for="wcode" class="faint">Your friend's 6-letter code</label>
       <input type="text" class="code" id="wcode" maxlength="11" placeholder="e.g. 7Q4KXM" autocomplete="off" autocapitalize="characters">
       <p class="faint" id="err" style="color:var(--red);margin:0"></p>
-      <button id="go" onclick="welcomeJoin()">Continue</button>` : `<button onclick="pasteCode()">Paste my challenge code</button>
-      <button class="link" onclick="S.showCode=true;render()">Type a code from a friend</button>`}
-    </div>
-    <p class="faint" style="text-align:center;margin-top:14px">Free to play. Ages 13 and up.</p>`;
+      <button id="go" onclick="welcomeJoin()">Continue</button></div>`
+      : `<div style="text-align:center;margin-top:6px"><button class="link" onclick="pasteCode(true)">I have a code from a friend</button></div>`}
+    <p class="faint" style="text-align:center;margin:4px 0 10px">Free to play. Ages 13 and up.</p></div>`;
+  }
   if (st === 'invited') return invitedView();
   if (st === 'connect') return `
     <h1 style="margin-top:40px">Connect Screen Time</h1>
@@ -1086,14 +1098,14 @@ function invitedView(){
 function go(step){ S.setupStep = step; save(); render(); }
 // The invite page tells a new player to copy their code, then "it offers to paste your code". Reading the clipboard
 // only on this tap means iOS asks for paste permission only then. Takes a bare code or the whole invite link.
-async function pasteCode(){
+async function pasteCode(quiet){   // quiet (handoff 84): no code on the clipboard just opens the typed box
   let t = '';
   try { t = await navigator.clipboard.readText(); } catch(e) {}
   const m = /[?&]c=([A-Za-z0-9-]+)/.exec(t || '');
   const code = cleanCode(m ? m[1] : t);
   S.showCode = true; render();
   if (code.length === 6) { $('#wcode').value = code; welcomeJoin(); }
-  else { $('#err').textContent = t ? 'That doesn\'t look like a code. Type it in instead.' : 'Nothing to paste. Copy your code from the invite, or type it in.'; $('#wcode').focus(); }
+  else { if (!quiet) $('#err').textContent = t ? 'That doesn\'t look like a code. Type it in instead.' : 'Nothing to paste. Copy your code from the invite, or type it in.'; $('#wcode').focus(); }
 }
 async function welcomeJoin(){
   const code = cleanCode($('#wcode').value);

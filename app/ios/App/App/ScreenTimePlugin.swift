@@ -661,7 +661,7 @@ private struct TierPickerView: View {
                     }
                     HStack(spacing: 6) {
                         Image(systemName: matches ? "checkmark.circle.fill" : "circle.dashed")
-                        Text(matches ? "All set. Tap Done." : apps > wantApps && cats == wantCategories ? "Untick \(apps - wantApps == 1 ? "the extra app" : "the \(apps - wantApps) extra apps") further down the list" : "Ticked: \(cats) of \(wantCategories) categories" + (wantApps > 0 ? ", \(apps) of \(wantApps) app" : ""))
+                        Text(matches ? "All set. Tap Done." : "Ticked: \(cats) of \(wantCategories) categories" + (wantApps > 0 ? ", \(min(apps, wantApps)) of \(wantApps) app" : ""))
                     }
                     .font(matches ? Font.footnote.weight(.semibold) : Font.footnote)
                     .foregroundColor(matches ? ConquerStyle.free : ConquerStyle.dim)

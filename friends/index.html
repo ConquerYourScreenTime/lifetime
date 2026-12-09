@@ -175,6 +175,13 @@ body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .perk{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-size:15px}
 .perk span{color:var(--gold);flex:none}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px}
+/* Handoff 82: Dynasty page pinned buy bar */
+.pw-bar{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));margin:0 -20px calc(-24px - env(safe-area-inset-bottom));padding:14px 20px 26px;background:linear-gradient(180deg,rgba(20,19,21,0) 0,var(--bg) 18px)}
+.pw-bar .bg{background:var(--bg);margin:0 -20px;padding:12px 20px 0;border-top:1px solid rgba(255,255,255,.08)}
+.pw-plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.pw-plan{position:relative;border:1px solid rgba(255,255,255,.14);background:var(--card);border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;cursor:pointer}
+.pw-plan.on{border:2px solid var(--gold);padding:8px 11px}
+.pw-plan .save{position:absolute;top:-9px;right:10px;background:var(--gold);color:var(--accent-ink);font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border-radius:99px;padding:2px 8px;white-space:nowrap}
 .plan{position:relative;border:1px solid rgba(255,255,255,.14);background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
 .plan.on{border:2px solid var(--gold);padding:13px}
 .plan .save{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--accent-ink);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border-radius:99px;padding:2px 9px;white-space:nowrap}
@@ -1561,25 +1568,33 @@ function openGold(from, weapon){
   if (from !== undefined) { goldFrom = from || ''; goldWeapon = weapon || ''; }
   const rec = goldFrom === 'record', keep = goldFrom === 'keep';
   if (keep && from !== undefined) goldPlan = 'year';   // 49.8: Yearly preselected
-  const row = r => `<div class="grow-row${r[0] === goldWeapon ? ' hot' : ''}">${FORGE_ART[r[0]] ? `<div style="flex:none;display:flex">${forged(r[0], false, 26)}</div>` : ''}<div class="grow"><b>${r[1]}</b><div class="faint">${keep && r[0] === 'sentry' ? 'Guarding every app on your list this week' : r[2] === 'SENTRY_NOW' ? (W && W.sentry && W.sentry.mode !== 'off' && W.sentry.apps ? 'You have it on 1 app now' : 'Free play guards one app') : r[2]}</div></div>${r[3] && !keep ? '<span class="newpill">NEW</span>' : ''}</div>`;
-  const weapons = [...GOLD_WEAPONS].sort((a, b) => (b[0] === goldWeapon) - (a[0] === goldWeapon));
-  const wBox = `<div class="gbox"><p class="lbl gold">Weapons against screen time</p>${weapons.map(row).join('')}
-    <div class="grow-row"><span class="dim" style="font-size:14px">Plus Treasury, Banish, Royal Advisor and Herald</span></div></div>`;
-  const rBox = `<div class="gbox"><p class="lbl gold">Your record</p>${GOLD_RECORD.map(row).join('')}</div>`
-    + `<div class="gbox"><p class="lbl gold">Your rivals</p><div class="grow-row"><div class="grow"><b>Up to 12 rivals</b><div class="faint">6 without Dynasty</div></div></div></div>`;   // handoff 67
+  // Handoff 82 (Matthew 2026-12-08): Free vs Dynasty table and a pinned buy bar, so the button never needs a scroll.
+  const ck = '<svg width="18" height="18" viewBox="0 0 18 18" aria-label="Included"><path d="M4 9.5l3.2 3.2L14 5.5" fill="none" stroke="#e3c877" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const no = '<span style="color:rgba(255,255,255,.25);font-size:18px" aria-label="Not included">–</span>';
+  let R = [['sentry', 'Pause before Red apps', 'The Sentry', '1 app', 'All apps'], ['fortress', 'Lock your apps for hours', 'Fortress', no, ck],
+    ['ceasefire', 'Apps rest on a schedule', 'Ceasefire', no, ck], ['more', '4 more weapons', 'Treasury, Banish, Advisor, Herald', no, ck],
+    ['history', 'Crown history', '', '30 days', 'Forever'], ['alltime', 'All-time crown, record book', '', no, ck], ['rivals', 'Rivals at once', '', '6', '12']];
+  const lead = rec ? ['history', 'alltime'] : !goldWeapon ? [] : [{sentry:'sentry', fortress:'fortress', wall:'fortress', ceasefire:'ceasefire'}[goldWeapon] || 'more'];
+  R = [...lead.map(k => R.find(r => r[0] === k)), ...R.filter(r => !lead.includes(r[0]))];
+  const cell = (v, g) => `<div style="width:70px;flex:none;text-align:center;font:${g ? '700' : '500'} 14px Inter,sans-serif;color:${g ? 'var(--gold)' : 'var(--dim)'};display:flex;align-items:center;justify-content:center;${g ? 'background:rgba(201,165,74,.10);' : ''}">${v}</div>`;
+  const row = (r, i) => `<div style="display:flex;align-items:stretch;border-top:${i ? '1px solid rgba(255,255,255,.06)' : '0'}"><div class="grow" style="padding:8px 6px 8px 14px;min-width:0"><b style="font-size:15px;display:block;line-height:1.2;white-space:nowrap">${r[1]}</b>${r[2] ? `<div class="faint" style="font-size:12.5px">${r[2]}</div>` : ''}</div>${cell(r[3], 0)}${cell(r[4], 1)}</div>`;
+  const head = h => `<div style="width:70px;text-align:center;padding:10px 0 8px;font:700 11px Inter,sans-serif;letter-spacing:.14em;${h ? 'color:var(--gold);background:rgba(201,165,74,.10)' : 'color:var(--dim)'}">${h ? 'DYNASTY' : 'FREE'}</div>`;
   sheet(`<div class="spread"><span></span><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
-    <div style="text-align:center">${crown(48)}<p class="lbl gold" style="margin-top:12px">Dynasty</p>
-    <h1 style="margin-top:2px;font-size:28px;letter-spacing:-.6px">${keep ? 'Keep your Dynasty.' : rec ? 'Keep your whole record.' : 'Arm yourself.'}</h1>
+    <div style="text-align:center;margin-top:-30px">${crown(30)}<p class="lbl gold" style="margin-top:4px">Dynasty</p>
+    <h1 style="margin-top:0;font-size:28px;letter-spacing:-.6px">${keep ? 'Keep your Dynasty.' : rec ? 'Keep your whole record.' : 'Arm yourself.'}</h1>
     ${keep ? '' : grantLine()}
-    <p class="dim s15">${keep ? `Keep every weapon after ${grantActive() ? new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'}) : 'this week'} with Dynasty.` : rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'Every weapon against screen time, ready when you need it. Your full record comes too.'}</p></div>
-    ${keep ? wBox + rBox : rec ? rBox + wBox : wBox + rBox}
-    <div class="plans">
-      <div class="plan ${goldPlan === 'year' ? 'on' : ''}" onclick="goldPlan='year';openGold()"><span class="save">Save 16%</span><span class="faint" style="color:var(--dim)">Yearly</span><b class="d" style="font-size:22px">$19.99</b><span class="faint">$1.67 a month</span></div>
-      <div class="plan ${goldPlan === 'month' ? 'on' : ''}" onclick="goldPlan='month';openGold()"><span class="faint" style="color:var(--dim)">Monthly</span><b class="d" style="font-size:22px">$1.99</b><span class="faint">Cancel any time</span></div></div>
-    ${grantActive() && !subscribed() ? '<p class="gold s15" style="text-align:center;margin:0 0 8px">Your Dynasty begins today, in place of your remaining free days.</p>' : ''}
-    <button class="main gold-btn" onclick="buyDynasty(this)">${keep ? 'Keep my Dynasty' : 'Start my Dynasty'}</button>
-    <p class="faint" style="text-align:center;margin-bottom:4px">${keep ? 'You pay only when you confirm with Apple. $19.99 a year or $1.99 a month, renews until cancelled in Settings. Dynasty never changes who wins.' : '$1.99 a month or $19.99 a year. Renews until cancelled in Settings. Dynasty never changes who wins.'} If Dynasty ends, your rivalries keep going. New ones can start once you have fewer than 6.</p>
-    <p class="faint" style="text-align:center;margin-top:0"><a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="restoreDynasty();return false">Restore purchases</a></p>`);
+    <p class="dim s15" style="margin-top:2px">${keep ? `Keep every weapon after ${grantActive() ? new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'}) : 'this week'} with Dynasty.` : rec ? 'You see the last 30 days now. Dynasty keeps everything from today on.' : 'More weapons, and a record that lasts.'}</p></div>
+    <div style="background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;margin:14px 0 6px">
+      <div style="display:flex;border-bottom:1px solid rgba(255,255,255,.08)"><div class="grow"></div>${head(0)}${head(1)}</div>
+      ${R.map(row).join('')}</div>
+    <p class="faint" style="text-align:center;margin:10px 0 4px">Dynasty never changes who wins. If Dynasty ends, your rivalries keep going. New ones can start once you have fewer than 6.</p>
+    ${grantActive() && !subscribed() ? '<p class="gold s15" style="text-align:center;margin:6px 0 4px">Your Dynasty begins today, in place of your remaining free days.</p>' : ''}
+    <div class="pw-bar"><div class="bg">
+      <div class="pw-plans"><div class="pw-plan ${goldPlan === 'year' ? 'on' : ''}" onclick="goldPlan='year';openGold()"><span class="save">Save 16%</span><span class="faint" style="color:var(--dim)">Yearly</span><b class="d" style="font-size:19px">$19.99 <span class="faint" style="font-family:Inter,sans-serif;font-weight:400">· $1.67/mo</span></b></div>
+        <div class="pw-plan ${goldPlan === 'month' ? 'on' : ''}" onclick="goldPlan='month';openGold()"><span class="faint" style="color:var(--dim)">Monthly</span><b class="d" style="font-size:19px">$1.99</b></div></div>
+      <button class="main gold-btn" style="margin:0" onclick="buyDynasty(this)">${keep ? 'Keep my Dynasty' : 'Start my Dynasty'}</button>
+      <p class="faint" style="text-align:center;margin:8px 0 0;font-size:12px">${keep ? 'You pay only when you confirm with Apple. ' : ''}Renews until cancelled in Settings. <a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="restoreDynasty();return false">Restore</a></p>
+    </div></div>`);
 }
 
 // ---------- Challenge friends (free invites; up to 6 rivalries at once, 12 with Dynasty; design handoff 16 and 66) ----------

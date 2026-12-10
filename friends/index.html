@@ -1070,6 +1070,8 @@ function setupView(){
   }
   if (st === 'ready') {
     // Handoff 88 (Matthew 2026-12-09): your army is ready, a preview of the invite, then challenge a friend or explore first.
+    // Handoff 89: a player who joined from a friend's invite sees that first battle instead of the invite preview.
+    const inv = [...rivals()].sort((a, b) => (b.made || '').localeCompare(a.made || ''))[0], later = !!(inv && inv.startDay && inv.startDay > today());
     setTimeout(readyCount, 60);
     return `<div style="min-height:calc(100vh - 40px);display:flex;flex-direction:column">
     <div style="flex:1;max-height:70px"></div>
@@ -1081,13 +1083,24 @@ function setupView(){
       <p class="dim s15" style="margin:10px 8px 0">Counting starts now. Every minute off Red and Orange apps keeps your soldiers in the fight.</p>
     </div>
     <div style="flex:1;min-height:22px;max-height:40px"></div>
+    ${inv ? `<p class="faint" style="text-align:center;margin:0 0 8px">Your first battle</p>
+    <div class="card" style="text-align:center;padding:18px 16px 16px;border-color:rgba(201,165,74,.35);margin:0">
+      <div style="display:flex;align-items:center;justify-content:center;gap:22px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">${crestSvg(myCrest(), 'Y', 'gold', 52)}<b style="font-size:14px">You</b></div>
+        <span class="d gold" style="font-size:20px">vs</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0">${crestSvg(crestOf(inv), initial(inv.name), 'iron', 52)}<b class="clip" style="font-size:14px;max-width:120px">${esc(inv.name)}</b></div></div>
+      <b class="d" style="font-size:20px;display:block;margin-top:12px">Your battle with ${esc(inv.name)} starts ${later ? 'tomorrow' : 'today'}</b>
+      <div class="faint" style="margin-top:4px">See who won at 8 AM ${later ? 'the day after' : 'tomorrow'}.</div></div>
+    <div style="flex:1;min-height:20px"></div>
+    <button class="main" style="margin:0" onclick="finishSetup()">To battle</button>
+    <div style="text-align:center;margin:6px 0 10px"><button class="link" onclick="finishSetup();newInvite()">Challenge another friend</button></div></div>` : `
     <p class="faint" style="text-align:center;margin:0 0 8px">What your friend gets</p>
     <div class="card" aria-hidden="true" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-color:rgba(201,165,74,.35);margin:0;pointer-events:none">
       <div style="flex:none;display:flex">${seal(52)}</div>
       <div class="grow"><b class="d" style="font-size:18px;line-height:1.25;display:block">I challenge you. Come take my crown.</b><div class="faint" style="font-size:12.5px;margin-top:4px">Sealed invite link · always free</div></div></div>
     <div style="flex:1;min-height:20px"></div>
     <button class="main" style="margin:0" onclick="finishSetup();newInvite()">Challenge a friend</button>
-    <div style="text-align:center;margin:6px 0 10px"><button class="link" onclick="finishSetup()">Explore first</button></div></div>`;
+    <div style="text-align:center;margin:6px 0 10px"><button class="link" onclick="finishSetup()">Explore first</button></div></div>`}`;
   }
   return '';
 }

@@ -2244,6 +2244,15 @@ async function loadWeapons(){
   // With Dynasty the Sentry is "every app on your list" or off; an old one-app guard becomes the whole list (it keeps the app saved).
   if (W && W.sentry && W.sentry.mode === 'one' && dynasty()) { await ST.sentrySet({mode:'all'}).catch(()=>{}); W = await ST.weaponStatus().catch(() => W); }
   if (W && W.sentry && W.sentry.mode === 'all' && !dynasty()) { await ST.sentrySet({mode: W.sentry.apps ? 'one' : 'off'}).catch(()=>{}); W = await ST.weaponStatus().catch(() => W); }
+  // Matthew 2026-12-09: without Dynasty, no Dynasty weapon keeps running on its own (his Herald still came after the test
+  // switch went away). Same switch-offs as the end of a free week; Fortress and Banish already running end on their own.
+  if (W && !dynasty() && ((Array.isArray(W.cease) && W.cease.some(w => w.on)) || W.treasury || W.treasuryNow || W.herald || S.advisorPush)) {
+    if (Array.isArray(W.cease) && W.cease.some(w => w.on)) await ST.ceaseSet({list: W.cease.map(w => ({...w, on:false}))}).catch(()=>{});
+    if (W.treasury || W.treasuryNow) await ST.treasurySet({minutes:0}).catch(()=>{});
+    if (W.herald) await ST.heraldSet({on:false}).catch(()=>{});
+    advisorPushSync();
+    W = await ST.weaponStatus().catch(() => W);
+  }
 }
 async function openArmory(weapon){
   pageState.weapon = weapon || null;

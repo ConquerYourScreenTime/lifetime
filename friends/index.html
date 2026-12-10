@@ -22,7 +22,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 var(-
 body{background:var(--grain),var(--bg);background-size:180px 180px}
 body{min-height:100vh}
 .suNum{font-size:72px} @media (max-height:760px){.suTop svg{width:60px;height:auto}.suNum{font-size:60px}}
-@media (max-height:700px){.suTop svg{width:48px}.suNum{font-size:48px}.suTop h1{font-size:24px!important}.wlH{font-size:32px!important;margin-bottom:12px!important}.wlStep{margin-top:6px!important}.wlBrand{margin-top:12px!important}.suCard{padding:10px 14px!important}.suTop .s15{font-size:14px;margin-top:6px!important}}   /* handoff 88 fix: set-up screen fits without scrolling */
+@media (max-height:700px){.suTop svg{width:48px}.suNum{font-size:48px}.suTop h1{font-size:24px!important}.wlH{font-size:32px!important;margin-bottom:12px!important}.wlStep{margin-top:6px!important}.wlBrand{margin-top:12px!important}.suCard{padding:10px 14px!important}.csShield{width:48px;height:54px}.csRow{margin-top:10px!important}.suTop .s15{font-size:14px;margin-top:6px!important}}   /* handoff 88 fix: set-up screen fits without scrolling */
 .app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
 .d{font-family:var(--display);font-weight:700;font-style:normal;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.3px}
 h1{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.5px;font-variant-numeric:lining-nums tabular-nums}
@@ -1036,12 +1036,30 @@ function setupView(){
     <p class="faint" style="text-align:center;margin:4px 0 10px">Free to play. Ages 13 and up.</p></div>`;
   }
   if (st === 'invited') return invitedView();
-  if (st === 'connect') return `
-    <h1 style="margin-top:40px">Connect Screen Time</h1>
-    <p class="dim s15">Conquer uses Apple's Screen Time to count your time in each color. Your minutes and apps stay on this phone. Only your daily army total is ever shared, and only with the friends you play.</p>
-    <div style="height:24px"></div>
-    <button class="main" onclick="connectST()">Connect Screen Time</button>
-    ${S.stDenied ? '<p class="faint">Screen Time wasn\'t allowed. You can turn it on in Settings › Screen Time, then try again.</p>' : ''}`;
+  if (st === 'connect') {
+    // Handoff 91 (Matthew 2026-12-10): Step 1 of 3, gold shield, one line, three promises, Apple asks next. Fits one screen.
+    const G = '#c9a54a', svg = b => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${G}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+    const ic = [svg('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
+      svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/>'),
+      svg('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/>')];
+    const row = (i, t) => `<div class="csRow" style="display:flex;gap:14px;align-items:center;margin-top:14px"><div style="flex:none;width:40px;height:40px;border-radius:20px;border:1.5px solid rgba(201,165,74,.45);display:flex;align-items:center;justify-content:center">${i}</div><b style="font-size:15px;line-height:1.3">${t}</b></div>`;
+    const shield = `<svg class="csShield" width="64" height="72" viewBox="0 0 20 22" aria-hidden="true"><defs><linearGradient id="csg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc8e"/><stop offset="1" stop-color="#8a6d2c"/></linearGradient></defs><path d="M10 1.5l7.5 2.7v6.1c0 5-3.4 8.3-7.5 10.2-4.1-1.9-7.5-5.2-7.5-10.2V4.2z" fill="rgba(201,165,74,.08)" stroke="url(#csg)" stroke-width="1.3"/><path d="M6.6 11l2.4 2.4 4.6-4.8" fill="none" stroke="url(#csg)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
+    <p class="lbl" style="margin-top:28px">Step 1 of 3</p>
+    <div style="flex:1"></div>
+    <div style="display:flex;justify-content:center">${shield}</div>
+    <h1 style="text-align:center;margin:18px 0 6px">Connect Screen Time</h1>
+    <p class="dim s15" style="text-align:center;margin:0 6px">Conquer uses Apple's Screen Time to count your time on social media, video and games.</p>
+    <div style="margin:12px 4px 0">
+      ${row(ic[0], 'Your apps and minutes stay on this phone')}
+      ${row(ic[1], 'Friends only see your daily army total')}
+      ${row(ic[2], 'We never see which apps you use')}
+    </div>
+    <div style="flex:1.3;min-height:24px"></div>
+    <p class="faint" style="text-align:center;margin:0 0 10px">Apple will ask for permission next.</p>
+    <button class="main" style="margin:0 0 14px" onclick="connectST()">Connect Screen Time</button>
+    ${S.stDenied ? '<p class="faint" style="text-align:center;margin:0 0 10px">Screen Time wasn\'t allowed. You can turn it on in Settings › Screen Time, then try again.</p>' : ''}</div>`;
+  }
   if (st === 'tiers') {
     // Handoff 83 (Matthew 2026-12-08): one line, the cost, and a picture of Apple's list with the right rows ticked (not tappable).
     const t = TIERS[setupTier], red = t.id === 'red', last = setupTier === TIERS.length - 1;
@@ -1059,7 +1077,7 @@ function setupView(){
         + `<div style="margin:0 10px 8px;height:36px;border-radius:10px;background:#2c2c2e;display:flex;align-items:center;gap:8px;padding:0 10px;font:400 16px -apple-system,Inter,sans-serif;color:#fff"><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="5.2" fill="none" stroke="#8e8e93" stroke-width="1.8"/><path d="M10.8 10.8L14.5 14.5" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round"/></svg>Safari<span style="width:1.5px;height:19px;background:#0a84ff;margin-left:-6px"></span></div>`
         + row('Safari', 1, 1, false);
     return `
-    <p class="lbl" style="margin-top:32px">Step ${setupTier+1} of ${TIERS.length}</p>
+    <p class="lbl" style="margin-top:32px">Step ${setupTier+2} of ${TIERS.length+1}</p>
     <h1>Pick your ${t.name} apps</h1>
     <p class="dim s15">${red ? "Tick these two in Apple's list. Everyone plays with the same costs." : 'Tick these two, then search for Safari and tick it too.'}</p>
     <div style="display:flex;align-items:center;gap:8px;margin:14px 0 12px"><span class="dot" style="background:${t.fill}"></span><b class="num" style="color:${t.color};font-size:18px">−${t.cost} soldiers</b><span class="faint">per 15 min</span></div>

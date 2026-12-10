@@ -1432,6 +1432,18 @@ function todaySeal(rs){
   return `<div class="card row tbattle"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Today\'s battle' : 'Today\'s battles'}</b>
     <div class="dim s15">Your army stands ${me} strong. ${line}</div></div></div>`;
 }
+// Handoff 87 (Matthew 2026-12-09): the Rivals tab before the first battle: the sealed challenge, invite another, nudge, your ranks.
+function sealedCard(){
+  const w = waiting(), last = [...w].sort((a, b) => (b.made || '').localeCompare(a.made || ''))[0], name = esc(last.name);
+  const n = rivalryCount(), max = maxRivals();
+  return `<div class="card" style="text-align:center;padding:22px 18px 18px;border-color:rgba(201,165,74,.35);margin-top:14px">
+    <div style="display:flex;justify-content:center">${seal(64)}</div>
+    <b class="d" style="font-size:24px;display:block;margin-top:10px">${w.length > 1 ? 'Your challenges are sealed and sent' : `Your challenge to ${name} is sealed and sent`}</b>
+    <p class="dim s15" style="margin:8px 0 16px">When ${name} joins, your first battle starts that day. You’ll see who won at 8 AM the next morning.</p>
+    <button class="main" style="margin:0" onclick="newInvite()">Invite another friend</button>
+    <button style="margin:10px 0 0;width:100%" onclick="shareInvite('${last.code}', true)">Nudge ${name}</button></div>
+    ${ranksCard('Your ranks', false, n, max, n < max)}`;
+}
 function matchesView(){
   const rs = rivals();
   if (rs.length === 1) { pageState.rival = rs[0].code; return rivalView(); }
@@ -1443,7 +1455,7 @@ function matchesView(){
   let body = '';
   if (tab === 'all' && !dynasty()) body = goldPitch();
   else if (tab === 'all' && rs.length) body = reignView(rs);
-  else if (!rs.length) body = waiting().length ? matchCard()   // P22: a sent invite shows "Waiting for Sam"
+  else if (!rs.length) body = waiting().length ? sealedCard()   // handoff 87: before the first battle
     : '<p class="dim s15">No rivals yet. Challenge a friend to start a rivalry.</p>' + (Net.on() && (S.grantClaimed || subscribed()) ? '<button class="main" onclick="openPage(\'invites\')">Challenge a rival</button>' : '');
   else {
     const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
@@ -1474,10 +1486,10 @@ function matchesView(){
   const n = rs.length + waiting().length;
   return `${backBar('Your rivals')}
     ${grantBanner()}
-    <div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>
+    ${!rs.length && waiting().length ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
     ${body}
     ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
-    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `) : ''}One army counts in every rivalry.</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
+    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `) : ''}Your one army fights in every rivalry.</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
 }
 function goldPitch(){
   return `<div class="card" style="text-align:center;padding:28px 20px">
@@ -1623,15 +1635,18 @@ function openGold(from, weapon){
 // every rivalry keeps going, but no new invite or join until the player is under 6. Rivals never see the count.
 function maxRivals(){ return dynasty() ? 12 : MAX_RIVALS; }
 function rivalryCount(){ return rivals().length + waiting().length; }
-function invitesView(){
-  const max = maxRivals(), n = rivalryCount(), room = n < max, on = Net.on();
-  const lapsed = !dynasty() && n > MAX_RIVALS;   // handoff 67.4: Dynasty ended with more than 6
-  // Handoff 86 (Matthew 2026-12-09): a "Your rivals" card of crests, seals and open shields; waiting invites listed under it.
+// Handoff 86 (Matthew 2026-12-09): a card of crests (in battle), seals (waiting) and open shields; open ones tap to invite.
+function ranksCard(label, lapsed, n, max, room){
   const slot = (art, name, sub, on_, tap) => `<div${tap ? ` role="button" tabindex="0" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0" onclick="${tap}"` : ' style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0"'}><div style="height:52px;display:flex;align-items:center">${art}</div><b class="clip" style="font-size:14px;max-width:100%;${on_ ? '' : 'color:var(--dim);font-weight:500'}">${name}</b><span class="faint" style="font-size:12px;margin-top:-3px">${sub}</span></div>`;
   const slots = [...rivals().map(m => slot(rivalCrest(m, 44), esc(m.name), 'In battle', 1)), ...waiting().map(m => slot(seal(46), esc(m.name), 'Sealed', 1))];
   while (slots.length < max) slots.push(slot(emptySlot(44), 'Open', '&nbsp;', 0, room ? 'newInvite()' : ''));
-  const card = `<div class="card" style="padding:16px 8px 14px;margin-top:14px"><div class="spread" style="padding:0 8px 10px"><span class="lbl" style="margin:0">Your rivals</span><span class="faint">${lapsed ? n + ' · 6 without Dynasty' : n + ' of ' + max}</span></div>
+  return `<div class="card" style="padding:16px 8px 14px;margin-top:14px"><div class="spread" style="padding:0 8px 10px"><span class="lbl" style="margin:0">${label}</span><span class="faint">${lapsed ? n + ' · 6 without Dynasty' : n + ' of ' + max}</span></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px">${slots.join('')}</div></div>`;
+}
+function invitesView(){
+  const max = maxRivals(), n = rivalryCount(), room = n < max, on = Net.on();
+  const lapsed = !dynasty() && n > MAX_RIVALS;   // handoff 67.4: Dynasty ended with more than 6
+  const card = ranksCard('Your rivals', lapsed, n, max, room);
   const wait = waiting().map(m => `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin:14px 0 0"><div style="flex:none;display:flex">${seal(38)}</div><div class="grow" style="min-width:0"><b class="clip">${esc(m.name)} · waiting</b><div class="faint clip">Sealed and sent ${m.made === today() ? 'today' : weekday(m.made)}</div></div>
       <button class="small" style="padding:9px 14px;margin:0" onclick="shareInvite('${m.code}', true)">Nudge</button></div>
     <div style="text-align:right;margin:4px 6px 0"><button class="link inv-cancel" style="font-size:13px;color:var(--faint);padding:4px" onclick="cancelInvite('${m.code}', this)">Cancel invite</button></div>`).join('');

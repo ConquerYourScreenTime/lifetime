@@ -1068,12 +1068,27 @@ function setupView(){
     <button class="main" onclick="pickTier()">${S.tickWrong ? 'Try again' : 'Open Apple\'s list'}</button>
     <p class="faint" style="text-align:center;margin-top:12px">${last ? 'Last step' : 'Next: ' + TIERS[setupTier+1].name + ' apps'}</p>`;
   }
-  if (st === 'ready') return `
-    <div style="margin-top:56px">${crown(56)}</div>
-    <h1>You're set up</h1>
-    <p class="dim s15">Today already counts, from midnight. ${rivals().length ? 'Your first result arrives at 8 AM tomorrow.' : 'Next, invite a friend.'}</p>
-    <div style="height:24px"></div>
-    <button class="main" onclick="finishSetup()">Continue</button>`;
+  if (st === 'ready') {
+    // Handoff 88 (Matthew 2026-12-09): your army is ready, a preview of the invite, then challenge a friend or explore first.
+    setTimeout(readyCount, 60);
+    return `<div style="min-height:calc(100vh - 40px);display:flex;flex-direction:column">
+    <div style="flex:1;max-height:70px"></div>
+    <div style="text-align:center">
+      <div style="display:flex;justify-content:center">${crestSvg(myCrest(), 'Y', 'gold', 72)}</div>
+      <p class="lbl gold" style="margin-top:14px">You're set up</p>
+      <div class="d" id="readynum" style="font-size:72px;line-height:1;margin-top:6px">${reduced() ? '1,000' : '0'}</div>
+      <div class="faint" style="margin-top:2px">soldiers</div><h1 style="margin:12px 0 0;font-size:28px">Your army is ready</h1>
+      <p class="dim s15" style="margin:10px 8px 0">Counting starts now. Every minute off Red and Orange apps keeps your soldiers in the fight.</p>
+    </div>
+    <div style="flex:1;min-height:22px;max-height:40px"></div>
+    <p class="faint" style="text-align:center;margin:0 0 8px">What your friend gets</p>
+    <div class="card" aria-hidden="true" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-color:rgba(201,165,74,.35);margin:0;pointer-events:none">
+      <div style="flex:none;display:flex">${seal(52)}</div>
+      <div class="grow"><b class="d" style="font-size:18px;line-height:1.25;display:block">I challenge you. Come take my crown.</b><div class="faint" style="font-size:12.5px;margin-top:4px">Sealed invite link · always free</div></div></div>
+    <div style="flex:1;min-height:20px"></div>
+    <button class="main" style="margin:0" onclick="finishSetup();newInvite()">Challenge a friend</button>
+    <div style="text-align:center;margin:6px 0 10px"><button class="link" onclick="finishSetup()">Explore first</button></div></div>`;
+  }
   return '';
 }
 function invitedView(){
@@ -1138,6 +1153,14 @@ async function pickTier(){
   if (!ok) { render(); return; }
   if (setupTier < TIERS.length - 1) { setupTier++; render(); return; }
   try { await ST.friendsStart(); go('ready'); } catch(e) { toast('Screen Time didn\'t start. Try again.'); }
+}
+// Handoff 88: the set-up screen counts 0 to 1,000 in about a second (Reduce Motion shows 1,000 at once).
+function readyCount(){
+  const el = document.getElementById('readynum'); if (!el || reduced() || el.dataset.done) return;
+  el.dataset.done = '1'; const t0 = Date.now();
+  const step = () => { const t = Math.min(1, (Date.now() - t0) / 1000), v = Math.round(BANK * (1 - Math.pow(1 - t, 3)));
+    if (!document.getElementById('readynum')) return; el.textContent = fmt(v); if (t < 1) requestAnimationFrame(step); else fx('tap'); };
+  requestAnimationFrame(step);
 }
 function finishSetup(){ S.setup = true; delete S.setupStep; if (!S.setupAt) S.setupAt = nowSec(); save(); refresh(); }
 

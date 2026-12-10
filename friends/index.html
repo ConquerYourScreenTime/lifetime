@@ -1139,7 +1139,7 @@ async function pickTier(){
   if (setupTier < TIERS.length - 1) { setupTier++; render(); return; }
   try { await ST.friendsStart(); go('ready'); } catch(e) { toast('Screen Time didn\'t start. Try again.'); }
 }
-function finishSetup(){ S.setup = true; delete S.setupStep; save(); refresh(); }
+function finishSetup(){ S.setup = true; delete S.setupStep; if (!S.setupAt) S.setupAt = nowSec(); save(); refresh(); }
 
 // ---------- Today ----------
 // Today (handoff section 30): My army in soldiers, Red and Orange rows that open their category, then weapons, then missions.
@@ -1233,11 +1233,10 @@ function openTier(id){
     <p class="faint" style="margin-top:0">The same for every player, so every battle is fair.</p>`);
 }
 function todayMissions(){
-  // P8: counting starts at setup, so on the setup day the quests can't be judged yet.
-  if (tierInfo && tierInfo.since && tierInfo.since >= today()) return `<div class="spread" style="margin:22px 0 8px"><span class="lbl">Today's side quests</span></div>
-    <div class="card"><b class="s15">Your side quests start tomorrow.</b><div class="faint">Conquer counts from the moment you set it up, so the first full day is tomorrow.</div></div>`;
-  const list = missionsToday();
+  // Handoff 85: on day one the quests run from the moment Conquer was set up; one that can't be won in the time left is greyed.
+  const list = missionsToday(), at = setupAt();
   return `<div class="spread" style="margin:22px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><button class="link qpips" style="padding:0;color:var(--dim)" onclick="openArmory('missions')" aria-label="My Side Quests">${questPips(list)}<span class="chev">›</span></button></div>
+    ${dayOne() && at ? `<p class="faint" style="margin:-2px 0 10px">Day one: counting started when you joined at ${clock(at)}.</p>` : ''}
     ${list.map(m => questCard(m, true)).join('')}`;
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
@@ -2244,9 +2243,11 @@ async function loadWeapons(){
   // With Dynasty the Sentry is "every app on your list" or off; an old one-app guard becomes the whole list (it keeps the app saved).
   if (W && W.sentry && W.sentry.mode === 'one' && dynasty()) { await ST.sentrySet({mode:'all'}).catch(()=>{}); W = await ST.weaponStatus().catch(() => W); }
   if (W && W.sentry && W.sentry.mode === 'all' && !dynasty()) { await ST.sentrySet({mode: W.sentry.apps ? 'one' : 'off'}).catch(()=>{}); W = await ST.weaponStatus().catch(() => W); }
-  // Matthew 2026-12-09: without Dynasty, no Dynasty weapon keeps running on its own (his Herald still came after the test
-  // switch went away). Same switch-offs as the end of a free week; Fortress and Banish already running end on their own.
-  if (W && !dynasty() && ((Array.isArray(W.cease) && W.cease.some(w => w.on)) || W.treasury || W.treasuryNow || W.herald || S.advisorPush)) {
+  // Matthew 2026-12-09: when Dynasty ends (or the test switch goes away), the Dynasty weapons that run on their own stop.
+  // Runs once, on the open where Dynasty is gone; other opens compare one saved yes/no. (Undefined = once on this update.)
+  const dy = dynasty(), lapsed = S.dynWas !== false && !dy;
+  if (W && S.dynWas !== dy) { S.dynWas = dy; save(); }
+  if (W && lapsed) {
     if (Array.isArray(W.cease) && W.cease.some(w => w.on)) await ST.ceaseSet({list: W.cease.map(w => ({...w, on:false}))}).catch(()=>{});
     if (W.treasury || W.treasuryNow) await ST.treasurySet({minutes:0}).catch(()=>{});
     if (W.herald) await ST.heraldSet({on:false}).catch(()=>{});
@@ -2908,11 +2909,15 @@ function redProof(from){ return !!(WH && WH.redOn && WH.redSince && WH.redSince 
 // failed. But a restarted counter recounts the whole day (includesPastActivity), so once it has run 15 minutes and was read
 // just now, the day's Red total is complete: if it's still under a quest's limit, the quest is won. (iOS 17.4 and later.)
 function redLater(){ return !!(WH && WH.pastCounts && WH.redOn && WH.redSince && nowSec() - WH.redSince >= GRACE && WH.readAt && nowSec() - WH.readAt < 300); }
+// Day one (handoff 85): the day Conquer was set up. setupAt(): when, in seconds (0 if this phone never recorded it).
+function dayOne(){ return !!(tierInfo && tierInfo.since && tierInfo.since >= today()); }
+function setupAt(){ const a = (tierInfo && tierInfo.sinceAt) || 0; return a > 0 ? a : (dayOne() && S.setupAt) || 0; }
+const hmTag = min => { const h = Math.floor(min / 60), m = min % 60; return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm'; };
 function missionsToday(){
   const d = today(), now = new Date(), x = (WH && WH.days[d]) || null;
-  // T2-P7: on setup day the side quests haven't started (the card says so), so nothing is judged, won or given a medal.
-  if (tierInfo && tierInfo.since && tierInfo.since >= d) return missionsFor(d).map(m => ({...m, state:'open', note:'', prog:null, sub:'', pill:'', bar:null, barText:'', wonAt:'', gstart:null}));
-  const at = h => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).getTime() / 1000, midnight = at(0);
+  const at = h => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).getTime() / 1000;
+  // Day one: counting started at setup, so proofs run from then, and a quest that can't be won in the time left waits for tomorrow.
+  const one = dayOne(), set = one ? setupAt() : 0, midnight = Math.max(at(0), set);
   const rec = (S.missions = S.missions || {})[d] = (S.missions || {})[d] || {done:{}, best:0};
   return missionsFor(d).map(m => {
     let state = 'open', note = '', prog = null, sub = '', pill = '', bar = null, barText = '', gstart = null;
@@ -2922,6 +2927,9 @@ function missionsToday(){
     if (rec.done[m.id]) { state = 'done'; sub = 'Done at ' + rec.done[m.id]; }
     else if (nq && nq.startsWith('won')) { state = 'done'; sub = 'Done at ' + nq.slice(4); }
     else if (nq === 'lost') { state = 'missed'; sub = 'Not today'; }
+    else if (one && set && m.until && set >= at(m.until)) { state = 'later'; pill = 'Begins at first light'; }
+    else if (one && set && m.keep && set >= at(m.by)) { state = 'later'; pill = 'Joins the battle tomorrow'; }
+    else if (one && set && m.gap && at(24) - Math.max(set, at(10)) < m.gap * 60) { state = 'later'; pill = 'Joins the battle tomorrow'; }
     else if (m.gap && nowSec() < at(10)) { note = 'From 10 AM'; pill = note; }
     else if (!x || !(nowSec() - (WH.readAt || 0) < 300)) { sub = 'Checking…'; }   // old numbers: wait for a fresh read
     else if (m.until) {
@@ -2935,7 +2943,7 @@ function missionsToday(){
     } else if (m.gap) {
       // The run starts at the last Red step (or 10 AM; the morning belongs to "No Red apps before 10 AM", Matthew 2026-12-02). Steps can reach the phone late (Nov 28: overnight YouTube showed up
       // hours later), so the run only counts once it is an hour old: a late step lands first and pushes the start forward.
-      const start = Math.max(WH.redLast || 0, at(10));
+      const start = Math.max(WH.redLast || 0, at(10), set);
       if (nowSec() < at(10)) { note = 'From 10 AM'; pill = note; }
       else if (!redProof(start) && !(redLater() && !(x.red > 0))) cant();   // no Red at all today proves the run too
       else {
@@ -2946,13 +2954,13 @@ function missionsToday(){
         // The card shows the same time held as the quest's sheet (Matthew 2026-12-05: the sheet said 46 m, the card 0 m).
         // The win itself still waits for late Screen Time reports (rec.best, above).
         else { const shown = Math.min(m.gap - 1, Math.max(0, Math.floor((nowSec() - start) / 60)));
-          prog = shown / m.gap; note = (m.gap - shown) + ' min to go'; sub = hm(shown) + ' so far'; pill = 'In a row · since ' + clock(start); bar = prog; barText = hmm(shown) + ' of ' + hmm(m.gap); }
+          prog = shown / m.gap; note = (m.gap - shown) + ' min to go'; sub = hm(shown) + ' so far'; pill = 'Watch ends in ' + hmTag(m.gap - shown); bar = prog; barText = hmTag(shown) + ' on watch'; }   // handoff 85
       }
     } else if (m.keep) {
       // Points only go down, so points now (same counter as Today) at or above the mark after the deadline prove it.
       const now_ = todayMin.points;
       if (pointsBy(d, m.by) < m.keep || (nowSec() < at(m.by) && now_ < m.keep)) { state = 'missed'; sub = 'Not today'; }
-      else if (nowSec() < at(m.by)) { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(now_) + ' now'; pill = note; bar = now_ >= m.keep ? 1 : now_ / m.keep; barText = fmt(now_) + ' held'; }
+      else if (nowSec() < at(m.by)) { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(now_) + ' now'; pill = 'Siege lifts in ' + hmTag(Math.max(1, Math.ceil((at(m.by) - nowSec()) / 60))); bar = now_ >= m.keep ? 1 : now_ / m.keep; barText = fmt(now_) + ' held'; }
       else if (nowSec() < at(m.by) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
       else if (now_ >= m.keep && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.by * 60); }
       else cant();
@@ -3034,7 +3042,7 @@ const MEDAL_NAME = {dawn:'Dawn', vigil:'Vigil', hold:'Stronghold'}, MEDAL_SUB = 
 const hmm = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + ' h ' + m + ' m' : h ? h + ' h' : m + ' m'; };
 let stampShown = {};
 function questCard(m, tap){
-  const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', off = m.state === 'missed' || m.state === 'cant';
+  const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', later = m.state === 'later', off = m.state === 'missed' || m.state === 'cant' || later;
   const rec = (S.missions || {})[today()] || {}, key = today() + m.id;
   let stamp = false;
   if (won && !(rec.stamped || {})[m.id]) { (rec.stamped = rec.stamped || {})[m.id] = true; save(); stampShown[key] = Date.now(); fx('tap'); }
@@ -3042,9 +3050,9 @@ function questCard(m, tap){
   const line = won ? (stamp ? 'Side quest won' : MEDAL_WIN[k] + ' · ' + MEDAL_NAME[k] + ' medal')
     : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : '';
   // On Today each side quest opens its own sheet (handoff 64); quests without a finished sheet still open My Side Quests.
-  return `<div class="card quest ${won ? 'won gb' : ''} ${off ? 'off' : ''}"${tap ? ` role="button" tabindex="0" style="cursor:pointer" onclick="openQuest('${m.id}')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
+  return `<div class="card quest ${won ? 'won gb' : ''} ${off && !later ? 'off' : ''}"${later ? ' style="opacity:.55"' : ''}${tap ? ` role="button" tabindex="0" style="cursor:pointer${later ? ';opacity:.55' : ''}" onclick="openQuest('${m.id}')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
     <div class="grow" style="min-width:0"><b class="d qname">${m.name}</b>
-      ${line ? `<div class="s15 ${won ? 'gold' : 'faint'}" style="margin-top:4px">${line}</div>` : (m.pill || (m.note && m.note !== 'Checking…' ? m.note : '')) ? `<span class="qpill">${m.pill || m.note}</span>` : ''}
+      ${later ? `<span class="qpill" style="background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--dim)">${m.pill}</span>` : line ? `<div class="s15 ${won ? 'gold' : 'faint'}" style="margin-top:4px">${line}</div>` : (m.pill || (m.note && m.note !== 'Checking…' ? m.note : '')) ? `<span class="qpill">${m.pill || m.note}</span>` : ''}
       ${!won && !off && m.bar != null ? `<div class="spread" style="gap:10px;margin-top:10px;align-items:center"><div class="qbar"><i style="width:${Math.round(m.bar * 100)}%"></i></div><span class="faint" style="white-space:nowrap">${m.barText}</span></div>` : ''}
       ${!won && !off && m.note === 'Checking…' ? '<div class="faint" style="margin-top:4px">Waiting for Screen Time</div>' : ''}</div></div>`;
 }

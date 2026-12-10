@@ -609,7 +609,7 @@ enum Friends {
         catch { center.stopMonitoring([clock]); try center.startMonitoring(clock, during: schedule) }
         d?.set(true, forKey: "friends-ready")
         Weapons.startQuests()   // side quests judged in the background
-        if d?.string(forKey: "friends-since") == nil { d?.set(dayString(), forKey: "friends-since") }  // first day that counts
+        if d?.string(forKey: "friends-since") == nil { d?.set(dayString(), forKey: "friends-since"); d?.set(Date().timeIntervalSince1970, forKey: "friends-since-at") }  // first day that counts (and when, handoff 85)
     }
     static func purge(_ d: UserDefaults?) {
         guard let d = d, let cutoff = Calendar.current.date(byAdding: .day, value: -keepDays, to: Date()) else { return }
@@ -748,7 +748,7 @@ extension ScreenTimePlugin {
     @objc func tierStatus(_ call: CAPPluginCall) {
         let d = UserDefaults(suiteName: Self.group)
         var out: [String: Any] = ["ready": d?.bool(forKey: "friends-ready") == true, "pending": d?.string(forKey: "tier-next-day") != nil,
-                                  "since": d?.string(forKey: "friends-since") ?? ""]
+                                  "since": d?.string(forKey: "friends-since") ?? "", "sinceAt": d?.double(forKey: "friends-since-at") ?? 0]
         for t in Friends.tiers {
             let s = Friends.selection(d, t)
             out[t] = ["apps": s?.applicationTokens.count ?? 0, "categories": s?.categoryTokens.count ?? 0]

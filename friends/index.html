@@ -21,6 +21,8 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 var(-
 /* Paper finish (handoff section 14): faint grain on the page and cards, gold hairline only on cards where you're winning. */
 body{background:var(--grain),var(--bg);background-size:180px 180px}
 body{min-height:100vh}
+.suNum{font-size:72px} @media (max-height:760px){.suTop svg{width:60px;height:auto}.suNum{font-size:60px}}
+@media (max-height:700px){.suTop svg{width:48px}.suNum{font-size:48px}.suTop h1{font-size:24px!important}.wlH{font-size:32px!important;margin-bottom:12px!important}.wlStep{margin-top:6px!important}.wlBrand{margin-top:12px!important}.suCard{padding:10px 14px!important}.suTop .s15{font-size:14px;margin-top:6px!important}}   /* handoff 88 fix: set-up screen fits without scrolling */
 .app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
 .d{font-family:var(--display);font-weight:700;font-style:normal;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.3px}
 h1{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.5px;font-variant-numeric:lining-nums tabular-nums}
@@ -1006,13 +1008,13 @@ function setupView(){
   const st = S.setupStep || 'welcome';
   if (st === 'welcome') {
     // Handoff 84 (Matthew 2026-12-09): sample battle card (illustration only), three steps, buttons at the bottom.
-    const step = (i, t, d) => `<div style="display:flex;gap:12px;align-items:center;margin-top:12px"><div style="flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid rgba(201,165,74,.55);display:flex;align-items:center;justify-content:center">${i}</div><div><b style="font-size:16px">${t}</b><div class="faint">${d}</div></div></div>`;
+    const step = (i, t, d) => `<div class="wlStep" style="display:flex;gap:12px;align-items:center;margin-top:12px"><div style="flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid rgba(201,165,74,.55);display:flex;align-items:center;justify-content:center">${i}</div><div><b style="font-size:16px">${t}</b><div class="faint">${d}</div></div></div>`;
     const shield = '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2l6 2.2v5c0 4-2.7 6.6-6 8.2-3.3-1.6-6-4.2-6-8.2v-5z" fill="none" stroke="#c9a54a" stroke-width="1.6"/></svg>';
     const dots = '<span style="display:flex;gap:3px"><span style="width:9px;height:9px;border-radius:5px;background:var(--red)"></span><span style="width:9px;height:9px;border-radius:5px;background:var(--orange)"></span></span>';
-    return `<div style="min-height:calc(100vh - 40px);display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;gap:10px;margin-top:40px">${crown(26)}<span class="d" style="font-size:20px">Conquer Your Screen Time</span></div>
+    return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
+    <div class="wlBrand" style="display:flex;align-items:center;gap:10px;margin-top:40px">${crown(26)}<span class="d" style="font-size:20px">Conquer Your Screen Time</span></div>
     <div style="flex:1;min-height:10px;max-height:40px"></div>
-    <h1 style="font-size:40px;margin:0 0 22px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
+    <h1 class="wlH" style="font-size:40px;margin:0 0 22px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
     <div class="card" aria-hidden="true" style="display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;padding:18px 10px 16px;border-color:rgba(201,165,74,.35);margin:0;pointer-events:none">
       <div style="display:flex;flex-direction:column;align-items:center"><div style="display:flex">${crestSvg(myCrest(), 'Y', 'gold', 46)}</div><div class="faint" style="margin-top:6px;line-height:18px">You</div><div style="height:38px;display:flex;align-items:center"><b class="d" style="font-size:32px;line-height:1">820</b></div><div class="faint" style="line-height:18px">soldiers</div></div>
       <div class="d" style="color:var(--gold);font-size:18px;text-align:center">vs</div>
@@ -1073,18 +1075,18 @@ function setupView(){
     // Handoff 89: a player who joined from a friend's invite sees that first battle instead of the invite preview.
     const inv = [...rivals()].sort((a, b) => (b.made || '').localeCompare(a.made || ''))[0], later = !!(inv && inv.startDay && inv.startDay > today());
     setTimeout(readyCount, 60);
-    return `<div style="min-height:calc(100vh - 40px);display:flex;flex-direction:column">
-    <div style="flex:1;max-height:70px"></div>
-    <div style="text-align:center">
+    return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
+    <div style="flex:1;max-height:30px"></div>
+    <div style="text-align:center" class="suTop">
       <div style="display:flex;justify-content:center">${crestSvg(myCrest(), 'Y', 'gold', 72)}</div>
       <p class="lbl gold" style="margin-top:14px">You're set up</p>
-      <div class="d" id="readynum" style="font-size:72px;line-height:1;margin-top:6px">${reduced() ? '1,000' : '0'}</div>
+      <div class="d suNum" id="readynum" style="line-height:1;margin-top:6px">${reduced() ? '1,000' : '0'}</div>
       <div class="faint" style="margin-top:2px">soldiers</div><h1 style="margin:12px 0 0;font-size:28px">Your army is ready</h1>
       <p class="dim s15" style="margin:10px 8px 0">Counting starts now. Every minute off Red and Orange apps keeps your soldiers in the fight.</p>
     </div>
-    <div style="flex:1;min-height:22px;max-height:40px"></div>
+    <div style="flex:1;min-height:16px;max-height:24px"></div>
     ${inv ? `<p class="faint" style="text-align:center;margin:0 0 8px">Your first battle</p>
-    <div class="card" style="text-align:center;padding:18px 16px 16px;border-color:rgba(201,165,74,.35);margin:0">
+    <div class="card suCard" style="text-align:center;padding:18px 16px 16px;border-color:rgba(201,165,74,.35);margin:0">
       <div style="display:flex;align-items:center;justify-content:center;gap:22px">
         <div style="display:flex;flex-direction:column;align-items:center;gap:4px">${crestSvg(myCrest(), 'Y', 'gold', 52)}<b style="font-size:14px">You</b></div>
         <span class="d gold" style="font-size:20px">vs</span>

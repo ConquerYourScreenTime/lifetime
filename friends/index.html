@@ -1484,10 +1484,11 @@ function matchesView(){
     body = `${headX}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? shareWeekBtn('', 'margin-top:14px') : ''}`;
   }
   const n = rs.length + waiting().length;
+  const pre = !rs.length && waiting().length;   // handoff 87: the sealed card leads; the banner card follows Your ranks
   return `${backBar('Your rivals')}
-    ${grantBanner()}
-    ${!rs.length && waiting().length ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
-    ${body}
+    ${pre ? '' : grantBanner()}
+    ${pre ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
+    ${body}${pre ? grantBanner() : ''}
     ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
     <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `) : ''}Your one army fights in every rivalry.</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
 }

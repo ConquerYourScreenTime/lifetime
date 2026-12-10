@@ -641,12 +641,30 @@ private struct TierPickerView: View {
     let ticks: [String]
     let wantCategories: Int
     let wantApps: Int
-    let done: (FamilyActivitySelection?) -> Void
+    let done: (FamilyActivitySelection?, Bool) -> Void
+    // With includeEntireCategory, iPhone lists each app of a ticked category in applicationTokens too, so the raw app
+    // count can't tell whether Safari was ticked (Matthew 2026-12-09: "All set" before ticking Safari). Instead count
+    // the apps ticked on their own: a change of exactly one app while the categories stay the same.
+    @State private var extra: Int
+    @State private var lastCats: Int
+    @State private var lastApps: Int
+    init(selection: FamilyActivitySelection, title: String, tier: String, ticks: [String], wantCategories: Int, wantApps: Int,
+         done: @escaping (FamilyActivitySelection?, Bool) -> Void) {
+        let c = selection.categoryTokens.count, a = selection.applicationTokens.count
+        _selection = State(initialValue: selection)
+        self.title = title; self.tier = tier; self.ticks = ticks
+        self.wantCategories = wantCategories; self.wantApps = wantApps; self.done = done
+        // A saved pick that passed before is taken as having its apps ticked.
+        _extra = State(initialValue: c == wantCategories && a >= wantApps ? wantApps : 0)
+        _lastCats = State(initialValue: c); _lastApps = State(initialValue: a)
+    }
     private var cats: Int { selection.categoryTokens.count }
-    private var apps: Int { selection.applicationTokens.count }
-    // Apps can't be counted exactly: with includeEntireCategory, iPhone may list each app of a ticked category as well
-    // (Matthew 2026-12-08: Social + Entertainment only, still "doesn't look right"). Categories must match; apps at least.
-    private var matches: Bool { cats == wantCategories && apps >= wantApps }
+    private var matches: Bool { cats == wantCategories && extra == wantApps }
+    private func track(_ s: FamilyActivitySelection) {
+        let c = s.categoryTokens.count, a = s.applicationTokens.count
+        if c == lastCats && abs(a - lastApps) == 1 { extra = max(0, extra + a - lastApps) }
+        lastCats = c; lastApps = a
+    }
     private var tierColor: Color { tier == "red" ? ConquerStyle.red : ConquerStyle.orange }
     var body: some View {
         NavigationView {
@@ -661,7 +679,7 @@ private struct TierPickerView: View {
                     }
                     HStack(spacing: 6) {
                         Image(systemName: matches ? "checkmark.circle.fill" : "circle.dashed")
-                        Text(matches ? "All set. Tap Done." : "Ticked: \(cats) of \(wantCategories) categories" + (wantApps > 0 ? ", \(min(apps, wantApps)) of \(wantApps) app" : ""))
+                        Text(matches ? "All set. Tap Done." : "Ticked: \(cats) of \(wantCategories) categories" + (wantApps > 0 ? ", \(min(extra, wantApps)) of \(wantApps) app" : ""))
                     }
                     .font(matches ? Font.footnote.weight(.semibold) : Font.footnote)
                     .foregroundColor(matches ? ConquerStyle.free : ConquerStyle.dim)
@@ -674,6 +692,7 @@ private struct TierPickerView: View {
                 .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 4)
                 .background(ConquerStyle.bg)
                 FamilyActivityPicker(selection: $selection)
+                    .onChange(of: selection) { track($0) }
             }
             .background(ConquerStyle.bg.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
@@ -685,10 +704,10 @@ private struct TierPickerView: View {
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { done(nil) }.foregroundColor(ConquerStyle.dim)
+                    Button("Cancel") { done(nil, false) }.foregroundColor(ConquerStyle.dim)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: { done(selection) }) { Text("Done").fontWeight(.semibold) }.foregroundColor(ConquerStyle.ivory)
+                    Button(action: { done(selection, matches) }) { Text("Done").fontWeight(.semibold) }.foregroundColor(ConquerStyle.ivory)
                 }
             }
         }
@@ -715,7 +734,7 @@ extension ScreenTimePlugin {
             let key = stage && d?.data(forKey: "tier-try-" + tier) != nil ? "tier-try-" + tier
                 : d?.data(forKey: "tier-next-" + tier) != nil ? "tier-next-" + tier : "tier-" + tier
             if let data = d?.data(forKey: key), let old = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) { saved = old }
-            let picker = TierPickerView(selection: saved, title: titles[tier]!, tier: tier, ticks: ticks, wantCategories: wantCategories, wantApps: wantApps) { picked in
+            let picker = TierPickerView(selection: saved, title: titles[tier]!, tier: tier, ticks: ticks, wantCategories: wantCategories, wantApps: wantApps) { picked, ok in
                 self.bridge?.viewController?.dismiss(animated: true)
                 guard let picked = picked, let data = try? JSONEncoder().encode(picked) else { call.resolve(["picked": false]); return }
                 // Before the first start, picks apply right away. After that, they apply from tomorrow.
@@ -723,7 +742,7 @@ extension ScreenTimePlugin {
                 if stage { d?.set(data, forKey: "tier-try-" + tier) }
                 else if later { d?.set(data, forKey: "tier-next-" + tier); d?.set(Friends.dayString(), forKey: "tier-next-day") }
                 else { d?.set(data, forKey: "tier-" + tier) }
-                call.resolve(["picked": true, "tomorrow": later, "categories": picked.categoryTokens.count, "apps": picked.applicationTokens.count])
+                call.resolve(["picked": true, "tomorrow": later, "categories": picked.categoryTokens.count, "apps": picked.applicationTokens.count, "ok": ok])
             }
             let host = UIHostingController(rootView: picker)
             host.overrideUserInterfaceStyle = .dark  // Apple's list follows this, so it matches the Black and Gold card

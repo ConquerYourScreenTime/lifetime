@@ -1159,7 +1159,8 @@ async function connectST(){
 async function openPicker(t, stage){
   const r = await ST.tierPick({tier:t.id, ticks:PICK_TICKS[t.id], categories:t.want.categories, apps:t.want.apps, stage:!!stage}).catch(() => ({picked:false}));
   if (!r.picked) return null;
-  return r.categories === undefined || (r.categories === t.want.categories && r.apps >= t.want.apps);   // apps: at least (a ticked category can list its apps too)
+  if (r.ok !== undefined) return r.ok;   // the picker's own check (counts apps ticked on their own, not a category's apps)
+  return r.categories === undefined || (r.categories === t.want.categories && r.apps >= t.want.apps);
 }
 async function pickTier(){
   const ok = await openPicker(TIERS[setupTier]);

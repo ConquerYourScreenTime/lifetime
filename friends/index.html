@@ -3007,7 +3007,7 @@ const MISSION_POOL = [
 ];
 function dayHash(d){ let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 // Handoff 44.7 (Matthew 2026-11-29): the same three every day.
-function missionsFor(d){ return [MISSION_POOL[0][1], {...MISSION_POOL[1][0], name:'Two hours with no Red apps after 10 AM'}, MISSION_POOL[2][0]]; }
+function missionsFor(d){ return [MISSION_POOL[0][1], {...MISSION_POOL[1][0], name:'Two hours with no Red apps'}, MISSION_POOL[2][0]]; }
 // Points by the end of an hour, from the hours the phone recorded (Red 40 and Orange 20 per 15 minutes).
 function pointsBy(d, hour){
   const x = WH && WH.days[d]; if (!x) return BANK;

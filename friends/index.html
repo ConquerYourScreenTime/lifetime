@@ -1778,7 +1778,7 @@ async function doJoin(){
   const code = cleanCode($('#fcode').value);
   if (code.length !== 6) { $('#err').textContent = 'Codes have 6 letters and numbers.'; return; }
   const b = $('#go'); b.disabled = true;
-  try { await joinMatch(code, ($('#fname').value || '').trim() || 'Your friend'); closeSheet(); closePage(); askNotify(); refresh(); }
+  try { await joinMatch(code, ($('#fname').value || '').trim() || 'Your friend'); closeSheet(); closePage(); askNotify(); notifyMoment('joined', S.matches.find(x => x.code === code)); refresh(); }
   catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
 }
 function addPractice(){
@@ -1797,24 +1797,32 @@ function askNotify(){ return applyNotify(); }   // handoff 50: never asks by its
 // to iPhone Settings while notifications stay off (back at most every 7 days after a dismiss).
 let nStatus = 'unknown';
 async function readNotify(){ nStatus = ((await (ST.notifyStatus ? ST.notifyStatus() : Promise.resolve({status: S.notifyFake || 'unknown'})).catch(() => ({}))).status) || nStatus; return nStatus; }
-// kind: 'sent' (first challenge sent), 'accepted' (a rival accepted; m), 'firstwin' (first 8 AM win).
+// kind: 'sent' (first challenge sent), 'joined' (joined a friend's battle; m), 'accepted' (a rival accepted; m),
+// 'firstwin' / 'firstresult' (the first 8 AM result, won or not).
 async function notifyMoment(kind, m){
   if ((S.nAsks || 0) >= 2 || S.nAnswered) return;
-  if (kind !== 'sent' && !S.nAsks && kind !== 'firstwin') return;   // a rival accepting is only a second chance
-  if (await readNotify() !== 'unknown') { S.nAnswered = true; save(); return; }
+  if (kind === 'accepted' && !S.nAsks) return;   // a rival accepting is only a second chance
+  // 'quiet' (handoff 97): Apple's provisional alerts, which land silently in Notification Center. Not an answer yet,
+  // so the primer still offers full alerts. Don't Allow ('off') is final.
+  const st = await readNotify();
+  if (st !== 'unknown' && st !== 'quiet') { S.nAnswered = true; save(); return; }
   if ($('#reveal')) { S.nPending = {kind, code: m && m.code}; save(); return; }
   S.nAsks = (S.nAsks || 0) + 1; S.nPending = null; save();
   notifyPrimer(kind, m);
 }
+// Handoff 97: the second chance is the first 8 AM result, won or lost (not only the first crown).
+function firstResult(day, won){ if (S.firstResult) return; S.firstResult = day; save(); notifyMoment(won ? 'firstwin' : 'firstresult'); }
 function notifyPending(){ const p = S.nPending; if (!p || $('#reveal')) return; S.nPending = null; save(); notifyMoment(p.kind, S.matches.find(x => x.code === p.code)); }
 function notifyPrimer(kind, m){
   closeSheet();
   const o = document.createElement('div'); o.className = 'reveal nprime'; o.id = 'reveal';
-  const top = kind === 'accepted' && m
-    ? `<div class="crestvs">${`<span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 84)}</span>`}<em style="margin-top:30px">vs</em>${crestSvg(crestOf(m), initial(m.name), 'iron', 84)}</div><p class="lbl gold" style="margin-top:14px">${esc(m.name).toUpperCase()} ACCEPTED YOUR CHALLENGE</p>`
-    : `${seal(150)}<p class="lbl gold" style="margin-top:18px">${kind === 'firstwin' ? 'YOUR FIRST CROWN' : 'CHALLENGE SENT'}</p>`;
-  const h = kind === 'sent' ? 'Know the moment the seal breaks.' : 'Want to know who wins each morning?';
-  const sub = 'Your battle results are ready at 8 AM.';
+  const vs = (kind === 'accepted' || kind === 'joined') && m;
+  const top = vs
+    ? `<div class="crestvs">${`<span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 84)}</span>`}<em style="margin-top:30px">vs</em>${crestSvg(crestOf(m), initial(m.name), 'iron', 84)}</div>${kind === 'accepted' ? `<p class="lbl gold" style="margin-top:14px">${esc(m.name).toUpperCase()} ACCEPTED YOUR CHALLENGE</p>` : ''}`
+    : `${seal(150)}<p class="lbl gold" style="margin-top:18px">${kind === 'firstwin' ? 'YOUR FIRST CROWN' : kind === 'firstresult' ? 'YOUR FIRST BATTLE' : 'CHALLENGE SENT'}</p>`;
+  // Handoff 97 (Matthew 2026-12-11): an invited player is asked right after joining.
+  const h = vs && kind === 'joined' ? `You've joined ${esc(m.name)}'s battle.` : kind === 'sent' ? 'Know the moment the seal breaks.' : 'Want to know who wins each morning?';
+  const sub = vs && kind === 'joined' ? 'Know the moment the seal breaks.' : 'Your battle results are ready at 8 AM.';
   o.innerHTML = `<div class="stage">${top}<div class="d" style="font-size:32px;line-height:1.15;margin:12px 0 10px">${h}</div><p class="dim s15" style="margin:0">${sub}</p><p class="faint" style="margin:6px 0 0">Choose when you're alerted in Settings.</p></div>
     <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="notifyYes()">Notify me</button><button class="link" onclick="closeReveal()">Not now</button></div>`;
   document.body.appendChild(o);
@@ -1847,13 +1855,17 @@ function notifyBody(day){
   return {body, army};
 }
 // Schedules the next 7 mornings with the right words. It never names a winner or shows a score.
+// Handoff 97: a player who hasn't chosen yet (no answer, or Not now) gets the morning alerts quietly: Apple's provisional
+// authorization delivers them to Notification Center only, with no pop-up. "Notify me" still upgrades to full alerts.
+// Nothing quiet once they've chosen in Conquer (S.notify set) or said Don't Allow.
 async function applyNotify(){
-  const n = S.notify;
-  if (!n || !n.on || !rivals().length) return ST.remindOff().catch(()=>{});
+  const n = S.notify, quiet = !n && rivals().length && ['unknown', 'quiet'].includes(await readNotify());
+  if (!quiet && (!n || !n.on || !rivals().length)) return ST.remindOff().catch(()=>{});
   const items = [];
   for (let i = new Date().getHours() >= (S.notifyHour || REVEAL_HOUR) ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), nb = notifyBody(d); if (nb) items.push({day:d, body:nb.body, army:nb.army}); }
   if (!items.length) return ST.remindOff().catch(()=>{});
-  const r = await ST.notifySchedule({hour:S.notifyHour || REVEAL_HOUR, items}).catch(() => ({granted:false}));
+  const r = await ST.notifySchedule({hour:S.notifyHour || REVEAL_HOUR, items, quiet: !!quiet}).catch(() => ({granted:false}));
+  if (quiet) { readNotify(); return; }
   if (!r.granted) { n.on = false; save(); toast('Notifications are off for Conquer in iPhone Settings.'); }
 }
 
@@ -3502,7 +3514,7 @@ function showResult(day, rs, head){
           <div class="won gl"><div class="cr">${crown(28)}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
           <p class="gold s15 bf-up" style="margin:0">You each take today's crown.</p>`,
         buttons: sharedSalute(m, day) + `<button class="row" style="justify-content:center;gap:10px" onclick="victorySheet('day','${day}')">${crown(22, 'currentColor')}Send a victory message</button><button class="link" onclick="revealDone()">Done</button>`});
-      fx('win'); if (!S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); }
+      fx('win'); if (!S.firstWin) { S.firstWin = day; save(); } firstResult(day, true);
       return;
     }
     const unb = won && me === BANK;   // handoff 70 A: you kept all 1,000
@@ -3522,7 +3534,8 @@ function showResult(day, rs, head){
         : tie ? `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`
         : (sal => sal ? sal + `<button onclick="showReveal('${day}')">Watch again</button><button class="link" onclick="revealDone()">Done</button>`
           : `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`)(saluteBlock(m, day))}</div>`;
-    if (won) { confetti(o); fx('win'); if (!S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); } } else fx('loss');
+    if (won) { confetti(o); fx('win'); if (!S.firstWin) { S.firstWin = day; save(); } } else fx('loss');
+    firstResult(day, won);
     return;
   }
   const res = rs.map(m => ({m, b:them(m, day)})), wins = res.filter(r => me > r.b || (me === BANK && r.b === BANK)).length, lost = res.filter(r => me < r.b);
@@ -3542,7 +3555,8 @@ function showResult(day, rs, head){
     <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p>${grantNudge(day, res, me)}</div>
     <div style="width:100%;max-width:400px" class="stack">${wins ? victoryBtn('day', day) + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>'}</div>`;
   if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
-  if (wins && !S.firstWin) { S.firstWin = day; save(); notifyMoment('firstwin'); }
+  if (wins && !S.firstWin) { S.firstWin = day; save(); }
+  firstResult(day, wins > 0);
 }
 // Handoff 70 B / 70.1 / 70.2: the shared-victory stage. Both crests under one laurel, the swords cross, then lower into a salute.
 function swordsSvg(){ const one = CREST_SWORD; return `<svg class="swords" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="swg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc8e"/><stop offset=".55" stop-color="#c9a54a"/><stop offset="1" stop-color="#8a6d2c"/></linearGradient></defs>

@@ -921,6 +921,7 @@ extension ScreenTimePlugin {
             switch st.authorizationStatus {
             case .notDetermined: call.resolve(["status": "unknown"])
             case .denied: call.resolve(["status": "off"])
+            case .provisional: call.resolve(["status": "quiet"])   // handoff 97: quiet alerts, not an answer yet
             default: call.resolve(["status": "on"])
             }
         }
@@ -956,7 +957,10 @@ extension ScreenTimePlugin {
         Conquer.shareSeal()
         let center = UNUserNotificationCenter.current()
         Conquer.registerCategory()
-        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+        // Handoff 97: "quiet" = Apple's provisional authorization (Notification Center only, no pop-up) for a player who hasn't chosen.
+        // Without it, the normal request shows Apple's pop-up the first time (also upgrading from quiet).
+        let opts: UNAuthorizationOptions = call.getBool("quiet") == true ? [.alert, .sound, .provisional] : [.alert, .sound]
+        center.requestAuthorization(options: opts) { granted, _ in
             guard granted else { call.resolve(["granted": false]); return }
             Conquer.clearMornings {
                 center.removePendingNotificationRequests(withIdentifiers: [Self.reminderID])  // the older single daily reminder

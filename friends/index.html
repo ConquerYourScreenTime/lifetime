@@ -2949,25 +2949,29 @@ function advisorPage(){
       <div class="advbars">${'MTWTFSS'.split('').map((l, k) => `<div><i class="${got[k] ? 'on' : ''}"></i><span>${l}</span></div>`).join('')}</div>
       <p class="faint" style="margin:10px 0 0">${late ? 'Your first full week starts Monday' : n + ' of 7 days gathered'}</p></div>
       <p class="lbl" style="margin:18px 0 8px">What you'll get</p>
-      <div class="card dim s15 picklist" style="padding:10px 16px"><p>✦ Time on Red apps vs the week before</p><p>✦ Best day and toughest hour</p><p>✦ One suggestion, with the weapon to match</p></div>
+      <div class="card dim s15 picklist" style="padding:10px 16px"><p>✦ Time on Red and Orange apps vs the week before</p><p>✦ Best day and toughest hour</p><p>✦ One suggestion, with the weapon to match</p></div>
       ${foot('Made on your phone. Nothing in this report leaves it.')}`;
   }
-  const sum = ds => ds.reduce((a, d) => a + ((day(d) || {}).red || 0), 0);
+  // Handoff 93.2 (Matthew 2026-12-10): the report counts Red AND Orange time.
+  const both = d => ((day(d) || {}).red || 0) + ((day(d) || {}).orange || 0);
+  const sum = ds => ds.reduce((a, d) => a + both(d), 0);
   const tot = sum(days), prevDays = Array.from({length:7}, (_, i) => addDays(prevMon, i)).filter(day), prev = prevDays.length === 7 ? sum(prevDays) : null;
-  const best = days.slice().sort((a, b) => (day(a).red || 0) - (day(b).red || 0))[0];
-  const hours = Array(24).fill(0); days.forEach(d => Object.entries(day(d).hours || {}).forEach(([h, m]) => hours[+h] += m));
+  const best = days.slice().sort((a, b) => both(a) - both(b))[0];
+  const hours = Array(24).fill(0); days.forEach(d => [day(d).hours, day(d).ohours].forEach(o => Object.entries(o || {}).forEach(([h, m]) => hours[+h] += m)));
   const top = hours.indexOf(Math.max(...hours)), anyHour = Math.max(...hours) > 0;
-  const tip = !anyHour ? ['You barely touched your Red apps. Keep your Sentry on guard.', 'Open the Sentry', 'sentry']
+  const tip = !anyHour ? ['You barely touched your Red and Orange apps. Keep your Sentry on guard.', 'Open the Sentry', 'sentry']
     : top >= 20 || top < 5 ? [`Late nights are your weak spot. A Ceasefire from ${hhmm(Math.max(0, top - 1) * 60)} would cover most of it.`, 'Set a Ceasefire', 'ceasefire', Math.max(0, top - 1) * 60, 420]
     : top >= 17 ? [`Evenings are your weak spot. A Ceasefire from ${hhmm(top * 60)} would cover most of it.`, 'Set a Ceasefire', 'ceasefire', top * 60, (top * 60 + 120) % 1440]
     : top < 10 ? ['Mornings are your weak spot. A daily allowance would keep them in check.', 'Set up Treasury', 'treasury']
     : ['Afternoons are your weak spot. A Fortress for an hour or two would cover them.', 'Open Fortress mode', 'fortress'];
   const diff = prev === null ? null : tot - prev;
-  // Handoff 93 (Matthew 2026-12-10): verdict header, daily Red bars, battles + average army tiles, counsel card.
+  // Handoff 93 (Matthew 2026-12-10): verdict header, daily Red + Orange bars, battles + average army tiles, counsel card.
   const verdict = diff === null ? 'Your first week in review' : diff < -10 ? 'Your army grew stronger' : diff > 10 ? 'The enemy gained ground' : 'You held the line';
-  const line = diff === null ? '' : diff < -10 ? hm(-diff) + ' less on Red apps than the week before.' : diff > 10 ? hm(diff) + ' more on Red apps than the week before.' : 'About the same as the week before.';
-  const reds = days.map(d => day(d).red || 0), mx = Math.max(...reds), bi = days.indexOf(best);
-  const bars = reds.map((r, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:84px;display:flex;align-items:flex-end;width:100%;justify-content:center"><div style="width:62%;height:${mx ? Math.max(4, Math.round(r / mx * 84)) : 4}px;border-radius:5px 5px 2px 2px;background:${i === bi ? 'var(--gold)' : 'var(--red)'};opacity:${i === bi ? 1 : .85}"></div></div><span class="faint" style="font-size:12px;${i === bi ? 'color:var(--gold);font-weight:700' : ''}">${'MTWTFSS'[i]}</span></div>`).join('');
+  const line = diff === null ? '' : diff < -10 ? hm(-diff) + ' less on Red and Orange apps than the week before.' : diff > 10 ? hm(diff) + ' more on Red and Orange apps than the week before.' : 'About the same as the week before.';
+  const reds = days.map(d => day(d).red || 0), ors = days.map(d => day(d).orange || 0), mx = Math.max(...days.map(both)), bi = days.indexOf(best);
+  const hgt = m => mx ? Math.round(m / mx * 84) : 0;
+  const bars = reds.map((r, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:84px;display:flex;align-items:flex-end;width:100%;justify-content:center"><div style="width:62%;display:flex;flex-direction:column;min-height:4px;border-radius:5px 5px 2px 2px;overflow:hidden;${r + ors[i] ? '' : 'background:var(--line)'}${i === bi ? ';outline:2px solid var(--gold);outline-offset:2px' : ''}"><div style="height:${hgt(ors[i])}px;background:var(--orange)"></div><div style="height:${hgt(r)}px;background:var(--red)"></div></div></div><span class="faint" style="font-size:12px;${i === bi ? 'color:var(--gold);font-weight:700' : ''}">${'MTWTFSS'[i]}</span></div>`).join('');
+  const dot = c => `<span style="background:var(--${c});display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px"></span>`;
   // Battles in this week that have a result, across every rival.
   let won = 0, fought = 0; const foes = new Set(), open = resultDay();
   for (const m of rivals()) for (const d of days) { if (d > open) continue; const p = pair(m, d); if (!p) continue; fought++; foes.add(m.code); if (dayWon(p)) won++; }
@@ -2979,15 +2983,16 @@ function advisorPage(){
       <h1 style="font-size:30px;margin:4px 0 4px;line-height:1.1">${verdict}</h1>
       ${line ? `<p class="dim s15" style="margin:0 10px">${line}</p>` : ''}</div>
     ${advisorSwitch(14)}<div class="card" style="margin-top:${dynasty() ? 8 : 16}px">
-      <div class="spread" style="align-items:baseline"><span class="faint">Time on Red apps</span>${diff ? `<span class="s15" style="font-weight:700;color:${diff < 0 ? 'var(--free)' : 'var(--red)'}">${diff < 0 ? '−' : '+'}${hm(Math.abs(diff))}</span>` : ''}</div>
-      <div class="d" style="font-size:32px;margin:2px 0 10px">${hm(tot)}</div>
+      <div class="spread" style="align-items:baseline"><span class="faint">Time on Red and Orange apps</span>${diff ? `<span class="s15" style="font-weight:700;color:${diff < 0 ? 'var(--free)' : 'var(--red)'}">${diff < 0 ? '−' : '+'}${hm(Math.abs(diff))}</span>` : ''}</div>
+      <div class="d" style="font-size:32px;margin:2px 0 4px">${hm(tot)}</div>
+      <div class="faint" style="display:flex;gap:16px;margin:0 0 12px"><span>${dot('red')}Red ${hm(reds.reduce((a, b) => a + b, 0))}</span><span>${dot('orange')}Orange ${hm(ors.reduce((a, b) => a + b, 0))}</span></div>
       <div style="display:flex;gap:2px">${bars}</div>
-      <p class="faint" style="margin:10px 0 0;text-align:center">Red apps captured ${fmt(days.reduce((a, d) => a + Math.floor(((day(d) || {}).red || 0) / STEP) * TIERS[0].cost, 0))} soldiers this week.</p></div>
+      <p class="faint" style="margin:10px 0 0;text-align:center">Red and Orange apps captured ${fmt(days.reduce((a, d) => a + BANK - points(day(d)), 0))} soldiers this week.</p></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
       ${fought ? tile('Battles won', won + ' of ' + fought, 'Against ' + plural(foes.size, 'rival', 'rivals')) : tile('Battles won', 'None yet', 'Challenge a friend')}
       ${tile('Average army', fmt(avg), 'soldiers a day')}
-      ${tile('Best day', weekday(best), hm(day(best).red) + ' on Red apps')}
-      ${tile('Toughest hour', anyHour ? hhmm(top * 60) : 'None', anyHour ? 'Most Red time starts here' : 'No Red time to speak of')}</div>
+      ${tile('Best day', weekday(best), 'Only ' + hm(both(best)) + ' in all')}
+      ${tile('Toughest hour', anyHour ? hhmm(top * 60) : 'None', anyHour ? 'Your weakest hour' : 'No time to speak of')}</div>
     <div class="card" style="margin-top:8px;border-color:rgba(201,165,74,.35)"><p class="lbl gold" style="margin:0 0 6px">Your Advisor's counsel</p><p class="s15" style="margin:0 0 12px">${tip[0]}</p>
       <button class="main" style="margin:0" onclick="${tip[2] === 'ceasefire' ? `advisorCease(${tip[3]},${tip[4]})` : `openWeapon('${tip[2]}')`}">${tip[1]}</button></div>
     ${foot('Made on your phone. Nothing in this report leaves it.')}`;

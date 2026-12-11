@@ -1693,8 +1693,8 @@ function openGold(from, weapon){
     <p class="faint" style="text-align:center;margin:10px 0 4px">Dynasty never changes who wins. If Dynasty ends, your rivalries keep going. New ones can start once you have fewer than 6.</p>
     ${grantActive() && !subscribed() ? '<p class="gold s15" style="text-align:center;margin:6px 0 4px">Your Dynasty begins today, in place of your remaining free days.</p>' : ''}
     <div class="pw-bar"><div class="bg">
-      <div class="pw-plans"><div class="pw-plan ${goldPlan === 'year' ? 'on' : ''}" onclick="goldPlan='year';openGold()"><span class="save">Save 16%</span><span class="faint" style="color:var(--dim)">Yearly</span><b class="d" style="font-size:19px">$19.99 <span class="faint" style="font-family:Inter,sans-serif;font-weight:400">· $1.67/mo</span></b></div>
-        <div class="pw-plan ${goldPlan === 'month' ? 'on' : ''}" onclick="goldPlan='month';openGold()"><span class="faint" style="color:var(--dim)">Monthly</span><b class="d" style="font-size:19px">$1.99</b></div></div>
+      <div class="pw-plans"><div class="pw-plan ${goldPlan === 'year' ? 'on' : ''}" onclick="goldPlan='year';openGold()"><span class="save">Save 44%</span><span class="faint" style="color:var(--dim)">Yearly</span><b class="d" style="font-size:19px">$19.99 <span class="faint" style="font-family:Inter,sans-serif;font-weight:400">· $1.67/mo</span></b></div>
+        <div class="pw-plan ${goldPlan === 'month' ? 'on' : ''}" onclick="goldPlan='month';openGold()"><span class="faint" style="color:var(--dim)">Monthly</span><b class="d" style="font-size:19px">$2.99</b></div></div>
       <button class="main gold-btn" style="margin:0" onclick="buyDynasty(this)">${keep ? 'Keep my Dynasty' : 'Start my Dynasty'}</button>
       <p class="faint" style="text-align:center;margin:8px 0 0;font-size:12px">${keep ? 'You pay only when you confirm with Apple. ' : ''}Renews until cancelled in Settings. <a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="restoreDynasty();return false">Restore</a></p>
     </div></div>`);

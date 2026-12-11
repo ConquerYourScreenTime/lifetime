@@ -1767,7 +1767,7 @@ final class ComposeDelegate: NSObject, MFMessageComposeViewControllerDelegate {
 // ---------- Dynasty: Apple subscriptions (StoreKit 2). Whether someone has Dynasty stays on this phone. ----------
 // No free trial or introductory offer (Matthew: nobody pays because they forgot to cancel). Apple's own sheet confirms every purchase.
 enum Dynasty {
-    static let ids = ["month": "io.github.gamesbyvidal.lifetime.dynasty.monthly", "year": "io.github.gamesbyvidal.lifetime.dynasty.yearly"]
+    static let ids = ["month": "io.github.gamesbyvidal.lifetime.dynasty.month", "year": "io.github.gamesbyvidal.lifetime.dynasty.yearly"]
     static var updates: Task<Void, Never>?
     // Renewals, refunds and purchases made elsewhere (Ask to Buy, another device) arrive here; finish them so Apple stops resending.
     static func listen() {

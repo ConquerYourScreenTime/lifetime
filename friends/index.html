@@ -2923,6 +2923,10 @@ async function advisorPushSet(on){
 function hourLabel(h){ return h === 12 ? 'noon' : h < 12 ? h + ' AM' : (h - 12) + ' PM'; }
 function advisorPushSync(){ if (S.advisorPush && !dynasty()) { S.advisorPush = false; save(); ST.advisorPush({on:false}).catch(()=>{}); } }
 // ---------- Royal Advisor: the week in review, made on the phone ----------
+// Handoff 93.1: the Monday report switch on the Advisor page itself (same setting as Settings).
+function advisorSwitch(mt){ return dynasty() ? `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:${mt}px">
+    <div class="grow"><b class="s15">Monday report</b><div class="faint">A quiet alert when your report is ready, Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)}</div></div>
+    <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>` : ''; }
 function advisorPage(){
   const head = weaponHead('Royal Advisor', 'Your week in review. Your report arrives each Monday.');
   if (!WH) return head + '<p class="faint">Loading…</p>';
@@ -2939,7 +2943,7 @@ function advisorPage(){
     const got = Array.from({length:7}, (_, k) => addDays(wk, k)).map(d => !!since && d >= since && d <= today());
     const n = got.filter(Boolean).length;
     const sunTxt = late ? 'Sunday, ' + toDate(addDays(wk, 6)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'Sunday';
-    return head + `<div class="card" style="padding:20px">
+    return head + advisorSwitch(0) + `<div class="card" style="padding:20px${dynasty() ? ';margin-top:8px' : ''}">
       <h2 style="margin:0 0 6px">Your first report arrives ${sunTxt}</h2>
       <p class="dim s15" style="margin:0 0 14px">Your Advisor is watching this week. A full report needs a full week, Monday to Sunday.</p>
       <div class="advbars">${'MTWTFSS'.split('').map((l, k) => `<div><i class="${got[k] ? 'on' : ''}"></i><span>${l}</span></div>`).join('')}</div>
@@ -2974,7 +2978,7 @@ function advisorPage(){
       <p class="lbl gold" style="margin:10px 0 2px">Royal Advisor · ${shortDate(mon)} to ${shortDate(lastSun)}</p>
       <h1 style="font-size:30px;margin:4px 0 4px;line-height:1.1">${verdict}</h1>
       ${line ? `<p class="dim s15" style="margin:0 10px">${line}</p>` : ''}</div>
-    <div class="card" style="margin-top:16px">
+    ${advisorSwitch(14)}<div class="card" style="margin-top:${dynasty() ? 8 : 16}px">
       <div class="spread" style="align-items:baseline"><span class="faint">Time on Red apps</span>${diff ? `<span class="s15" style="font-weight:700;color:${diff < 0 ? 'var(--free)' : 'var(--red)'}">${diff < 0 ? '−' : '+'}${hm(Math.abs(diff))}</span>` : ''}</div>
       <div class="d" style="font-size:32px;margin:2px 0 10px">${hm(tot)}</div>
       <div style="display:flex;gap:2px">${bars}</div>

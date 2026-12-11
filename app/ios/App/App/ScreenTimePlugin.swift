@@ -1461,10 +1461,9 @@ extension ScreenTimePlugin {
         center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
             guard ok else { call.resolve(["on": false]); return }
             let c = UNMutableNotificationContent()
-            c.body = "Your Royal Advisor\u{2019}s report is ready. See how last week was won."
-            c.sound = .default
+            c.body = "Dispatch from your Royal Advisor: the week\u{2019}s battles, and where the enemy struck hardest."   // handoff 96: neutral, quiet
             c.userInfo = ["open": "advisor"]
-            var when = DateComponents(); when.weekday = 2; when.hour = max(0, min(23, call.getInt("hour") ?? 8)); when.minute = 0
+            var when = DateComponents(); when.weekday = 2; when.hour = max(0, min(23, call.getInt("hour") ?? 8)); when.minute = 1   // a minute after the results alert
             center.add(UNNotificationRequest(identifier: id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: true))) { err in
                 call.resolve(["on": err == nil])
             }

@@ -266,10 +266,10 @@ enum Weapons {
         applySentry()
     }
     // "Hold the line" on a Sentry shield = one turn-back. A count per day for the free-week recap (handoff 49). Counts only.
-    static func countHold() { let k = "sentry-holds-" + dayString(); d?.set((d?.integer(forKey: k) ?? 0) + 1, forKey: k); d?.removeObject(forKey: "sentry-holds-" + dayString(Date().addingTimeInterval(-10 * 86400))) }
-    static func holdsByDay() -> [String: Int] {
+    static func countHold() { let k = "sentry-holds-" + dayString(); d?.set((d?.integer(forKey: k) ?? 0) + 1, forKey: k); d?.removeObject(forKey: "sentry-holds-" + dayString(Date().addingTimeInterval(-17 * 86400))) }
+    static func holdsByDay() -> [String: Int] {   // 16 days: the Advisor reads last week (handoff 96)
         var out: [String: Int] = [:]
-        for i in 0..<9 { let day = dayString(Date().addingTimeInterval(Double(-i) * 86400)); let n = d?.integer(forKey: "sentry-holds-" + day) ?? 0; if n > 0 { out[day] = n } }
+        for i in 0..<16 { let day = dayString(Date().addingTimeInterval(Double(-i) * 86400)); let n = d?.integer(forKey: "sentry-holds-" + day) ?? 0; if n > 0 { out[day] = n } }
         return out
     }
     static func passes() -> [String: Double] { (d?.dictionary(forKey: "sentry-passes") as? [String: Double] ?? [:]).filter { $0.value > now() } }

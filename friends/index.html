@@ -1216,6 +1216,7 @@ function todayView(){
   ${noRivalYet() && Net.on() ? `<button class="card" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;margin-top:14px;border-color:rgba(201,165,74,.35)" onclick="openPage('invites')">
     <span style="flex:none;display:flex">${seal(40)}</span>
     <span class="grow"><b class="d" style="font-size:18px;display:block;line-height:1.2">No rival yet</b><span class="faint" style="display:block;margin-top:2px">Challenge a friend to start your first battle.</span></span><span class="chev">›</span></button>` : ''}
+  ${advisorCard()}
   <div class="card lines" style="margin-top:14px;padding:2px 16px">
     ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps${hold ? '' : ' · ' + hms(s.min)}</span>${hold ? '<span class="dim s15">Rallying…</span>' : `<span class="num" style="color:${s.t.color};font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:lining-nums">${fmt(s.pts)} captured</span>`}<span class="chev">›</span></button>`).join('')}
   </div>
@@ -1675,7 +1676,7 @@ function openGold(from, weapon){
   const ck = '<svg width="18" height="18" viewBox="0 0 18 18" aria-label="Included"><path d="M4 9.5l3.2 3.2L14 5.5" fill="none" stroke="#e3c877" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const no = '<span style="color:rgba(255,255,255,.25);font-size:18px" aria-label="Not included">–</span>';
   let R = [['sentry', 'Pause before Red apps', 'The Sentry', '1 app', 'All apps'], ['fortress', 'Lock your apps for hours', 'Fortress', no, ck],
-    ['ceasefire', 'Apps rest on a schedule', 'Ceasefire', no, ck], ['more', '4 more weapons', 'Treasury, Banish, Advisor, Herald', no, ck],
+    ['ceasefire', 'Apps rest on a schedule', 'Ceasefire', no, ck], ['more', '3 more weapons', 'Treasury, Banish, Herald', no, ck],
     ['history', 'Crown history', '', '30 days', 'Forever'], ['alltime', 'All-time crown, record book', '', no, ck], ['rivals', 'Rivals at once', '', '6', '12']];
   const lead = rec ? ['history', 'alltime'] : !goldWeapon ? [] : [{sentry:'sentry', fortress:'fortress', wall:'fortress', ceasefire:'ceasefire'}[goldWeapon] || 'more'];
   R = [...lead.map(k => R.find(r => r[0] === k)), ...R.filter(r => !lead.includes(r[0]))];
@@ -1872,7 +1873,7 @@ function pushWidget(){
 // Matthew's rule: whoever pays for Dynasty chooses it on purpose. The week is an in-app grant with an end time, kept on this
 // phone. It is NOT an Apple free trial or introductory offer, so nothing can renew into a paid plan. When it ends, the
 // player is back on the free weapons. Paying only ever starts from "Keep your Dynasty" and Apple's own purchase sheet.
-const GRANT_NEED = 5, GRANT_MS = 7 * 86400000, GRANT_WEAPONS = [['fortress','Fortress mode'],['ceasefire','Ceasefire'],['banish','Banish'],['treasury','Treasury'],['advisor','Royal Advisor'],['herald','Herald']];
+const GRANT_NEED = 5, GRANT_MS = 7 * 86400000, GRANT_WEAPONS = [['fortress','Fortress mode'],['ceasefire','Ceasefire'],['banish','Banish'],['treasury','Treasury'],['herald','Herald']];
 // The paid plan: Apple's subscription (cached from StoreKit; checked again on every launch and return), or the test switch.
 function subscribed(){ return !!(S.dyn && S.dyn.active && (!S.dyn.expires || S.dyn.expires > Date.now())) || (testMode() && !!S.dynastyTest); }
 async function dynastyRefresh(){
@@ -1971,7 +1972,7 @@ function grantBanner(onRival, noBtn){
     <div class="d" style="font-size:26px;text-align:center;margin-top:10px">${n} of ${GRANT_NEED} rivals</div>
     <p class="dim s15" style="text-align:center;margin:4px 0 12px">Recruit ${left} more to claim a week of Dynasty.</p>
     <div class="gweap">${GRANT_WEAPONS.map(w => forged(w[0], false, 28)).join('')}</div>
-    <p class="faint" style="text-align:center;margin:8px 0 14px">Fortress, Ceasefire, Banish, Treasury, Royal Advisor, Herald, and The Sentry on every app</p>
+    <p class="faint" style="text-align:center;margin:8px 0 14px">Fortress, Ceasefire, Banish, Treasury, Herald, and The Sentry on every app</p>
     ${Net.on() && !noBtn ? `<button class="oxbtn" onclick="openPage('invites')">Challenge a rival</button>` : ''}
     <p class="faint" style="text-align:center;font-size:12px;margin:10px 0 0">A rival counts after their first battle.</p></div>`;
 }
@@ -2072,7 +2073,7 @@ function showRecap(){
 }
 // What the recap counts, noted on this phone as the week goes.
 function grantNote(){
-  if (!grantActive() || !W) return;
+  if (!dynasty() || !W) return;   // handoff 96: also feeds the Advisor's weekly payoff
   const d = today();
   if (W.ceaseOn) { S.ceaseNights = S.ceaseNights || {}; S.ceaseNights[d] = true; }
   // P9: the Treasury's own list only. A day counts as under the limit if its allowance wasn't spent.
@@ -2315,7 +2316,7 @@ const WEAPONS = [
   {id:'ceasefire', name:'Ceasefire', icon:'flag'},
   {id:'banish', name:'Banish', icon:'door'},
   {id:'treasury', name:'Treasury', icon:'coins'},
-  {id:'advisor', name:'Royal Advisor', icon:'scroll'},
+  {id:'advisor', name:'Royal Advisor', icon:'scroll', free:true},   // free since handoff 96
   {id:'herald', name:'Herald', icon:'horn'},
 ];
 let W = null, WH = null;   // weapon status and Red hours from the phone
@@ -2326,7 +2327,7 @@ async function loadWeapons(){
   W = await ST.weaponStatus().catch(() => W);
   if (W && !(W.fortress > nowSec())) fortHeld();
   paidCheck();
-  WH = await ST.redHours({days:15}).catch(() => WH);
+  WH = await ST.redHours({days:22}).catch(() => WH);
   if (WH) missionsCheck();
   // Dynasty ended (or the test switch went off): the Sentry goes back to its one app.
   // With Dynasty the Sentry is "every app on your list" or off; an old one-app guard becomes the whole list (it keeps the app saved).
@@ -2381,7 +2382,7 @@ function weaponLine(id){
     case 'banish': return s.banish > nowSec() ? ['Your list is locked', 'Until ' + clock(s.banish), true] : ['Lock your list until morning', ''];
     case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your list locks after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - (s.treasuryUsed || 0)) + ' min left'])
       : ['A daily allowance for your list', 'Off'];
-    case 'advisor': return ['Your week in review', 'Report each Monday'];
+    case 'advisor': return ['Your week in review', 'Report Monday'];
     case 'herald': return ['A midday check-in on your army', s.herald ? hhmm(s.heraldAt) : 'Off'];
   }
 }
@@ -2889,7 +2890,7 @@ async function raiseWall(){
   if (!hasList()) { pickWeaponList(); return; }
   const minutes = fortMinutes();
   if (minutes < FORT_MIN || minutes > FORT_MAX) { fortSheet(); return; }
-  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; if (grantActive()) { S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; } save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); }
+  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons(); repaint();
 }
@@ -2912,89 +2913,172 @@ async function heraldSet(on, at){
   await loadWeapons(); repaint();
 }
 
-// Handoff 58.3: the Royal Advisor's Monday notification, at the results-alert hour (50.5) or 8 AM; a tap opens the report. Dynasty only, off until the player turns it on (Settings).
-// A local notification on this phone; nothing is sent to our server. It switches itself off when Dynasty ends.
+// Handoff 58.3 / 96: the Royal Advisor's Monday notification, a minute after the results alert (50.5) or 8 AM; a tap opens the report.
+// Free for everyone since handoff 96 (1.1); off until the player turns it on. A local notification on this phone; nothing is sent to our server.
 async function advisorPushSet(on){
-  const r = await ST.advisorPush({on: !!on && dynasty(), hour:S.notifyHour || REVEAL_HOUR}).catch(() => ({on:false}));
+  const r = await ST.advisorPush({on: !!on, hour:S.notifyHour || REVEAL_HOUR}).catch(() => ({on:false}));
   S.advisorPush = !!r.on; save();
   if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Royal Advisor.');
   repaint();
 }
 function hourLabel(h){ return h === 12 ? 'noon' : h < 12 ? h + ' AM' : (h - 12) + ' PM'; }
-function advisorPushSync(){ if (S.advisorPush && !dynasty()) { S.advisorPush = false; save(); ST.advisorPush({on:false}).catch(()=>{}); } }
+function advisorPushSync(){}   // the Advisor is free now (handoff 96): nothing to switch off when Dynasty ends
 // ---------- Royal Advisor: the week in review, made on the phone ----------
 // Handoff 93.1: the Monday report switch on the Advisor page itself (same setting as Settings).
-function advisorSwitch(mt){ return dynasty() ? `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:${mt}px">
+function advisorSwitch(mt){ return `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:${mt}px">
     <div class="grow"><b class="s15">Monday report</b><div class="faint">A quiet alert when your report is ready, Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)}</div></div>
-    <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>` : ''; }
-function advisorPage(){
-  const head = weaponHead('Royal Advisor', 'Your week in review. Your report arrives each Monday.');
-  if (!WH) return head + '<p class="faint">Loading…</p>';
-  // The last full week, Monday to Sunday, compared with the week before it.
+    <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>`; }
+// The last full week, Monday to Sunday, and the week before it. Only days since Conquer started counting
+// (the phone reports zeros for earlier days, which aren't real). Null until a full week has been counted.
+function advisorWeek(){
+  if (!WH) return null;
   const lastSun = addDays(weekStart(today()), -1), mon = addDays(lastSun, -6), prevMon = addDays(mon, -7);
-  // Only days since Conquer started counting. The phone reports zeros for earlier days, which aren't real.
   const since = (tierInfo && tierInfo.since) || '';
   const day = d => since && d >= since ? WH.days[d] : null;
-  const days = Array.from({length:7}, (_, i) => addDays(mon, i)).filter(day);
-  if (!since || mon < since || days.length < 7) {
+  const days = Array.from({length:7}, (_, i) => addDays(mon, i));
+  if (!since || mon < since || !days.every(day)) return null;
+  const prevDays = Array.from({length:7}, (_, i) => addDays(prevMon, i)), hasPrev = prevDays.every(day);
+  const army = d => S.mine[d] != null ? S.mine[d] : points(day(d));   // the day's real army when we have it
+  const avgOf = ds => Math.round(ds.reduce((a, d) => a + army(d), 0) / ds.length);
+  // Soldiers captured in each hour of the day across the week, from the phone's own hourly minutes (Conquer's count).
+  const caps = Array(24).fill(0), redCaps = Array(24).fill(0);
+  days.forEach(d => { const x = day(d);
+    Object.entries(x.hours || {}).forEach(([h, m]) => { caps[+h] += m * TIERS[0].cost / STEP; redCaps[+h] += m * TIERS[0].cost / STEP; });
+    Object.entries(x.ohours || {}).forEach(([h, m]) => caps[+h] += m * TIERS[1].cost / STEP); });
+  return {mon, lastSun, days, day, army, avg:avgOf(days), prevAvg: hasPrev ? avgOf(prevDays) : null, caps, redCaps,
+    red: days.reduce((a, d) => a + (day(d).red || 0), 0), orange: days.reduce((a, d) => a + (day(d).orange || 0), 0)};
+}
+// Handoff 96: the Today card, from Monday once the 8 AM results have been opened, until Sunday.
+function advisorCard(){
+  const wk = advisorWeek(); if (!wk) return '';
+  const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0;
+  if (unseen || (new Date().getDay() === 1 && new Date().getHours() < REVEAL_HOUR)) return '';
+  return `<button class="card" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;margin-top:14px;border-color:rgba(201,165,74,.45)" onclick="openWeapon('advisor')">
+    <span style="flex:none;display:flex">${forged('advisor', true, 40)}</span>
+    <span class="grow"><b class="d" style="font-size:18px;display:block;line-height:1.2">Your Royal Advisor's report is ready</b><span class="faint" style="display:block;margin-top:2px">Your week, ${shortDate(wk.mon)} to ${shortDate(wk.lastSun)}</span></span><span class="chev">›</span></button>`;
+}
+const hourSpan = h => hhmm(h * 60).replace(/ (AM|PM)$/, (h + 1) % 24 < 12 === h < 12 ? '' : ' $1') + ' to ' + hhmm(((h + 1) % 24) * 60);
+// The Dynasty weapon pitched to a free player this week: picked by WHEN the week's captures happened (Screen Time can't tell
+// long sessions from many short opens). Estimates only for Ceasefire and Treasury, from this week's own numbers.
+// Saved per week so it doesn't change between opens; a pitch that wasn't tapped isn't repeated the next week.
+function advisorPitch(wk){
+  if (dynasty() || buyBlocked()) return null;
+  const P = S.advPitch || {};
+  if (P.mon === wk.mon) return P.w ? P : null;
+  const total = wk.caps.reduce((a, b) => a + b, 0), late = [21, 22, 23, 0, 1, 2, 3, 4, 5, 6].reduce((a, h) => a + wk.caps[h], 0);
+  let blk = 0, blkAt = 0; for (let h = 9; h < 20; h++) if (wk.caps[h] + wk.caps[h + 1] > blk) { blk = wk.caps[h] + wk.caps[h + 1]; blkAt = h; }
+  const over = wk.days.reduce((a, d) => a + Math.floor(Math.max(0, (wk.day(d).red || 0) - 60) / STEP) * TIERS[0].cost, 0);
+  const overDays = wk.days.filter(d => (wk.day(d).red || 0) > 60).length;
+  const holds = wk.days.reduce((a, d) => a + (((W && W.holds) || {})[d] || 0), 0);
+  const est = n => n >= TIERS[0].cost ? ` would have saved about ${fmt(Math.round(n / 10) * 10)} soldiers this week.` : '';
+  const c = [];
+  if (total >= TIERS[0].cost && late / total >= .3) c.push({w:'ceasefire', name:'Ceasefire', est: !!est(late),
+    t: 'Late nights cost you most.' + (est(late) ? ' A Ceasefire from 9 PM' + est(late) : ' A Ceasefire from 9 PM would put your apps to rest every night.')});
+  if (total >= TIERS[0].cost && blk / total >= .4) c.push({w:'fortress', name:'Fortress', est:false,
+    t: `Your toughest stretch was ${hhmm(blkAt * 60).replace(/ (AM|PM)$/, blkAt + 2 < 12 === blkAt < 12 ? '' : ' $1')} to ${hhmm((blkAt + 2) * 60)}. Fortress raises the drawbridge for an hour or more, whenever you choose.`});
+  if (holds >= 5 && W && W.sentry && W.sentry.mode === 'one') c.push({w:'sentry', name:'The Sentry, everywhere', est:false,
+    t: `Your Sentry turned back your app ${plural(holds, 'time', 'times')} this week. With Dynasty it guards every app on your list.`});
+  if (overDays >= 3) c.push({w:'treasury', name:'Treasury', est: !!est(over),
+    t: 'Your Red time crept past an hour on ' + plural(overDays, 'day', 'days') + '.' + (est(over) ? ' A daily allowance of 1 hour' + est(over) : ' A daily allowance would lock your list once it runs out.')});
+  const pick = c.find(x => !(P.w === x.w && !P.tapped)) || null;
+  S.advPitch = pick ? {mon:wk.mon, ...pick} : {mon:wk.mon}; save();
+  return pick ? S.advPitch : null;
+}
+function advisorSee(w){ if (S.advPitch) { S.advPitch.tapped = true; save(); } openGold('', w); }
+// For Dynasty players: what their weapons did this week, and one weapon they haven't tried.
+function advisorPayoff(wk){
+  if (!dynasty() || !W) return '';
+  const wins = [], cease = (W.cease || []).filter(c => c.on);
+  const inWin = (c, h) => c.start < c.end ? h * 60 >= c.start && h * 60 < c.end : h * 60 >= c.start || h * 60 < c.end;
+  if (cease.length) {
+    // A night held: a ceasefire covered that day and no Red minutes were booked in its hours.
+    const n = wk.days.filter(d => { const dow = toDate(d).getDay() + 1, on = cease.filter(c => ceaseDayList(c).includes(dow));
+      return on.length && !Object.entries(wk.day(d).hours || {}).some(([h, m]) => m > 0 && on.some(c => inWin(c, +h))); }).length;
+    if (n) wins.push(['ceasefire', `Ceasefire held ${plural(n, 'day', 'days')} with no Red time in its hours.`]);
+  }
+  const fort = Math.round(wk.days.reduce((a, d) => a + ((S.fortLog || {})[d] || 0), 0) / 60);
+  if (fort) wins.push(['fortress', `Fortress held for ${plural(fort, 'hour', 'hours')}.`]);
+  const holds = wk.days.reduce((a, d) => a + ((W.holds || {})[d] || 0), 0);
+  if (holds) wins.push(['sentry', `The Sentry turned back a Red app ${plural(holds, 'time', 'times')}.`]);
+  const under = wk.days.filter(d => (S.treasuryDays || {})[d]).length;
+  if (under) wins.push(['treasury', `You stayed under your Treasury allowance ${plural(under, 'day', 'days')}.`]);
+  const untried = [['ceasefire', !cease.length, 'Put your apps to rest on a schedule, like every night from 10 PM.'],
+    ['fortress', !fort && !Object.keys(S.fortLog || {}).length, 'When an afternoon gets away from you, raise the drawbridge for an hour.'],
+    ['treasury', !(W.treasury || W.treasuryNow), 'Give your list a daily allowance. When it runs out, it locks until midnight.']].find(x => x[1]);
+  if (!wins.length && !untried) return '';
+  const nm = {ceasefire:'Ceasefire', fortress:'Fortress', treasury:'Treasury'};
+  return `<div class="card" style="margin-top:8px;border-color:rgba(201,165,74,.35)">
+    <p class="lbl gold" style="margin:0 0 10px">Your weapons this week</p>
+    ${wins.map(x => `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><span style="flex:none;display:flex">${forged(x[0], true, 40)}</span><p class="s15 grow" style="margin:0">${x[1]}</p></div>`).join('')}
+    ${!wins.length ? '<p class="faint" style="margin:0 0 6px">Your weapons stood ready this week.</p>' : ''}
+    ${untried ? `<div style="border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:6px;display:flex;align-items:center;gap:12px"><span style="flex:none;display:flex">${forged(untried[0], false, 40)}</span><div class="grow"><b class="s15">Not tried yet: ${nm[untried[0]]}</b><div class="faint">${untried[2]}</div></div></div>
+    <button style="margin:12px 0 0" onclick="openWeapon('${untried[0]}')">Open ${nm[untried[0]]}</button>` : ''}</div>`;
+}
+function advisorPage(){
+  const head = weaponHead('Royal Advisor', 'Your week in review. Your report arrives each Monday.', 'For everyone');
+  if (!WH) return head + '<p class="faint">Loading…</p>';
+  const wk = advisorWeek();
+  if (!wk) {
     // First week (handoff section 27): which days of this week are gathered, M to S, and what the report will hold.
     // A mid-week start can't fill this week, so the first full week is next week: name that Sunday's date, bars all empty.
-    const wk0 = weekStart(today()), late = !since || since > wk0, wk = late ? addDays(wk0, 7) : wk0;
-    const got = Array.from({length:7}, (_, k) => addDays(wk, k)).map(d => !!since && d >= since && d <= today());
+    const since = (tierInfo && tierInfo.since) || '';
+    const wk0 = weekStart(today()), late = !since || since > wk0, wk1 = late ? addDays(wk0, 7) : wk0;
+    const got = Array.from({length:7}, (_, k) => addDays(wk1, k)).map(d => !!since && d >= since && d <= today());
     const n = got.filter(Boolean).length;
-    const sunTxt = late ? 'Sunday, ' + toDate(addDays(wk, 6)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'Sunday';
-    return head + advisorSwitch(0) + `<div class="card" style="padding:20px${dynasty() ? ';margin-top:8px' : ''}">
+    const sunTxt = late ? 'Sunday, ' + toDate(addDays(wk1, 6)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'Sunday';
+    return head + advisorSwitch(0) + `<div class="card" style="padding:20px;margin-top:8px">
       <h2 style="margin:0 0 6px">Your first report arrives ${sunTxt}</h2>
       <p class="dim s15" style="margin:0 0 14px">Your Advisor is watching this week. A full report needs a full week, Monday to Sunday.</p>
       <div class="advbars">${'MTWTFSS'.split('').map((l, k) => `<div><i class="${got[k] ? 'on' : ''}"></i><span>${l}</span></div>`).join('')}</div>
       <p class="faint" style="margin:10px 0 0">${late ? 'Your first full week starts Monday' : n + ' of 7 days gathered'}</p></div>
       <p class="lbl" style="margin:18px 0 8px">What you'll get</p>
-      <div class="card dim s15 picklist" style="padding:10px 16px"><p>✦ Time on Red and Orange apps vs the week before</p><p>✦ Best day and toughest hour</p><p>✦ One suggestion, with the weapon to match</p></div>
+      <div class="card dim s15 picklist" style="padding:10px 16px"><p>✦ Your army each day, and how it compares with the week before</p><p>✦ Best day and toughest hour</p><p>✦ Your orders for the week ahead</p></div>
       ${foot('Made on your phone. Nothing in this report leaves it.')}`;
   }
-  // Handoff 93.2 (Matthew 2026-12-10): the report counts Red AND Orange time.
-  const both = d => ((day(d) || {}).red || 0) + ((day(d) || {}).orange || 0);
-  const sum = ds => ds.reduce((a, d) => a + both(d), 0);
-  const tot = sum(days), prevDays = Array.from({length:7}, (_, i) => addDays(prevMon, i)).filter(day), prev = prevDays.length === 7 ? sum(prevDays) : null;
-  const best = days.slice().sort((a, b) => both(a) - both(b))[0];
-  const hours = Array(24).fill(0); days.forEach(d => [day(d).hours, day(d).ohours].forEach(o => Object.entries(o || {}).forEach(([h, m]) => hours[+h] += m)));
-  const top = hours.indexOf(Math.max(...hours)), anyHour = Math.max(...hours) > 0;
-  const tip = !anyHour ? ['You barely touched your Red and Orange apps. Keep your Sentry on guard.', 'Open the Sentry', 'sentry']
-    : top >= 20 || top < 5 ? [`Late nights are your weak spot. A Ceasefire from ${hhmm(Math.max(0, top - 1) * 60)} would cover most of it.`, 'Set a Ceasefire', 'ceasefire', Math.max(0, top - 1) * 60, 420]
-    : top >= 17 ? [`Evenings are your weak spot. A Ceasefire from ${hhmm(top * 60)} would cover most of it.`, 'Set a Ceasefire', 'ceasefire', top * 60, (top * 60 + 120) % 1440]
-    : top < 10 ? ['Mornings are your weak spot. A daily allowance would keep them in check.', 'Set up Treasury', 'treasury']
-    : ['Afternoons are your weak spot. A Fortress for an hour or two would cover them.', 'Open Fortress mode', 'fortress'];
-  const diff = prev === null ? null : tot - prev;
-  // Handoff 93 (Matthew 2026-12-10): verdict header, daily Red + Orange bars, battles + average army tiles, counsel card.
-  const verdict = diff === null ? 'Your first week in review' : diff < -10 ? 'Your army grew stronger' : diff > 10 ? 'The enemy gained ground' : 'You held the line';
-  const line = diff === null ? '' : diff < -10 ? hm(-diff) + ' less on Red and Orange apps than the week before.' : diff > 10 ? hm(diff) + ' more on Red and Orange apps than the week before.' : 'About the same as the week before.';
-  const reds = days.map(d => day(d).red || 0), ors = days.map(d => day(d).orange || 0), mx = Math.max(...days.map(both)), bi = days.indexOf(best);
-  const hgt = m => mx ? Math.round(m / mx * 84) : 0;
-  const bars = reds.map((r, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:84px;display:flex;align-items:flex-end;width:100%;justify-content:center"><div style="width:62%;display:flex;flex-direction:column;min-height:4px;border-radius:5px 5px 2px 2px;overflow:hidden;${r + ors[i] ? '' : 'background:var(--line)'}${i === bi ? ';outline:2px solid var(--gold);outline-offset:2px' : ''}"><div style="height:${hgt(ors[i])}px;background:var(--orange)"></div><div style="height:${hgt(r)}px;background:var(--red)"></div></div></div><span class="faint" style="font-size:12px;${i === bi ? 'color:var(--gold);font-weight:700' : ''}">${'MTWTFSS'[i]}</span></div>`).join('');
-  const dot = c => `<span style="background:var(--${c});display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px"></span>`;
-  // Battles in this week that have a result, across every rival.
-  let won = 0, fought = 0; const foes = new Set(), open = resultDay();
-  for (const m of rivals()) for (const d of days) { if (d > open) continue; const p = pair(m, d); if (!p) continue; fought++; foes.add(m.code); if (dayWon(p)) won++; }
-  const avg = Math.round(days.reduce((a, d) => a + points(day(d)), 0) / days.length);
+  // Handoff 96 (Matthew 2026-12-11): the week told in soldiers. Builds on 93 (layout), 93.1 (switch) and 93.2 (Red and Orange).
+  const diff = wk.prevAvg === null ? null : wk.avg - wk.prevAvg;
+  const verdict = diff === null ? 'Your first week in review' : diff >= 10 ? 'Your army grew stronger' : diff <= -10 ? 'The enemy gained ground' : 'You held the line';
+  const line = `Your army averaged ${fmt(wk.avg)} strong` + (diff === null ? '.' : diff >= 10 ? `, ${fmt(diff)} more than last week.` : diff <= -10 ? `, ${fmt(-diff)} fewer than last week.` : ', about the same as last week.');
+  const armies = wk.days.map(wk.army), bi = armies.indexOf(Math.max(...armies)), best = wk.days[bi];
+  const bars = armies.map((v, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:84px;display:flex;align-items:flex-end;width:100%;justify-content:center"><div style="width:62%;height:${Math.max(4, Math.round(v / BANK * 84))}px;border-radius:5px 5px 2px 2px;background:${i === bi ? 'var(--gold)' : '#ece4d0'};opacity:${i === bi ? 1 : .8}"></div></div><span class="faint" style="font-size:12px;${i === bi ? 'color:var(--gold);font-weight:700' : ''}">${'MTWTFSS'[i]}</span></div>`).join('');
+  const topCap = Math.max(...wk.caps), top = wk.caps.indexOf(topCap), any = topCap >= 1;
+  const capTxt = Math.round(wk.caps[top]), redOnly = Math.round(wk.redCaps[top]) === capTxt;
+  // Closest rival: the weekly crown you came nearest to taking (or nearest to losing). Totals only.
+  const open = resultDay(), wkEnd = wk.lastSun < open ? wk.lastSun : open;
+  const rs = rivals().map(m => ({m, t: totals(m, wk.mon, wkEnd)})).filter(x => x.t.n);
+  const lost = rs.filter(x => x.t.b > x.t.a).sort((a, b) => (a.t.b - a.t.a) - (b.t.b - b.t.a))[0];
+  const near = lost || rs.sort((a, b) => Math.abs(a.t.a - a.t.b) - Math.abs(b.t.a - b.t.b))[0];
+  const rivalTxt = !near ? '' : near.t.b > near.t.a ? `You fell ${fmt(near.t.b - near.t.a)} soldiers short of ${esc(near.m.name)}'s weekly crown.`
+    : near.t.a > near.t.b ? `You took ${esc(near.m.name)}'s weekly crown by ${fmt(near.t.a - near.t.b)} soldiers.` : `You and ${esc(near.m.name)} finished the week level.`;
+  // Your orders: always free, always above any Dynasty pitch.
+  const sen = (W && W.sentry) || {}, posted = sen.mode === 'all' || (sen.mode === 'one' && sen.apps);
+  const orders = !posted ? ['Post your Sentry at your top Red app. Five seconds to think before it opens, free every day.', 'Post the Sentry', 'sentry']
+    : any ? [`The enemy struck hardest around ${hhmm(top * 60)}. This week, finish what you're doing before then and keep your army strong.`, "See today's side quests", 'missions']
+    : ['You gave the enemy almost nothing last week. Keep your Sentry posted and do it again.', "See today's side quests", 'missions'];
   const tile = (k, v, s) => `<div class="card" style="margin:0;padding:12px 14px"><div class="faint" style="font-size:12px">${k}</div><b class="d" style="font-size:22px;display:block;margin:2px 0">${v}</b><div class="faint" style="font-size:12px">${s}</div></div>`;
+  const pitch = advisorPitch(wk);
   return backBtn('Armory', 'armoryBack()') + `<div style="text-align:center;margin-top:6px">
       <div style="display:flex;justify-content:center">${forged('advisor', true, 52)}</div>
-      <p class="lbl gold" style="margin:10px 0 2px">Royal Advisor · ${shortDate(mon)} to ${shortDate(lastSun)}</p>
+      <p class="lbl gold" style="margin:10px 0 2px">Royal Advisor · ${shortDate(wk.mon)} to ${shortDate(wk.lastSun)}</p>
       <h1 style="font-size:30px;margin:4px 0 4px;line-height:1.1">${verdict}</h1>
-      ${line ? `<p class="dim s15" style="margin:0 10px">${line}</p>` : ''}</div>
-    ${advisorSwitch(14)}<div class="card" style="margin-top:${dynasty() ? 8 : 16}px">
-      <div class="spread" style="align-items:baseline"><span class="faint">Time on Red and Orange apps</span>${diff ? `<span class="s15" style="font-weight:700;color:${diff < 0 ? 'var(--free)' : 'var(--red)'}">${diff < 0 ? '−' : '+'}${hm(Math.abs(diff))}</span>` : ''}</div>
-      <div class="d" style="font-size:32px;margin:2px 0 4px">${hm(tot)}</div>
-      <div class="faint" style="display:flex;gap:16px;margin:0 0 12px"><span>${dot('red')}Red ${hm(reds.reduce((a, b) => a + b, 0))}</span><span>${dot('orange')}Orange ${hm(ors.reduce((a, b) => a + b, 0))}</span></div>
+      <p class="dim s15" style="margin:0 10px">${line}</p></div>
+    ${advisorSwitch(14)}<div class="card" style="margin-top:8px">
+      <div class="spread" style="align-items:baseline"><span class="faint">Your army each day</span>${diff ? `<span class="s15" style="font-weight:700;color:${diff > 0 ? 'var(--free)' : 'var(--red)'}">${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))} a day</span>` : ''}</div>
+      <div class="d" style="font-size:32px;margin:2px 0 10px">${fmt(wk.avg)} <span class="faint" style="font-family:Inter,sans-serif;font-size:14px">average</span></div>
       <div style="display:flex;gap:2px">${bars}</div>
-      <p class="faint" style="margin:10px 0 0;text-align:center">Red and Orange apps captured ${fmt(days.reduce((a, d) => a + BANK - points(day(d)), 0))} soldiers this week.</p></div>
+      <p class="faint" style="margin:10px 0 0;text-align:center">Red ${hm(wk.red)} · Orange ${hm(wk.orange)}</p></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-      ${fought ? tile('Battles won', won + ' of ' + fought, 'Against ' + plural(foes.size, 'rival', 'rivals')) : tile('Battles won', 'None yet', 'Challenge a friend')}
-      ${tile('Average army', fmt(avg), 'soldiers a day')}
-      ${tile('Best day', weekday(best), 'Only ' + hm(both(best)) + ' in all')}
-      ${tile('Toughest hour', anyHour ? hhmm(top * 60) : 'None', anyHour ? 'Your weakest hour' : 'No time to speak of')}</div>
-    <div class="card" style="margin-top:8px;border-color:rgba(201,165,74,.35)"><p class="lbl gold" style="margin:0 0 6px">Your Advisor's counsel</p><p class="s15" style="margin:0 0 12px">${tip[0]}</p>
-      <button class="main" style="margin:0" onclick="${tip[2] === 'ceasefire' ? `advisorCease(${tip[3]},${tip[4]})` : `openWeapon('${tip[2]}')`}">${tip[1]}</button></div>
+      ${tile('Best day', weekday(best), armies[bi] >= BANK ? fmt(BANK) + ' strong. Unbroken.' : fmt(armies[bi]) + ' strong.')}
+      ${tile('Toughest hour', any ? hourSpan(top) : 'None', any ? (redOnly ? 'Red apps' : 'Red and Orange') + ' captured ' + fmt(capTxt) : 'No captures to speak of')}</div>
+    ${near ? `<div class="card" style="margin-top:8px;display:flex;align-items:center;gap:14px"><span style="flex:none;display:flex">${rivalCrest(near.m, 44)}</span>
+      <div class="grow"><div class="faint" style="font-size:12px">Closest rival</div><b class="s15" style="display:block;margin-top:2px">${rivalTxt}</b></div></div>` : ''}
+    <div class="card" style="margin-top:8px"><p class="lbl" style="margin:0 0 6px">Your orders</p><p class="s15" style="margin:0 0 12px">${orders[0]}</p>
+      <button style="margin:0" onclick="openWeapon('${orders[2]}')">${orders[1]}</button></div>
+    ${pitch ? `<div class="card" style="margin-top:8px;border-color:rgba(201,165,74,.35)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><span style="flex:none;display:flex">${forged(pitch.w, true, 40)}</span><div class="grow"><p class="lbl gold" style="margin:0">A Dynasty weapon for your week</p><b class="d" style="font-size:20px">${pitch.name}</b></div></div>
+      <p class="s15" style="margin:0 0 ${pitch.est ? 4 : 12}px">${pitch.t}</p>
+      ${pitch.est ? '<p class="faint" style="margin:0 0 12px;font-size:12px">Estimate based on your week.</p>' : ''}
+      <button style="margin:0" onclick="advisorSee('${pitch.w}')">See ${pitch.w === 'sentry' ? 'the Sentry' : pitch.name}</button></div>` : advisorPayoff(wk)}
     ${foot('Made on your phone. Nothing in this report leaves it.')}`;
 }
 function shortDate(d){ return toDate(d).toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
@@ -3856,8 +3940,8 @@ function settingsView(){
         <label class="sw"><input type="checkbox" id="fxon" ${S.fx !== false ? 'checked' : ''} onchange="S.fx=this.checked;save()"><i></i></label></div>
       <div class="setrow">${vtile('medal', 'gold')}<div class="grow"><b class="s15">Side quest won</b><div class="faint">A quiet banner when a side quest is won, even with Conquer closed.</div></div>
         <label class="sw"><input type="checkbox" ${S.questBanner ? 'checked' : ''} onchange="S.questBanner=this.checked;save();ST.questBanner({on:this.checked}).catch(()=>{})"><i></i></label></div>
-      ${dynasty() ? `<div class="setrow">${vtile('crown', 'gold')}<div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)} · Dynasty</div></div>
-        <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>` : ''}
+      <div class="setrow">${vtile('crown', 'gold')}<div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)}</div></div>
+        <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>
       ${grantActive() ? `<div class="setrow"><div class="grow"><b class="s15">Free week recap</b><div class="faint">On your last day, see what your weapons won.</div></div>
         <label class="sw"><input type="checkbox" ${S.grantRecap ? 'checked' : ''} onchange="S.grantRecap=this.checked;save();grantRecapNote()"><i></i></label></div>` : ''}
     </div>

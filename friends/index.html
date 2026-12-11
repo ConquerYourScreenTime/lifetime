@@ -3052,7 +3052,7 @@ function missionsToday(){
       // Steps can arrive late but never early, so Red booked before the deadline is sure; a clean pass needs no Red all day.
       const used = Object.entries(x.hours || {}).some(([h, v]) => +h < m.until && v > 0);
       if (used) { state = 'missed'; sub = 'Not today'; }
-      else if (nowSec() < at(m.until)) { note = 'Until ' + hhmm(m.until * 60); pill = note; }
+      else if (nowSec() < at(m.until)) { note = 'Until ' + hhmm(m.until * 60); pill = 'Dawn is yours in ' + hmTag(Math.max(1, Math.ceil((at(m.until) - nowSec()) / 60))); }   // handoff 95
       else if (nowSec() < at(m.until) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
       else if (!(x.red > 0) && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
       else cant();

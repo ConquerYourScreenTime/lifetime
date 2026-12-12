@@ -183,7 +183,13 @@ enum Weapons {
                 try center.startMonitoring(DeviceActivityName("q-keep"), during: daily(18), events: ev)
             }
         } catch { d?.set(true, forKey: "quest-watch-failed"); log("quest watch failed: \(error.localizedDescription)") }
-        if force || !running.contains("q-gap") { questGap(from: max(Date(), Calendar.current.startOfDay(for: Date()).addingTimeInterval(10 * 3600))) }
+        // iOS doesn't always deliver a window's end (Matthew 2026-12-12: the 10 AM to noon watch ran with no Red, no medal came,
+        // and the next open started a fresh watch at 1:21 PM). So a window of today's that already ran its full 2 hours with no
+        // Red to restart it (Red would have moved its end later) wins here, before anything new is started.
+        let gapEnd = d?.double(forKey: "q-gap-end") ?? 0
+        let missedEnd = gapEnd > 0 && gapEnd <= now() && Calendar.current.isDateInToday(Date(timeIntervalSince1970: gapEnd))
+        if missedEnd { log("quest gap window ended unseen, settling"); questSet("gap2", won: true, at: Date(timeIntervalSince1970: gapEnd)) }
+        if force || missedEnd || !running.contains("q-gap") { questGap(from: max(Date(), Calendar.current.startOfDay(for: Date()).addingTimeInterval(10 * 3600))) }
     }
     // A fresh 2-hour window for "Two hours with no Red apps". None once today's is settled or the window would pass midnight.
     static func questGap(from requested: Date) {
@@ -638,7 +644,9 @@ enum Weapons {
         let k = String(Calendar.current.component(.hour, from: Date()))
         h[k] = (h[k] ?? 0) + gained
         d?.set(h, forKey: key)
-        if tier == "red" { d?.set(now(), forKey: "fred-last") }
+        // Not for the steps iPhone re-sends after a recount (10 minutes): that's old Red, and it moved the Vigil's start to
+        // the moment of the recount (Matthew 2026-12-12, 1:21 PM).
+        if tier == "red" && now() - (d?.double(forKey: "frecount-at") ?? 0) >= 600 { d?.set(now(), forKey: "fred-last") }
         // The Red/Orange sheet's "When the enemy struck today": the time of each 15-minute capture ("fhour-cap-red-2026-12-02" =
         // ["21:10", "21:25"]). Several steps that iOS delivers together share one time. Purged with the other fhour- keys.
         let ck = "fhour-cap-" + tier + "-" + dayString()

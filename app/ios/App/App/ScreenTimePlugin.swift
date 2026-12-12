@@ -1521,7 +1521,7 @@ extension ScreenTimePlugin {
         // Proof for Missions: is the Red counter running now, and since when (seconds; 0 = unknown).
         let on = DeviceActivityCenter().activities.contains(DeviceActivityName("tier-red"))
         var past = false; if #available(iOS 17.4, *) { past = true }   // a restarted counter recounts the day's earlier use
-        call.resolve(["days": out, "redLast": d?.double(forKey: "fred-last") ?? 0, "redOn": on, "pastCounts": past, "questFail": d?.bool(forKey: "quest-watch-failed") ?? false, "redSince": on ? (d?.double(forKey: "tier-since-red") ?? 0) : 0,
+        call.resolve(["days": out, "redLast": d?.double(forKey: "fred-last") ?? 0, "redOn": on, "pastCounts": past, "questFail": d?.bool(forKey: "quest-watch-failed") ?? false, "gapEnd": d?.double(forKey: "q-gap-end") ?? 0, "redSince": on ? (d?.double(forKey: "tier-since-red") ?? 0) : 0,
                       "readAt": Date().timeIntervalSince1970])
     }
 }

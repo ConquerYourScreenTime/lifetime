@@ -3155,7 +3155,10 @@ function missionsToday(){
     } else if (m.gap) {
       // The run starts at the last Red step (or 10 AM; the morning belongs to "No Red apps before 10 AM", Matthew 2026-12-02). Steps can reach the phone late (Nov 28: overnight YouTube showed up
       // hours later), so the run only counts once it is an hour old: a late step lands first and pushes the start forward.
-      const start = Math.max(WH.redLast || 0, at(10), set);
+      // The phone's own watch (1-minute Red events, restarts on any Red) is the one that awards the medal, so its window is
+      // what we show: started and "wins at" come from it. Without it (older app data), the last 15-minute Red step is used.
+      const ge = WH.gapEnd || 0, own = ge && ge - 7200 >= at(10) && ge <= at(24);
+      const start = own ? Math.max(ge - 7200, set) : Math.max(WH.redLast || 0, at(10), set);
       if (nowSec() < at(10)) { note = 'From 10 AM'; pill = note; }
       else if (!redProof(start) && !(redLater() && !(x.red > 0))) cant();   // no Red at all today proves the run too
       else {
@@ -3163,6 +3166,8 @@ function missionsToday(){
         const run = Math.max(0, Math.floor((nowSec() - start - 4 * GRACE) / 60));
         rec.best = Math.max(rec.best || 0, run);
         if (rec.best >= m.gap) { state = 'done'; sub = 'Done at ' + clock(nowSec()); }
+        // Two hours are up but the phone hasn't settled the medal yet: say so instead of sitting at "1 m to go" (Matthew 2026-12-12).
+        else if (nowSec() >= start + m.gap * 60) { note = 'Checking…'; sub = 'Confirming with Screen Time'; pill = 'Confirming'; bar = 1; barText = hmTag(m.gap) + ' on watch'; }
         // The card shows the same time held as the quest's sheet (Matthew 2026-12-05: the sheet said 46 m, the card 0 m).
         // The win itself still waits for late Screen Time reports (rec.best, above).
         else { const shown = Math.min(m.gap - 1, Math.max(0, Math.floor((nowSec() - start) / 60)));
@@ -3251,7 +3256,7 @@ function medal(kind,state,w){ // state: 'iron'|'gold'
 const QUEST_KIND = {early9:'dawn', early10:'dawn', gap2:'vigil', gap3:'vigil', keep800:'hold', keep900:'hold'};
 const MEDAL_WIN = {dawn:'Morning conquered', vigil:'Watch held', hold:'Walls held'};   // handoff 64.5
 const MEDAL_NAME = {dawn:'Dawn', vigil:'Vigil', hold:'Stronghold'}, MEDAL_SUB = {dawn:'Quiet mornings', vigil:'Hours held', hold:'Soldiers kept'};
-const hmm = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + ' h ' + m + ' m' : h ? h + ' h' : m + ' m'; };
+const hmm = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + 'h ' + m + 'm' : h ? h + 'h' : m + 'm'; };   // same look as the pills ("1h 15m")
 let stampShown = {};
 function questCard(m, tap){
   const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', later = m.state === 'later', off = m.state === 'missed' || m.state === 'cant' || later;
@@ -3309,9 +3314,11 @@ const QUEST_SHEETS = {
     if (now < at10) return head(false, 'Starts at 10 AM') + card('Begins at 10 AM', '<div class="qtrack"></div>', '10 AM', 'Wins at 12 PM at the earliest',
       'Dawn guards the morning first. From 10 AM, hold off the enemy for any two hours in a row.') + qtally('vigil');
     if (m.state !== 'open' || !m.gstart) return null;
+    if (now >= m.gstart + 7200) return head(false, 'Confirming') + card(`2h <span class="of">of 2h held</span>`, '<div class="qtrack"><i style="width:100%"></i></div>',
+        'Started ' + clock(m.gstart), 'Ended ' + clock(m.gstart + 7200), 'Your watch is done. The medal lands as soon as Screen Time confirms it.') + qtally('vigil');
     const held = Math.min(119, Math.max(0, Math.floor((now - m.gstart) / 60)));
     return head(false, hmm(120 - held) + ' to go')
-      + card(`${hmm(held)} <span class="of">of 2 h held</span>`, `<div class="qtrack"><i style="width:${(held / 120 * 100).toFixed(1)}%"></i></div>`,
+      + card(`${hmm(held)} <span class="of">of 2h held</span>`, `<div class="qtrack"><i style="width:${(held / 120 * 100).toFixed(1)}%"></i></div>`,
         'Started ' + clock(m.gstart), 'Wins at ' + clock(m.gstart + 7200), 'If the enemy captures soldiers, your watch starts over.')
       + '<p class="faint" style="font-size:14px;margin:8px 4px 0">Counts from 10 AM, once Dawn is done.</p>' + qtally('vigil');
   },

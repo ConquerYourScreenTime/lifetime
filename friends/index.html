@@ -1201,6 +1201,18 @@ function finishSetup(){ S.setup = true; delete S.setupStep; if (!S.setupAt) S.se
 
 // ---------- Today ----------
 // Today (handoff section 30): My army in soldiers, Red and Orange rows that open their category, then weapons, then missions.
+// Designer handoff 97 (Matthew 2026-12-12): the New Year moment, Jan 1 to 7, 2027, until dismissed. No notification, no Dynasty.
+const newYear = () => today() >= '2027-01-01' && today() <= '2027-01-07';
+function newYearCard(){
+  if (!newYear() || S.ny2027) return '';
+  return `<div class="card" style="position:relative;text-align:center;margin-top:14px;padding:20px 16px 16px;border-color:rgba(201,165,74,.5);background:linear-gradient(180deg,rgba(201,165,74,.12),var(--card))">
+    <button class="link" aria-label="Dismiss" onclick="S.ny2027=true;save();render()" style="position:absolute;top:6px;right:8px;padding:6px 8px;font-size:18px;color:var(--faint)">×</button>
+    <div style="display:flex;justify-content:center;filter:drop-shadow(0 0 12px rgba(201,165,74,.45))">${crown(46)}</div>
+    <p class="lbl gold" style="margin:8px 0 4px">January 1, 2027</p>
+    <div class="d" style="font-size:28px;line-height:1.1">A new year. A new war.</div>
+    <p class="dim s15" style="margin:8px 4px 14px">Claim the first crown of 2027. Challenge a friend to start the year with a battle.</p>
+    <button class="main" style="margin:0" onclick="newInvite()">Rally your rivals</button></div>`;
+}
 function todayView(){
   const m = todayMin, pts = m.points, counting = armyCounting && S.setup, marching = !!armyAnim, hold = counting || marching;
   const spent = TIERS.map(t => ({t, min:m[t.id]||0, pts:Math.floor((m[t.id]||0)/STEP)*t.cost}));
@@ -1213,6 +1225,7 @@ function todayView(){
     <div class="big" id="armynum"${counting ? ' style="opacity:.12"' : ''}>${counting || marching ? '0' : fmt(pts)}</div>
     <div class="rule"><i></i><b></b><span class="s15">${counting ? 'Rallying your troops' : `of ${fmt(BANK)} soldiers`}</span></div></div>
   <div class="bar${counting ? ' counting' : ''}">${counting ? '' : `<i id="armybar" style="width:${marching ? 0 : pts/BANK*100}%;background:var(--accent)"></i>${hold ? '' : spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.fill}"></i>`).join('')}`}</div>
+  ${newYearCard()}
   ${noRivalYet() && Net.on() ? `<button class="card" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;margin-top:14px;border-color:rgba(201,165,74,.35)" onclick="openPage('invites')">
     <span style="flex:none;display:flex">${seal(40)}</span>
     <span class="grow"><b class="d" style="font-size:18px;display:block;line-height:1.2">No rival yet</b><span class="faint" style="display:block;margin-top:2px">Challenge a friend to start your first battle.</span></span><span class="chev">›</span></button>` : ''}
@@ -1397,7 +1410,7 @@ function matchCard(){
 }
 
 // ---------- full-screen pages and sheets ----------
-const PAGES = {matches: matchesView, rival: rivalView, invites: invitesView, settings: settingsView, armory: armoryView};
+const PAGES = {matches: matchesView, rival: rivalView, chronicle: chronicleView, invites: invitesView, settings: settingsView, armory: armoryView};
 const pageState = {tab:'week', rival:null};
 function openPage(view){
   const from = curTab();
@@ -1420,7 +1433,7 @@ function goBack(f){
 // The bottom tab bar (handoff section 23). Shown once setup is done. Tab pages have no back link; the app opens on Today.
 const TABS = [['today', 'Today', () => ICON.clock.replace(/width="18" height="18"/, 'width="26" height="26"')], ['matches', 'Rivals', () => crown(30, 'currentColor')],
   ['armory', 'Armory', () => WICON.swords], ['settings', 'Settings', () => ICON.sliders]];
-function curTab(){ const o = $('#page'); return o ? (o.dataset.view === 'invites' || o.dataset.view === 'rival' ? 'matches' : o.dataset.view) : 'today'; }
+function curTab(){ const o = $('#page'); return o ? (['invites', 'rival', 'chronicle'].includes(o.dataset.view) ? 'matches' : o.dataset.view) : 'today'; }
 function tabBar(){
   let bar = $('#tabbar');
   const show = !!S.setup;
@@ -1623,6 +1636,7 @@ function rivalView(){
     ${grantBanner(true)}
     <div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
       <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>
+    ${m.startDay && m.startDay <= open ? `<button class="dynrow" onclick="openPage('chronicle')">${seal(24)}<span class="grow">The Chronicle of you and ${nm}</span><span class="chev">›</span></button>` : ''}
     ${dynasty() ? allTimeCard(m) : ''}
     <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
     <div class="blog">${cells}</div>
@@ -1632,6 +1646,60 @@ function rivalView(){
     <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
     ${dynasty() ? (rs.length === 1 ? reignExtras() : '') : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
     <p class="faint" style="text-align:center;margin-top:18px">To end this rivalry, go to Settings.</p>`;
+}
+// ---------- The Chronicle (Designer handoff 98, Matthew 2026-12-12): one per rivalry, a record and a saga ----------
+// Written from the daily results the phone already has, each time it opens; nothing new is stored or sent.
+// Free: the last 30 days. Dynasty: from the reign's first day (never earlier, Lawyer). Fixed entry types only, always
+// respectful to the friend.
+const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const ORDW = ['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+const numW = n => NUMW[n] || fmt(n), ordW = n => ORDW[n] || n + 'th';
+function chronicle(m){
+  const open = resultDay(), dyn = dynasty(), from = [dyn ? reignFrom(m) : addDays(open, -29), m.startDay].sort().pop(), nm = esc(m.name);
+  const rec = {won:0, lost:0, crowns:0, reign:0, comeback:0, cbWeek:'', best:0, unbroken:0}, saga = [];
+  const dayN = d => diffDays(m.startDay, d) + 1, weekN = w => Math.floor(diffDays(weekStart(m.startDay), w) / 7) + 1;
+  if (m.startDay >= from && m.startDay <= open) saga.push({d:m.startDay, tag:'Day 1', t:m.role === 'b' ? `You answered ${nm}'s challenge. The war began.` : `${nm} answered your challenge. The war began.`});
+  for (let d = from; d <= open; d = addDays(d, 1)) { const p = pair(m, d); if (!p) continue;
+    if (dayWon(p)) rec.won++; else if (dayLost(p)) rec.lost++;
+    rec.best = Math.max(rec.best, p[0]);
+    if (p[0] === BANK) { rec.unbroken++;
+      saga.push({d, tag:'Day ' + dayN(d), gold:true, t:p[1] === BANK ? 'Both armies stood unbroken. Victory to you both.' : `Your army stood unbroken. ${nm} could not follow.`}); } }
+  // Finished weeks (Monday to Sunday). Dynasty counts from the reign's first day; free play judges whole weeks, as the crowns do.
+  let run = 0;
+  for (let w = weekStart(from); addDays(w, 6) <= open; w = addDays(w, 7)) {
+    const end = addDays(w, 6), wf = dyn && w < from ? from : w, t = totals(m, wf, end); if (!t.n) continue;
+    const tag = 'Week ' + weekN(w);
+    if (!weekWon(m, t, wf, end)) { run = 0; if (t.b > t.a) saga.push({d:end, tag, t:`${nm} held the line all week and took the weekly crown.`}); continue; }
+    rec.crowns++; run++; rec.reign = Math.max(rec.reign, run);
+    let a = 0, b = 0, low = 0; for (let d = wf; d <= end; d = addDays(d, 1)) { const p = pair(m, d); if (p) { a += p[0]; b += p[1]; low = Math.min(low, a - b); } }
+    if (-low > rec.comeback) { rec.comeback = -low; rec.cbWeek = end; }
+    const t2 = weekShared(m, wf, end) ? 'Both armies stood unbroken all week. You shared the weekly crown.'
+      : run >= 2 ? `You took your ${ordW(rec.crowns)} weekly crown. Your reign reached ${numW(run)} weeks.`
+      : low < 0 ? `Down by ${fmt(-low)}, you took the weekly crown.` : 'You held the line all week and took the weekly crown.';
+    saga.push({d:end, tag, gold:true, t:t2});
+  }
+  saga.sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : (y.tag.startsWith('Week') ? 1 : 0) - (x.tag.startsWith('Week') ? 1 : 0));
+  return {rec, saga, dyn};
+}
+function chronicleView(){
+  const rs = rivals(), m = rs.find(x => x.code === pageState.rival) || rs[0]; if (!m) return matchesView();
+  const nm = esc(m.name), {rec, saga, dyn} = chronicle(m);
+  const st = (k, v, sub) => `<div style="padding:10px 4px"><div class="faint" style="font-size:12px">${k}</div><b class="d" style="font-size:20px;display:block">${v}</b>${sub ? `<div class="faint" style="font-size:12px">${sub}</div>` : ''}</div>`;
+  const en = x => `<div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><i style="width:11px;height:11px;border-radius:6px;background:${x.gold ? 'var(--gold)' : '#55555c'};margin-top:5px;flex:none"></i><i style="flex:1;width:1px;background:rgba(255,255,255,.12);margin:4px 0"></i></div>
+    <div style="padding-bottom:18px"><p class="lbl" style="margin:0 0 3px;${x.gold ? 'color:var(--gold)' : ''}">${shortDate(x.d)} · ${x.tag}</p><div class="d" style="font-size:18px;line-height:1.3">${x.t}</div></div></div>`;
+  return `${backBtn(m.name, "openPage('rival')")}
+    <div style="text-align:center;margin-top:8px"><div style="display:flex;justify-content:center;gap:10px;align-items:center">${crestSvg(myCrest(), 'Y', 'gold', 40)}<span class="d gold">&amp;</span>${crestSvg(crestOf(m), initial(m.name), 'iron', 40)}</div>
+      <p class="lbl gold" style="margin:12px 0 2px">The Chronicle</p><h1 style="margin:0">You and ${nm}</h1><p class="faint" style="margin:4px 0 0">At war since ${shortDate(m.startDay)}</p></div>
+    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;padding:6px 14px;margin-top:16px">
+      ${st('Battles', rec.won + ' won · ' + rec.lost + ' lost')}${st('Weekly crowns', rec.crowns + ' held')}
+      ${st('Longest reign', rec.reign ? plural(rec.reign, 'week', 'weeks') : '–')}${st('Greatest comeback', rec.comeback ? fmt(rec.comeback) + ' behind' : '–', rec.comeback ? 'won the week' : 'None yet')}
+      ${st('Best army', rec.best ? fmt(rec.best) + ' strong' : '–')}${st('Unbroken days', rec.unbroken)}</div>
+    <p class="lbl" style="margin:20px 0 12px">The saga</p>
+    ${saga.length ? saga.map(en).join('') : '<p class="dim s15" style="margin:0 0 18px">The first entry is written after your first battle.</p>'}
+    ${dyn ? '' : `<p class="faint" style="text-align:center;margin:0 0 12px">Your Chronicle keeps the last 30 days.</p>
+    ${buyBlocked() ? '' : `<div class="card" style="text-align:center;padding:16px;border-color:rgba(201,165,74,.35)"><p class="s15" style="margin:0 0 4px"><b>Keep the whole saga with Dynasty.</b></p>
+      <p class="faint" style="margin:0 0 12px">Every battle from today on stays in your Chronicle.</p><button style="margin:0" onclick="openGold('record')">See Dynasty</button></div>`}`}
+    <div style="height:30px"></div>`;
 }
 // Day 30 note: shown once, the first time a rival page opens after 30 days of play.
 function maybeDay30(){
@@ -1762,7 +1830,7 @@ function newInvite(){
 const INVITE_URL = 'https://conqueryourscreentime.github.io/conquer/invite.html?c=';
 // nudge: re-sending a waiting invite never brings the notification ask back (playtest P23).
 async function shareInvite(code, nudge){
-  const text = 'I challenge you. Come take my crown.', url = INVITE_URL + code;
+  const text = (newYear() ? 'A new year. A new war. ' : '') + 'I challenge you. Come take my crown.', url = INVITE_URL + code;
   try { if (navigator.share) { await navigator.share({text, url}); if (!nudge) notifyMoment('sent'); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Paste it into a message.'); } catch(e) { toast('Your code is ' + code); }
   if (!nudge) notifyMoment('sent');

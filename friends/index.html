@@ -243,6 +243,14 @@ a.ul{color:inherit;text-decoration:underline}
 .gseg{margin:0 0 10px} .cpill{background:var(--accent);color:#141210;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:6px} .twobtn{display:grid;grid-template-columns:1fr 1fr;gap:8px} .twobtn button{font-size:15px;padding:12px 6px} .picklist p{margin:6px 0}
 .gcount{color:#d9d0b8;font-weight:600;font-size:13px;margin:0 0 8px}
 .wico{width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none}
+.rack{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rt{background:var(--card);border-radius:20px;padding:18px 10px 14px;text-align:center;border:1px solid rgba(255,255,255,.05);position:relative;overflow:hidden;width:100%;margin:0;color:var(--ink);font:inherit}
+.rt .ic{display:flex;justify-content:center;height:72px;align-items:flex-end;margin-bottom:10px;position:relative}
+.rt b{display:block;font-size:16px;position:relative}.rt .st{font-size:13px;color:var(--faint,#8d877c);margin-top:3px;position:relative}.rt .st.gold{color:var(--gold)}
+.rt .glo{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(201,165,74,.14),transparent 60%)}
+.feat{display:flex;align-items:center;gap:16px;padding:18px;border-radius:22px;background:radial-gradient(circle at 18% 50%,rgba(201,165,74,.16),rgba(201,165,74,0) 55%),var(--card);border:1px solid rgba(201,165,74,.55);width:100%;margin:0 0 12px;text-align:left;color:var(--ink);font:inherit}
+.feat .ic{flex:none;display:flex}
+.wide{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;background:var(--card);border:1px solid rgba(255,255,255,.05);width:100%;margin:0;text-align:left;color:var(--ink);font:inherit}
 .whalo{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.16),rgba(201,165,74,0) 62%);pointer-events:none}
 .wright{font-size:14px;font-weight:600;color:var(--dim);text-align:right;flex:none;max-width:40%;white-space:nowrap} .wright.gold{color:var(--gold)}
 .dyn{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--gold);display:flex;gap:4px;align-items:center;flex:none}
@@ -2605,7 +2613,7 @@ function wrow(w, opts){
   const [sub, right, active] = weaponLine(w.id);
   const locked = opts && opts.locked;
   return `<button class="wrow ${!locked && active ? 'active' : ''}" onclick="openWeapon('${w.id}')"><div class="wico forge">${forged(w.id, !locked && weaponState(w.id).on, 34)}</div>
-    <div class="grow"><b>${locked && w.id === 'sentry' ? 'The Sentry, everywhere' : w.name}</b><div class="faint">${locked && w.id === 'sentry' ? 'Guard every app on your list' : sub}</div>${locked || !(opts && opts.lists) ? '' : locksLine(w.id)}</div>
+    <div class="grow"><b>${locked && w.id === 'sentry' ? 'The Sentry, everywhere' : w.name}</b><div class="faint">${locked && w.id === 'sentry' ? 'Guard every app on your list' : sub}</div></div>
     ${locked ? `<span class="dyn">${crown(12)} DYNASTY</span>` : `<span class="wright ${active ? 'gold' : ''}">${right}</span>`}</button>`;
 }
 // Handoff 28e: under each weapon that locks, what it locks: the shared list (with its size) or its own custom list.
@@ -2622,15 +2630,34 @@ function armoryView(){
   if (!W) return top + '<p class="faint">Loading…</p>';
   // Weapons first (handoff 28e); the shared list sits underneath them.
   const bottom = `<div style="margin-top:26px">${hasList() ? sharedListCard() : pickCard()}</div>`;
-  if (!dynasty()) {
-    const ready = WEAPONS.filter(w => w.free), locked = [WEAPONS[0], ...WEAPONS.filter(w => !w.free)];
-    return top + `<p class="lbl" style="margin:18px 0 8px">Ready to use</p>${ready.map(w => wrow(w, {lists:true})).join('')}
-      <div class="spread" style="margin:22px 0 8px"><span class="lbl">Dynasty</span><button class="link gold" style="padding:0" onclick="openGold('', '')">See Dynasty</button></div>
-      ${locked.map(w => wrow(w, {locked:true})).join('')}` + bottom;
-  }
-  const act = WEAPONS.filter(w => weaponLine(w.id)[2]), rest = WEAPONS.filter(w => !weaponLine(w.id)[2]);
-  return top + (act.length ? `<p class="lbl" style="margin:18px 0 8px">Active now</p>${act.map(w => wrow(w, {lists:true})).join('')}` : '')
-    + `<p class="lbl" style="margin:18px 0 8px">Ready</p>${rest.map(w => wrow(w, {lists:true})).join('')}` + bottom;
+  // Handoff 115 (Matthew 2026-12-13): the weapon rack. Active weapons as wide gold tiles, the rest in a 2-column grid of big icons,
+  // Side Quests on its own row. Without Dynasty, locked weapons show in grey iron with a DYNASTY tag.
+  const dy = dynasty(), open = w => w.free || dy;
+  const act = WEAPONS.filter(w => w.id !== 'missions' && open(w) && weaponLine(w.id)[2]);
+  const rest = WEAPONS.filter(w => w.id !== 'missions' && !act.includes(w));
+  const mq = WEAPONS.find(w => w.id === 'missions'), mqLine = weaponLine('missions');
+  return top + (act.length ? `<p class="lbl" style="margin:22px 0 10px">Active now</p>${act.map(featTile).join('')}` : '')
+    + `<p class="lbl" style="margin:22px 0 10px">Your weapons</p><div class="rack">${rest.map(w => rackTile(w, !open(w))).join('')}</div>
+    <p class="lbl" style="margin:22px 0 10px">Side quests</p>
+    <button class="wide" onclick="openWeapon('missions')"><div style="display:flex">${forged('missions', false, 46)}</div><div class="grow"><b class="s15" style="display:block">${mq.name}</b><div class="faint" style="font-size:13px;margin-top:2px">Three a day, each earns a medal</div></div><span class="faint s15">${mqLine[1].replace(' today', '')}</span></button>` + bottom;
+}
+const RACK_NAME = {fortress:'Fortress'};
+function rackStatus(id){
+  const r = weaponLine(id)[1];
+  return {fortress:'Up to 8 hours', banish:'Until morning', advisor:'Report Monday'}[id] || (id === 'sentry' ? weaponState('sentry').text : r) || 'Off';
+}
+function rackTile(w, locked){
+  const on = !locked && weaponState(w.id).on, sz = w.id === 'advisor' || w.id === 'herald' ? 60 : 64;
+  return `<button class="rt" onclick="openWeapon('${w.id}')">${on ? '<div class="glo"></div>' : ''}<div class="ic">${forged(w.id, on, sz)}</div><b>${RACK_NAME[w.id] || w.name}</b>
+    ${locked ? `<div class="st" style="margin-top:5px;display:flex;justify-content:center"><span class="dyn">${crown(12)} DYNASTY</span></div>` : `<div class="st${on ? ' gold' : ''}">${rackStatus(w.id)}</div>`}</button>`;
+}
+function featTile(w){
+  const s = W || {}, [sub, right] = weaponLine(w.id);
+  const st = {sentry:() => weaponState('sentry').text, fortress:() => fortLeft(s.fortress) + ' left', banish:() => 'Until ' + hmClock(secMin(s.banish)),
+    ceasefire:() => s.ceaseEnds ? 'Until ' + hmClock(secMin(s.ceaseEnds)) : 'In force', treasury:() => right}[w.id];
+  const line = w.id === 'fortress' ? 'Gates open at ' + clock(s.fortress) : sub;
+  return `<button class="feat" onclick="openWeapon('${w.id}')"><div class="ic">${forged(w.id, true, 74)}</div><div class="grow"><b style="font-size:19px;display:block">${w.name}</b>
+    <div class="gold s15" style="margin-top:3px;font-weight:600">${st ? st() : right}</div><div class="faint" style="margin-top:3px;font-size:13px">${line}</div></div><span class="chev">›</span></button>`;
 }
 // Handoff 104 (Matthew 2026-12-13): a centered big icon, the name and one short line. The tag shows only without Dynasty.
 // Longer notes live in each page's footer (WEAPON_FOOT).
@@ -2676,11 +2703,11 @@ function firstPick(id){
 }
 function pickCard(then){
   return `<div class="card" style="padding:22px 20px"><div style="color:var(--ink)">${WICON.swords}</div>
-    <h2 style="margin:12px 0 8px">Choose what your weapons lock</h2>
-    <p class="dim s15" style="margin:0 0 12px">Battles count whole groups, like Social and Entertainment. Your weapons lock only what you choose.</p>
-    <div class="dim s15 picklist"><p>✦ Pick the apps that pull you in, like Instagram or TikTok</p><p>✦ Add a whole category or websites if you like</p><p>✦ Tip: leave Phone, Maps and Messages off</p></div>
+    <h2 style="margin:12px 0 8px">Pick what your weapons lock</h2>
+    <p class="dim s15" style="margin:0 0 12px">Your weapons lock only the apps you pick here.</p>
+    <div class="dim s15 picklist"><p>✦ Start with the apps that pull you in, like Instagram or TikTok</p><p>✦ Add websites or whole categories if you want</p><p>✦ Leave Phone, Maps and Messages off</p></div>
     <button class="main" style="margin-top:14px" onclick="${then ? `closeSheet();pickWeaponList('', '${then}')` : 'pickWeaponList()'}">Pick my apps</button>
-    <p class="faint" style="text-align:center;margin:10px 0 0">Your choices never change how many soldiers you keep.</p></div>`;
+</div>`;
 }
 const WLABEL = {wall:'Fortress', cease:'Ceasefire', banish:'Banish', treasury:'Treasury', sentry:'The Sentry'};
 // The rows of one list with Apps | Categories | Websites tabs; a tab with nothing in it is hidden. key: 'list' or 'list-<weapon>'.

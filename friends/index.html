@@ -4202,7 +4202,7 @@ function demoDays(n){
   render();
   if (IS_APP && !S.age) ageCheck().catch(()=>{});
   if (!S.me && Net.on()) restoreArmy().then(ok => { if (ok) { toast('Welcome back. Your battles are restored.'); if (S.setup) { syncNative(); refresh(); } else render(); } }).catch(()=>{});
-  ST.env().then(e => { S.testflight = !!(e && e.testflight); if (!S.setup) render(); }).catch(()=>{});
+  ST.env().then(e => { const t = !!(e && e.testflight); if (t !== !!S.testflight) { S.testflight = t; save(); if ($('#page')) repaint(); else render(); } }).catch(()=>{});   // repaint so an open page (Settings) shows the test tools too
   if (S.setup) {
     const s = await ST.status().catch(() => ({authorized:true}));
     if (IS_APP && s && s.authorized === false) { S.setup = false; S.setupStep = 'connect'; save(); render(); return; }

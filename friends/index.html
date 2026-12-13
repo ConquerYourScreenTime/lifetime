@@ -1435,7 +1435,7 @@ function weaponState(id){
     case 'ceasefire': return s.ceaseOn ? {on:true, text:'On now'} : (s.cease || []).some(c => c.on) ? {on:true, text:line[1]} : {on:false, text:'Ready'};
     case 'treasury': return s.treasuryNow ? {on:true, text:s.treasuryOut ? 'Spent' : line[1]} : {on:false, text:'Ready'};
     case 'missions': { const n = missionsToday().filter(x => x.state === 'done').length; return n ? {on:true, text:n + ' of 3 won'} : {on:false, text:'Ready'}; }
-    case 'advisor': return {on:true, text:'Report Monday'};
+    case 'advisor': return S.advisorPush ? {on:true, text:'Report Monday'} : {on:false, text:'Off'};   // lit only when the Monday report is switched on
     case 'herald': return s.herald ? {on:true, text:hhmm(s.heraldAt) + ' check-in'} : {on:false, text:'Ready'};
     default: return line[2] ? {on:true, text:line[1]} : {on:false, text:'Ready'};
   }
@@ -2661,7 +2661,7 @@ function armoryView(){
 const RACK_NAME = {fortress:'Fortress'};
 function rackStatus(id){
   const r = weaponLine(id)[1];
-  return {fortress:'Up to 8 hours', banish:'Until morning', advisor:'Report Monday'}[id] || (id === 'sentry' ? weaponState('sentry').text : r) || 'Off';
+  return {fortress:'Up to 8 hours', banish:'Until morning'}[id] || (id === 'sentry' || id === 'advisor' ? weaponState(id).text : r) || 'Off';
 }
 function rackTile(w, locked){
   const on = !locked && weaponState(w.id).on, sz = w.id === 'advisor' || w.id === 'herald' ? 60 : 64;
@@ -3394,7 +3394,7 @@ function advisorPage(){
     const wk0 = weekStart(today()), late = !since || since > wk0, wk1 = late ? addDays(wk0, 7) : wk0;
     const got = Array.from({length:7}, (_, k) => addDays(wk1, k)).map(d => !!since && d >= since && d <= today());
     const n = got.filter(Boolean).length;
-    const sunTxt = late ? 'Sunday, ' + toDate(addDays(wk1, 6)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'Sunday';
+    const sunTxt = late ? 'Monday, ' + toDate(addDays(wk1, 7)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'Monday';   // the report for a Mon-Sun week arrives the next Monday
     return head + advisorSwitch(0) + `<div class="card" style="padding:20px;margin-top:8px">
       <h2 style="margin:0 0 6px">Your first report arrives ${sunTxt}</h2>
       <p class="dim s15" style="margin:0 0 14px">Your Advisor is watching this week. A full report needs a full week, Monday to Sunday.</p>

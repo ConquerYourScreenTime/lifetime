@@ -160,6 +160,7 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .bn-glow{position:absolute;left:50%;top:44%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(233,198,106,.35),rgba(233,198,106,0) 65%);opacity:0;pointer-events:none}.bn-on .bn-glow{animation:faGlow 1.1s ease-out .9s both}
 .bn-on .fa-t1{animation:faRise .45s ease-out 1.25s both}.bn-on .fa-t2{animation:faRise .45s ease-out 1.37s both}.bn-on .fa-t3{animation:faRise .45s ease-out 1.49s both}
 .cf-glow{position:absolute;left:50%;top:55%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(239,231,210,.38),rgba(239,231,210,0) 65%);opacity:0;pointer-events:none}.cf-on .cf-glow{animation:faGlow 1s ease-out .45s both}
+.ms-on .fa-t1{animation:faRise .45s ease-out 1.25s both}.ms-on .fa-t2{animation:faRise .45s ease-out 1.37s both}.ms-on .fa-t3{animation:faRise .45s ease-out 1.49s both}.ms-rest{animation:faRise .45s ease-out 1.75s both}
 .aa-on .fa-t1{animation:faRise .45s ease-out 1.98s both}.aa-on .fa-t2{animation:faRise .45s ease-out 2.1s both}.aa-on .fa-t3{animation:faRise .45s ease-out 2.22s both}
 .ha-on .fa-t1{animation:faRise .45s ease-out 1.15s both}.ha-on .fa-t2{animation:faRise .45s ease-out 1.27s both}.ha-on .fa-t3{animation:faRise .45s ease-out 1.39s both}
 .tc-on .fa-t1{animation:faRise .45s ease-out 1.3s both}.tc-on .fa-t2{animation:faRise .45s ease-out 1.42s both}.tc-on .fa-t3{animation:faRise .45s ease-out 1.54s both}
@@ -2501,6 +2502,39 @@ const ADV2=(g,u=1,ink=1,seal=1)=>{const OL='stroke="#000" stroke-opacity=".38" s
   <path d="${crown(44,bot+3.8,.36)}" fill="${gold}" opacity=".9"/>
   <ellipse cx="42" cy="${bot+1.2}" rx="1.6" ry=".8" fill="#fff" opacity="${g.hi*.6}"/>
  </g>`;};
+// Handoff 121: Side Quests weapon medal (version B is the one used). drop / ang / glint drive the medal-won animation.
+const MEDAL2=(g,v='A',drop=0,ang=0,glint=-1)=>{const OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"', gold=g.on?'#e3c877':'#6d6862';
+ const crown=(cx,cy,s)=>`M${cx-7*s} ${cy+4*s} L${cx-8*s} ${cy-4*s} L${cx-3.6*s} ${cy-.6*s} L${cx} ${cy-6*s} L${cx+3.6*s} ${cy-.6*s} L${cx+8*s} ${cy-4*s} L${cx+7*s} ${cy+4*s} Z`;
+ const cx=32, cy=v==='A'?44:45.5, r=v==='A'?17.5:16.5;
+ let beads='';for(let i=0;i<32;i++){const a=i*Math.PI*2/32;beads+=`<circle cx="${(cx+(r-2.1)*Math.cos(a)).toFixed(2)}" cy="${(cy+(r-2.1)*Math.sin(a)).toFixed(2)}" r=".62" fill="${g.M}" stroke="#000" stroke-opacity=".3" stroke-width=".3"/>`;}
+ let rib='';
+ if(v==='A'){ // V straps, each with a gold centre stripe and a fold crease, through a bail
+  const strap=(x0,x1,x2,x3,cl)=>`<path d="M${x0} 3 H${x1} L${x2} 27 H${x3} Z" fill="${g.S}" ${OL}/>
+   <path d="M${(x0+x1)/2} 3 L${(x2+x3)/2} 27" stroke="${gold}" stroke-width="1.5"/>
+   <path d="M${x0} 3 L${x3} 27" stroke="#000" stroke-opacity=".25" stroke-width="1.6"/>
+   <path d="M${x0+.6} 11.5 L${x1-.2} 9.2" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>`;
+  rib=strap(44,34,27.5,37.5)+strap(20,30,36.5,26.5)+`<path d="M20.8 3.4 H29.2" stroke="#fff" stroke-opacity="${g.hi*.6}" stroke-width=".6"/>`;
+  rib+=`<rect x="28" y="${cy-r-3.6}" width="8" height="4.4" rx="1.4" fill="${g.M}" ${OL}/><path d="M29 ${cy-r-2.6} H35" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".5"/>`;
+ } else { // B: military ribbon bar folded at the bottom into a point, on a ring
+  rib=`<path d="M22 3 H42 V20 L32 25.5 L22 20 Z" fill="${g.S}" ${OL}/>
+   <path d="M30.2 3 V24.5 M33.8 3 V24.5" stroke="${gold}" stroke-width="1.3"/>
+   <path d="M25 3 V21.6 M39 3 V21.6" stroke="#000" stroke-opacity=".28" stroke-width=".9"/>
+   <path d="M22 20 L32 25.5 L42 20" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".7"/>
+   <path d="M22.6 3.6 H41.4" stroke="#fff" stroke-opacity="${g.hi*.6}" stroke-width=".6"/>
+   <rect x="21" y="1.6" width="22" height="3" rx=".8" fill="${g.M}" ${OL}/>
+   RINGSPLIT<circle cx="32" cy="${cy-r-2.2}" r="3" fill="none" stroke="${g.M}" stroke-width="1.8"/><circle cx="32" cy="${cy-r-2.2}" r="3" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".4"/>`;
+ }
+ const [rb,rg]=rib.split('RINGSPLIT'); const gl=glint>=0&&glint<=1?`<clipPath id="mg${g.id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#mg${g.id})"><rect x="${cx-r-10+glint*(2*r+20)-4}" y="${cy-r-6}" width="7" height="${2*r+12}" fill="#fff" opacity="${(.55*Math.sin(glint*Math.PI)).toFixed(3)}" transform="rotate(25 ${cx} ${cy})"/></g>`:'';
+ return `<g transform="translate(0 ${drop})">${rb}<g transform="rotate(${ang} 32 23)">${rg||''}
+ <circle cx="${cx+1}" cy="${cy+1.4}" r="${r}" fill="${g.V}" ${OL}/>
+ <circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.M}" ${OL}/>
+ ${beads}
+ <circle cx="${cx}" cy="${cy}" r="${r-4}" fill="${g.F}" stroke="#000" stroke-opacity=".45" stroke-width=".8"/>
+ <circle cx="${cx}" cy="${cy}" r="${r-4.7}" fill="none" stroke="#fff" stroke-opacity="${g.hi*.35}" stroke-width=".4"/>
+ <path d="${crown(cx,cy+.8,.88)}" fill="${g.M}" ${OL}/>
+ <rect x="${cx-6.2}" y="${cy+5.3}" width="12.4" height="1.8" rx=".6" fill="${g.M}" stroke="#000" stroke-opacity=".38" stroke-width=".5"/>
+ ${[-7,0,7].map((dx,i)=>`<circle cx="${cx+dx}" cy="${cy+.8+(i==1?-5.3:-3.5)-.9}" r=".95" fill="${g.M}" stroke="#000" stroke-opacity=".38" stroke-width=".4"/>`).join('')}
+ <path d="M${cx-r+1.6} ${cy-3} A${r-1.6} ${r-1.6} 0 0 1 ${cx-3} ${cy-r+1.6}" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.1" fill="none" stroke-linecap="round"/>${gl}</g></g>`;};
 const FORGE_ART={
 sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', in_='M32 9.5 L52.5 16.2 V31.5 C52.5 45.5 43.5 54.8 32 60.5 C20.5 54.8 11.5 45.5 11.5 31.5 V16.2 Z',
   mid='M32 6.2 L55.3 13.8 V31.2 C55.3 47 44.9 57.4 32 63.8 C19.1 57.4 8.7 47 8.7 31.2 V13.8 Z';  // 110: rim groove
@@ -2509,11 +2543,7 @@ sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 
  <ellipse cx="29.6" cy="28.4" rx="3.2" ry="1.8" fill="#fff" opacity="${g.hi}" transform="rotate(-35 29.6 28.4)"/>
  ${[[16,19.5],[48,19.5],[32,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${g.M}"/>`).join('')}
  <path d="M10 13.5 L32 6.4" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" stroke-linecap="round"/>`;},
-missions(g){return `<path d="M20 4 H30 L36 26 H26 Z" fill="${g.F}" stroke="${g.E}" stroke-width=".9"/><path d="M44 4 H34 L28 26 H38 Z" fill="${g.F}" stroke="${g.E}" stroke-width=".9"/>
- <path d="M23.5 4 L29.5 26 M40.5 4 L34.5 26" stroke="${g.S}" stroke-width="2.4"/>
- <circle cx="32" cy="44" r="18" fill="${g.M}" ${FORGE_OL}/><circle cx="32" cy="44" r="13.5" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
- <path d="M32 34.5 l2.8 5.9 6.4.8 -4.7 4.4 1.2 6.4 -5.7-3.1 -5.7 3.1 1.2-6.4 -4.7-4.4 6.4-.8 Z" fill="${g.M}" ${FORGE_OL}/>
- <path d="M18.5 36 A16 16 0 0 1 28 27.6" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;},
+missions(g){ return MEDAL2(g, 'B'); },
 // Handoff 105/106 (Matthew 2026-12-13): gatehouse. One silhouette (towers + wall + merlons), gate holds a raised drawbridge (.fbrg) on chains (.fch); pennant on a solid-color pole.
 fortress(g){
  const pole=g.on?'#d9d0b8':'#6d6862';
@@ -2759,10 +2789,10 @@ const WEAPON_FOOT = {sentry:'After the wait, you choose: hold the line, or enter
   treasury:'When it runs out, your targets lock until midnight.'};
 // Handoff 113 (Matthew 2026-12-13) STANDING RULE: one icon per weapon page. While a weapon is active its hero replaces weaponHead;
 // the animation runs on that single icon, over a soft static halo. Then name, gold status, big time (if any), one dim line.
-function weaponHero(cls, art, name, lbl, big, dim){
+function weaponHero(cls, art, name, lbl, big, dim, bigPx){
   return `${backBtn('Armory', 'armoryBack()')}<div class="${cls}" style="text-align:center;margin:8px 0 26px"><div style="position:relative;display:inline-block"><div class="whalo"></div><div style="position:relative;display:flex;justify-content:center">${art}</div></div>
     <h1 class="fa-t1" style="margin:10px 0 0">${name}</h1><p class="lbl gold fa-t1" style="margin:12px 0 0">${lbl}</p>
-    ${big ? `<div class="big fa-t2" style="font-size:56px;line-height:1.1;margin-top:4px">${big}</div>` : ''}<p class="dim s15 fa-t3" style="margin:${big ? 4 : 8}px 24px 0">${dim}</p></div>`;
+    ${big ? `<div class="big fa-t2" style="font-size:${bigPx || 56}px;line-height:${bigPx ? 1.15 : 1.1};margin:${bigPx ? '6px 24px 0' : '4px 0 0'}">${big}</div>` : ''}<p class="dim s15 fa-t3" style="margin:${big ? 4 : 8}px 24px 0">${dim}</p></div>`;
 }
 const hmClock = min => (Math.floor(min / 60) % 12 || 12) + ':' + String(min % 60).padStart(2, '0');
 const secMin = sec => { const d = new Date(sec * 1000); return d.getHours() * 60 + d.getMinutes(); };
@@ -3745,12 +3775,39 @@ function missionStreak(){
 }
 function missionsPage(){
   const list = missionsToday();
-  return weaponHead('My Side Quests', 'Three small side quests a day. Each side quest you finish earns a medal.', 'For everyone')
-    + titleCard() + medalCase()
+  // Handoff 121: the first open after a new medal is won plays the medal-won hero once (Reduce Motion skips it).
+  const n = medals(), rec = (S.missions || {})[today()] || {}, ids = Object.keys(rec.done || {});
+  if (S.medalsSeen == null) { S.medalsSeen = n; save(); }   // first run of this build: nothing to celebrate
+  if (n > S.medalsSeen) { S.medalsSeen = n; save();
+    const last = ids.length && list.find(m => m.id === ids[ids.length - 1]);
+    if (last && !reduced()) { msWon = {name: last.name, n: ids.length}; msAnimAt = Date.now(); setTimeout(msRun, 0); setTimeout(() => fx('tap'), 480); setTimeout(() => fx('win'), 950); } }
+  const hero = msWon && Date.now() - msAnimAt < 600000;
+  return (hero ? weaponHero(msAnimOn() ? 'ms-on' : '', msArt(), 'My Side Quests', 'Medal won', msWon.name, `${msWon.n} of 3 today. Your title climbs with each one.`, 30)
+      : weaponHead('My Side Quests', 'Three small side quests a day. Each side quest you finish earns a medal.', 'For everyone'))
+    + `<div class="${msAnimOn() ? 'ms-rest' : ''}">` + titleCard() + medalCase()
     + `<div class="spread" style="margin:18px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><span class="qpips">${questPips(list)}</span></div>
     ${list.map(questCard).join('')}
-    ${foot('The same three side quests every morning. Medals never change your army or who wins.')}`;
+    ${foot('The same three side quests every morning. Medals never change your army or who wins.')}</div>`;
 }
+// Handoff 121: the medal drops in, swings to a stop about its ribbon point, a glint sweeps the face with a gold glow, then the text rises.
+let msAnimAt = 0, msWon = null, msG = null;
+const msAnimOn = () => Date.now() - msAnimAt < 2400;
+function msArt(){
+  msG = forgeDefs(true); const go = msAnimOn();
+  return `<div style="position:relative;display:flex;justify-content:center;padding:6px 40px"><div id="msglw" style="position:absolute;left:50%;top:62%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(227,200,119,.45),rgba(227,200,119,0) 62%);opacity:0;pointer-events:none"></div>
+    <svg id="mssvg" width="140" height="153" viewBox="0 0 64 70" style="position:relative;overflow:visible${go ? ';opacity:0' : ''}">${msG.d}${MEDAL2(msG, 'B')}</svg></div>`;
+}
+function msFrame(t){
+  const el = document.getElementById('mssvg'); if (!el) return false;
+  const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, dk = cl((t - .1) / .38);
+  const drop = -46 * (1 - dk * dk) + (t > .48 && t < .62 ? -1.6 * Math.sin((t - .48) / .14 * Math.PI) : 0);
+  const st = t - .48, ang = st > 0 ? 16 * Math.exp(-3.4 * st) * Math.sin(10 * st) : 0;
+  el.innerHTML = msG.d + MEDAL2(msG, 'B', drop.toFixed(2), ang.toFixed(2), (t - .95) / .5);
+  el.style.opacity = cl((t - .05) / .12);
+  const gk = (t - .95) / .8, gl = document.getElementById('msglw'); if (gl) gl.style.opacity = gk > 0 && gk < 1 ? (Math.sin(gk * Math.PI) * .9).toFixed(3) : 0;
+  return true;
+}
+function msRun(){ const step = () => { const t = (Date.now() - msAnimAt) / 1000; if (!msAnimOn()) { msFrame(4); return; } msFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 let MN=0;
 function medal(kind,state,w){ // state: 'iron'|'gold'
  const id='md'+(++MN), g=state==='gold';
@@ -3781,7 +3838,7 @@ function questCard(m, tap){
   const rec = (S.missions || {})[today()] || {}, key = today() + m.id;
   let stamp = false;
   if (won && !(rec.stamped || {})[m.id]) { (rec.stamped = rec.stamped || {})[m.id] = true; save(); stampShown[key] = Date.now(); fx('tap'); }
-  if (won && stampShown[key] && Date.now() - stampShown[key] < 1500) { stamp = true; setTimeout(() => { if ($('#page')) repaint(); else render(); }, 1600); }
+  if (won && stampShown[key] && Date.now() - stampShown[key] < 1500 && !msAnimOn()) { stamp = true; setTimeout(() => { if ($('#page')) repaint(); else render(); }, 1600); }
   const line = won ? (stamp ? 'Side quest won' : MEDAL_WIN[k] + ' · ' + MEDAL_NAME[k] + ' medal')
     : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : later ? m.pill : '';   // 101.2: later reads as a plain status line
   // On Today each side quest opens its own sheet (handoff 64); quests without a finished sheet still open My Side Quests.

@@ -3371,11 +3371,13 @@ function questCard(m, tap){
   const line = won ? (stamp ? 'Side quest won' : MEDAL_WIN[k] + ' · ' + MEDAL_NAME[k] + ' medal')
     : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : '';
   // On Today each side quest opens its own sheet (handoff 64); quests without a finished sheet still open My Side Quests.
-  return `<div class="card quest ${won ? 'won gb' : off ? '' : 'iron'} ${off && !later ? 'off' : ''}"${later ? ' style="opacity:.55"' : ''}${tap ? ` role="button" tabindex="0" style="cursor:pointer${later ? ';opacity:.55' : ''}" onclick="openQuest('${m.id}')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
+  // Handoff 101.1 (Matthew 2026-12-13): every card not won (missed too) has the iron edge; running cards show progress as a
+  // 4px bar along the bottom edge, so all cards are the same height.
+  const edge = !won && !off && m.bar != null ? `<div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)"><i style="display:block;height:100%;width:${Math.round(m.bar * 100)}%;background:var(--accent)"></i></div>` : '';
+  return `<div class="card quest ${won ? 'won gb' : later ? '' : 'iron'} ${off && !later ? 'off' : ''}" style="position:relative;overflow:hidden${later ? ';opacity:.55' : ''}${tap ? ';cursor:pointer' : ''}"${tap ? ` role="button" tabindex="0" onclick="openQuest('${m.id}')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
     <div class="grow" style="min-width:0"><b class="d qname">${m.name}</b>
       ${later ? `<span class="qpill" style="background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--dim)">${m.pill}</span>` : line ? `<div class="s15 ${won ? 'gold' : 'faint'}" style="margin-top:4px">${line}</div>` : (m.pill || (m.note && m.note !== 'Checking…' ? m.note : '')) ? `<span class="qpill">${m.pill || m.note}</span>` : ''}
-      ${!won && !off && m.bar != null ? `<div class="spread" style="gap:10px;margin-top:10px;align-items:center"><div class="qbar"><i style="width:${Math.round(m.bar * 100)}%"></i></div><span class="faint" style="white-space:nowrap">${m.barText}</span></div>` : ''}
-      ${!won && !off && m.note === 'Checking…' ? '<div class="faint" style="margin-top:4px">Waiting for Screen Time</div>' : ''}</div></div>`;
+      ${!won && !off && m.note === 'Checking…' ? '<div class="faint" style="margin-top:4px">Waiting for Screen Time</div>' : ''}</div>${edge}</div>`;
 }
 // ---------- Side quest sheets (handoff 64, Matthew 2026-12-02): tapping a quest on Today opens a sheet like Red/Orange ----------
 function questSheet(body){

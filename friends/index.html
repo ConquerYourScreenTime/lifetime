@@ -1386,7 +1386,7 @@ function weaponState(id){
   if (!open) return {on:false, text:'Dynasty'};
   if (id === 'sentry' && openPasses().length) { const p = openPasses()[0]; return {on:true, text:mmss(p.until - nowSec()) + ' left', html:passLeft(p) + ' left'}; }
   switch (id) {
-    case 'sentry': return line[2] ? {on:true, text:(s.holds || {})[today()] ? (s.holds[today()]) + ' held today' : 'On guard'}   // handoff 100: holds only, never entries
+    case 'sentry': return line[2] ? {on:true, text:(s.holds || {})[today()] ? (s.holds[today()] === 1 ? 'Held once' : 'Held ' + s.holds[today()] + ' times') : 'On guard'}   // handoff 100: holds only, never entries
        : (s.sentry || {}).since ? {on:false, text:'Off'}   // T2-P6: the same word as the Armory
       : {on:false, text:'', html:`<span class="gold">${dynasty() ? 'Guard your apps' : 'Guard one app'}</span>`};   // handoff 90: until set up once
     case 'ceasefire': return s.ceaseOn ? {on:true, text:'On now'} : (s.cease || []).some(c => c.on) ? {on:true, text:line[1]} : {on:false, text:'Ready'};

@@ -3452,6 +3452,8 @@ const hmTag = min => { const h = Math.floor(min / 60), m = min % 60; return h ? 
 function missionsToday(){
   const d = today(), now = new Date(), x = (WH && WH.days[d]) || null;
   const at = h => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h).getTime() / 1000;
+  // Handoff 114: the card's bottom bar = how far through the quest you are (start = midnight or setup time on day one).
+  const qTimeBar = (start, end) => end > start ? Math.min(1, Math.max(0, (nowSec() - start) / (end - start))) : 1;
   // Day one: counting started at setup, so proofs run from then, and a quest that can't be won in the time left waits for tomorrow.
   const one = dayOne(), set = one ? setupAt() : 0, midnight = Math.max(at(0), set);
   const rec = (S.missions = S.missions || {})[d] = (S.missions || {})[d] || {done:{}, best:0};
@@ -3472,7 +3474,7 @@ function missionsToday(){
       // Steps can arrive late but never early, so Red booked before the deadline is sure; a clean pass needs no Red all day.
       const used = Object.entries(x.hours || {}).some(([h, v]) => +h < m.until && v > 0);
       if (used) { state = 'missed'; sub = 'Not today'; }
-      else if (nowSec() < at(m.until)) { note = 'Until ' + hhmm(m.until * 60); pill = 'Dawn is yours in ' + hmTag(Math.max(1, Math.ceil((at(m.until) - nowSec()) / 60))); }   // handoff 95
+      else if (nowSec() < at(m.until)) { note = 'Until ' + hhmm(m.until * 60); pill = 'Dawn is yours in ' + hmTag(Math.max(1, Math.ceil((at(m.until) - nowSec()) / 60))); bar = qTimeBar(midnight, at(m.until)); }   // handoff 95, 114
       else if (nowSec() < at(m.until) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
       else if (!(x.red > 0) && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.until * 60); }
       else cant();
@@ -3501,7 +3503,7 @@ function missionsToday(){
       // Points only go down, so points now (same counter as Today) at or above the mark after the deadline prove it.
       const now_ = todayMin.points;
       if (pointsBy(d, m.by) < m.keep || (nowSec() < at(m.by) && now_ < m.keep)) { state = 'missed'; sub = 'Not today'; }
-      else if (nowSec() < at(m.by)) { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(now_) + ' now'; pill = 'Siege lifts in ' + hmTag(Math.max(1, Math.ceil((at(m.by) - nowSec()) / 60))); bar = now_ >= m.keep ? 1 : now_ / m.keep; barText = fmt(now_) + ' held'; }
+      else if (nowSec() < at(m.by)) { note = 'Until ' + hhmm(m.by * 60); sub = 'You have ' + fmt(now_) + ' now'; pill = 'Siege lifts in ' + hmTag(Math.max(1, Math.ceil((at(m.by) - nowSec()) / 60))); bar = qTimeBar(midnight, at(m.by)); barText = fmt(now_) + ' held'; }   // handoff 114: time toward the deadline
       else if (nowSec() < at(m.by) + GRACE) { note = 'Checking…'; sub = 'Waiting for Screen Time'; }
       else if (now_ >= m.keep && (redProof(midnight) || redLater())) { state = 'done'; sub = 'Done at ' + hhmm2(m.by * 60); }
       else cant();

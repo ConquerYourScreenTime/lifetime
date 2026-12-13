@@ -208,6 +208,7 @@ enum Weapons {
         let parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second], cal = Calendar.current
         let end = start.addingTimeInterval(2 * 3600)
         d?.set(end.timeIntervalSince1970, forKey: "q-gap-end"); d?.set(now(), forKey: "q-gap-set")
+        log("quest gap watch " + clock(start.timeIntervalSince1970) + " to " + clock(end.timeIntervalSince1970))   // so a Vigil restart shows in the log
         center.stopMonitoring([n])
         do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start), intervalEnd: cal.dateComponents(parts, from: end), repeats: false),
                                      events: [DeviceActivityEvent.Name("red1"): gapEvent(red)]) }

@@ -241,7 +241,7 @@ a.ul{color:inherit;text-decoration:underline}
 .gseg{margin:0 0 10px} .cpill{background:var(--accent);color:#141210;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:6px} .twobtn{display:grid;grid-template-columns:1fr 1fr;gap:8px} .twobtn button{font-size:15px;padding:12px 6px} .picklist p{margin:6px 0}
 .gcount{color:#d9d0b8;font-weight:600;font-size:13px;margin:0 0 8px}
 .wico{width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none}
-.wright{font-size:14px;font-weight:600;color:var(--dim);text-align:right;flex:none;max-width:40%} .wright.gold{color:var(--gold)}
+.wright{font-size:14px;font-weight:600;color:var(--dim);text-align:right;flex:none;max-width:40%;white-space:nowrap} .wright.gold{color:var(--gold)}
 .dyn{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--gold);display:flex;gap:4px;align-items:center;flex:none}
 .picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .picks button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;background:var(--card);border:1px solid rgba(255,255,255,.08);font-weight:400}
@@ -2577,7 +2577,7 @@ function weaponLine(id){
       : sen.mode === 'one' && sen.apps ? ['A 5-second pause before one app', 'On', true] : ['A 5-second pause before one app', 'Off'];
     case 'missions': { const m = missionsToday(); return ['Daily goals that earn medals', m.filter(x => x.state === 'done').length + ' of 3 today']; }
     case 'fortress': { const l = Math.max(0, Math.round((s.fortress - nowSec()) / 60));
-      return s.fortress > nowSec() ? ['The drawbridge is up · ' + Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') + ' left', 'Gates open ' + clock(s.fortress), true] : ['Raise the drawbridge for up to 8 hours', '']; }
+      return s.fortress > nowSec() ? ['Drawbridge up · ' + fortLeft(s.fortress) + ' left', `<span class="faint" style="display:block;font-size:12px;font-weight:400">Gates open</span><b class="gold s15">${clock(s.fortress)}</b>`, true] : ['Raise the drawbridge for up to 8 hours', '']; }
     case 'ceasefire': {
       const on = (s.cease || []).filter(c => c.on);
       if (s.ceaseOn) return ['Your list is locked for now', 'On now', true];
@@ -2596,6 +2596,8 @@ function nextCease(on){
   const starts = on.map(c => c.start).sort((a, b) => a - b);
   return starts.find(x => x > now) ?? starts[0];
 }
+// Handoff 111: time left as "15 min" under an hour, else "1h 45m" ("2h" on the hour). Never "0:15".
+function fortLeft(until){ const l = Math.max(0, Math.round((until - nowSec()) / 60)), h = Math.floor(l / 60), m = l % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : l + ' min'; }
 function wrow(w, opts){
   const [sub, right, active] = weaponLine(w.id);
   const locked = opts && opts.locked;
@@ -2609,7 +2611,7 @@ function locksLine(id){
   if (!pair || !hasList()) return '';
   if (id === 'sentry' && (W.sentry || {}).mode !== 'all') return (W.sentry || {}).mode === 'one' && (W.sentry || {}).apps ? '<div class="faint" style="margin-top:4px;font-size:13px">Guards 1 app</div>' : '';
   const l = (W.lists || {})[pair[1]] || W.list, n = (l.apps || 0) + (l.cats || 0) + (l.webs || 0);
-  return `<div class="faint" style="margin-top:4px;font-size:13px">${l.own ? `<span class="cpill" style="margin-right:6px">Custom</span>Locks ${listCount(l)}` : `Locks your shared list · ${n}`}</div>`;
+  return `<div class="faint" style="margin-top:4px;font-size:13px">${l.own ? `<span class="cpill" style="margin-right:6px">Custom</span>Locks ${listCount(l)}` : 'Locks your shared list'}</div>`;
 }
 function armoryView(){
   if (pageState.weapon) return weaponPage(pageState.weapon);
@@ -2837,12 +2839,13 @@ function weaponPage(id){
     }
     case 'fortress': {
       if (s.fortress > nowSec()) {
-        const left = Math.max(0, Math.round(s.fortress - nowSec())), h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60);
-        return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 30-second wait.')
-          + `<div class="${fortAnimOn() ? 'fa-on' : ''}" style="text-align:center;margin:22px 0 30px">${fortGate()}
-            <p class="lbl gold fa-t1" style="margin:16px 0 0">The drawbridge is up</p><div class="big fa-t2" style="font-size:64px">${h}:${String(m).padStart(2, '0')}</div><p class="dim s15 fa-t3">left · gates open at ${clock(s.fortress)}</p></div>
+        // Handoff 111: one Fortress icon only (no weaponHead art), "15 min" / "1h 45m", short footer.
+        return backBtn('Armory', 'armoryBack()')
+          + `<div class="${fortAnimOn() ? 'fa-on' : ''}" style="text-align:center;margin:14px 0 24px">${fortGate()}
+            <h1 style="margin:14px 0 0">Fortress mode</h1>
+            <p class="lbl gold fa-t1" style="margin:14px 0 0">The drawbridge is up</p><div class="big fa-t2" style="font-size:60px;line-height:1.1;margin-top:4px">${fortLeft(s.fortress)}</div><p class="dim s15 fa-t3" style="margin:2px 0 0">left · gates open at ${clock(s.fortress)}</p></div>
           ${guardList('What the Fortress locks', {weapon:'fortress'})}
-          <button onclick="leaveWall()">Lower the drawbridge early</button>${foot(WEAPON_FOOT.fortress)}`;
+          <button style="margin-top:18px" onclick="leaveWall()">Lower the drawbridge early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 30-second wait.</p>`;
       }
       return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 30-second wait.')
         + `<div class="picks four">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>

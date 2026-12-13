@@ -2551,12 +2551,20 @@ function armoryView(){
   return top + (act.length ? `<p class="lbl" style="margin:18px 0 8px">Active now</p>${act.map(w => wrow(w, {lists:true})).join('')}` : '')
     + `<p class="lbl" style="margin:18px 0 8px">Ready</p>${rest.map(w => wrow(w, {lists:true})).join('')}` + bottom;
 }
+// Handoff 104 (Matthew 2026-12-13): a centered big icon, the name and one short line. The tag shows only without Dynasty.
+// Longer notes live in each page's footer (WEAPON_FOOT).
+const WEAPON_LINE = {'The Sentry':'Five seconds to think before a guarded app opens.', 'Fortress mode':'Lock your list until the gates open.',
+  'Ceasefire':'Your apps stand down at set times, every day.', 'Banish':'One tap, and your list is gone until morning.',
+  'Treasury':'A daily allowance for your list.', 'Herald':"A midday check-in, so the afternoon doesn't get away from you.",
+  'Royal Advisor':'Your week in review, every Monday.', 'My Side Quests':'Three side quests a day. Each one you win earns a medal.'};
+const WEAPON_FOOT = {sentry:'After the wait, you choose: hold the line, or enter for 15 minutes.', fortress:'Lowering the drawbridge early takes a 30-second wait.',
+  treasury:'When it runs out, your list locks until midnight.'};
 function weaponHead(title, desc, tag){
-  const w = WEAPONS.find(x => x.name === title || (x.id === 'fortress' && title === 'Fortress mode') || (x.id === 'advisor' && title === 'Royal Advisor'));
-  const pic = w ? `<div style="margin:4px 0 6px">${forged(w.id, weaponState(w.id).on, 52)}</div>` : '';
-  return `${backBtn('Armory', 'armoryBack()')}${pic}
-    <div class="spread" style="align-items:baseline"><h1>${title}</h1><span class="lbl gold">${tag || 'Dynasty'}</span></div>
-    <p class="dim s15" style="margin-top:0">${desc}</p>`;
+  const w = WEAPONS.find(x => x.name === title);
+  const pic = w ? `<div style="display:flex;justify-content:center">${forged(w.id, weaponState(w.id).on, 76)}</div>` : '';
+  return `${backBtn('Armory', 'armoryBack()')}<div style="text-align:center;margin:10px 0 18px">${pic}
+    <h1 style="margin:12px 0 6px">${title}</h1><p class="dim s15" style="margin:0 20px">${WEAPON_LINE[title] || desc}</p>
+    ${dynasty() ? '' : `<span class="lbl gold" style="display:inline-block;margin-top:10px">${tag || 'Dynasty'}</span>`}</div>`;
 }
 const foot = t => `<p class="faint" style="text-align:center;margin-top:28px">${t}</p>`;
 // Which apps a weapon guards. The page leaves empty boxes (data-guard="red:3"); on the phone Apple draws each app's icon
@@ -2625,17 +2633,35 @@ function openCard(wn, l){
     <button class="link" style="padding:0;color:var(--ink)" onclick="pickOpen('${wn || ''}')">Edit</button></div>`;
 }
 async function pickOpen(wn){ await ST.weaponOpenPick(wn ? {weapon:wn} : {}).catch(() => {}); await loadWeapons(); repaint(); }
+// Handoff 104: with a list, one row ("Change ›") that opens a sheet with the shared and custom list options.
+// No list yet: the first-time pick card.
+const WTHE = {sentry:'the Sentry', wall:'the Fortress', cease:'Ceasefire', banish:'Banish', treasury:'the Treasury'};
+function listSummary(l){
+  const parts = [[l.apps, 'app', 'apps'], [l.cats, 'category', 'categories'], [l.webs, 'website', 'websites']].filter(x => x[0] > 0).map(x => plural(x[0], x[1], x[2]));
+  return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || '';
+}
 function guardList(title, opts){
   const wn = WNAME[(opts || {}).weapon];
   if (!hasList()) return `<p class="lbl" style="margin:18px 0 8px">${title}</p>` + pickCard();
-  const l = (W.lists && W.lists[wn]) || W.list, name = WLABEL[wn];
-  if (l.own) return `<div class="spread" style="margin:18px 0 6px;align-items:center"><span class="row" style="gap:8px"><span class="lbl">${title}</span><span class="cpill">Custom list</span></span><button class="link" style="padding:0;color:var(--ink)" onclick="pickWeaponList('${wn}')">Edit</button></div>
-    ${guardRows('list-' + wn, l)}${openCard(wn, l)}
-    <div style="text-align:center"><button class="link" style="color:var(--ink)" onclick="weaponListReset('${wn}')">Use my shared list again</button></div>`;
-  return `<p class="lbl" style="margin:18px 0 6px">${title}</p>${guardRows('list-' + wn, l)}${openCard(wn, l)}
-    <p class="faint" style="margin:8px 0">Using your shared list</p>
-    <div class="twobtn"><button onclick="pickWeaponList()">Edit shared list</button><button onclick="pickWeaponList('${wn}')">Change for ${name} only</button></div>
-    <p class="faint">Editing the shared list changes every weapon that uses it.</p>`;
+  const l = (W.lists && W.lists[wn]) || W.list, n = (l.apps || 0) + (l.cats || 0) + (l.webs || 0);
+  const icons = Array.from({length:Math.min(n, 2)}, (_, i) => guardBox('list-' + wn, i, 'icon', 'width:30px;height:30px;border-radius:7px')).join('');
+  return `<p class="lbl" style="margin:22px 0 8px">${title}</p>
+    <button class="card" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;margin:0" onclick="guardSheet('${wn}', '${esc(title).replace(/'/g, '&#39;')}')">
+      <span style="display:flex;gap:6px">${icons}</span><span class="grow"><b class="s15" style="display:block">${listSummary(l)}</b><span class="faint" style="font-size:13px">${l.own ? 'Custom list' : 'Your shared list'}</span></span>
+      <span class="faint" style="font-size:15px">Change</span><span class="chev">›</span></button>`;
+}
+function guardSheet(wn, title){
+  const l = (W.lists && W.lists[wn]) || W.list, a = l.apps || 0, c = l.cats || 0, w = l.webs || 0, key = 'list-' + wn, the = WTHE[wn] || 'this weapon';
+  const rows = [[a, 0], [c, a], [w, a + c]].map(([n, base]) => Array.from({length:n}, (_, i) => guardRow(key, base + i)).join('')).join('');
+  sheet(`<h2 style="margin:6px 0 4px">${title}</h2>
+    <p class="dim s15" style="margin:0 0 14px">${l.own ? 'This list is just for ' + the + '.' : 'Right now it uses your shared list, the same one your other weapons use.'}</p>
+    <div class="card glist" style="margin:0 0 14px;padding:2px 14px">${rows}</div>${l.own ? openCard(wn, l) : ''}
+    ${l.own ? `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList('${wn}')">Edit this list</button>
+      <button style="margin:0" onclick="closeSheet();weaponListReset('${wn}')">Use my shared list again</button>`
+    : `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList()">Edit shared list</button>
+      <p class="faint" style="text-align:center;margin:0 0 14px;font-size:13px">Changes every weapon that uses it.</p>
+      <button style="margin:0" onclick="closeSheet();pickWeaponList('${wn}')">Pick a list just for ${the}</button>`}
+    <div style="text-align:center;margin-top:10px"><button class="link" onclick="closeSheet()">Cancel</button></div>`);
 }
 // My Armory (handoff sections 28d, 28e): the shared list, explained, under the weapons.
 const LIST_WEAPONS = [['sentry', 'sentry'], ['fortress', 'wall'], ['ceasefire', 'cease'], ['treasury', 'treasury'], ['banish', 'banish']];
@@ -2729,7 +2755,7 @@ function weaponPage(id){
         ${passesCard()}
         <button onclick="sentryChoose()">${sen.apps ? 'Change' : 'Choose'} from your list</button>
         <p class="faint">Pick the one app you open without thinking.</p>
-        <button class="upsell" onclick="openGold('', 'sentry')"><div class="ib" style="background:none">${crown(24)}</div><div class="grow"><b class="s15">Guard every app on your list</b><div class="faint">Dynasty posts the Sentry on all of them.</div></div><span class="gold s15" style="font-weight:600">See</span></button>`);
+        <button class="upsell" onclick="openGold('', 'sentry')"><div class="ib" style="background:none">${crown(24)}</div><div class="grow"><b class="s15">Guard every app on your list</b><div class="faint">Dynasty posts the Sentry on all of them.</div></div><span class="gold s15" style="font-weight:600">See</span></button>`) + foot(WEAPON_FOOT.sentry);
     }
     case 'fortress': {
       if (s.fortress > nowSec()) {
@@ -2738,13 +2764,13 @@ function weaponPage(id){
           + `<div class="${fortAnimOn() ? 'fa-on' : ''}" style="text-align:center;margin:22px 0 30px">${fortGate()}
             <p class="lbl gold fa-t1" style="margin:16px 0 0">The drawbridge is up</p><div class="big fa-t2" style="font-size:64px">${h}:${String(m).padStart(2, '0')}</div><p class="dim s15 fa-t3">left · gates open at ${clock(s.fortress)}</p></div>
           ${guardList('What the Fortress locks', {weapon:'fortress'})}
-          <button onclick="leaveWall()">Lower the drawbridge early</button>`;
+          <button onclick="leaveWall()">Lower the drawbridge early</button>${foot(WEAPON_FOOT.fortress)}`;
       }
       return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 30-second wait.')
         + `<div class="picks four">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>
         ${guardList('What the Fortress locks', {weapon:'fortress'})}
         <button class="main" style="margin-top:18px" onclick="raiseWall()">Raise the drawbridge ${fortLabel()}</button>
-        ${foot('Anything you didn\'t pick stays open. Emergency calls always work.')}`;
+        ${foot('Anything you didn\'t pick stays open. Emergency calls always work. ' + WEAPON_FOOT.fortress)}`;
     }
     case 'ceasefire': {
       const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT;
@@ -2793,7 +2819,7 @@ function weaponPage(id){
         <div class="card" style="padding:4px 16px"><div class="setrow"><div class="grow"><b class="s15">Treasury on</b><div class="faint">Counts only what's on your list</div></div>${swt(tm > 0, `treasurySet(this.checked ? ${tm || 60} : 0)`)}</div></div>
         ${tm !== now ? '<p class="faint">Your change starts tomorrow.</p>' : ''}
         ${guardList('What it locks', {weapon:'treasury'})}
-        ${foot('Anything you didn\'t pick stays open. Emergency calls always work. Changes start the next day.')}`;
+        ${foot('Anything you didn\'t pick stays open. Emergency calls always work. ' + WEAPON_FOOT.treasury + ' Changes start the next day.')}`;
     }
     case 'advisor': return advisorPage();
     case 'herald': return weaponHead('Herald', "A short check-in at midday, so the afternoon doesn't get away from you.")

@@ -141,6 +141,7 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qkick{color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:600;text-transform:uppercase;text-align:center}
 .qs h2.qt{font-family:var(--display);font-size:25px;text-align:center;margin:6px 0 8px}
 .qwonpill{display:inline-block;padding:5px 16px;border-radius:999px;background:linear-gradient(90deg,#c9a54a,#e6c878);color:#1a1408;font-weight:600;font-size:15px}
+.card.quest.iron{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(160deg,#a9a398 0%,#5d5952 35%,#2c2a28 65%,#8b867d 100%) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}   /* handoff 101: forged iron edge until won */
 .qcard{border:1px solid rgba(201,165,74,.35)!important}.qcard .big{font-family:var(--display);font-size:24px;letter-spacing:0;font-weight:700;color:var(--gold);margin:8px 0 12px}
 .qdpill{display:inline-block;padding:5px 16px;border-radius:999px;background:#2a2830;color:var(--ink);font-weight:600;font-size:15px}
 .qhero.iron::before{background:radial-gradient(circle,rgba(201,165,74,.12),transparent 65%)}
@@ -3370,7 +3371,7 @@ function questCard(m, tap){
   const line = won ? (stamp ? 'Side quest won' : MEDAL_WIN[k] + ' · ' + MEDAL_NAME[k] + ' medal')
     : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : '';
   // On Today each side quest opens its own sheet (handoff 64); quests without a finished sheet still open My Side Quests.
-  return `<div class="card quest ${won ? 'won gb' : ''} ${off && !later ? 'off' : ''}"${later ? ' style="opacity:.55"' : ''}${tap ? ` role="button" tabindex="0" style="cursor:pointer${later ? ';opacity:.55' : ''}" onclick="openQuest('${m.id}')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
+  return `<div class="card quest ${won ? 'won gb' : off ? '' : 'iron'} ${off && !later ? 'off' : ''}"${later ? ' style="opacity:.55"' : ''}${tap ? ` role="button" tabindex="0" style="cursor:pointer${later ? ';opacity:.55' : ''}" onclick="openQuest('${m.id}')"` : ''}><div class="qmedal ${won ? 'glow' : ''} ${stamp && !reduced() ? 'qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 46)}</div>
     <div class="grow" style="min-width:0"><b class="d qname">${m.name}</b>
       ${later ? `<span class="qpill" style="background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--dim)">${m.pill}</span>` : line ? `<div class="s15 ${won ? 'gold' : 'faint'}" style="margin-top:4px">${line}</div>` : (m.pill || (m.note && m.note !== 'Checking…' ? m.note : '')) ? `<span class="qpill">${m.pill || m.note}</span>` : ''}
       ${!won && !off && m.bar != null ? `<div class="spread" style="gap:10px;margin-top:10px;align-items:center"><div class="qbar"><i style="width:${Math.round(m.bar * 100)}%"></i></div><span class="faint" style="white-space:nowrap">${m.barText}</span></div>` : ''}

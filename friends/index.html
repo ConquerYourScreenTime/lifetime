@@ -160,6 +160,7 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .bn-glow{position:absolute;left:50%;top:44%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(233,198,106,.35),rgba(233,198,106,0) 65%);opacity:0;pointer-events:none}.bn-on .bn-glow{animation:faGlow 1.1s ease-out .9s both}
 .bn-on .fa-t1{animation:faRise .45s ease-out 1.25s both}.bn-on .fa-t2{animation:faRise .45s ease-out 1.37s both}.bn-on .fa-t3{animation:faRise .45s ease-out 1.49s both}
 .cf-glow{position:absolute;left:50%;top:55%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(239,231,210,.38),rgba(239,231,210,0) 65%);opacity:0;pointer-events:none}.cf-on .cf-glow{animation:faGlow 1s ease-out .45s both}
+.ha-on .fa-t1{animation:faRise .45s ease-out 1.15s both}.ha-on .fa-t2{animation:faRise .45s ease-out 1.27s both}.ha-on .fa-t3{animation:faRise .45s ease-out 1.39s both}
 .tc-on .fa-t1{animation:faRise .45s ease-out 1.3s both}.tc-on .fa-t2{animation:faRise .45s ease-out 1.42s both}.tc-on .fa-t3{animation:faRise .45s ease-out 1.54s both}
 .cf-on .fa-t1{animation:faRise .45s ease-out 1.15s both}.cf-on .fa-t2{animation:faRise .45s ease-out 1.27s both}.cf-on .fa-t3{animation:faRise .45s ease-out 1.39s both}
 @keyframes snSlam{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-16px) scale(1.12)}60%{transform:translateY(0) scale(1)}72%{transform:translateY(2.5px) scale(.985)}86%{transform:translateY(-1px)}100%{transform:translateY(0) scale(1)}}
@@ -2432,6 +2433,32 @@ function trFaceCoin(g,cx,cy,r){let beads='';for(let i=0;i<28;i++){const a=i*Math
  <rect x="${cx-6.6}" y="${cy+5.4}" width="13.2" height="1.8" rx=".6" fill="${g.F}" stroke="${g.E}" stroke-width=".5"/>
  ${[-8*.95,0,8*.95].map((dx,i)=>`<circle cx="${cx+dx}" cy="${cy+.6+(i==1?-6:-4)*.95-.9}" r=".9" fill="${g.F}" stroke="${g.E}" stroke-width=".4"/>`).join('')}
  <path d="M${cx-r+3.2} ${cy-3} A${r-3} ${r-3} 0 0 1 ${cx-3} ${cy-r+3.2}" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;}
+// Handoff 119: Herald forged trumpet. ang = tilt, sway = banner swing, rings = [[k, opacity]] pulses from the bell (turn-on animation).
+const HERALD2=(g,ang=-10,sway=0,rings=[])=>{const OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"';
+ const crown=(cx,cy,s)=>`M${cx-7*s} ${cy+4*s} L${cx-8*s} ${cy-4*s} L${cx-3.6*s} ${cy-.6*s} L${cx} ${cy-6*s} L${cx+3.6*s} ${cy-.6*s} L${cx+8*s} ${cy-4*s} L${cx+7*s} ${cy+4*s} Z`;
+ const ban='M16 22 H38 V52 L27 46 L16 52 Z';
+ return `<g transform="rotate(${ang} 32 24)">
+ <g transform="rotate(${sway} 27 21)">
+ <path d="${ban}" fill="${g.S}" ${OL}/>
+ <clipPath id="hb${g.id}"><path d="${ban}"/></clipPath>
+ <g clip-path="url(#hb${g.id})"><path d="M21 20 C22 32 21 42 22 56 L24.5 56 C23.5 42 24.5 32 23.5 20 Z" fill="#000" opacity=".18"/><path d="M31 20 C32 32 31 42 32 56 L34 56 C33 42 34 32 33 20 Z" fill="#fff" opacity="${g.hi*.25}"/></g>
+ <path d="M17.5 27 H36.5 M17.5 47.5 L27 42.4 L36.5 47.5" fill="none" stroke="${g.on?'#e3c877':'#6d6862'}" stroke-width=".7" opacity=".8"/>
+ <path d="${crown(27,35.6,.72)}" fill="${g.on?'#e3c877':'#6d6862'}" stroke="#000" stroke-opacity=".35" stroke-width=".4"/>
+ </g>
+ <path d="M16.6 22.4 L15 19.6 M37.4 22.4 L39 19.6" stroke="${g.M}" stroke-width="1"/>
+ <!-- tube -->
+ <rect x="7" y="17.6" width="37" height="3.6" rx="1.6" fill="${g.V}" ${OL}/>
+ <path d="M8 18.4 H43" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".7"/>
+ ${[13,25,39].map(x=>`<rect x="${x}" y="16.4" width="2.6" height="6" rx="1" fill="${g.M}" ${OL}/>`).join('')}
+ <!-- mouthpiece -->
+ <path d="M2.5 16.6 C4.5 16.6 6 17.8 7.2 18.6 V20.2 C6 21 4.5 22.2 2.5 22.2 Z" fill="${g.M}" ${OL}/>
+ <!-- bell -->
+ <path d="M44 17.6 C50 17.2 54 13 59 7.6 V31.2 C54 25.8 50 21.6 44 21.2 Z" fill="${g.V}" ${OL}/>
+ <path d="M45 18.2 C50 17.8 53.6 14.4 58 10" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".8" fill="none"/>
+ <ellipse cx="59" cy="19.4" rx="3.2" ry="12" fill="${g.M}" ${OL}/>
+ <ellipse cx="59.3" cy="19.4" rx="2" ry="9.6" fill="${g.F}" stroke="${g.E}" stroke-width=".5"/>
+ ${rings.map(([k,o])=>`<ellipse cx="${61+k*13}" cy="19.4" rx="${3+k*4}" ry="${12+k*11}" fill="none" stroke="#e3c877" stroke-width="${1.2-k*.5}" opacity="${o}"/>`).join("")}
+ </g>`;};
 const FORGE_ART={
 sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', in_='M32 9.5 L52.5 16.2 V31.5 C52.5 45.5 43.5 54.8 32 60.5 C20.5 54.8 11.5 45.5 11.5 31.5 V16.2 Z',
   mid='M32 6.2 L55.3 13.8 V31.2 C55.3 47 44.9 57.4 32 63.8 C19.1 57.4 8.7 47 8.7 31.2 V13.8 Z';  // 110: rim groove
@@ -2527,13 +2554,7 @@ advisor(g){return `<path d="M14 12 H50 V56 H14 Z" fill="${g.M}" ${FORGE_OL}/>
  <path d="M20 22H44M20 28H44M20 34H38M20 40H34" stroke="#000" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round"/>
  <circle cx="42" cy="44" r="7" fill="${g.S}" stroke="#2a080d" stroke-width=".8"/><circle cx="42" cy="44" r="4.6" fill="none" stroke="#a8404d" stroke-opacity="${g.on?.7:.3}" stroke-width=".8"/>
  <path d="M12 8.5 H40" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" stroke-linecap="round"/>`;},
-herald(g){return `<path d="M6 22 V34 L13 32 V24 Z" fill="${g.V}" ${FORGE_OL}/>
- <path d="M12 25 H34 L58 12 V44 L34 31 H12 Z" fill="${g.M}" ${FORGE_OL}/>
- <ellipse cx="58" cy="28" rx="3" ry="16" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
- <path d="M18 31 V56 L25 51 L32 56 V31 Z" fill="${g.S}" stroke="#2a080d" stroke-width=".8"/>
- <path d="M21 35 H29" stroke="#a8404d" stroke-opacity="${g.on?.7:.3}" stroke-width="1"/>
- <rect x="22" y="23.5" width="3" height="9" rx="1.2" fill="${g.V}" ${FORGE_OL}/>
- <path d="M14 26.3 H33.5 L56 14.4" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;}
+herald(g){ return HERALD2(g); }
 };
 // The lit forged art as a PNG (base64, no prefix) for the Lock Screen Live Activity. Empty if drawing fails.
 async function forgedPng(k, w){
@@ -2969,8 +2990,9 @@ function weaponPage(id){
         ${foot('Anything you didn\'t pick stays open. Emergency calls always work. ' + WEAPON_FOOT.treasury + ' Changes start the next day.')}`;
     }
     case 'advisor': return advisorPage();
-    case 'herald': return weaponHead('Herald', "A short check-in at midday, so the afternoon doesn't get away from you.")
-      + `<div class="card herald"><div class="d" style="font-size:52px;text-align:center;color:var(--ink)">${hhmm2(s.heraldAt || 720).replace(/ [AP]M/, '')}</div>
+    case 'herald': return (s.herald ? weaponHero(haAnimOn() ? 'ha-on' : '', haHeroArt(), 'Herald', 'The Herald calls at', hhmm2(s.heraldAt || 720), "A midday check-in, so the afternoon doesn't get away from you.")
+        : weaponHead('Herald', "A short check-in at midday, so the afternoon doesn't get away from you."))
+      + `<div class="card herald">${s.herald ? '' : `<div class="d" style="font-size:52px;text-align:center;color:var(--ink)">${hhmm2(s.heraldAt || 720).replace(/ [AP]M/, '')}</div>`}
         <div class="note"><div class="ib" style="width:36px;height:36px;border-radius:9px;background:#141210">${crown(20)}</div><div class="grow"><div class="spread"><b class="s15">Conquer</b><span class="faint">${hhmm2(s.heraldAt || 720)}</span></div>
         <b class="s15">Midday report from your Herald</b><div class="s15">Your army stands ${fmt(todayMin.points)} strong. Hold the line until dinner.</div></div></div></div>
       <p class="lbl" style="margin:18px 0 8px">Settings</p>
@@ -3327,10 +3349,35 @@ function tcFrame(t){
 }
 function trRun(){ const step = () => { const t = (Date.now() - trAnimAt) / 1000; if (!trAnimOn()) { tcFrame(3); return; } tcFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 async function heraldSet(on, at){
+  const wasOff = !(W && W.herald);
   const r = await ST.heraldSet(at ? {on, at} : {on}).catch(() => ({on:false}));
   if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Herald.');
-  await loadWeapons(); repaint();
+  await loadWeapons();
+  const anim = wasOff && r.on && !reduced();
+  if (anim) haAnimAt = Date.now();
+  repaint();
+  if (anim) { setTimeout(() => fx('tap'), 550); haRun(); }
 }
+// Handoff 119: the Herald turns on. The trumpet is raised from lowered (+14 deg) to -10 deg with a slight overshoot, the banner swings
+// and settles, three gold rings pulse out of the bell, then the text rises. Played once; Reduce Motion skips it.
+let haAnimAt = 0;
+const haAnimOn = () => Date.now() - haAnimAt < 2000;
+let haG = null;
+function haHeroArt(){
+  haG = forgeDefs(true);
+  return `<div style="padding:6px 40px;display:flex;justify-content:center"><svg id="hasvg" width="140" height="153" viewBox="0 0 64 70" style="overflow:visible${haAnimOn() ? ';opacity:0' : ''}">${haG.d}${HERALD2(haG)}</svg></div>`;
+}
+function haFrame(t){
+  const el = document.getElementById('hasvg'); if (!el) return false;
+  const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, outBack = x => { const c = 1.8; x = x - 1; return 1 + (c + 1) * x * x * x + c * x * x; };
+  const k = cl((t - .1) / .45), ang = 14 - 24 * outBack(k);
+  const sw = t < .1 ? 0 : t < .55 ? -10 * k : 9 * Math.exp(-(t - .55) * 3.2) * Math.cos((t - .55) * 11);
+  const rings = []; [.55, .75, .95].forEach(t0 => { const r = (t - t0) / .7; if (r > 0 && r < 1) rings.push([r, (.85 * (1 - r)).toFixed(3)]); });
+  el.innerHTML = haG.d + HERALD2(haG, ang.toFixed(2), sw.toFixed(2), rings);
+  el.style.opacity = cl((t - .02) / .12);
+  return true;
+}
+function haRun(){ const step = () => { const t = (Date.now() - haAnimAt) / 1000; if (!haAnimOn()) { haFrame(4); return; } haFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 
 // Handoff 58.3 / 96: the Royal Advisor's Monday notification, a minute after the results alert (50.5) or 8 AM; a tap opens the report.
 // Free for everyone since handoff 96 (1.1); off until the player turns it on. A local notification on this phone; nothing is sent to our server.

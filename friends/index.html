@@ -1999,7 +1999,10 @@ function pushWidget(){
 // player is back on the free weapons. Paying only ever starts from "Keep your Dynasty" and Apple's own purchase sheet.
 const GRANT_NEED = 5, GRANT_MS = 7 * 86400000, GRANT_WEAPONS = [['fortress','Fortress mode'],['ceasefire','Ceasefire'],['banish','Banish'],['treasury','Treasury'],['herald','Herald']];
 // The paid plan: Apple's subscription (cached from StoreKit; checked again on every launch and return), or the test switch.
-function subscribed(){ return !!(S.dyn && S.dyn.active && (!S.dyn.expires || S.dyn.expires > Date.now())) || (testMode() && !!S.dynastyTest); }
+// TestFlight: once the Dynasty test switch has been flipped, it decides Dynasty (on or off), over a sandbox purchase or
+// free week. A purchase or restore hands control back to Apple's answer.
+function testDyn(){ return testMode() && typeof S.dynastyTest === 'boolean' ? S.dynastyTest : null; }
+function subscribed(){ const t = testDyn(); if (t !== null) return t; return !!(S.dyn && S.dyn.active && (!S.dyn.expires || S.dyn.expires > Date.now())); }
 async function dynastyRefresh(){
   const r = await ST.dynastyStatus().catch(() => null); if (!r) return;
   const was = subscribed(); S.dyn = r;
@@ -2029,6 +2032,7 @@ async function buyDynasty(btn){
   if (btn) btn.disabled = false;
   if (!r || !r.bought) { if (r && r.pending) toast('Waiting for approval. Dynasty starts once it\'s approved.'); return; }
   S.dyn = {active:true, plan:r.plan || plan, expires:r.expires, since:r.since};
+  delete S.dynastyTest;
   if (!S.dynastySince) S.dynastySince = today();
   save(); paidCheck(); fx('win');
   await loadWeapons().catch(()=>{});
@@ -2039,7 +2043,7 @@ const AGE_BLOCK_LINE = 'Dynasty needs a parent\'s OK. Ask a parent to add you to
 async function restoreDynasty(){
   const r = await ST.dynastyRestore().catch(() => null);
   if (!r) { toast('Couldn\'t reach Apple. Try again.'); return; }
-  S.dyn = r; if (r.active && !S.dynastySince) S.dynastySince = today(); save(); paidCheck();
+  S.dyn = r; delete S.dynastyTest; if (r.active && !S.dynastySince) S.dynastySince = today(); save(); paidCheck();
   await loadWeapons().catch(()=>{}); render(); if ($('#page')) repaint();
   toast(r.active ? 'Your Dynasty is restored.' : 'No Dynasty found for this Apple ID.');
 }
@@ -2056,7 +2060,7 @@ function paidCheck(){
   if (S.grantBanked) { delete S.grantBanked; ch = true; }
   if (ch) save();
 }
-function dynasty(){ return subscribed() || grantActive(); }
+function dynasty(){ const t = testDyn(); if (t !== null) return t; return subscribed() || grantActive(); }
 // Handoff 56.4: days held Dynasty in each year (a free week counts). Backfilled from the reign's start the first time.
 function dynTick(){
   if (!dynasty() || S.dynLast === today()) return;
@@ -4121,7 +4125,7 @@ function settingsView(){
     </div>
     ${testMode() ? `<p class="lbl" style="margin-top:18px">Test builds</p>
     <div class="card vc" style="padding:4px 16px"><div class="setrow">${vtile('flask', 'slate')}<div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
-        <label class="sw"><input type="checkbox" ${S.dynastyTest ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(render)"><i></i></label></div>
+        <label class="sw"><input type="checkbox" ${dynasty() ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(()=>{render();if($('#page'))repaint();})"><i></i></label></div>
       <button class="setrow plain" onclick="sentryCheck()">${vtile('eye', 'slate')}<div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>
       ${sentryTimingRow('ready', 'Banner after', 'When "The Sentry awaits your orders" arrives')}
       ${sentryTimingRow('enter', 'Enter unlocks after', 'When the Enter button lets you in')}</div>` : ''}

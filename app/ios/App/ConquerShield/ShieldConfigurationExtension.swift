@@ -94,7 +94,10 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             default: first = "The Sentry guards \(app).\n\nEnter anyway?"
             }
             // During the 5-second wait the line asks for a breath; before and after it, it shows the cost.
-            let sub = waited > 0 && !ready ? "Take a breath.\n\nWait 5 seconds, then tap Enter." : first
+            // Handoff 100 (Matthew 2026-12-13): today's holds, counted by the button handler. Only holds, never entries; hidden at 0.
+            let held = Weapons.d?.integer(forKey: "sentry-holds-" + Weapons.dayString()) ?? 0
+            let heldLine = held == 0 ? "" : "\n\nYou've held the line " + (held == 1 ? "once" : "\(held) times") + " today."
+            let sub = waited > 0 && !ready ? "Take a breath.\n\nWait 5 seconds, then tap Enter." : first + heldLine
             return ShieldConfiguration(backgroundBlurStyle: .dark, backgroundColor: bg, icon: crown(),
                                        title: .init(text: "The Sentry stands guard", color: gold),
                                        subtitle: .init(text: "\n" + sub, color: subInk),   // 59.5: one blank line under the title again

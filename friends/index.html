@@ -1386,7 +1386,8 @@ function weaponState(id){
   if (!open) return {on:false, text:'Dynasty'};
   if (id === 'sentry' && openPasses().length) { const p = openPasses()[0]; return {on:true, text:mmss(p.until - nowSec()) + ' left', html:passLeft(p) + ' left'}; }
   switch (id) {
-    case 'sentry': return line[2] ? {on:true, text:'On guard'} : (s.sentry || {}).since ? {on:false, text:'Off'}   // T2-P6: the same word as the Armory
+    case 'sentry': return line[2] ? {on:true, text:(s.holds || {})[today()] ? (s.holds[today()]) + ' held today' : 'On guard'}   // handoff 100: holds only, never entries
+       : (s.sentry || {}).since ? {on:false, text:'Off'}   // T2-P6: the same word as the Armory
       : {on:false, text:'', html:`<span class="gold">${dynasty() ? 'Guard your apps' : 'Guard one app'}</span>`};   // handoff 90: until set up once
     case 'ceasefire': return s.ceaseOn ? {on:true, text:'On now'} : (s.cease || []).some(c => c.on) ? {on:true, text:line[1]} : {on:false, text:'Ready'};
     case 'treasury': return s.treasuryNow ? {on:true, text:s.treasuryOut ? 'Spent' : line[1]} : {on:false, text:'Ready'};
@@ -3111,7 +3112,7 @@ function advisorPayoff(wk){
   const fort = Math.round(wk.days.reduce((a, d) => a + ((S.fortLog || {})[d] || 0), 0) / 60);
   if (fort) wins.push(['fortress', `Fortress held for ${plural(fort, 'hour', 'hours')}.`]);
   const holds = wk.days.reduce((a, d) => a + ((W.holds || {})[d] || 0), 0);
-  if (holds) wins.push(['sentry', `The Sentry turned back a Red app ${plural(holds, 'time', 'times')}.`]);
+  // The Sentry's holds have their own card in the report (handoff 100).
   const under = wk.days.filter(d => (S.treasuryDays || {})[d]).length;
   if (under) wins.push(['treasury', `You stayed under your Treasury allowance ${plural(under, 'day', 'days')}.`]);
   const untried = [['ceasefire', !cease.length, 'Put your apps to rest on a schedule, like every night from 10 PM.'],
@@ -3168,7 +3169,7 @@ function advisorPage(){
     : any ? [`The enemy struck hardest around ${hhmm(top * 60)}. This week, finish what you're doing before then and keep your army strong.`, "See today's side quests", 'missions']
     : ['You gave the enemy almost nothing last week. Keep your Sentry posted and do it again.', "See today's side quests", 'missions'];
   const tile = (k, v, s) => `<div class="card" style="margin:0;padding:12px 14px"><div class="faint" style="font-size:12px">${k}</div><b class="d" style="font-size:22px;display:block;margin:2px 0">${v}</b><div class="faint" style="font-size:12px">${s}</div></div>`;
-  const pitch = advisorPitch(wk);
+  const pitch = advisorPitch(wk), wkHolds = wk.days.reduce((a, d) => a + (((W && W.holds) || {})[d] || 0), 0);   // handoff 100
   return backBtn('Armory', 'armoryBack()') + `<div style="text-align:center;margin-top:6px">
       <div style="display:flex;justify-content:center">${forged('advisor', true, 52)}</div>
       <p class="lbl gold" style="margin:10px 0 2px">Royal Advisor · ${shortDate(wk.mon)} to ${shortDate(wk.lastSun)}</p>
@@ -3182,6 +3183,8 @@ function advisorPage(){
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
       ${tile('Best day', weekday(best), armies[bi] >= BANK ? fmt(BANK) + ' strong. Unbroken.' : fmt(armies[bi]) + ' strong.')}
       ${tile('Toughest hour', any ? hourSpan(top) : 'None', any ? (redOnly ? 'Red apps' : 'Red and Orange') + ' captured ' + fmt(capTxt) : 'No captures to speak of')}</div>
+    ${wkHolds ? `<div class="card" style="margin-top:8px;display:flex;align-items:center;gap:14px;border-color:rgba(201,165,74,.35)"><span style="flex:none;display:flex">${forged('sentry', true, 44)}</span>
+      <div class="grow"><div class="faint" style="font-size:12px">The Sentry</div><b class="d" style="font-size:20px;line-height:1.25;display:block;margin-top:2px">You held the line ${wkHolds === 1 ? 'once' : wkHolds + ' times'} this week.</b></div></div>` : ''}
     ${near ? `<div class="card" style="margin-top:8px;display:flex;align-items:center;gap:14px"><span style="flex:none;display:flex">${rivalCrest(near.m, 44)}</span>
       <div class="grow"><div class="faint" style="font-size:12px">Closest rival</div><b class="s15" style="display:block;margin-top:2px">${rivalTxt}</b></div></div>` : ''}
     <div class="card" style="margin-top:8px"><p class="lbl" style="margin:0 0 6px">Your orders</p><p class="s15" style="margin:0 0 12px">${orders[0]}</p>

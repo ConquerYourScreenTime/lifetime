@@ -532,7 +532,7 @@ private struct FortressBody: View {
         let banish = s.kind == "banish"
         // Banish morning (handoff 65, Matthew 2026-12-03): title in white ink, not gold, so it doesn't read as "go use your apps".
         let head = banish ? (won ? "The gates are open" : "Banished until \(hourText(s.end))") : (won ? "Your fortress held" : "Drawbridge up")
-        let sub = banish ? (won ? "You held the night. Now go win the day." : short ? "Your list stays locked tonight" : "Everything on your list stays locked tonight.")
+        let sub = banish ? (won ? "You held the night. Now go win the day." : short ? "Your targets stay locked tonight" : "All your targets stay locked tonight.")
             : (won ? "The gates are open." : "Gates open at \(clockText(s.end))")
         HStack(spacing: 12) {
             FortressArt(size: art, kind: s.kind, open: banish && won)

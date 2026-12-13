@@ -1798,8 +1798,8 @@ function maybeDay30(){
 // Purchases come in a later build; prices are the approved ones.
 let goldPlan = 'year', goldFrom = '', goldWeapon = '';
 const GOLD_WEAPONS = [
-  ['fortress', 'Fortress mode', 'Lock your list for a few hours', true],
-  ['sentry', 'The Sentry on every app on your list', 'SENTRY_NOW', false],
+  ['fortress', 'Fortress mode', 'Lock your targets for a few hours', true],
+  ['sentry', 'The Sentry on all your targets', 'SENTRY_NOW', false],
   ['ceasefire', 'Ceasefire', 'Your apps stand down at set times each day', true]];
 const GOLD_RECORD = [
   ['alltime', 'An all-time crown with every rival', 'Counts from the day you join', true],
@@ -2600,7 +2600,7 @@ function weaponLine(id){
   const ps = openPasses();
   if (id === 'sentry' && ps.length) return [`<span style="color:var(--ink)">Pass open · ${passLeft(ps[0])} left</span>`, ps.length > 1 ? ps.length + ' passes' : '1 pass', true];
   switch (id) {
-    case 'sentry': return sen.mode === 'all' ? ['Guarding every app on your list', 'On', true]
+    case 'sentry': return sen.mode === 'all' ? ['Guarding all your targets', 'On', true]
       : dy ? ['The Sentry is off', 'Off']
       : sen.mode === 'one' && sen.apps ? ['A 5-second pause before one app', 'On', true] : ['A 5-second pause before one app', 'Off'];
     case 'missions': { const m = missionsToday(); return ['Daily goals that earn medals', m.filter(x => x.state === 'done').length + ' of 3 today']; }
@@ -2608,12 +2608,12 @@ function weaponLine(id){
       return s.fortress > nowSec() ? ['Drawbridge up · ' + fortLeft(s.fortress) + ' left', `<span class="faint" style="display:block;font-size:12px;font-weight:400">Gates open</span><b class="gold s15">${clock(s.fortress)}</b>`, true] : ['Raise the drawbridge for up to 8 hours', '']; }
     case 'ceasefire': {
       const on = (s.cease || []).filter(c => c.on);
-      if (s.ceaseOn) return ['Your list is locked for now', 'On now', true];
+      if (s.ceaseOn) return ['Your targets are locked for now', 'On now', true];
       return [on.length ? on.map(c => c.name).join(' and ') + (on.length === 1 ? ' hours' : '') : 'Your apps stand down at set times', on.length ? 'Next ' + hhmm(nextCease(on)) : 'Off'];
     }
-    case 'banish': return s.banish > nowSec() ? ['Your list is locked', 'Until ' + clock(s.banish), true] : ['Lock your list until morning', ''];
-    case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your list locks after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - (s.treasuryUsed || 0)) + ' min left'])
-      : ['A daily allowance for your list', 'Off'];
+    case 'banish': return s.banish > nowSec() ? ['Your targets are locked', 'Until ' + clock(s.banish), true] : ['Lock your targets until morning', ''];
+    case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your targets lock after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - (s.treasuryUsed || 0)) + ' min left'])
+      : ['A daily allowance for your targets', 'Off'];
     case 'advisor': return ['Your week in review', 'Report Monday'];
     case 'herald': return ['A midday check-in on your army', s.herald ? hhmm(s.heraldAt) : 'Off'];
   }
@@ -2630,7 +2630,7 @@ function wrow(w, opts){
   const [sub, right, active] = weaponLine(w.id);
   const locked = opts && opts.locked;
   return `<button class="wrow ${!locked && active ? 'active' : ''}" onclick="openWeapon('${w.id}')"><div class="wico forge">${forged(w.id, !locked && weaponState(w.id).on, 34)}</div>
-    <div class="grow"><b>${locked && w.id === 'sentry' ? 'The Sentry, everywhere' : w.name}</b><div class="faint">${locked && w.id === 'sentry' ? 'Guard every app on your list' : sub}</div></div>
+    <div class="grow"><b>${locked && w.id === 'sentry' ? 'The Sentry, everywhere' : w.name}</b><div class="faint">${locked && w.id === 'sentry' ? 'Guard all your targets' : sub}</div></div>
     ${locked ? `<span class="dyn">${crown(12)} DYNASTY</span>` : `<span class="wright ${active ? 'gold' : ''}">${right}</span>`}</button>`;
 }
 // Handoff 28e: under each weapon that locks, what it locks: the shared list (with its size) or its own custom list.
@@ -2678,12 +2678,12 @@ function featTile(w){
 }
 // Handoff 104 (Matthew 2026-12-13): a centered big icon, the name and one short line. The tag shows only without Dynasty.
 // Longer notes live in each page's footer (WEAPON_FOOT).
-const WEAPON_LINE = {'The Sentry':'Five seconds to think before a guarded app opens.', 'Fortress mode':'Lock your list until the gates open.',
-  'Ceasefire':'Your apps stand down at set times, every day.', 'Banish':'One tap, and your list is gone until morning.',
-  'Treasury':'A daily allowance for your list.', 'Herald':"A midday check-in, so the afternoon doesn't get away from you.",
+const WEAPON_LINE = {'The Sentry':'Five seconds to think before a guarded app opens.', 'Fortress mode':'Lock your targets until the gates open.',
+  'Ceasefire':'Your apps stand down at set times, every day.', 'Banish':'One tap, and your targets are gone until morning.',
+  'Treasury':'A daily allowance for your targets.', 'Herald':"A midday check-in, so the afternoon doesn't get away from you.",
   'Royal Advisor':'Your week in review, every Monday.', 'My Side Quests':'Three side quests a day. Each one you win earns a medal.'};
 const WEAPON_FOOT = {sentry:'After the wait, you choose: hold the line, or enter for 15 minutes.', fortress:'Lowering the drawbridge early takes a 10-second wait.',
-  treasury:'When it runs out, your list locks until midnight.'};
+  treasury:'When it runs out, your targets lock until midnight.'};
 // Handoff 113 (Matthew 2026-12-13) STANDING RULE: one icon per weapon page. While a weapon is active its hero replaces weaponHead;
 // the animation runs on that single icon, over a soft static halo. Then name, gold status, big time (if any), one dim line.
 function weaponHero(cls, art, name, lbl, big, dim){
@@ -2821,8 +2821,8 @@ async function weaponListReset(weapon){ await ST.weaponListReset({weapon}).catch
 function sentryChoose(){
   if (!hasList()) { pickWeaponList(); return; }
   const a = W.list.apps || 0;
-  if (!a) { toast('Add an app to your list first.'); return; }
-  sheet(`<h2>Guard which app?</h2><p class="faint" style="margin-top:0">Pick one from your list.</p>
+  if (!a) { toast('Add an app to your targets first.'); return; }
+  sheet(`<h2>Guard which app?</h2><p class="faint" style="margin-top:0">Pick one of your targets.</p>
     <div class="card glist" style="padding:2px 14px">${Array.from({length:a}, (_, i) => `<button class="grow-g rowbtn" onclick="sentryFromList(${i})">${guardBox('list', i, 'icon')}<div class="grow" style="min-width:0">${guardBox('list', i, 'title', 'height:22px')}</div></button>`).join('')}</div>
     <button class="link" style="width:100%" onclick="closeSheet()">Cancel</button>`);
 }
@@ -2881,16 +2881,16 @@ function weaponPage(id){
       return (onGuard ? sentryHero() : weaponHead('The Sentry', 'Before a guarded app opens, you see your army and pause for 5 seconds. Then you choose: stay, or enter for 15 minutes.', dy ? 'Dynasty' : 'For everyone'))
         // Dynasty (Matthew 2026-11-28): only "every app on your list", on or off. One app = a one-app custom list for the Sentry.
         + (dy ? `<div class="card" style="padding:4px 16px">
-            <div class="setrow"><div class="grow"><b class="s15">Every app on your list</b><div class="faint">${sen.mode === 'all' ? 'The Sentry is on guard' : 'The Sentry is off'}</div></div>${swt(sen.mode === 'all', "sentryMode(this.checked ? 'all' : 'off')")}</div></div>`
+            <div class="setrow"><div class="grow"><b class="s15">All your targets</b><div class="faint">${sen.mode === 'all' ? 'The Sentry is on guard' : 'The Sentry is off'}</div></div>${swt(sen.mode === 'all', "sentryMode(this.checked ? 'all' : 'off')")}</div></div>`
             + passesCard() + guardList('What the Sentry guards', {weapon:'sentry'}) : '')
-        + (!hasList() && !dy ? `<p class="lbl" style="margin:18px 0 8px">First, your list</p>${pickCard()}` : '')
+        + (!hasList() && !dy ? `<p class="lbl" style="margin:18px 0 8px">First, your targets</p>${pickCard()}` : '')
         + (dy ? '' : `<p class="lbl" style="margin:18px 0 8px">Your guarded app · free play gets one</p>
         <div class="card"><div class="row">${sen.apps ? guardBox('sentry', 0, 'icon', 'width:44px;height:44px;border-radius:11px') : `<div class="wico forge">${forged('sentry', false, 36)}</div>`}<div class="grow" style="min-width:0">${sen.apps ? guardBox('sentry', 0, 'title', 'height:24px;font-size:17px') : '<b>No app yet</b>'}<div class="faint">${sen.apps ? since : 'Pick the one you open without thinking'}</div></div>
           ${sen.apps ? swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')", sen.mode === 'all') : ''}</div></div>
         ${passesCard()}
-        <button onclick="sentryChoose()">${sen.apps ? 'Change' : 'Choose'} from your list</button>
+        <button onclick="sentryChoose()">${sen.apps ? 'Change' : 'Choose'} from your targets</button>
         <p class="faint">Pick the one app you open without thinking.</p>
-        <button class="upsell" onclick="openGold('', 'sentry')"><div class="ib" style="background:none">${crown(24)}</div><div class="grow"><b class="s15">Guard every app on your list</b><div class="faint">Dynasty posts the Sentry on all of them.</div></div><span class="gold s15" style="font-weight:600">See</span></button>`) + foot(WEAPON_FOOT.sentry);
+        <button class="upsell" onclick="openGold('', 'sentry')"><div class="ib" style="background:none">${crown(24)}</div><div class="grow"><b class="s15">Guard all your targets</b><div class="faint">Dynasty posts the Sentry on all of them.</div></div><span class="gold s15" style="font-weight:600">See</span></button>`) + foot(WEAPON_FOOT.sentry);
     }
     case 'fortress': {
       if (s.fortress > nowSec()) {
@@ -2899,7 +2899,7 @@ function weaponPage(id){
           + `${guardList('What the Fortress locks', {weapon:'fortress'})}
           <button style="margin-top:18px" onclick="leaveWall()">Lower the drawbridge early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 10-second wait.</p>`;
       }
-      return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 10-second wait.')
+      return weaponHead('Fortress mode', 'Raise the drawbridge. All your targets stay locked until the gates open. Lowering it early takes a 10-second wait.')
         + `<div class="picks four">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>
         ${guardList('What the Fortress locks', {weapon:'fortress'})}
         <button class="main" style="margin-top:18px" onclick="raiseWall()">Raise the drawbridge ${fortLabel()}</button>
@@ -2924,13 +2924,13 @@ function weaponPage(id){
     }
     case 'banish': {
       if (s.banish > nowSec()) return weaponHero(banAnimOn() ? 'bn-on' : '', `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="bn-glow"></div><div class="bn-emb" style="position:relative;display:flex">${forged('banish', true, 132)}</div></div>`,
-          'Banish', 'Your list is banished', 'until ' + hmClock(secMin(s.banish)), 'Gone until morning.')
+          'Banish', 'Your targets are banished', 'until ' + hmClock(secMin(s.banish)), 'Gone until morning.')
         + `${guardList('What it locks', {weapon:'banish'})}
           <button style="margin-top:18px" onclick="banishBack()">Call them back early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 10-second wait.</p>`;
       const mm = s.morning || 420;
-      return weaponHead('Banish', 'One tap, and everything on your list is gone until morning.')
+      return weaponHead('Banish', 'One tap, and all your targets are gone until morning.')
         + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banish until ${hhmm(mm)}?</h2>
-          <p class="dim s15" style="margin:0">Everything on your list locks now and stays locked until morning. You can call them back early with a 10-second wait.</p></div>
+          <p class="dim s15" style="margin:0">All your targets lock now and stay locked until morning. You can call them back early with a 10-second wait.</p></div>
         ${guardList('What it locks', {weapon:'banish'})}
         <p class="lbl" style="margin:18px 0 8px">Morning starts at</p>
         <div class="card" style="padding:0 16px"><select class="selrow" onchange="banishMorning(+this.value)">${[300, 330, 360, 390, 420, 450, 480, 510, 540, 600].map(v => `<option value="${v}" ${v === mm ? 'selected' : ''}>${hhmm2(v)}</option>`).join('')}</select></div>
@@ -2940,13 +2940,13 @@ function weaponPage(id){
     case 'treasury': {
       // Treasury counts the apps on the weapons list. The phone only says when the allowance runs out, not minutes so far.
       const tm = s.treasury || 0, now = s.treasuryNow || 0;
-      return weaponHead('Treasury', 'A daily allowance for everything on your list. When it runs out, it locks until midnight.')
+      return weaponHead('Treasury', 'A daily allowance for all your targets. When it runs out, they lock until midnight.')
         + (now ? `<div class="card"><p class="lbl" style="margin:0">Today</p><div class="row" style="align-items:baseline;gap:8px"><span class="big" style="font-size:44px">${s.treasuryOut ? 'Spent' : hm(now)}</span><span class="dim s15">${s.treasuryOut ? '' : 'a day'}</span></div>
-          <p class="faint" style="margin:6px 0 0">${s.treasuryOut ? 'Your list is locked until midnight.' : 'When it runs out, your list locks until midnight.'}</p></div>` : '')
+          <p class="faint" style="margin:6px 0 0">${s.treasuryOut ? 'Your targets are locked until midnight.' : 'When it runs out, your targets lock until midnight.'}</p></div>` : '')
         + (s.treasuryOut ? `<button onclick="treasuryOpenEarly()">Open the treasury for today</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 10-second wait. Your allowance is back tomorrow.</p>` : '')
         + `<p class="lbl" style="margin:18px 0 8px">Daily allowance</p>
         <div class="picks">${[[30, '30', 'min'], [60, '1', 'hour'], [120, '2', 'hours']].map(([v, n, u]) => `<button class="${v === (tm || 60) ? 'on' : ''}" onclick="treasurySet(${v}, true)"><b class="d">${n}</b><span>${u}</span></button>`).join('')}</div>
-        <div class="card" style="padding:4px 16px"><div class="setrow"><div class="grow"><b class="s15">Treasury on</b><div class="faint">Counts only what's on your list</div></div>${swt(tm > 0, `treasurySet(this.checked ? ${tm || 60} : 0)`)}</div></div>
+        <div class="card" style="padding:4px 16px"><div class="setrow"><div class="grow"><b class="s15">Treasury on</b><div class="faint">Counts only your targets</div></div>${swt(tm > 0, `treasurySet(this.checked ? ${tm || 60} : 0)`)}</div></div>
         ${tm !== now ? '<p class="faint">Your change starts tomorrow.</p>' : ''}
         ${guardList('What it locks', {weapon:'treasury'})}
         ${foot('Anything you didn\'t pick stays open. Emergency calls always work. ' + WEAPON_FOOT.treasury + ' Changes start the next day.')}`;
@@ -3033,7 +3033,7 @@ function ceaseDelete(){
 }
 function ceaseDeleteNow(){ const i = ceaseDraft.i, list = ceaseList(); list.splice(i, 1); ceaseDraft = null; closeSheet(); saveCease(list); }
 // ---------- Early exits (handoff 43): every lock can be lifted, after a 10-second wait (handoff 117.1) ----------
-const banishBack = () => waitSheet({lbl:'Your list is banished', big:S.banAt ? 'Banished for ' + heldFor(S.banAt) : '', q:'Call them back early?', line:'Your apps return from exile in {t}', btn:'Call them back', act:() => ST.banishStop()});
+const banishBack = () => waitSheet({lbl:'Your targets are banished', big:S.banAt ? 'Banished for ' + heldFor(S.banAt) : '', q:'Call them back early?', line:'Your apps return from exile in {t}', btn:'Call them back', act:() => ST.banishStop()});
 const ceaseEndEarly = () => { const l = W.cease && W.cease.length ? W.cease : CEASE_DEFAULT, c = ceaseNow(l);
   let since = 0; if (c) { const d = new Date(), now = d.getHours() * 60 + d.getMinutes(); since = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000 + c.start * 60 - (c.start > now ? 86400 : 0); }
   waitSheet({lbl:'Ceasefire in force', big:since ? 'Ceasefire held for ' + heldFor(since) : '', q:'End this ceasefire early?', line:'The ceasefire ends in {t}. ' + ceaseAgain(l), btn:c && c.start >= 1080 ? 'End it for tonight' : 'End it for now', act:() => ST.ceaseEndNow()}); };
@@ -3086,7 +3086,7 @@ function ceaseHero(s, cur){
   const go = cfAnimOn(), endMin = s.ceaseEnds ? (d => d.getHours() * 60 + d.getMinutes())(new Date(s.ceaseEnds * 1000)) : (cur ? cur.end : 0);
   const night = cur && cur.start >= 1080;
   return weaponHero(go ? 'cf-on' : '', `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="cf-glow"></div><div style="position:relative;display:flex">${go ? cfSvg() : forged('ceasefire', true, 132)}</div></div>`,
-    'Ceasefire', 'Ceasefire in force', 'until ' + hmClock(endMin), `${cur ? esc(cur.name) + ' ceasefire. ' : ''}Your list stands down ${night ? 'until morning' : 'for now'}.`);
+    'Ceasefire', 'Ceasefire in force', 'until ' + hmClock(endMin), `${cur ? esc(cur.name) + ' ceasefire. ' : ''}Your targets stand down ${night ? 'until morning' : 'for now'}.`);
 }
 function ceaseAgain(list){
   const c = ceaseNow(list); if (!c) return 'Your schedule runs again as set.';
@@ -3151,7 +3151,7 @@ function sentryHero(){
   let lit = forged('sentry', true, 132).replace(/(<circle cx="32" cy="31" r="7\.6"[^>]*\/>)/, '<g class="sn-eye">$1</g>');
   lit = lit.replace(/<\/svg>$/, `<defs><clipPath id="snc"><path d="${sh}"/></clipPath><linearGradient id="sng" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#snc)"><rect class="sn-sweep" x="22" y="-5" width="14" height="80" fill="url(#sng)"/></g></svg>`);
   return weaponHero(go ? 'sn-go' : '', `<div class="sn-wrap"><div class="sn-glow"></div><div class="sn-ring"></div><div class="sn-slam">${go ? `<div style="display:flex">${forged('sentry', false, 132)}</div>` : ''}<div class="sn-lit">${lit}</div></div></div>`,
-    'The Sentry', 'On guard', '', 'Five seconds to think before anything on your list opens.');
+    'The Sentry', 'On guard', '', 'Five seconds to think before any of your targets opens.');
 }
 // ---------- Fortress length (handoff 39): 1, 2 or 4 hours, or a custom "hold for" / "hold until" (15 min to 8 h) ----------
 const FORT_MIN = 15, FORT_MAX = 480;   // 15 = Apple's shortest DeviceActivity schedule (Matthew 2026-12-02)
@@ -3346,9 +3346,9 @@ function advisorPitch(wk){
   if (total >= TIERS[0].cost && blk / total >= .4) c.push({w:'fortress', name:'Fortress', est:false,
     t: `Your toughest stretch was ${hhmm(blkAt * 60).replace(/ (AM|PM)$/, blkAt + 2 < 12 === blkAt < 12 ? '' : ' $1')} to ${hhmm((blkAt + 2) * 60)}. Fortress raises the drawbridge for an hour or more, whenever you choose.`});
   if (holds >= 5 && W && W.sentry && W.sentry.mode === 'one') c.push({w:'sentry', name:'The Sentry, everywhere', est:false,
-    t: `Your Sentry turned back your app ${plural(holds, 'time', 'times')} this week. With Dynasty it guards every app on your list.`});
+    t: `Your Sentry turned back your app ${plural(holds, 'time', 'times')} this week. With Dynasty it guards all your targets.`});
   if (overDays >= 3) c.push({w:'treasury', name:'Treasury', est: !!est(over),
-    t: 'Your Red time crept past an hour on ' + plural(overDays, 'day', 'days') + '.' + (est(over) ? ' A daily allowance of 1 hour' + est(over) : ' A daily allowance would lock your list once it runs out.')});
+    t: 'Your Red time crept past an hour on ' + plural(overDays, 'day', 'days') + '.' + (est(over) ? ' A daily allowance of 1 hour' + est(over) : ' A daily allowance would lock your targets once it runs out.')});
   const pick = c.find(x => !(P.w === x.w && !P.tapped)) || null;
   S.advPitch = pick ? {mon:wk.mon, ...pick} : {mon:wk.mon}; save();
   return pick ? S.advPitch : null;
@@ -3373,7 +3373,7 @@ function advisorPayoff(wk){
   if (under) wins.push(['treasury', `You stayed under your Treasury allowance ${plural(under, 'day', 'days')}.`]);
   const untried = [['ceasefire', !cease.length, 'Put your apps to rest on a schedule, like every night from 10 PM.'],
     ['fortress', !fort && !Object.keys(S.fortLog || {}).length, 'When an afternoon gets away from you, raise the drawbridge for an hour.'],
-    ['treasury', !(W.treasury || W.treasuryNow), 'Give your list a daily allowance. When it runs out, it locks until midnight.']].find(x => x[1]);
+    ['treasury', !(W.treasury || W.treasuryNow), 'Give your targets a daily allowance. When it runs out, they lock until midnight.']].find(x => x[1]);
   if (!wins.length && !untried) return '';
   const nm = {ceasefire:'Ceasefire', fortress:'Fortress', treasury:'Treasury'};
   return `<div class="card" style="margin-top:8px;border-color:rgba(201,165,74,.35)">

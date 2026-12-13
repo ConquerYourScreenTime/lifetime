@@ -2639,7 +2639,7 @@ function locksLine(id){
   if (!pair || !hasList()) return '';
   if (id === 'sentry' && (W.sentry || {}).mode !== 'all') return (W.sentry || {}).mode === 'one' && (W.sentry || {}).apps ? '<div class="faint" style="margin-top:4px;font-size:13px">Guards 1 app</div>' : '';
   const l = (W.lists || {})[pair[1]] || W.list, n = (l.apps || 0) + (l.cats || 0) + (l.webs || 0);
-  return `<div class="faint" style="margin-top:4px;font-size:13px">${l.own ? `<span class="cpill" style="margin-right:6px">Custom</span>Locks ${listCount(l)}` : 'Locks your shared list'}</div>`;
+  return `<div class="faint" style="margin-top:4px;font-size:13px">${l.own ? `<span class="cpill" style="margin-right:6px">Custom</span>Locks ${listCount(l)}` : 'Locks your targets'}</div>`;
 }
 function armoryView(){
   if (pageState.weapon) return weaponPage(pageState.weapon);
@@ -2755,7 +2755,7 @@ const seg2 = (kinds, kind) => `<div class="tabs gseg">${kinds.map(([k, t, m]) =>
 function sharedListAll(){
   const l = W.list, a = l.apps || 0, c = l.cats || 0, w = l.webs || 0;
   const part = (t, n, base) => n ? `<p class="lbl" style="margin:14px 0 6px">${t}</p><div class="card glist" style="padding:2px 14px">${Array.from({length:n}, (_, i) => guardRow('list', base + i)).join('')}</div>` : '';
-  sheet(`<h2>Your shared list</h2>${part('Apps', a, 0)}${part('Categories', c, a)}${part('Websites', w, a + c)}
+  sheet(`<h2>Your targets</h2>${part('Apps', a, 0)}${part('Categories', c, a)}${part('Websites', w, a + c)}
     <button class="link" style="width:100%;margin-top:8px" onclick="closeSheet()">Done</button>`);
 }
 // "Unlocked: N apps" (handoff 28f): apps kept open inside the list's whole groups; Edit reopens step 2.
@@ -2781,20 +2781,20 @@ function guardList(title, opts){
   const icons = Array.from({length:Math.min(n, 2)}, (_, i) => guardBox('list-' + wn, i, 'icon', 'width:30px;height:30px;border-radius:7px')).join('');
   return `<p class="lbl" style="margin:22px 0 8px">${title}</p>
     <button class="card" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;margin:0" onclick="guardSheet('${wn}', '${esc(title).replace(/'/g, '&#39;')}')">
-      <span style="display:flex;gap:6px">${icons}</span><span class="grow"><b class="s15" style="display:block">${listSummary(l)}</b><span class="faint" style="font-size:13px">${l.own ? 'Custom list' : 'Your shared list'}</span></span>
+      <span style="display:flex;gap:6px">${icons}</span><span class="grow"><b class="s15" style="display:block">${listSummary(l)}</b><span class="faint" style="font-size:13px">${l.own ? 'Custom targets' : 'Your targets'}</span></span>
       <span class="faint" style="font-size:15px">Change</span><span class="chev">›</span></button>`;
 }
 function guardSheet(wn, title){
   const l = (W.lists && W.lists[wn]) || W.list, a = l.apps || 0, c = l.cats || 0, w = l.webs || 0, key = 'list-' + wn, the = WTHE[wn] || 'this weapon';
   const rows = [[a, 0], [c, a], [w, a + c]].map(([n, base]) => Array.from({length:n}, (_, i) => guardRow(key, base + i)).join('')).join('');
   sheet(`<h2 style="margin:6px 0 4px">${title}</h2>
-    <p class="dim s15" style="margin:0 0 14px">${l.own ? 'This list is just for ' + the + '.' : 'Right now it uses your shared list, the same one your other weapons use.'}</p>
+    <p class="dim s15" style="margin:0 0 14px">${l.own ? 'These targets are just for ' + the + '.' : 'Right now it aims at your targets, like your other weapons.'}</p>
     <div class="card glist" style="margin:0 0 14px;padding:2px 14px">${rows}</div>${l.own ? openCard(wn, l) : ''}
-    ${l.own ? `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList('${wn}')">Edit this list</button>
-      <button style="margin:0" onclick="closeSheet();weaponListReset('${wn}')">Use my shared list again</button>`
-    : `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList()">Edit shared list</button>
+    ${l.own ? `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList('${wn}')">Edit these targets</button>
+      <button style="margin:0" onclick="closeSheet();weaponListReset('${wn}')">Use your targets again</button>`
+    : `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList()">Edit your targets</button>
       <p class="faint" style="text-align:center;margin:0 0 14px;font-size:13px">Changes every weapon that uses it.</p>
-      <button style="margin:0" onclick="closeSheet();pickWeaponList('${wn}')">Pick a list just for ${the}</button>`}
+      <button style="margin:0" onclick="closeSheet();pickWeaponList('${wn}')">Pick targets just for ${the}</button>`}
     <div style="text-align:center;margin-top:10px"><button class="link" onclick="closeSheet()">Cancel</button></div>`);
 }
 // My Armory (handoff sections 28d, 28e): the shared list, explained, under the weapons.
@@ -2805,10 +2805,10 @@ function listCount(l){
   return plural(parts.reduce((t, x) => t + x[0], 0), 'item', 'items');
 }
 function sharedListCard(){
-  return `<div class="card" style="padding:20px 18px 16px"><div class="spread" style="align-items:baseline"><h2 style="margin:0;font-size:22px">Your shared list</h2><button class="link" style="padding:0;color:var(--ink)" onclick="pickWeaponList()">Edit</button></div>
-    <p class="dim s15" style="margin:6px 0 12px">What your weapons lock. Red and Orange apps still capture soldiers either way.</p>
+  return `<div class="card" style="padding:20px 18px 16px"><div class="spread" style="align-items:baseline"><h2 style="margin:0;font-size:22px">Your targets</h2><button class="link" style="padding:0;color:var(--ink)" onclick="pickWeaponList()">Edit</button></div>
+    <p class="dim s15" style="margin:6px 0 12px">Every weapon aims here unless you give it its own.</p>
     ${guardRows('list', W.list, {max:3})}</div>${openCard('', W.list)}
-    <p class="faint">Open a weapon to give it a custom list.</p>`;
+    <p class="faint">Open a weapon to give it its own targets.</p>`;
 }
 async function pickWeaponList(weapon, then){
   const r = await ST.weaponListPick(weapon ? {weapon} : {}).catch(() => ({picked:false}));

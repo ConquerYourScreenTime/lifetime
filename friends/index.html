@@ -141,12 +141,11 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qkick{color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:600;text-transform:uppercase;text-align:center}
 .qs h2.qt{font-family:var(--display);font-size:25px;text-align:center;margin:6px 0 8px}
 .qwonpill{display:inline-block;padding:5px 16px;border-radius:999px;background:linear-gradient(90deg,#c9a54a,#e6c878);color:#1a1408;font-weight:600;font-size:15px}
-@keyframes pcDrop{0%{transform:translateY(-30px)}62%{transform:translateY(0)}74%{transform:translateY(-1.6px)}86%{transform:translateY(0)}93%{transform:translateY(-.4px)}100%{transform:translateY(0)}}
 @keyframes faThud{0%,100%{transform:translate(0,0)}20%{transform:translate(0,3px)}45%{transform:translate(0,-1.5px)}70%{transform:translate(0,.8px)}}
 @keyframes faGlow{0%{opacity:0;transform:scale(.6)}30%{opacity:.9}100%{opacity:0;transform:scale(1.5)}}
 @keyframes faDust{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4)}}
 @keyframes faRise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
-.fa-on .fa-emb{animation:faThud .35s ease-out .62s both}.fa-on .fa-pc{animation:pcDrop .75s cubic-bezier(.5,0,.9,.6) .1s both}
+.fa-on .fa-emb{animation:faThud .35s ease-out .62s both}
 .fa-flag{transform-box:fill-box;transform-origin:0% 50%}.fa-on .fa-flag{animation:faFlag 1.2s ease-in-out .62s both}@keyframes faFlag{0%{transform:scaleX(1) skewY(0)}20%{transform:scaleX(.82) skewY(-8deg)}45%{transform:scaleX(1.06) skewY(5deg)}70%{transform:scaleX(.95) skewY(-2deg)}100%{transform:scaleX(1) skewY(0)}}
 .fa-glow{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.55),rgba(201,165,74,0) 65%);opacity:0;pointer-events:none}.fa-on .fa-glow{animation:faGlow .9s ease-out .58s both}
 .fa-d{position:absolute;left:50%;bottom:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle,rgba(220,205,175,.7),rgba(220,205,175,0) 70%);opacity:0;pointer-events:none}.fa-on .fa-d{animation:faDust .8s ease-out both}
@@ -2376,7 +2375,7 @@ missions(g){return `<path d="M20 4 H30 L36 26 H26 Z" fill="${g.F}" stroke="${g.E
  <circle cx="32" cy="44" r="18" fill="${g.M}" ${FORGE_OL}/><circle cx="32" cy="44" r="13.5" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
  <path d="M32 34.5 l2.8 5.9 6.4.8 -4.7 4.4 1.2 6.4 -5.7-3.1 -5.7 3.1 1.2-6.4 -4.7-4.4 6.4-.8 Z" fill="${g.M}" ${FORGE_OL}/>
  <path d="M18.5 36 A16 16 0 0 1 28 27.6" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;},
-// Handoff 105 (Matthew 2026-12-13): gatehouse. One silhouette (towers + wall + merlons), gate cut in, pennant on a solid-color pole.
+// Handoff 105/106 (Matthew 2026-12-13): gatehouse. One silhouette (towers + wall + merlons), gate holds a raised drawbridge (.fbrg) on chains (.fch); pennant on a solid-color pole.
 fortress(g){
  const pole=g.on?'#d9d0b8':'#6d6862';
  // silhouette: left tower 4-19 (top 13), wall 19-45 (top 25), right tower 45-60 (top 13); merlons 3 wide, 4 deep
@@ -2399,8 +2398,12 @@ fortress(g){
  <rect x="10.3" y="36" width="2.4" height="6" rx="1.2" fill="${g.F}"/><rect x="51.3" y="36" width="2.4" height="6" rx="1.2" fill="${g.F}"/>
  <path d="M22.5 66 V46 A9.5 9.5 0 0 1 41.5 46 V66" fill="none" stroke="${g.E}" stroke-width="1.4" stroke-opacity=".9"/>
  <path d="M24 66 V46 A8 8 0 0 1 40 46 V66 Z" fill="${g.F}"/>
- <g stroke="${g.E}" stroke-width="1.1"><path d="M27.2 66 V40.4 M30.4 66 V38.4 M33.6 66 V38.4 M36.8 66 V40.4"/><path d="M24.2 49 H39.8 M24.1 57 H39.9" stroke-width=".9"/></g>
- <path d="M27.2 66 l-.7-1.6 h1.4 Z M30.4 66 l-.7-1.6 h1.4 Z M33.6 66 l-.7-1.6 h1.4 Z M36.8 66 l-.7-1.6 h1.4 Z" fill="${g.E}"/>
+ <defs><linearGradient id="db${g.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.on?"#bdb298":"#4c4843"}"/><stop offset="1" stop-color="${g.on?"#6a624f":"#2a2825"}"/></linearGradient></defs><g class="fbrg"><path d="M24 66 V46 A8 8 0 0 1 40 46 V66 Z" fill="url(#db${g.id})" stroke="#000" stroke-opacity=".55" stroke-width=".7"/>
+ <path d="M28 66 V39.2 M32 66 V38 M36 66 V39.2" stroke="#000" stroke-opacity=".32" stroke-width=".6"/>
+ <path d="M24.2 49 H39.8 M24.1 58.5 H39.9" stroke="${g.F}" stroke-width="1.6"/>
+ <path d="M26 49 h0 M30 49 h0 M34 49 h0 M38 49 h0 M26 58.5 h0 M30 58.5 h0 M34 58.5 h0 M38 58.5 h0" stroke="${g.on?"#efe7d2":"#7a746c"}" stroke-width=".9" stroke-linecap="round"/></g>
+ <path class="fch" d="M20.5 31 L24 46 M43.5 31 L40 46" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width="1.2" stroke-dasharray="1.3 .7" stroke-linecap="round"/>
+ <circle cx="20.5" cy="31" r="1.1" fill="${g.F}" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width=".5"/><circle cx="43.5" cy="31" r="1.1" fill="${g.F}" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width=".5"/>
  <path d="M3 66.5 H61" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`;},
 ceasefire(g){return `<rect x="12" y="8" width="3.6" height="58" rx="1.8" fill="${g.V}" ${FORGE_OL}/><circle cx="13.8" cy="7" r="4" fill="${g.M}" ${FORGE_OL}/>
  <path d="M15.6 11 C26 7 34 15 44 11 C49 9 53 9 57 10 V36 C53 35 49 35 44 37 C34 41 26 33 15.6 37 Z" fill="${g.M}" ${FORGE_OL}/>
@@ -3063,16 +3066,24 @@ function fortHeld(){
 // raising it, the gate drops once (bounce, thud, dust, gold glow), then the label and timer rise in. No sound; Reduce Motion skips it.
 let fortAnimAt = 0;
 const fortAnimOn = () => Date.now() - fortAnimAt < 2000;
+// 106: the bridge rises on its base hinge (scaleY 0 -> 1 about y=66, ease-in pow 2.2, 0.10-0.62 s) while the chains shorten; the flat piece fades.
+// Driven by a transform attribute each frame (no CSS transform-origin on the group). End frame = the static icon.
+const fortK = () => { const u = Math.min(1, Math.max(0, ((Date.now() - fortAnimAt) / 1000 - .1) / .52)); return Math.pow(u, 2.2); };
+function fortBridge(k){
+  const b = document.querySelector('.fa-on .fbrg'), c = document.querySelector('.fa-on .fch'), f = document.querySelector('.fa-on .fa-flat');
+  if (!b) return false;
+  b.setAttribute('transform', `translate(0 ${(66 * (1 - k)).toFixed(2)}) scale(1 ${Math.max(.001, k).toFixed(4)})`);
+  const y = (66 - 20 * k).toFixed(2); c && c.setAttribute('d', `M20.5 31 L24 ${y} M43.5 31 L40 ${y}`);
+  f && f.setAttribute('opacity', (1 - k).toFixed(3));
+  return true;
+}
+function fortRise(){ const step = () => { if (!fortAnimOn()) return; const k = fortK(); if (fortBridge(k) && k >= 1) return; requestAnimationFrame(step); }; step(); }
 function fortGate(){
-  const X = [27.2, 30.4, 33.6, 36.8], iron = 'url(#faIron)';
-  const bars = `<defs><linearGradient id="faIron" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9e1cc"/><stop offset=".55" stop-color="#b9af97"/><stop offset="1" stop-color="#7d755f"/></linearGradient></defs>`
-    + X.map(x => `<rect x="${x - .75}" y="37" width="1.5" height="27.2" fill="${iron}" stroke="#2a2620" stroke-width=".25"/>`).join('')
-    + [49, 57].map(y => `<rect x="24" y="${y - .65}" width="16" height="1.3" fill="${iron}" stroke="#2a2620" stroke-width=".25"/>`).join('')
-    + X.map(x => `<path d="M${x - .75} 64.1 L${x} 65.6 L${x + .75} 64.1 Z" fill="#b9af97"/>`).join('');
-  // 105: the icon's own bars + spikes drop (static ones removed), clipped to the gate arch; the pennant flutters on impact.
-  const svg = forged('fortress', true, 132).replace(/<g stroke="[^"]*" stroke-width="1\.1"><path d="M27\.2[\s\S]*?<\/g>/, '').replace(/<path d="M27\.2 66 l[^>]*\/>/, '')
-    .replace('<path d="M12 3.4', '<path class="fa-flag" d="M12 3.4')
-    .replace('</svg>', `<clipPath id="faArch"><path d="M24 66 V46 A8 8 0 0 1 40 46 V66 Z"/></clipPath><g clip-path="url(#faArch)"><g class="fa-pc" style="transform-box:view-box">${bars}</g></g></svg>`);
+  let svg = forged('fortress', true, 132);
+  if (fortAnimOn()) { const k = fortK(), y = (66 - 20 * k).toFixed(2);
+    svg = svg.replace('<g class="fbrg">', `<path class="fa-flat" d="M24 66 L40 66 L43 69.5 L21 69.5 Z" fill="#9a917c" stroke="#000" stroke-opacity=".4" stroke-width=".5" opacity="${(1 - k).toFixed(3)}"/><g class="fbrg" transform="translate(0 ${(66 * (1 - k)).toFixed(2)}) scale(1 ${Math.max(.001, k).toFixed(4)})">`)
+      .replace(/(<path class="fch" d=")[^"]*/, `$1M20.5 31 L24 ${y} M43.5 31 L40 ${y}`); }
+  svg = svg.replace('<path d="M12 3.4', '<path class="fa-flag" d="M12 3.4');
   const dust = [[-46,-10],[-30,-22],[-14,-28],[14,-28],[30,-22],[46,-10],[-58,0],[58,0]].map(([dx, dy], i) => `<i class="fa-d" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${(.6 + i * .015).toFixed(3)}s"></i>`).join('');
   return `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="fa-glow"></div><div class="fa-emb" style="position:relative;display:flex">${svg}</div>${dust}</div>`;
 }
@@ -3080,10 +3091,11 @@ async function raiseWall(){
   if (!hasList()) { pickWeaponList(); return; }
   const minutes = fortMinutes();
   if (minutes < FORT_MIN || minutes > FORT_MAX) { fortSheet(); return; }
-  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.');
-    if (!reduced()) { fortAnimAt = Date.now(); setTimeout(() => fx('sealHeavy'), 600); } }
+  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); var anim = !reduced(); }
   catch(e) { toast('Pick what your weapons lock first.'); }
-  await loadWeapons(); repaint();
+  await loadWeapons();
+  if (anim) { fortAnimAt = Date.now(); setTimeout(() => fx('sealHeavy'), 600); }  // start the clock at paint so the bridge (JS) and thud/dust (CSS) land together
+  repaint(); if (anim) fortRise();
 }
 async function banishMorning(min){ await ST.banishMorning({minutes:min}).catch(()=>{}); await loadWeapons(); repaint(); }
 async function banishNow(){

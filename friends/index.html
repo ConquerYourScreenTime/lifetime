@@ -2426,11 +2426,27 @@ fortress(g){
  <path class="fch" d="M20.5 31 L24 46 M43.5 31 L40 46" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width="1.2" stroke-dasharray="1.3 .7" stroke-linecap="round"/>
  <circle cx="20.5" cy="31" r="1.1" fill="${g.F}" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width=".5"/><circle cx="43.5" cy="31" r="1.1" fill="${g.F}" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width=".5"/>
  <path d="M3 66.5 H61" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`;},
-ceasefire(g){return `<rect x="12" y="8" width="3.6" height="58" rx="1.8" fill="${g.V}" ${FORGE_OL}/><circle cx="13.8" cy="7" r="4" fill="${g.M}" ${FORGE_OL}/>
- <path d="M15.6 11 C26 7 34 15 44 11 C49 9 53 9 57 10 V36 C53 35 49 35 44 37 C34 41 26 33 15.6 37 Z" fill="${g.M}" ${FORGE_OL}/>
- <path d="M15.6 11 C26 7 34 15 44 11 C49 9 53 9 57 10" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" fill="none"/>
- <path d="M24 17 C30 19 36 22 42 19 M24 25 C30 27 36 30 42 27" stroke="#000" stroke-opacity=".18" stroke-width="1"/>
-`;},
+// Handoff 109 (Matthew 2026-12-13): Ceasefire = white swallowtail pennant on a spear (spearhead at 70%). Replaces FORGE_ART.ceasefire.
+ceasefire(g){
+ const OL=FORGE_OL, lt=g.on?'#fbf6e8':'#7a746c', dk=g.on?'#9a917b':'#46423d';
+ const fold='M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12 L49 24 L58 37 C53 36 48 36 43 38 C33 42 26 34 16 38 Z';
+ return `<g transform="translate(0 5)"><path d="${fold}" fill="${g.M}" ${OL}/>
+ <clipPath id="pc${g.id}"><path d="${fold}"/></clipPath>
+ <g clip-path="url(#pc${g.id})">
+  <path d="M24 0 C30 14 30 30 24 50 L33 50 C37 30 37 14 33 0 Z" fill="#000" opacity=".09"/>
+  <path d="M42 0 C46 14 46 30 42 50 L46 50 C49 30 49 14 46 0 Z" fill="#000" opacity=".07"/>
+  <path d="M18 0 C22 14 22 30 18 50 L21 50 C24 30 24 14 21 0 Z" fill="#fff" opacity="${g.hi*.3}"/>
+  <path d="M36 0 C39 14 39 30 36 50 L38.5 50 C41 30 41 14 38.5 0 Z" fill="#fff" opacity="${g.hi*.25}"/></g>
+ <path d="M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.1" fill="none"/></g>
+ <rect x="12.4" y="18" width="3.4" height="50" rx="1.6" fill="${g.V}" ${OL}/>
+ ${[20,31,41].map(y=>`<rect x="11.4" y="${y}" width="5.4" height="2.4" rx="1" fill="${g.M}" ${OL}/>`).join('')}
+ <g transform="translate(14.1 19.4) scale(.7) translate(-14.1 -19.4)">
+ <path d="M14.1 0 L18.6 9 C18.8 11 17.2 13 15.4 15 H12.8 C11 13 9.4 11 9.6 9 Z" fill="${g.M}" ${OL}/>
+ <path d="M14.1 0 L18.6 9 C18.8 11 17.2 13 15.4 15 H14.1 Z" fill="${dk}" opacity=".55"/>
+ <path d="M14.1 1 V14.6" stroke="${lt}" stroke-width=".7" opacity=".9"/>
+ <path d="M13.4 2.5 L10.8 8.8 C10.8 10.5 11.8 12 13 13.6" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".7" fill="none"/>
+ <path d="M12.2 15 H16 L15.6 19 H12.6 Z" fill="${g.V}" ${OL}/>
+ <rect x="11.3" y="17.2" width="5.6" height="2.2" rx="1" fill="${g.M}" ${OL}/></g>`;},
 // Handoff 107 (Matthew 2026-12-13): moonlit gate. Classes bn-* drive the "Banish them" animation (only under .bn-on).
 banish(g){
  const lt=g.on?'#efe7d2':'#7a746c', ir=g.on?'#2b2722':'#1d1b19', ie=g.on?'#d9d0b8':'#6d6862';

@@ -141,12 +141,13 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qkick{color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:600;text-transform:uppercase;text-align:center}
 .qs h2.qt{font-family:var(--display);font-size:25px;text-align:center;margin:6px 0 8px}
 .qwonpill{display:inline-block;padding:5px 16px;border-radius:999px;background:linear-gradient(90deg,#c9a54a,#e6c878);color:#1a1408;font-weight:600;font-size:15px}
-@keyframes pcDrop{0%{transform:translateY(-23px)}62%{transform:translateY(0)}74%{transform:translateY(-1.6px)}86%{transform:translateY(0)}93%{transform:translateY(-.4px)}100%{transform:translateY(0)}}
+@keyframes pcDrop{0%{transform:translateY(-30px)}62%{transform:translateY(0)}74%{transform:translateY(-1.6px)}86%{transform:translateY(0)}93%{transform:translateY(-.4px)}100%{transform:translateY(0)}}
 @keyframes faThud{0%,100%{transform:translate(0,0)}20%{transform:translate(0,3px)}45%{transform:translate(0,-1.5px)}70%{transform:translate(0,.8px)}}
 @keyframes faGlow{0%{opacity:0;transform:scale(.6)}30%{opacity:.9}100%{opacity:0;transform:scale(1.5)}}
 @keyframes faDust{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4)}}
 @keyframes faRise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
 .fa-on .fa-emb{animation:faThud .35s ease-out .62s both}.fa-on .fa-pc{animation:pcDrop .75s cubic-bezier(.5,0,.9,.6) .1s both}
+.fa-flag{transform-box:fill-box;transform-origin:0% 50%}.fa-on .fa-flag{animation:faFlag 1.2s ease-in-out .62s both}@keyframes faFlag{0%{transform:scaleX(1) skewY(0)}20%{transform:scaleX(.82) skewY(-8deg)}45%{transform:scaleX(1.06) skewY(5deg)}70%{transform:scaleX(.95) skewY(-2deg)}100%{transform:scaleX(1) skewY(0)}}
 .fa-glow{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.55),rgba(201,165,74,0) 65%);opacity:0;pointer-events:none}.fa-on .fa-glow{animation:faGlow .9s ease-out .58s both}
 .fa-d{position:absolute;left:50%;bottom:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle,rgba(220,205,175,.7),rgba(220,205,175,0) 70%);opacity:0;pointer-events:none}.fa-on .fa-d{animation:faDust .8s ease-out both}
 .fa-on .fa-t1{animation:faRise .45s ease-out 1s both}.fa-on .fa-t2{animation:faRise .45s ease-out 1.12s both}.fa-on .fa-t3{animation:faRise .45s ease-out 1.24s both}
@@ -2375,14 +2376,32 @@ missions(g){return `<path d="M20 4 H30 L36 26 H26 Z" fill="${g.F}" stroke="${g.E
  <circle cx="32" cy="44" r="18" fill="${g.M}" ${FORGE_OL}/><circle cx="32" cy="44" r="13.5" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
  <path d="M32 34.5 l2.8 5.9 6.4.8 -4.7 4.4 1.2 6.4 -5.7-3.1 -5.7 3.1 1.2-6.4 -4.7-4.4 6.4-.8 Z" fill="${g.M}" ${FORGE_OL}/>
  <path d="M18.5 36 A16 16 0 0 1 28 27.6" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;},
-fortress(g){return `<path d="M6 64 V22 H9 V17 H13 V22 H16 V17 H20 V22 H23 V64 Z" fill="${g.V}" ${FORGE_OL}/>
- <path d="M41 64 V22 H44 V17 H48 V22 H51 V17 H55 V22 H58 V64 Z" fill="${g.V}" ${FORGE_OL}/>
- <path d="M23 64 V32 H26 V28 H30 V32 H34 V28 H38 V32 H41 V64 Z" fill="${g.M}" ${FORGE_OL}/>
- <path d="M26.5 64 V50 A5.5 5.5 0 0 1 37.5 50 V64 Z" fill="${g.F}" stroke="${g.E}" stroke-width=".8"/>
- <path d="M29.5 64V49.5M32 64V46.8M34.5 64V49.5M27 54H37M27 58.5H37" stroke="${g.E}" stroke-width=".7" opacity=".7"/>
- <rect x="13.2" y="30" width="2.6" height="8" rx="1.3" fill="${g.F}"/><rect x="48.2" y="30" width="2.6" height="8" rx="1.3" fill="${g.F}"/>
- <path d="M6 44H23M41 44H58M6 54H23M41 54H58" stroke="#000" stroke-opacity=".22" stroke-width=".8"/>
- <path d="M7.5 23.5 V40" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" stroke-linecap="round"/>`;},
+// Handoff 105 (Matthew 2026-12-13): gatehouse. One silhouette (towers + wall + merlons), gate cut in, pennant on a solid-color pole.
+fortress(g){
+ const pole=g.on?'#d9d0b8':'#6d6862';
+ // silhouette: left tower 4-19 (top 13), wall 19-45 (top 25), right tower 45-60 (top 13); merlons 3 wide, 4 deep
+ const tower=(x0,x1,top)=>{let d='';const w=(x1-x0)/5;for(let i=0;i<5;i++){const xa=x0+i*w,xb=xa+w;d+= i%2===0?`H${xb} `:`V${top+4} H${xb} V${top} `;}return d;};
+ const wall=(x0,x1,top)=>{let d='';const n=7,w=(x1-x0)/n;for(let i=0;i<n;i++){const xb=x0+(i+1)*w;d+= i%2===0?`V${top+3.5} H${xb} `:`V${top} H${xb} `;}return d;};
+ const sil=`M4 66 V13 ${tower(4,19,13)}V25 ${wall(19,45,25).replace(/^V[\d.]+ /,'V28.5 ')}V13 ${tower(45,60,13)}V66 Z`;
+ return `<defs><linearGradient id="rt${g.id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></linearGradient>
+  <clipPath id="sc${g.id}"><path d="${sil}"/></clipPath></defs>
+ <path d="M11.5 3 V13" stroke="${pole}" stroke-width="1.1" stroke-linecap="round"/>
+ <path d="M12 3.4 L20.5 5.8 L12 8.6 Z" fill="${g.S}" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>
+ <path d="${sil}" fill="${g.V}" ${FORGE_OL}/>
+ <g clip-path="url(#sc${g.id})">
+  <rect x="19" y="20" width="26" height="47" fill="#000" opacity=".13"/>
+  <rect x="4" y="10" width="15" height="57" fill="url(#rt${g.id})"/><rect x="45" y="10" width="15" height="57" fill="url(#rt${g.id})"/>
+  <path d="M19 20 V66 M45 20 V66" stroke="#000" stroke-opacity=".3" stroke-width=".8"/>
+  <path d="M4 32 H19 M45 32 H60 M4 44 H19 M45 44 H60 M4 56 H19 M45 56 H60 M19 36 H45" stroke="#000" stroke-opacity=".2" stroke-width=".7"/>
+  <path d="M6.2 15 V60" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1" stroke-linecap="round"/>
+ </g>
+ <rect x="10.3" y="22" width="2.4" height="7" rx="1.2" fill="${g.F}"/><rect x="51.3" y="22" width="2.4" height="7" rx="1.2" fill="${g.F}"/>
+ <rect x="10.3" y="36" width="2.4" height="6" rx="1.2" fill="${g.F}"/><rect x="51.3" y="36" width="2.4" height="6" rx="1.2" fill="${g.F}"/>
+ <path d="M22.5 66 V46 A9.5 9.5 0 0 1 41.5 46 V66" fill="none" stroke="${g.E}" stroke-width="1.4" stroke-opacity=".9"/>
+ <path d="M24 66 V46 A8 8 0 0 1 40 46 V66 Z" fill="${g.F}"/>
+ <g stroke="${g.E}" stroke-width="1.1"><path d="M27.2 66 V40.4 M30.4 66 V38.4 M33.6 66 V38.4 M36.8 66 V40.4"/><path d="M24.2 49 H39.8 M24.1 57 H39.9" stroke-width=".9"/></g>
+ <path d="M27.2 66 l-.7-1.6 h1.4 Z M30.4 66 l-.7-1.6 h1.4 Z M33.6 66 l-.7-1.6 h1.4 Z M36.8 66 l-.7-1.6 h1.4 Z" fill="${g.E}"/>
+ <path d="M3 66.5 H61" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`;},
 ceasefire(g){return `<rect x="12" y="8" width="3.6" height="58" rx="1.8" fill="${g.V}" ${FORGE_OL}/><circle cx="13.8" cy="7" r="4" fill="${g.M}" ${FORGE_OL}/>
  <path d="M15.6 11 C26 7 34 15 44 11 C49 9 53 9 57 10 V36 C53 35 49 35 44 37 C34 41 26 33 15.6 37 Z" fill="${g.M}" ${FORGE_OL}/>
  <path d="M15.6 11 C26 7 34 15 44 11 C49 9 53 9 57 10" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" fill="none"/>
@@ -3045,13 +3064,15 @@ function fortHeld(){
 let fortAnimAt = 0;
 const fortAnimOn = () => Date.now() - fortAnimAt < 2000;
 function fortGate(){
-  const X = [28.4, 30.8, 33.2, 35.6], iron = 'url(#faIron)';
+  const X = [27.2, 30.4, 33.6, 36.8], iron = 'url(#faIron)';
   const bars = `<defs><linearGradient id="faIron" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9e1cc"/><stop offset=".55" stop-color="#b9af97"/><stop offset="1" stop-color="#7d755f"/></linearGradient></defs>`
-    + X.map(x => `<rect x="${x - .75}" y="43" width="1.5" height="21.2" fill="${iron}" stroke="#2a2620" stroke-width=".25"/>`).join('')
-    + [51.5, 57.5].map(y => `<rect x="26.5" y="${y - .65}" width="11" height="1.3" fill="${iron}" stroke="#2a2620" stroke-width=".25"/>`).join('')
+    + X.map(x => `<rect x="${x - .75}" y="37" width="1.5" height="27.2" fill="${iron}" stroke="#2a2620" stroke-width=".25"/>`).join('')
+    + [49, 57].map(y => `<rect x="24" y="${y - .65}" width="16" height="1.3" fill="${iron}" stroke="#2a2620" stroke-width=".25"/>`).join('')
     + X.map(x => `<path d="M${x - .75} 64.1 L${x} 65.6 L${x + .75} 64.1 Z" fill="#b9af97"/>`).join('');
-  const svg = forged('fortress', true, 132).replace(/<path d="M29\.5 64V49\.5[^>]*\/>/, '')
-    .replace('</svg>', `<clipPath id="faArch"><path d="M26.5 64 V50 A5.5 5.5 0 0 1 37.5 50 V64 Z"/></clipPath><g clip-path="url(#faArch)"><g class="fa-pc" style="transform-box:view-box">${bars}</g></g></svg>`);
+  // 105: the icon's own bars + spikes drop (static ones removed), clipped to the gate arch; the pennant flutters on impact.
+  const svg = forged('fortress', true, 132).replace(/<g stroke="[^"]*" stroke-width="1\.1"><path d="M27\.2[\s\S]*?<\/g>/, '').replace(/<path d="M27\.2 66 l[^>]*\/>/, '')
+    .replace('<path d="M12 3.4', '<path class="fa-flag" d="M12 3.4')
+    .replace('</svg>', `<clipPath id="faArch"><path d="M24 66 V46 A8 8 0 0 1 40 46 V66 Z"/></clipPath><g clip-path="url(#faArch)"><g class="fa-pc" style="transform-box:view-box">${bars}</g></g></svg>`);
   const dust = [[-46,-10],[-30,-22],[-14,-28],[14,-28],[30,-22],[46,-10],[-58,0],[58,0]].map(([dx, dy], i) => `<i class="fa-d" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${(.6 + i * .015).toFixed(3)}s"></i>`).join('');
   return `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="fa-glow"></div><div class="fa-emb" style="position:relative;display:flex">${svg}</div>${dust}</div>`;
 }

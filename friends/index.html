@@ -2385,8 +2385,9 @@ function forgeDefs(on){const id='w'+(++FORGE_N);
  M:`url(#m${id})`,V:`url(#v${id})`,F:`url(#f${id})`,E:`url(#e${id})`,S:`url(#s${id})`,hi:on?.55:.15,on};}
 const FORGE_OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"';
 const FORGE_ART={
-sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', in_='M32 9.5 L52.5 16.2 V31.5 C52.5 45.5 43.5 54.8 32 60.5 C20.5 54.8 11.5 45.5 11.5 31.5 V16.2 Z';
- return `<path d="${sh}" fill="${g.M}" ${FORGE_OL}/><path d="${in_}" fill="${g.F}" stroke="${g.E}" stroke-width=".9" stroke-opacity=".8"/>
+sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', in_='M32 9.5 L52.5 16.2 V31.5 C52.5 45.5 43.5 54.8 32 60.5 C20.5 54.8 11.5 45.5 11.5 31.5 V16.2 Z',
+  mid='M32 6.2 L55.3 13.8 V31.2 C55.3 47 44.9 57.4 32 63.8 C19.1 57.4 8.7 47 8.7 31.2 V13.8 Z';  // 110: rim groove
+ return `<path d="${sh}" fill="${g.M}" ${FORGE_OL}/><path d="${mid}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".8"/><path d="${mid}" fill="none" stroke="#fff" stroke-opacity="${g.hi*.45}" stroke-width=".5" transform="translate(.35 .45)"/><path d="${in_}" fill="${g.F}" stroke="${g.E}" stroke-width=".9" stroke-opacity=".8"/>
  <circle cx="32" cy="31" r="10" fill="${g.F}" stroke="${g.E}" stroke-width=".8" stroke-opacity=".6"/><circle cx="32" cy="31" r="7.6" fill="${g.M}" ${FORGE_OL}/>
  <ellipse cx="29.6" cy="28.4" rx="3.2" ry="1.8" fill="#fff" opacity="${g.hi}" transform="rotate(-35 29.6 28.4)"/>
  ${[[16,19.5],[48,19.5],[32,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${g.M}"/>`).join('')}

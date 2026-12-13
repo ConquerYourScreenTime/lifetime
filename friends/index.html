@@ -141,6 +141,15 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qkick{color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:600;text-transform:uppercase;text-align:center}
 .qs h2.qt{font-family:var(--display);font-size:25px;text-align:center;margin:6px 0 8px}
 .qwonpill{display:inline-block;padding:5px 16px;border-radius:999px;background:linear-gradient(90deg,#c9a54a,#e6c878);color:#1a1408;font-weight:600;font-size:15px}
+@keyframes pcDrop{0%{transform:translateY(-23px)}62%{transform:translateY(0)}74%{transform:translateY(-1.6px)}86%{transform:translateY(0)}93%{transform:translateY(-.4px)}100%{transform:translateY(0)}}
+@keyframes faThud{0%,100%{transform:translate(0,0)}20%{transform:translate(0,3px)}45%{transform:translate(0,-1.5px)}70%{transform:translate(0,.8px)}}
+@keyframes faGlow{0%{opacity:0;transform:scale(.6)}30%{opacity:.9}100%{opacity:0;transform:scale(1.5)}}
+@keyframes faDust{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4)}}
+@keyframes faRise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
+.fa-on .fa-emb{animation:faThud .35s ease-out .62s both}.fa-on .fa-pc{animation:pcDrop .75s cubic-bezier(.5,0,.9,.6) .1s both}
+.fa-glow{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.55),rgba(201,165,74,0) 65%);opacity:0;pointer-events:none}.fa-on .fa-glow{animation:faGlow .9s ease-out .58s both}
+.fa-d{position:absolute;left:50%;bottom:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle,rgba(220,205,175,.7),rgba(220,205,175,0) 70%);opacity:0;pointer-events:none}.fa-on .fa-d{animation:faDust .8s ease-out both}
+.fa-on .fa-t1{animation:faRise .45s ease-out 1s both}.fa-on .fa-t2{animation:faRise .45s ease-out 1.12s both}.fa-on .fa-t3{animation:faRise .45s ease-out 1.24s both}
 .card.quest.iron{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(160deg,#a9a398 0%,#5d5952 35%,#2c2a28 65%,#8b867d 100%) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}   /* handoff 101: forged iron edge until won */
 .qcard{border:1px solid rgba(201,165,74,.35)!important}.qcard .big{font-family:var(--display);font-size:24px;letter-spacing:0;font-weight:700;color:var(--gold);margin:8px 0 12px}
 .qdpill{display:inline-block;padding:5px 16px;border-radius:999px;background:#2a2830;color:var(--ink);font-weight:600;font-size:15px}
@@ -2722,8 +2731,8 @@ function weaponPage(id){
       if (s.fortress > nowSec()) {
         const left = Math.max(0, Math.round(s.fortress - nowSec())), h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60);
         return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 30-second wait.')
-          + `<div style="text-align:center;margin:30px 0"><div style="display:flex;justify-content:center">${crown(72)}</div>
-            <p class="lbl gold" style="margin:12px 0 0">The drawbridge is up</p><div class="big" style="font-size:64px">${h}:${String(m).padStart(2, '0')}</div><p class="dim s15">left · gates open at ${clock(s.fortress)}</p></div>
+          + `<div class="${fortAnimOn() ? 'fa-on' : ''}" style="text-align:center;margin:22px 0 30px">${fortGate()}
+            <p class="lbl gold fa-t1" style="margin:16px 0 0">The drawbridge is up</p><div class="big fa-t2" style="font-size:64px">${h}:${String(m).padStart(2, '0')}</div><p class="dim s15 fa-t3">left · gates open at ${clock(s.fortress)}</p></div>
           ${guardList('What the Fortress locks', {weapon:'fortress'})}
           <button onclick="leaveWall()">Lower the drawbridge early</button>`;
       }
@@ -3001,11 +3010,27 @@ function fortSet(){
 function fortHeld(){
   if (S.fortEnd && S.fortEnd <= nowSec()) { delete S.fortEnd; save(); toast('Your fortress held. The gates are open.'); }
 }
+// Handoff 103 (Matthew 2026-12-13): the drawbridge goes up. The Fortress art with an iron portcullis in its arch; right after
+// raising it, the gate drops once (bounce, thud, dust, gold glow), then the label and timer rise in. No sound; Reduce Motion skips it.
+let fortAnimAt = 0;
+const fortAnimOn = () => Date.now() - fortAnimAt < 2000;
+function fortGate(){
+  const X = [28.4, 30.8, 33.2, 35.6], iron = 'url(#faIron)';
+  const bars = `<defs><linearGradient id="faIron" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9e1cc"/><stop offset=".55" stop-color="#b9af97"/><stop offset="1" stop-color="#7d755f"/></linearGradient></defs>`
+    + X.map(x => `<rect x="${x - .75}" y="43" width="1.5" height="21.2" fill="${iron}" stroke="#2a2620" stroke-width=".25"/>`).join('')
+    + [51.5, 57.5].map(y => `<rect x="26.5" y="${y - .65}" width="11" height="1.3" fill="${iron}" stroke="#2a2620" stroke-width=".25"/>`).join('')
+    + X.map(x => `<path d="M${x - .75} 64.1 L${x} 65.6 L${x + .75} 64.1 Z" fill="#b9af97"/>`).join('');
+  const svg = forged('fortress', true, 132).replace(/<path d="M29\.5 64V49\.5[^>]*\/>/, '')
+    .replace('</svg>', `<clipPath id="faArch"><path d="M26.5 64 V50 A5.5 5.5 0 0 1 37.5 50 V64 Z"/></clipPath><g clip-path="url(#faArch)"><g class="fa-pc" style="transform-box:view-box">${bars}</g></g></svg>`);
+  const dust = [[-46,-10],[-30,-22],[-14,-28],[14,-28],[30,-22],[46,-10],[-58,0],[58,0]].map(([dx, dy], i) => `<i class="fa-d" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${(.6 + i * .015).toFixed(3)}s"></i>`).join('');
+  return `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="fa-glow"></div><div class="fa-emb" style="position:relative;display:flex">${svg}</div>${dust}</div>`;
+}
 async function raiseWall(){
   if (!hasList()) { pickWeaponList(); return; }
   const minutes = fortMinutes();
   if (minutes < FORT_MIN || minutes > FORT_MAX) { fortSheet(); return; }
-  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); }
+  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.');
+    if (!reduced()) { fortAnimAt = Date.now(); setTimeout(() => fx('sealHeavy'), 600); } }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons(); repaint();
 }

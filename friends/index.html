@@ -120,6 +120,9 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .blog button.e{background:transparent}.blog button.on{border:1.5px solid var(--ink)}
 .blog .dash{color:var(--faint)}.xs svg{width:16px;height:16px;color:var(--dim)}
 .bkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--dim);font-size:13px;margin-top:10px}.bkey span{width:8px}.bkey i{display:inline-flex}
+input.wk{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;outline:none;margin:26px 0 0}
+input.wk::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:15px;background:#f4ecdc;box-shadow:0 0 0 4px rgba(201,165,74,.35)}
+.wkbg{position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 55% at 50% 40%,rgba(138,36,51,.38),transparent 70%)}
 .dynrow{display:flex;gap:12px;align-items:center;width:100%;background:transparent;border-top:1px solid var(--line);border-radius:0;padding:16px 0;margin-top:18px;text-align:left;font-weight:400;color:var(--ink)}
 .ctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
 .ct{background:var(--card);border-radius:14px;padding:10px 2px;font-size:12px;font-weight:400;color:var(--dim);display:flex;flex-direction:column;align-items:center;border:1.5px solid transparent;width:auto}
@@ -1009,25 +1012,19 @@ function setupView(){
   const st = S.setupStep || 'welcome';
   if (st === 'welcome') {
     // Handoff 84 (Matthew 2026-12-09): sample battle card (illustration only), three steps, buttons at the bottom.
-    const step = (i, t, d) => `<div class="wlStep" style="display:flex;gap:12px;align-items:center;margin-top:12px"><div style="flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid rgba(201,165,74,.55);display:flex;align-items:center;justify-content:center">${i}</div><div><b style="font-size:16px">${t}</b><div class="faint">${d}</div></div></div>`;
-    const shield = '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2l6 2.2v5c0 4-2.7 6.6-6 8.2-3.3-1.6-6-4.2-6-8.2v-5z" fill="none" stroke="#c9a54a" stroke-width="1.6"/></svg>';
-    const dots = '<span style="display:flex;gap:3px"><span style="width:9px;height:9px;border-radius:5px;background:var(--red)"></span><span style="width:9px;height:9px;border-radius:5px;background:var(--orange)"></span></span>';
+    // Handoff 99 (Matthew 2026-12-13): the three rule rows moved to the turn screen; one line under the sample battle.
     return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
     <div class="wlBrand" style="display:flex;align-items:center;gap:10px;margin-top:40px">${crown(26)}<span class="d" style="font-size:20px">Conquer Your Screen Time</span></div>
     <div style="flex:1;min-height:10px;max-height:40px"></div>
-    <h1 class="wlH" style="font-size:40px;margin:0 0 22px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
-    <div class="card" aria-hidden="true" style="display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;padding:18px 10px 16px;border-color:rgba(201,165,74,.35);margin:0;pointer-events:none">
+    <h1 class="wlH" style="font-size:40px;margin:0 0 26px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
+    <div class="card" aria-hidden="true" style="display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;padding:26px 10px 22px;border-color:rgba(201,165,74,.35);margin:0;pointer-events:none">
       <div style="display:flex;flex-direction:column;align-items:center"><div style="display:flex">${crestSvg(myCrest(), 'Y', 'gold', 46)}</div><div class="faint" style="margin-top:6px;line-height:18px">You</div><div style="height:38px;display:flex;align-items:center"><b class="d" style="font-size:32px;line-height:1">820</b></div><div class="faint" style="line-height:18px">soldiers</div></div>
       <div class="d" style="color:var(--gold);font-size:18px;text-align:center">vs</div>
       <div style="display:flex;flex-direction:column;align-items:center"><div style="opacity:.4;display:flex">${crestSvg({color:'sapphire', emblem:'lion'}, 'P', 'iron', 46)}</div><div class="faint" style="margin-top:6px;line-height:18px">Pat</div><div style="height:38px;display:flex;align-items:center">${seal(34)}</div><div class="faint" style="color:var(--gold);line-height:18px">Revealed at 8 AM</div></div>
     </div>
-    <div style="margin-top:10px">
-      ${step(shield, 'Start each day with 1,000 soldiers', 'You and every friend, side by side')}
-      ${step(dots, 'Red and Orange apps capture them', 'Texts, calls and Maps never do')}
-      ${step(seal(22), 'The seal breaks at 8 AM', 'See whose army stands stronger')}
-    </div>
-    <div style="flex:1;min-height:20px;max-height:80px"></div>
-    <button class="main" style="margin:0" onclick="go('connect')">Start playing</button>
+    <p class="dim s15" style="text-align:center;margin:16px 10px 0">A daily battle for your time, against the friends you choose.</p>
+    <div style="flex:1;min-height:20px"></div>
+    <button class="main" style="margin:0" onclick="go('wake')">Start playing</button>
     ${S.showCode ? `<div class="stack" style="margin-top:12px"><label for="wcode" class="faint">Your friend's 6-letter code</label>
       <input type="text" class="code" id="wcode" maxlength="11" placeholder="e.g. 7Q4KXM" autocomplete="off" autocapitalize="characters">
       <p class="faint" id="err" style="color:var(--red);margin:0"></p>
@@ -1036,6 +1033,32 @@ function setupView(){
     <p class="faint" style="text-align:center;margin:4px 0 10px">Free to play. Ages 13 and up.</p></div>`;
   }
   if (st === 'invited') return invitedView();
+  // Handoff 99: the wake-up call and the turn. The answer stays in this screen's memory only: never saved, sent or logged (Lawyer).
+  if (st === 'wake') return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
+    <div style="flex:1;max-height:70px"></div>
+    <p class="lbl gold" style="margin:0 0 8px">Before we begin</p>
+    <h1 style="font-size:34px;line-height:1.1;margin:0">How many hours a day are you on your phone?</h1>
+    <p class="dim s15" style="margin:10px 0 0">Your best guess. Only you see this.</p>
+    <div style="flex:1;max-height:56px"></div>
+    <div style="text-align:center"><span class="d" id="wkh" style="font-size:88px;line-height:1">${wakeHours}</span><span class="d" style="font-size:26px;margin-left:8px">${wakeHours === 1 ? 'hour' : 'hours'} a day</span></div>
+    <input class="wk" type="range" min="1" max="10" step="1" value="${wakeHours}" aria-label="Hours a day on your phone" oninput="wakeSet(this.value)" style="background:${wakeFill()}">
+    <div class="spread faint" style="margin-top:8px"><span>1</span><span>10+</span></div>
+    <div class="card" style="text-align:center;margin:30px 0 0;padding:18px 16px;border-color:rgba(196,80,94,.45);background:linear-gradient(180deg,rgba(138,36,51,.22),rgba(138,36,51,.08))">
+      <p class="dim" style="margin:0;font-size:16px">That's about</p>
+      <div class="d" id="wkd" style="font-size:52px;line-height:1.05;margin-top:4px;color:#f4ecdc">${wakeDaysText()}</div>
+      <p class="dim" style="margin:2px 0 0;font-size:16px">on your phone every year.</p>
+      <p class="faint" style="margin:10px 0 0;font-size:12.5px">Estimate based on your answer.</p></div>
+    <div style="flex:1;min-height:20px"></div>
+    <button class="main" style="margin:0 0 14px" onclick="go('turn')">Continue</button></div>`;
+  if (st === 'turn') { const inv = inviter();
+    return `<div class="wkbg"></div><div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
+    <div style="flex:1"></div><div style="text-align:center">
+      <div style="display:flex;justify-content:center">${seal(96)}</div>
+      <div class="d" style="font-size:64px;line-height:1;margin:26px 0 0;color:#f4ecdc">${wakeDays()} ${wakeDays() === 1 ? 'day' : 'days'}.</div>
+      <h1 style="font-size:32px;line-height:1.12;margin:12px 6px 0">Let's win them back, one battle at a time.</h1>
+      <p class="dim s15" style="margin:18px 12px 0">Every day, you and ${inv ? esc(inv.name) : 'your friends'} get 1,000 soldiers. Whoever keeps the most takes the crown.</p></div>
+    <div style="flex:1.2"></div>
+    <button class="main" style="margin:0 0 14px" onclick="go('connect')">Raise my army</button></div>`; }
   if (st === 'connect') {
     // Handoff 91 (Matthew 2026-12-10): Step 1 of 3, gold shield, one line, three promises, Apple asks next. Fits one screen.
     const G = '#c9a54a', svg = b => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${G}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
@@ -1126,8 +1149,8 @@ function setupView(){
   return '';
 }
 function invitedView(){
-  return `
-    <div style="text-align:center;margin-top:28px">
+  return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
+    <div style="text-align:center;margin-top:8px">
       <div style="position:relative;height:150px;display:flex;justify-content:center">
         <div style="position:absolute;top:70px;left:50%;margin-left:-104px;clip-path:polygon(0 0,53% 0,45% 30%,56% 55%,46% 78%,51% 100%,0 100%);transform:rotate(-16deg)">${seal(92)}</div>
         <div style="position:absolute;top:70px;left:50%;margin-left:12px;clip-path:polygon(52% 0,100% 0,100% 100%,50% 100%,45% 78%,55% 55%,44% 30%);transform:rotate(16deg)">${seal(92)}</div>
@@ -1136,14 +1159,22 @@ function invitedView(){
       <p class="lbl gold" style="margin-top:28px">A friend challenged you</p>
       <h1 style="font-size:40px">Challenge accepted?</h1>
     </div>
-    <p class="dim s15">Each day you both start with 1,000 soldiers. Time on social and video apps costs the most.</p>
-    <p class="dim s15">At 8 AM the seal breaks, and you see who kept more. Win the day, take the crown.</p>
-    <div class="card"><p class="lbl" style="margin-top:0">What you get</p>
+    <div class="card" style="margin:14px 0 0"><p class="lbl" style="margin-top:0">What you get</p>
       <div class="perk"><span>◆</span><div>A rivalry with the friend who challenged you</div></div>
       <div class="perk" style="padding-bottom:0"><span>◆</span><div>Invites of your own, free. Hold up to 6 rivalries, or 12 with Dynasty.</div></div></div>
-    <button class="main" onclick="claimSeat()">Accept the challenge</button>
-    <p class="faint" style="text-align:center">Free to play. Ages 13 and up.</p>`;
+    <label class="faint" for="fname" style="display:block;margin:18px 0 6px">Who challenged you?</label>
+    <input type="text" id="fname" maxlength="20" placeholder="Sam" autocomplete="off">
+    <p class="faint" style="margin:6px 0 0;font-size:12.5px">What do you call them? Only you see this.</p>
+    <p class="faint" id="err" style="color:var(--red);margin:6px 0 0"></p>
+    <div style="flex:1;min-height:16px"></div>
+    <button class="main" id="go" style="margin-bottom:0" onclick="claimSeat()">Accept the challenge</button>
+    <p class="faint" style="text-align:center">Free to play. Ages 13 and up.</p></div>`;
 }
+let wakeHours = 4;
+const wakeDays = () => Math.round(wakeHours * 365 / 24);
+const wakeDaysText = () => { const n = wakeDays(); return n + (n === 1 ? ' full day' : ' full days'); };
+const wakeFill = () => { const p = ((wakeHours - 1) / 9 * 100).toFixed(1); return `linear-gradient(90deg,#c9a54a 0 ${p}%,rgba(255,255,255,.12) ${p}%)`; };
+function wakeSet(v){ wakeHours = +v; $('#wkh').textContent = v; $('#wkh').nextElementSibling.textContent = (wakeHours === 1 ? 'hour' : 'hours') + ' a day'; $('#wkd').textContent = wakeDaysText(); $('input.wk').style.background = wakeFill(); }
 function go(step){ S.setupStep = step; save(); render(); }
 // The invite page tells a new player to copy their code, then "it offers to paste your code". Reading the clipboard
 // only on this tap means iOS asks for paste permission only then. Takes a bare code or the whole invite link.
@@ -1165,10 +1196,11 @@ async function welcomeJoin(){
   catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
 }
 function netErr(e){ return /^net|sign-in|token|Failed|Load failed|NetworkError/.test(e.message) ? 'Couldn\'t reach the server. Check your connection.' : e.message; }
-function claimSeat(){
-  nameSheet('Who challenged you?', 'Accept the challenge', async name => {
-    await joinMatch(S.pendingCode, name); delete S.pendingCode; go('connect');
-  });
+// Handoff 99: the name box is on the screen itself (no pop-up); an empty name becomes "Your friend", as the sheet did.
+async function claimSeat(){
+  const b = $('#go'); b.disabled = true;
+  try { await joinMatch(S.pendingCode, ($('#fname').value || '').trim() || 'Your friend'); delete S.pendingCode; go('wake'); }
+  catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
 }
 async function connectST(){
   const r = await ST.authorize().catch(() => ({authorized:false}));

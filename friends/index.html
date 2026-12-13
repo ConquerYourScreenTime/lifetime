@@ -2355,17 +2355,34 @@ function allTimeCard(m){
     ${t.n && d ? `<div class="s15 ${d > 0 ? 'gold' : 'dim'}">${d > 0 ? 'You lead' : nm + ' leads'} by ${fmt(Math.abs(d))} soldiers in total</div>` : ''}
     <div class="faint">Counting since ${longDate(t.from)}</div></div></div>`;
 }
-// Fortress mode (formerly Shield Wall): one tap locks the Red apps for 1, 2 or 4 hours (Apple's shield). Leaving early takes a 30-second wait.
+// Fortress mode (formerly Shield Wall): one tap locks the Red apps for 1, 2 or 4 hours (Apple's shield). Leaving early takes a 10-second wait (handoff 117).
 function clock(sec){ return new Date(sec * 1000).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
-let wallTimer = null;
-function leaveWall(){
-  let left = 30;
-  sheet(`<div class="stack" style="text-align:center"><h2>Lower the drawbridge early?</h2><p class="dim s15">The drawbridge creaks down… <b id="wl">0:30</b></p>
-    <button class="main" onclick="clearInterval(wallTimer);closeSheet()">Hold the line</button><button id="wgo" disabled>Lower the drawbridge</button></div>`);
-  clearInterval(wallTimer);
-  wallTimer = setInterval(() => { left--; const l = $('#wl'), b = $('#wgo'); if (!l) { clearInterval(wallTimer); return; } l.textContent = '0:' + String(Math.max(0, left)).padStart(2, '0');
-    if (left <= 0) { clearInterval(wallTimer); b.disabled = false; b.onclick = async () => { await ST.wallStop().catch(()=>{}); wallUntil = 0; delete S.fortEnd; save(); closeSheet(); await loadWeapons(); repaint(); render(); }; } }, 1000);
+// Handoff 117/117.1 (Matthew 2026-12-13): every early exit is a 10-second wait (was 30) on one sheet: what you've held
+// (gold label, big "Held for 42 min", your army), the question, a live countdown and a fill bar. "Hold the line" is the main button.
+const EXIT_WAIT = 10;
+const heldFor = at => { const m = Math.max(1, Math.round((nowSec() - at) / 60)); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+let exitTimer = null;
+function waitSheet(o){
+  let left = EXIT_WAIT;
+  const t = () => '0:' + String(Math.max(0, left)).padStart(2, '0');
+  sheet(`<div style="text-align:center">${o.lbl ? `<p class="lbl gold" style="margin:6px 0 0">${o.lbl}</p>` : ''}
+    ${o.big ? `<div class="d" style="font-size:${o.big.length <= 16 ? 40 : o.big.length <= 21 ? 34 : 29}px;line-height:1.15;margin-top:6px;white-space:nowrap">${o.big}</div>` : ''}
+    <p class="dim s15" style="margin:6px 0 0">Your army stands ${fmt(todayMin.points)} strong.</p>
+    <h2 style="font-size:21px;margin:22px 0 4px">${o.q}</h2><p class="faint" style="margin:0">${o.line.replace('{t}', `<b id="xl">${t()}</b>`)}</p>
+    <div style="height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin:14px 0 18px;overflow:hidden"><i id="xbar" style="display:block;height:100%;width:0;background:var(--accent);transition:width 1s linear"></i></div>
+    <div class="stack"><button class="main" onclick="clearInterval(exitTimer);closeSheet()">Hold the line</button><button id="xgo" disabled>${o.btn}</button></div></div>`);
+  clearInterval(exitTimer);
+  requestAnimationFrame(() => { const bar = $('#xbar'); if (bar) bar.style.width = (100 / EXIT_WAIT) + '%'; });
+  exitTimer = setInterval(() => { left--; const l = $('#xl'), b = $('#xgo'), bar = $('#xbar'); if (!l) { clearInterval(exitTimer); return; } l.textContent = t();
+    if (bar) bar.style.width = Math.min(100, (EXIT_WAIT - left + 1) / EXIT_WAIT * 100) + '%';
+    if (left <= 0) { clearInterval(exitTimer); b.disabled = false; b.onclick = async () => { b.disabled = true; await o.act().catch(()=>{}); closeSheet(); await loadWeapons(); repaint(); render(); }; } }, 1000);
 }
+function leaveWall(){
+  waitSheet({lbl:'The drawbridge is up', big:S.fortAt ? 'Held for ' + heldFor(S.fortAt) : '', q:'Lower the drawbridge early?', line:'It creaks down in {t}', btn:'Lower the drawbridge',
+    act: async () => { await ST.wallStop(); wallUntil = 0; delete S.fortEnd; delete S.fortAt; save(); }});
+}
+
+
 
 // ---------- My Armory: weapons against screen time (design handoff sections 18 to 20) ----------
 // Free: the Sentry on one app, and Missions. Dynasty: everything else. Locks use the Red apps picked in Apple's list.
@@ -2665,7 +2682,7 @@ const WEAPON_LINE = {'The Sentry':'Five seconds to think before a guarded app op
   'Ceasefire':'Your apps stand down at set times, every day.', 'Banish':'One tap, and your list is gone until morning.',
   'Treasury':'A daily allowance for your list.', 'Herald':"A midday check-in, so the afternoon doesn't get away from you.",
   'Royal Advisor':'Your week in review, every Monday.', 'My Side Quests':'Three side quests a day. Each one you win earns a medal.'};
-const WEAPON_FOOT = {sentry:'After the wait, you choose: hold the line, or enter for 15 minutes.', fortress:'Lowering the drawbridge early takes a 30-second wait.',
+const WEAPON_FOOT = {sentry:'After the wait, you choose: hold the line, or enter for 15 minutes.', fortress:'Lowering the drawbridge early takes a 10-second wait.',
   treasury:'When it runs out, your list locks until midnight.'};
 // Handoff 113 (Matthew 2026-12-13) STANDING RULE: one icon per weapon page. While a weapon is active its hero replaces weaponHead;
 // the animation runs on that single icon, over a soft static halo. Then name, gold status, big time (if any), one dim line.
@@ -2880,9 +2897,9 @@ function weaponPage(id){
         // Handoff 111/113: one Fortress icon only, "15 min" / "1h 45m", short footer.
         return weaponHero(fortAnimOn() ? 'fa-on' : '', fortGate(), 'Fortress mode', 'The drawbridge is up', fortLeft(s.fortress), 'left · gates open at ' + clock(s.fortress))
           + `${guardList('What the Fortress locks', {weapon:'fortress'})}
-          <button style="margin-top:18px" onclick="leaveWall()">Lower the drawbridge early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 30-second wait.</p>`;
+          <button style="margin-top:18px" onclick="leaveWall()">Lower the drawbridge early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 10-second wait.</p>`;
       }
-      return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 30-second wait.')
+      return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 10-second wait.')
         + `<div class="picks four">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>
         ${guardList('What the Fortress locks', {weapon:'fortress'})}
         <button class="main" style="margin-top:18px" onclick="raiseWall()">Raise the drawbridge ${fortLabel()}</button>
@@ -2892,7 +2909,7 @@ function weaponPage(id){
       const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT;
       const strip = Array.from({length:48}, (_, i) => { const t = i * 30; const c = list.find(c => c.on && (c.start < c.end ? t >= c.start && t < c.end : t >= c.start || t < c.end)); return `<i style="background:${c ? (CEASE_COLOR[list.indexOf(c) % 3]) : 'transparent'}"></i>`; }).join('');
       const cur = s.ceaseOn ? ceaseNow(list) : null;
-      return (s.ceaseOn ? ceaseHero(s, cur) + `<button style="margin-top:0" onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:10px 0 0;font-size:13px">Takes a 30-second wait. ${ceaseAgain(list)}</p>` : weaponHead('Ceasefire', 'Your apps stand down at set times, every day, without you lifting a finger.'))
+      return (s.ceaseOn ? ceaseHero(s, cur) + `<button style="margin-top:0" onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:10px 0 0;font-size:13px">Takes a 10-second wait. ${ceaseAgain(list)}</p>` : weaponHead('Ceasefire', 'Your apps stand down at set times, every day, without you lifting a finger.'))
         + `<p class="lbl" style="margin:14px 0 6px">Your day</p><div class="daystrip">${strip}</div>
         <div class="spread faint" style="font-size:11px"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
         <p class="lbl" style="margin:18px 0 8px">Your ceasefires</p>
@@ -2909,11 +2926,11 @@ function weaponPage(id){
       if (s.banish > nowSec()) return weaponHero(banAnimOn() ? 'bn-on' : '', `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="bn-glow"></div><div class="bn-emb" style="position:relative;display:flex">${forged('banish', true, 132)}</div></div>`,
           'Banish', 'Your list is banished', 'until ' + hmClock(secMin(s.banish)), 'Gone until morning.')
         + `${guardList('What it locks', {weapon:'banish'})}
-          <button style="margin-top:18px" onclick="banishBack()">Call them back early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 30-second wait.</p>`;
+          <button style="margin-top:18px" onclick="banishBack()">Call them back early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 10-second wait.</p>`;
       const mm = s.morning || 420;
       return weaponHead('Banish', 'One tap, and everything on your list is gone until morning.')
         + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banish until ${hhmm(mm)}?</h2>
-          <p class="dim s15" style="margin:0">Everything on your list locks now and stays locked until morning. You can call them back early with a 30-second wait.</p></div>
+          <p class="dim s15" style="margin:0">Everything on your list locks now and stays locked until morning. You can call them back early with a 10-second wait.</p></div>
         ${guardList('What it locks', {weapon:'banish'})}
         <p class="lbl" style="margin:18px 0 8px">Morning starts at</p>
         <div class="card" style="padding:0 16px"><select class="selrow" onchange="banishMorning(+this.value)">${[300, 330, 360, 390, 420, 450, 480, 510, 540, 600].map(v => `<option value="${v}" ${v === mm ? 'selected' : ''}>${hhmm2(v)}</option>`).join('')}</select></div>
@@ -2926,7 +2943,7 @@ function weaponPage(id){
       return weaponHead('Treasury', 'A daily allowance for everything on your list. When it runs out, it locks until midnight.')
         + (now ? `<div class="card"><p class="lbl" style="margin:0">Today</p><div class="row" style="align-items:baseline;gap:8px"><span class="big" style="font-size:44px">${s.treasuryOut ? 'Spent' : hm(now)}</span><span class="dim s15">${s.treasuryOut ? '' : 'a day'}</span></div>
           <p class="faint" style="margin:6px 0 0">${s.treasuryOut ? 'Your list is locked until midnight.' : 'When it runs out, your list locks until midnight.'}</p></div>` : '')
-        + (s.treasuryOut ? `<button onclick="treasuryOpenEarly()">Open the treasury for today</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 30-second wait. Your allowance is back tomorrow.</p>` : '')
+        + (s.treasuryOut ? `<button onclick="treasuryOpenEarly()">Open the treasury for today</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 10-second wait. Your allowance is back tomorrow.</p>` : '')
         + `<p class="lbl" style="margin:18px 0 8px">Daily allowance</p>
         <div class="picks">${[[30, '30', 'min'], [60, '1', 'hour'], [120, '2', 'hours']].map(([v, n, u]) => `<button class="${v === (tm || 60) ? 'on' : ''}" onclick="treasurySet(${v}, true)"><b class="d">${n}</b><span>${u}</span></button>`).join('')}</div>
         <div class="card" style="padding:4px 16px"><div class="setrow"><div class="grow"><b class="s15">Treasury on</b><div class="faint">Counts only what's on your list</div></div>${swt(tm > 0, `treasurySet(this.checked ? ${tm || 60} : 0)`)}</div></div>
@@ -3015,21 +3032,12 @@ function ceaseDelete(){
     <button class="main" style="background:#c4505e;color:#fff" onclick="ceaseDeleteNow()">Delete</button><button class="link" style="width:100%" onclick="ceaseSheet()">Keep it</button></div>`);
 }
 function ceaseDeleteNow(){ const i = ceaseDraft.i, list = ceaseList(); list.splice(i, 1); ceaseDraft = null; closeSheet(); saveCease(list); }
-// ---------- Early exits (handoff 43): every lock can be lifted, after the same 30-second wait as the Fortress ----------
-let exitTimer = null;
-function earlyExit(title, line, btn, act){
-  let left = 30;
-  const t = () => '0:' + String(Math.max(0, left)).padStart(2, '0');
-  sheet(`<div class="stack" style="text-align:center"><h2>${title}</h2><p class="dim s15">${line.replace('{t}', `<b id="xl">${t()}</b>`)}</p>
-    <button class="main" onclick="clearInterval(exitTimer);closeSheet()">Hold the line</button><button id="xgo" disabled>${btn}</button></div>`);
-  clearInterval(exitTimer);
-  exitTimer = setInterval(() => { left--; const l = $('#xl'), b = $('#xgo'); if (!l) { clearInterval(exitTimer); return; } l.textContent = t();
-    if (left <= 0) { clearInterval(exitTimer); b.disabled = false; b.onclick = async () => { b.disabled = true; await act().catch(()=>{}); closeSheet(); await loadWeapons(); repaint(); render(); }; } }, 1000);
-}
-const banishBack = () => earlyExit('Call them back early?', 'Take a breath first. Your apps return from exile… {t}', 'Call them back', () => ST.banishStop());
+// ---------- Early exits (handoff 43): every lock can be lifted, after a 10-second wait (handoff 117.1) ----------
+const banishBack = () => waitSheet({lbl:'Your list is banished', big:S.banAt ? 'Banished for ' + heldFor(S.banAt) : '', q:'Call them back early?', line:'Your apps return from exile in {t}', btn:'Call them back', act:() => ST.banishStop()});
 const ceaseEndEarly = () => { const l = W.cease && W.cease.length ? W.cease : CEASE_DEFAULT, c = ceaseNow(l);
-  earlyExit('End this ceasefire early?', 'Take a breath first. The ceasefire ends in {t}. ' + ceaseAgain(l), c && c.start >= 1080 ? 'End it for tonight' : 'End it for now', () => ST.ceaseEndNow()); };
-const treasuryOpenEarly = () => earlyExit('Open the treasury for today?', 'Take a breath first. The treasury opens in {t} and stays open until midnight.', 'Open the treasury', () => ST.treasuryOpen());
+  let since = 0; if (c) { const d = new Date(), now = d.getHours() * 60 + d.getMinutes(); since = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000 + c.start * 60 - (c.start > now ? 86400 : 0); }
+  waitSheet({lbl:'Ceasefire in force', big:since ? 'Ceasefire held for ' + heldFor(since) : '', q:'End this ceasefire early?', line:'The ceasefire ends in {t}. ' + ceaseAgain(l), btn:c && c.start >= 1080 ? 'End it for tonight' : 'End it for now', act:() => ST.ceaseEndNow()}); };
+const treasuryOpenEarly = () => waitSheet({q:'Open the treasury for today?', line:'The treasury opens in {t} and stays open until midnight.', btn:'Open the treasury', act:() => ST.treasuryOpen()});
 // The running ceasefire by the clock (for its name on the card).
 // P10: when the current ceasefire next starts, named ("Your Work ceasefire runs again tomorrow at 9 AM.").
 // Handoff 112 (Matthew 2026-12-13): Ceasefire in force hero. Plays ONCE per ceasefire period (S.ceaseAnimFor = period key):
@@ -3212,7 +3220,7 @@ function fortSet(){
 }
 // "Your fortress held. The gates are open." once, when Conquer sees that the time ran out.
 function fortHeld(){
-  if (S.fortEnd && S.fortEnd <= nowSec()) { delete S.fortEnd; save(); toast('Your fortress held. The gates are open.'); }
+  if (S.fortEnd && S.fortEnd <= nowSec()) { delete S.fortEnd; delete S.fortAt; save(); toast('Your fortress held. The gates are open.'); }
 }
 // Handoff 103 (Matthew 2026-12-13): the drawbridge goes up. The Fortress art with an iron portcullis in its arch; right after
 // raising it, the gate drops once (bounce, thud, dust, gold glow), then the label and timer rise in. No sound; Reduce Motion skips it.
@@ -3243,7 +3251,7 @@ async function raiseWall(){
   if (!hasList()) { pickWeaponList(); return; }
   const minutes = fortMinutes();
   if (minutes < FORT_MIN || minutes > FORT_MAX) { fortSheet(); return; }
-  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); var anim = !reduced(); }
+  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortAt = Math.round(nowSec()); S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); var anim = !reduced(); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons();
   if (anim) { fortAnimAt = Date.now(); setTimeout(() => fx('sealHeavy'), 600); }  // start the clock at paint so the bridge (JS) and thud/dust (CSS) land together
@@ -3253,7 +3261,7 @@ async function banishMorning(min){ await ST.banishMorning({minutes:min}).catch((
 async function banishNow(){
   if (!hasList()) { pickWeaponList(); return; }
   let anim = false;
-  try { const r = await ST.banishStart({art: await forgedPng('banish', 126), artOpen: await openGatePng(126)}); toast('Banished until ' + clock(r.until) + '.'); anim = !reduced(); }
+  try { const r = await ST.banishStart({art: await forgedPng('banish', 126), artOpen: await openGatePng(126)}); toast('Banished until ' + clock(r.until) + '.'); S.banAt = Math.round(nowSec()); save(); anim = !reduced(); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons();
   if (anim) { banAnimAt = Date.now(); setTimeout(() => fx('sealHeavy'), 550); setTimeout(() => fx('tap'), 720); }

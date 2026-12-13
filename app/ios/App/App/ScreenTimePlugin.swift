@@ -1022,7 +1022,7 @@ extension ScreenTimePlugin {
         Conquer.fortressLiveStart(start: now, end: end, kind: "fortress")
         call.resolve(["until": end.timeIntervalSince1970])
     }
-    // Leaving early (after the 30-second wait in the app) or when time is up.
+    // Leaving early (after the 10-second wait in the app, handoff 117) or when time is up.
     @objc func wallStop(_ call: CAPPluginCall) {
         Conquer.lowerWall(UserDefaults(suiteName: Self.group))
         Conquer.fortressLiveSettle(kind: "fortress", early: true)
@@ -1409,7 +1409,7 @@ extension ScreenTimePlugin {
         call.resolve()
     }
     // A new ceasefire list. Before any ceasefire has been set it applies now; after that, from tomorrow.
-    // Early exits (handoff 43), each after the 30-second wait in the app. None of them changes soldiers.
+    // Early exits (handoff 43), each after the 10-second wait in the app (handoff 117.1). None of them changes soldiers.
     @objc func banishStop(_ call: CAPPluginCall) {
         Weapons.log("banish called back early")
         Weapons.endBanish()

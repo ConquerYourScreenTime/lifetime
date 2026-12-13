@@ -243,6 +243,7 @@ a.ul{color:inherit;text-decoration:underline}
 .gseg{margin:0 0 10px} .cpill{background:var(--accent);color:#141210;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:6px} .twobtn{display:grid;grid-template-columns:1fr 1fr;gap:8px} .twobtn button{font-size:15px;padding:12px 6px} .picklist p{margin:6px 0}
 .gcount{color:#d9d0b8;font-weight:600;font-size:13px;margin:0 0 8px}
 .wico{width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none}
+.whalo{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.16),rgba(201,165,74,0) 62%);pointer-events:none}
 .wright{font-size:14px;font-weight:600;color:var(--dim);text-align:right;flex:none;max-width:40%;white-space:nowrap} .wright.gold{color:var(--gold)}
 .dyn{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--gold);display:flex;gap:4px;align-items:center;flex:none}
 .picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
@@ -2639,6 +2640,15 @@ const WEAPON_LINE = {'The Sentry':'Five seconds to think before a guarded app op
   'Royal Advisor':'Your week in review, every Monday.', 'My Side Quests':'Three side quests a day. Each one you win earns a medal.'};
 const WEAPON_FOOT = {sentry:'After the wait, you choose: hold the line, or enter for 15 minutes.', fortress:'Lowering the drawbridge early takes a 30-second wait.',
   treasury:'When it runs out, your list locks until midnight.'};
+// Handoff 113 (Matthew 2026-12-13) STANDING RULE: one icon per weapon page. While a weapon is active its hero replaces weaponHead;
+// the animation runs on that single icon, over a soft static halo. Then name, gold status, big time (if any), one dim line.
+function weaponHero(cls, art, name, lbl, big, dim){
+  return `${backBtn('Armory', 'armoryBack()')}<div class="${cls}" style="text-align:center;margin:8px 0 26px"><div style="position:relative;display:inline-block"><div class="whalo"></div><div style="position:relative;display:flex;justify-content:center">${art}</div></div>
+    <h1 class="fa-t1" style="margin:10px 0 0">${name}</h1><p class="lbl gold fa-t1" style="margin:12px 0 0">${lbl}</p>
+    ${big ? `<div class="big fa-t2" style="font-size:56px;line-height:1.1;margin-top:4px">${big}</div>` : ''}<p class="dim s15 fa-t3" style="margin:${big ? 4 : 8}px 24px 0">${dim}</p></div>`;
+}
+const hmClock = min => (Math.floor(min / 60) % 12 || 12) + ':' + String(min % 60).padStart(2, '0');
+const secMin = sec => { const d = new Date(sec * 1000); return d.getHours() * 60 + d.getMinutes(); };
 function weaponHead(title, desc, tag){
   const w = WEAPONS.find(x => x.name === title);
   const pic = w ? `<div style="display:flex;justify-content:center">${forged(w.id, weaponState(w.id).on, 76)}</div>` : '';
@@ -2824,8 +2834,7 @@ function weaponPage(id){
       const sen = s.sentry || {}, dy = dynasty();
       const since = sen.since ? 'Guarded since ' + weekday(sen.since) : '';
       const onGuard = dy ? sen.mode === 'all' : !!sen.apps && sen.mode !== 'off';
-      return weaponHead('The Sentry', 'Before a guarded app opens, you see your army and pause for 5 seconds. Then you choose: stay, or enter for 15 minutes.', dy ? 'Dynasty' : 'For everyone')
-        + (onGuard ? sentryHero() : '')
+      return (onGuard ? sentryHero() : weaponHead('The Sentry', 'Before a guarded app opens, you see your army and pause for 5 seconds. Then you choose: stay, or enter for 15 minutes.', dy ? 'Dynasty' : 'For everyone'))
         // Dynasty (Matthew 2026-11-28): only "every app on your list", on or off. One app = a one-app custom list for the Sentry.
         + (dy ? `<div class="card" style="padding:4px 16px">
             <div class="setrow"><div class="grow"><b class="s15">Every app on your list</b><div class="faint">${sen.mode === 'all' ? 'The Sentry is on guard' : 'The Sentry is off'}</div></div>${swt(sen.mode === 'all', "sentryMode(this.checked ? 'all' : 'off')")}</div></div>`
@@ -2841,12 +2850,9 @@ function weaponPage(id){
     }
     case 'fortress': {
       if (s.fortress > nowSec()) {
-        // Handoff 111: one Fortress icon only (no weaponHead art), "15 min" / "1h 45m", short footer.
-        return backBtn('Armory', 'armoryBack()')
-          + `<div class="${fortAnimOn() ? 'fa-on' : ''}" style="text-align:center;margin:14px 0 24px">${fortGate()}
-            <h1 style="margin:14px 0 0">Fortress mode</h1>
-            <p class="lbl gold fa-t1" style="margin:14px 0 0">The drawbridge is up</p><div class="big fa-t2" style="font-size:60px;line-height:1.1;margin-top:4px">${fortLeft(s.fortress)}</div><p class="dim s15 fa-t3" style="margin:2px 0 0">left · gates open at ${clock(s.fortress)}</p></div>
-          ${guardList('What the Fortress locks', {weapon:'fortress'})}
+        // Handoff 111/113: one Fortress icon only, "15 min" / "1h 45m", short footer.
+        return weaponHero(fortAnimOn() ? 'fa-on' : '', fortGate(), 'Fortress mode', 'The drawbridge is up', fortLeft(s.fortress), 'left · gates open at ' + clock(s.fortress))
+          + `${guardList('What the Fortress locks', {weapon:'fortress'})}
           <button style="margin-top:18px" onclick="leaveWall()">Lower the drawbridge early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 30-second wait.</p>`;
       }
       return weaponHead('Fortress mode', 'Raise the drawbridge. Everything on your list stays locked until the gates open. Lowering it early takes a 30-second wait.')
@@ -2859,8 +2865,7 @@ function weaponPage(id){
       const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT;
       const strip = Array.from({length:48}, (_, i) => { const t = i * 30; const c = list.find(c => c.on && (c.start < c.end ? t >= c.start && t < c.end : t >= c.start || t < c.end)); return `<i style="background:${c ? (CEASE_COLOR[list.indexOf(c) % 3]) : 'transparent'}"></i>`; }).join('');
       const cur = s.ceaseOn ? ceaseNow(list) : null;
-      return weaponHead('Ceasefire', 'Your apps stand down at set times, every day, without you lifting a finger.')
-        + (s.ceaseOn ? ceaseHero(s, cur) + `<button style="margin-top:26px" onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:10px 0 0;font-size:13px">Takes a 30-second wait. ${ceaseAgain(list)}</p>` : '')
+      return (s.ceaseOn ? ceaseHero(s, cur) + `<button style="margin-top:0" onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:10px 0 0;font-size:13px">Takes a 30-second wait. ${ceaseAgain(list)}</p>` : weaponHead('Ceasefire', 'Your apps stand down at set times, every day, without you lifting a finger.'))
         + `<p class="lbl" style="margin:14px 0 6px">Your day</p><div class="daystrip">${strip}</div>
         <div class="spread faint" style="font-size:11px"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
         <p class="lbl" style="margin:18px 0 8px">Your ceasefires</p>
@@ -2874,11 +2879,10 @@ function weaponPage(id){
         ${foot('Anything you didn\'t pick stays open. Emergency calls always work. Changes start the next day.')}`;
     }
     case 'banish': {
-      if (s.banish > nowSec()) return weaponHead('Banish', 'One tap, and everything on your list is gone until morning.')
-        + `<div class="${banAnimOn() ? 'bn-on' : ''}" style="text-align:center;margin:22px 0 30px"><div style="position:relative;display:inline-block;padding:10px 30px"><div class="bn-glow"></div><div class="bn-emb" style="position:relative;display:flex">${forged('banish', true, 132)}</div></div>
-          <p class="lbl gold fa-t1" style="margin:16px 0 0">Your list is banished</p><div class="big fa-t2" style="font-size:56px">until ${hhmm(Math.round((new Date(s.banish * 1000)).getHours() * 60 + (new Date(s.banish * 1000)).getMinutes()))}</div>
-          <p class="dim s15 fa-t3">Gone until morning. Calling them back early takes a 30-second wait.</p></div>${guardList('What it locks', {weapon:'banish'})}
-          <button style="margin-top:14px" onclick="banishBack()">Call them back early</button>${foot('Anything you didn\'t pick stays open. Emergency calls always work.')}`;
+      if (s.banish > nowSec()) return weaponHero(banAnimOn() ? 'bn-on' : '', `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="bn-glow"></div><div class="bn-emb" style="position:relative;display:flex">${forged('banish', true, 132)}</div></div>`,
+          'Banish', 'Your list is banished', 'until ' + hmClock(secMin(s.banish)), 'Gone until morning.')
+        + `${guardList('What it locks', {weapon:'banish'})}
+          <button style="margin-top:18px" onclick="banishBack()">Call them back early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 30-second wait.</p>`;
       const mm = s.morning || 420;
       return weaponHead('Banish', 'One tap, and everything on your list is gone until morning.')
         + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banish until ${hhmm(mm)}?</h2>
@@ -3008,7 +3012,7 @@ const cfAnimOn = () => Date.now() - cfAnimAt < 2000;
 const CF = {FOLD:'M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12 L49 24 L58 37 C53 36 48 36 43 38 C33 42 26 34 16 38 Z', B1:'M24 0 C30 14 30 30 24 50 L33 50 C37 30 37 14 33 0 Z', B2:'M42 0 C46 14 46 30 42 50 L46 50 C49 30 49 14 46 0 Z', B3:'M18 0 C22 14 22 30 18 50 L21 50 C24 30 24 14 21 0 Z', B4:'M36 0 C39 14 39 30 36 50 L38.5 50 C41 30 41 14 38.5 0 Z', TOP:'M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12'};
 function cfSvg(){
   const g = forgeDefs(true), OL = FORGE_OL, lt = '#fbf6e8', dk = '#9a917b';
-  return `<svg width="140" height="153" viewBox="0 0 64 70" style="overflow:visible">${g.d}
+  return `<svg width="132" height="144" viewBox="0 0 64 70" style="overflow:visible">${g.d}
   <g id="cfSpear" style="opacity:0" transform="translate(0 -70)">
   <g transform="translate(0 5)"><g id="cfFlag" style="opacity:0"><path id="cfF" fill="${g.M}" ${OL}/>
    <clipPath id="cfc"><path id="cfC"/></clipPath>
@@ -3046,10 +3050,8 @@ function ceaseHero(s, cur){
   if (S.ceaseAnimFor !== key) { S.ceaseAnimFor = key; save(); if (!reduced()) { cfAnimAt = Date.now(); setTimeout(() => fx('seal'), 420); setTimeout(cfRun, 0); } }
   const go = cfAnimOn(), endMin = s.ceaseEnds ? (d => d.getHours() * 60 + d.getMinutes())(new Date(s.ceaseEnds * 1000)) : (cur ? cur.end : 0);
   const night = cur && cur.start >= 1080;
-  return `<div class="${go ? 'cf-on' : ''}" style="text-align:center;margin:22px 0 0"><div style="position:relative;display:inline-block;padding:10px 30px"><div class="cf-glow"></div><div style="position:relative;display:flex">${go ? cfSvg() : forged('ceasefire', true, 140)}</div></div>
-    <p class="lbl gold fa-t1" style="margin:16px 0 0">Ceasefire in force</p>
-    <div class="big fa-t2" style="font-size:56px;line-height:1.1;margin-top:4px">until ${(Math.floor(endMin / 60) % 12 || 12) + ':' + String(endMin % 60).padStart(2, '0')}</div>
-    <p class="dim s15 fa-t3" style="margin:4px 20px 0">${cur ? esc(cur.name) + ' ceasefire. ' : ''}Your list stands down ${night ? 'until morning' : 'for now'}.</p></div>`;
+  return weaponHero(go ? 'cf-on' : '', `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="cf-glow"></div><div style="position:relative;display:flex">${go ? cfSvg() : forged('ceasefire', true, 132)}</div></div>`,
+    'Ceasefire', 'Ceasefire in force', 'until ' + hmClock(endMin), `${cur ? esc(cur.name) + ' ceasefire. ' : ''}Your list stands down ${night ? 'until morning' : 'for now'}.`);
 }
 function ceaseAgain(list){
   const c = ceaseNow(list); if (!c) return 'Your schedule runs again as set.';
@@ -3113,11 +3115,8 @@ function sentryHero(){
   const sh = 'M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', go = snAnimOn();
   let lit = forged('sentry', true, 132).replace(/(<circle cx="32" cy="31" r="7\.6"[^>]*\/>)/, '<g class="sn-eye">$1</g>');
   lit = lit.replace(/<\/svg>$/, `<defs><clipPath id="snc"><path d="${sh}"/></clipPath><linearGradient id="sng" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#snc)"><rect class="sn-sweep" x="22" y="-5" width="14" height="80" fill="url(#sng)"/></g></svg>`);
-  return `<div class="${go ? 'sn-go' : ''}" style="text-align:center;margin:6px 0 22px">
-    <div class="sn-wrap"><div class="sn-glow"></div><div class="sn-ring"></div><div class="sn-slam">${go ? `<div style="display:flex">${forged('sentry', false, 132)}</div>` : ''}<div class="sn-lit">${lit}</div></div></div>
-    <p class="lbl gold fa-t1" style="margin:18px 0 0">The Sentry stands guard</p>
-    <h1 class="fa-t2" style="margin:8px 0 4px;font-size:30px">On guard</h1>
-    <p class="dim s15 fa-t3" style="margin:0 20px">Five seconds to think before anything on your list opens.</p></div>`;
+  return weaponHero(go ? 'sn-go' : '', `<div class="sn-wrap"><div class="sn-glow"></div><div class="sn-ring"></div><div class="sn-slam">${go ? `<div style="display:flex">${forged('sentry', false, 132)}</div>` : ''}<div class="sn-lit">${lit}</div></div></div>`,
+    'The Sentry', 'On guard', '', 'Five seconds to think before anything on your list opens.');
 }
 // ---------- Fortress length (handoff 39): 1, 2 or 4 hours, or a custom "hold for" / "hold until" (15 min to 8 h) ----------
 const FORT_MIN = 15, FORT_MAX = 480;   // 15 = Apple's shortest DeviceActivity schedule (Matthew 2026-12-02)

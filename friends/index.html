@@ -160,6 +160,7 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .bn-glow{position:absolute;left:50%;top:44%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(233,198,106,.35),rgba(233,198,106,0) 65%);opacity:0;pointer-events:none}.bn-on .bn-glow{animation:faGlow 1.1s ease-out .9s both}
 .bn-on .fa-t1{animation:faRise .45s ease-out 1.25s both}.bn-on .fa-t2{animation:faRise .45s ease-out 1.37s both}.bn-on .fa-t3{animation:faRise .45s ease-out 1.49s both}
 .cf-glow{position:absolute;left:50%;top:55%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(239,231,210,.38),rgba(239,231,210,0) 65%);opacity:0;pointer-events:none}.cf-on .cf-glow{animation:faGlow 1s ease-out .45s both}
+.aa-on .fa-t1{animation:faRise .45s ease-out 1.98s both}.aa-on .fa-t2{animation:faRise .45s ease-out 2.1s both}.aa-on .fa-t3{animation:faRise .45s ease-out 2.22s both}
 .ha-on .fa-t1{animation:faRise .45s ease-out 1.15s both}.ha-on .fa-t2{animation:faRise .45s ease-out 1.27s both}.ha-on .fa-t3{animation:faRise .45s ease-out 1.39s both}
 .tc-on .fa-t1{animation:faRise .45s ease-out 1.3s both}.tc-on .fa-t2{animation:faRise .45s ease-out 1.42s both}.tc-on .fa-t3{animation:faRise .45s ease-out 1.54s both}
 .cf-on .fa-t1{animation:faRise .45s ease-out 1.15s both}.cf-on .fa-t2{animation:faRise .45s ease-out 1.27s both}.cf-on .fa-t3{animation:faRise .45s ease-out 1.39s both}
@@ -2459,6 +2460,47 @@ const HERALD2=(g,ang=-10,sway=0,rings=[])=>{const OL='stroke="#000" stroke-opaci
  <ellipse cx="59.3" cy="19.4" rx="2" ry="9.6" fill="${g.F}" stroke="${g.E}" stroke-width=".5"/>
  ${rings.map(([k,o])=>`<ellipse cx="${61+k*13}" cy="19.4" rx="${3+k*4}" ry="${12+k*11}" fill="none" stroke="#e3c877" stroke-width="${1.2-k*.5}" opacity="${o}"/>`).join("")}
  </g>`;};
+// Handoff 120: Royal Advisor sealed scroll. u = how far unrolled, ink = report drawn in, seal = seal landed (turn-on animation).
+const ADV2=(g,u=1,ink=1,seal=1)=>{const OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"', inkC=g.on?'#3a332b':'#2a2725', gold=g.on?'#e3c877':'#6d6862';
+ const crown=(cx,cy,s)=>`M${cx-7*s} ${cy+4*s} L${cx-8*s} ${cy-4*s} L${cx-3.6*s} ${cy-.6*s} L${cx} ${cy-6*s} L${cx+3.6*s} ${cy-.6*s} L${cx+8*s} ${cy-4*s} L${cx+7*s} ${cy+4*s} Z`;
+ const top=9, bot=top+Math.max(44*u,7.4+3*(1-u)); // bottom roll centre
+ const roll=(y,th=0,ph=0)=>{const R=3.6+th/2;const fin=(dir)=>{const e=dir<0?11.2:52.8, k=dir<0?4.4:59.6;
+   return `<rect x="${Math.min(e,k)}" y="${y-1.5}" width="${Math.abs(e-k)}" height="3" fill="${g.V}" ${OL}/>
+   <path d="M${Math.min(e,k)+1} ${y-.8} H${Math.max(e,k)-1}" stroke="#fff" stroke-opacity="${g.hi*.8}" stroke-width=".5"/>
+   <rect x="${dir<0?e-2.2:e+.4}" y="${y-2.6}" width="1.8" height="5.2" rx=".6" fill="${g.M}" ${OL}/>
+   <path d="M${k} ${y-2.8} C${k-dir*2.6} ${y-2.8} ${k-dir*3.2} ${y-1.6} ${k-dir*3.6} ${y-1.2} V${y+1.2} C${k-dir*3.2} ${y+1.6} ${k-dir*2.6} ${y+2.8} ${k} ${y+2.8} C${k+dir*1.6} ${y+2.8} ${k+dir*2.2} ${y+1.4} ${k+dir*2.2} ${y} C${k+dir*2.2} ${y-1.4} ${k+dir*1.6} ${y-2.8} ${k} ${y-2.8}Z" fill="${g.M}" ${OL}/>
+   <circle cx="${k+dir*.4}" cy="${y-1.2}" r=".75" fill="#fff" opacity="${g.hi*1.2}"/>`;};
+  let st='';if(th>0){for(let j=0;j<5;j++){const a=ph+j*Math.PI*2/5;if(Math.cos(a)>0.15){const yy=y+R*.86*Math.sin(a);st+=`<path d="M12.6 ${yy.toFixed(2)} H51.4" stroke="#000" stroke-opacity="${(.22*Math.cos(a)).toFixed(3)}" stroke-width=".45"/>`;}}}
+  let sp='';if(th>0){for(let j=1;j<=Math.round(th/1.4)+1;j++){const r=R*(j/(Math.round(th/1.4)+2));sp+=`<ellipse cx="CX" cy="${y}" rx="${(1.4*r/R).toFixed(2)}" ry="${r.toFixed(2)}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".35"/>`;}}
+  return `${fin(-1)}${fin(1)}
+  <rect x="11" y="${y-R}" width="42" height="${2*R}" rx="1.2" fill="${g.M}" ${OL}/>
+  <rect x="11" y="${y+R*.17}" width="42" height="${R*.83}" fill="#000" opacity=".12"/>
+  ${st}
+  <path d="M12.5 ${y-R*.67} H51.5" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".7"/>
+  <ellipse cx="11.2" cy="${y}" rx="1.4" ry="${R}" fill="${g.M}" ${OL}/>
+  ${th>0?sp.replace(/CX/g,'11.2'):`<path d="M11.2 ${y-2.4} a.9 2.4 0 0 1 0 4.8 a.5 1.4 0 0 1 0 -2.8" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".4"/>`}
+  <ellipse cx="52.8" cy="${y}" rx="1.4" ry="${R}" fill="${g.M}" ${OL}/>
+  ${th>0?sp.replace(/CX/g,'52.8'):`<path d="M52.8 ${y-2.4} a.9 2.4 0 0 1 0 4.8 a.5 1.4 0 0 1 0 -2.8" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".4"/>`}`;};
+ const bars=[.45,.7,.55,.9,.62,.8,1];
+ const ib=(i)=>{const k=Math.max(0,Math.min(1,ink*8-i-1)); const h=11*bars[i]*k; return `<rect x="${17+i*4.6}" y="${44-h}" width="3" height="${h}" rx=".6" fill="${i===6?g.S:inkC}" opacity="${i===6?1:.75}"/>`;};
+ const ln=(y,w,i)=>{const k=Math.max(0,Math.min(1,ink*8-i)); return `<path d="M17 ${y} H${17+w*k}" stroke="${inkC}" stroke-width="1.2" stroke-linecap="round" opacity="${k>0?.75:0}"/>`;};
+ return `<defs><clipPath id="ac${g.id}"><rect x="12" y="${top}" width="40" height="${Math.max(0,bot-top)}"/></clipPath></defs>
+ <g clip-path="url(#ac${g.id})">
+  <rect x="12" y="${top}" width="40" height="52" fill="${g.M}" ${OL}/>
+  <rect x="12" y="${top}" width="40" height="52" fill="#000" opacity=".06"/>
+  <path d="M14.5 ${top+2} V${top+50}" stroke="#fff" stroke-opacity="${g.hi*.8}" stroke-width=".8"/>
+  ${ln(19,24,0)}${ln(24,30,0.5)}${ln(28.5,18,1)}
+  <path d="M16 44.6 H49" stroke="${inkC}" stroke-width=".6" opacity="${ink>0.2?.5:0}"/>
+  ${bars.map((_,i)=>ib(i)).join('')}
+ </g>
+ ${roll(top)}${roll(bot,6*(1-u),(bot-top)/3)}
+ <g opacity="${seal>0?1:0}" transform="translate(0 ${(-14*(1-seal)).toFixed(2)}) translate(44 ${bot+5}) scale(${(1+.35*(1-seal)).toFixed(3)}) translate(-44 ${-(bot+5)})">
+  <path d="M41.5 ${bot+2} L39.6 ${bot+13} L42 ${bot+11.4} L43.4 ${bot+13.6} L44 ${bot+3}Z M46.5 ${bot+2} L48.4 ${bot+13} L46 ${bot+11.4} L44.6 ${bot+13.6} L44 ${bot+3}Z" fill="${g.S}" stroke="#000" stroke-opacity=".4" stroke-width=".4"/>
+  <path d="M44 ${bot-1} m-6.2 0 c.6-2.6 2.2-4.4 4.2-5 c1.4-.8 3.2-.6 4.4 .2 c2.2 .8 3.6 2.8 3.8 5 c.4 2.4-.6 4.8-2.6 6 c-1.6 1.2-3.8 1.4-5.6 .8 c-2.6-.8-4.4-3.4-4.2-7Z" fill="${g.S}" stroke="#000" stroke-opacity=".45" stroke-width=".6" transform="translate(0 3.4)"/>
+  <circle cx="44" cy="${bot+3.4}" r="4.2" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>
+  <path d="${crown(44,bot+3.8,.36)}" fill="${gold}" opacity=".9"/>
+  <ellipse cx="42" cy="${bot+1.2}" rx="1.6" ry=".8" fill="#fff" opacity="${g.hi*.6}"/>
+ </g>`;};
 const FORGE_ART={
 sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', in_='M32 9.5 L52.5 16.2 V31.5 C52.5 45.5 43.5 54.8 32 60.5 C20.5 54.8 11.5 45.5 11.5 31.5 V16.2 Z',
   mid='M32 6.2 L55.3 13.8 V31.2 C55.3 47 44.9 57.4 32 63.8 C19.1 57.4 8.7 47 8.7 31.2 V13.8 Z';  // 110: rim groove
@@ -2547,13 +2589,7 @@ banish(g){
  <path d="M2.5 67.5 H61.5" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`;},
 // Handoff 118 (Matthew 2026-12-13): premium coins (helpers above FORGE_ART).
 treasury(g){ return trStackCoin(g,26,55,18,5.6,4.6)+trStackCoin(g,27.2,48.6,18,5.6,4.6)+trStackCoin(g,25.6,42.2,18,5.6,4.6)+trFaceCoin(g,40,26,16); },
-advisor(g){return `<path d="M14 12 H50 V56 H14 Z" fill="${g.M}" ${FORGE_OL}/>
- <rect x="9" y="6" width="46" height="9" rx="4.5" fill="${g.V}" ${FORGE_OL}/><rect x="9" y="53" width="46" height="9" rx="4.5" fill="${g.V}" ${FORGE_OL}/>
- <circle cx="9" cy="10.5" r="3.2" fill="${g.F}" stroke="${g.E}" stroke-width=".7"/><circle cx="55" cy="10.5" r="3.2" fill="${g.F}" stroke="${g.E}" stroke-width=".7"/>
- <circle cx="9" cy="57.5" r="3.2" fill="${g.F}" stroke="${g.E}" stroke-width=".7"/><circle cx="55" cy="57.5" r="3.2" fill="${g.F}" stroke="${g.E}" stroke-width=".7"/>
- <path d="M20 22H44M20 28H44M20 34H38M20 40H34" stroke="#000" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round"/>
- <circle cx="42" cy="44" r="7" fill="${g.S}" stroke="#2a080d" stroke-width=".8"/><circle cx="42" cy="44" r="4.6" fill="none" stroke="#a8404d" stroke-opacity="${g.on?.7:.3}" stroke-width=".8"/>
- <path d="M12 8.5 H40" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" stroke-linecap="round"/>`;},
+advisor(g){ return ADV2(g); },
 herald(g){ return HERALD2(g); }
 };
 // The lit forged art as a PNG (base64, no prefix) for the Lock Screen Live Activity. Empty if drawing fails.
@@ -3383,10 +3419,32 @@ function haRun(){ const step = () => { const t = (Date.now() - haAnimAt) / 1000;
 // Free for everyone since handoff 96 (1.1); off until the player turns it on. A local notification on this phone; nothing is sent to our server.
 async function advisorPushSet(on){
   const r = await ST.advisorPush({on: !!on, hour:S.notifyHour || REVEAL_HOUR}).catch(() => ({on:false}));
+  const anim = on && !S.advisorPush && r.on && !reduced();
   S.advisorPush = !!r.on; save();
   if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Royal Advisor.');
+  if (anim) aaAnimAt = Date.now();
   repaint();
+  if (anim) { setTimeout(() => { if (document.getElementById('aasvg')) fx('sealHeavy'); }, 1860); aaRun(); }
 }
+// Handoff 120: the Monday report is switched on. The scroll unrolls (its fat bottom roll turning and thinning), the report inks in,
+// the seal drops (sealHeavy) with a soft oxblood glow, then the text rises. Played once; Reduce Motion skips it.
+let aaAnimAt = 0, aaG = null;
+const aaAnimOn = () => Date.now() - aaAnimAt < 2800;
+function aaArt(w){
+  aaG = forgeDefs(true); const go = aaAnimOn();
+  return `<div style="position:relative;display:flex;justify-content:center"><div id="aaglw" style="position:absolute;left:50%;top:70%;width:${w * 8 / 7}px;height:${w * 8 / 7}px;margin:${-w * 4 / 7}px 0 0 ${-w * 4 / 7}px;border-radius:50%;background:radial-gradient(circle,rgba(138,36,51,.5),rgba(138,36,51,0) 62%);opacity:0;pointer-events:none"></div>
+    <svg id="aasvg" width="${w}" height="${Math.round(w * 70 / 64)}" viewBox="0 0 64 70" style="position:relative;overflow:visible${go ? ';opacity:0' : ''}">${aaG.d}${go ? ADV2(aaG, 0, 0, 0) : ADV2(aaG)}</svg></div>`;
+}
+function aaFrame(t){
+  const el = document.getElementById('aasvg'); if (!el) return false;
+  const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, io = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  const u = io(cl((t - .15) / .95)), ink = cl((t - 1) / .6), sk = cl((t - 1.66) / .2), seal = t < 1.66 ? 0 : sk * sk;
+  el.innerHTML = aaG.d + ADV2(aaG, u, ink, seal);
+  el.style.opacity = cl((t - .02) / .12);
+  const gk = (t - 1.86) / .7, gl = document.getElementById('aaglw'); if (gl) gl.style.opacity = gk > 0 && gk < 1 ? (Math.sin(gk * Math.PI) * .9).toFixed(3) : 0;
+  return true;
+}
+function aaRun(){ const step = () => { const t = (Date.now() - aaAnimAt) / 1000; if (!aaAnimOn()) { aaFrame(4); return; } aaFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function hourLabel(h){ return h === 12 ? 'noon' : h < 12 ? h + ' AM' : (h - 12) + ' PM'; }
 function advisorPushSync(){}   // the Advisor is free now (handoff 96): nothing to switch off when Dynasty ends
 // ---------- Royal Advisor: the week in review, made on the phone ----------
@@ -3492,7 +3550,9 @@ function advisorPage(){
     const got = Array.from({length:7}, (_, k) => addDays(wk1, k)).map(d => !!since && d >= since && d <= today());
     const n = got.filter(Boolean).length;
     const sunTxt = late ? 'Monday, ' + toDate(addDays(wk1, 7)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'Monday';   // the report for a Mon-Sun week arrives the next Monday
-    return head + advisorSwitch(0) + `<div class="card" style="padding:20px;margin-top:8px">
+    // Handoff 120: with the Monday report on, the sealed-scroll hero replaces the head (one icon, per 113).
+    const top = S.advisorPush ? weaponHero(aaAnimOn() ? 'aa-on' : '', aaArt(140), 'Royal Advisor', 'Your next report', 'Monday', 'Your week in review, sealed and delivered.') : head;
+    return top + advisorSwitch(0) + `<div class="card" style="padding:20px;margin-top:8px">
       <h2 style="margin:0 0 6px">Your first report arrives ${sunTxt}</h2>
       <p class="dim s15" style="margin:0 0 14px">Your Advisor is watching this week. A full report needs a full week, Monday to Sunday.</p>
       <div class="advbars">${'MTWTFSS'.split('').map((l, k) => `<div><i class="${got[k] ? 'on' : ''}"></i><span>${l}</span></div>`).join('')}</div>
@@ -3524,7 +3584,7 @@ function advisorPage(){
   const tile = (k, v, s) => `<div class="card" style="margin:0;padding:12px 14px"><div class="faint" style="font-size:12px">${k}</div><b class="d" style="font-size:22px;display:block;margin:2px 0">${v}</b><div class="faint" style="font-size:12px">${s}</div></div>`;
   const pitch = advisorPitch(wk), wkHolds = wk.days.reduce((a, d) => a + (((W && W.holds) || {})[d] || 0), 0);   // handoff 100
   return backBtn('Armory', 'armoryBack()') + `<div style="text-align:center;margin-top:6px">
-      <div style="display:flex;justify-content:center">${forged('advisor', true, 52)}</div>
+      ${aaArt(52)}
       <p class="lbl gold" style="margin:10px 0 2px">Royal Advisor · ${shortDate(wk.mon)} to ${shortDate(wk.lastSun)}</p>
       <h1 style="font-size:30px;margin:4px 0 4px;line-height:1.1">${verdict}</h1>
       <p class="dim s15" style="margin:0 10px">${line}</p></div>

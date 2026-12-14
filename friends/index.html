@@ -2729,6 +2729,7 @@ function openWeapon(id){
   const w = WEAPONS.find(x => x.id === id);
   if (!w.free && !dynasty()) { openGold('', id); return; }
   pageState.guardAll = false;
+  if (id === 'ceasefire') cfSwitchDone = false;
   // No list yet: a weapon that locks asks what to lock first, then opens (handoff 28e).
   if (!hasList() && LIST_WEAPONS.some(x => x[0] === id)) { firstPick(id); return; }
   // From Today (no Armory page open), open the Armory on this weapon.
@@ -2835,9 +2836,9 @@ function weaponHero(cls, art, name, lbl, big, dim, bigPx){
 }
 const hmClock = min => (Math.floor(min / 60) % 12 || 12) + ':' + String(min % 60).padStart(2, '0');
 const secMin = sec => { const d = new Date(sec * 1000); return d.getHours() * 60 + d.getMinutes(); };
-function weaponHead(title, desc, tag){
+function weaponHead(title, desc, tag, art){
   const w = WEAPONS.find(x => x.name === title);
-  const pic = w ? `<div style="display:flex;justify-content:center">${forged(w.id, weaponState(w.id).on, 76)}</div>` : '';
+  const pic = art ? `<div style="display:flex;justify-content:center">${art}</div>` : w ? `<div style="display:flex;justify-content:center">${forged(w.id, weaponState(w.id).on, 76)}</div>` : '';
   return `${backBtn('Armory', 'armoryBack()')}<div style="text-align:center;margin:10px 0 18px">${pic}
     <h1 style="margin:12px 0 6px">${title}</h1><p class="dim s15" style="margin:0 20px">${WEAPON_LINE[title] || desc}</p>
     ${dynasty() ? '' : `<span class="lbl gold" style="display:inline-block;margin-top:10px">${tag || 'Dynasty'}</span>`}</div>`;
@@ -3051,7 +3052,7 @@ function weaponPage(id){
       const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT;
       const strip = Array.from({length:48}, (_, i) => { const t = i * 30; const c = list.find(c => c.on && (c.start < c.end ? t >= c.start && t < c.end : t >= c.start || t < c.end)); return `<i style="background:${c ? (CEASE_COLOR[list.indexOf(c) % 3]) : 'transparent'}"></i>`; }).join('');
       const cur = s.ceaseOn ? ceaseNow(list) : null;
-      return (s.ceaseOn ? ceaseHero(s, cur) + `<button style="margin-top:0" onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:10px 0 0;font-size:13px">Takes a 10-second wait. ${ceaseAgain(list)}</p>` : weaponHead('Ceasefire', 'Your apps stand down at set times, every day, without you lifting a finger.'))
+      return (s.ceaseOn ? ceaseHero(s, cur) + `<button style="margin-top:0" onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:10px 0 0;font-size:13px">Takes a 10-second wait. ${ceaseAgain(list)}</p>` : weaponHead('Ceasefire', 'Your apps stand down at set times, every day, without you lifting a finger.', undefined, cfAnimOn() ? cfSvg(76) : ''))
         + `<p class="lbl" style="margin:14px 0 6px">Your day</p><div class="daystrip">${strip}</div>
         <div class="spread faint" style="font-size:11px"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
         <p class="lbl" style="margin:18px 0 8px">Your ceasefires</p>
@@ -3115,7 +3116,14 @@ async function saveCease(list){
   catch(e) { toast('That didn\'t save. Try again.'); }
   await loadWeapons(); repaint();
 }
-function ceaseEdit(i, key, val){ const list = ceaseList(); list[i][key] = val; saveCease(list); }
+// Matthew 2026-12-14: the spear plants the first time a ceasefire is switched on in each visit to the Ceasefire page.
+let cfSwitchDone = false;
+function ceaseEdit(i, key, val){
+  const list = ceaseList();
+  if (key === 'on' && val && !list[i].on && !cfSwitchDone) { cfSwitchDone = true;
+    if (!reduced()) { cfAnimAt = Date.now(); list[i][key] = val; W.cease = list; repaint(); setTimeout(() => fx('seal'), 420); cfRun(); } }
+  list[i][key] = val; saveCease(list);
+}
 // ---------- Ceasefire editor (handoff 42). days: 'all', 'weekdays' or a list of weekdays, 1 = Sunday ... 7 = Saturday ----------
 const CHIP_DAYS = [[2,'M','Monday'],[3,'T','Tuesday'],[4,'W','Wednesday'],[5,'T','Thursday'],[6,'F','Friday'],[7,'S','Saturday'],[1,'S','Sunday']];
 const ceaseDayList = c => Array.isArray(c.days) ? c.days : c.days === 'weekdays' ? [2,3,4,5,6] : [1,2,3,4,5,6,7];
@@ -3189,9 +3197,9 @@ const treasuryOpenEarly = () => waitSheet({q:'Open the treasury for today?', lin
 let cfAnimAt = 0;
 const cfAnimOn = () => Date.now() - cfAnimAt < 2000;
 const CF = {FOLD:'M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12 L49 24 L58 37 C53 36 48 36 43 38 C33 42 26 34 16 38 Z', B1:'M24 0 C30 14 30 30 24 50 L33 50 C37 30 37 14 33 0 Z', B2:'M42 0 C46 14 46 30 42 50 L46 50 C49 30 49 14 46 0 Z', B3:'M18 0 C22 14 22 30 18 50 L21 50 C24 30 24 14 21 0 Z', B4:'M36 0 C39 14 39 30 36 50 L38.5 50 C41 30 41 14 38.5 0 Z', TOP:'M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12'};
-function cfSvg(){
+function cfSvg(w = 132){
   const g = forgeDefs(true), OL = FORGE_OL, lt = '#fbf6e8', dk = '#9a917b';
-  return `<svg width="132" height="144" viewBox="0 0 64 70" style="overflow:visible">${g.d}
+  return `<svg width="${w}" height="${Math.round(w * 70 / 64)}" viewBox="0 0 64 70" style="overflow:visible">${g.d}
   <g id="cfSpear" style="opacity:0" transform="translate(0 -70)">
   <g transform="translate(0 5)"><g id="cfFlag" style="opacity:0"><path id="cfF" fill="${g.M}" ${OL}/>
    <clipPath id="cfc"><path id="cfC"/></clipPath>
@@ -3226,7 +3234,7 @@ function cfFrame(t){
 function cfRun(){ const step = () => { if (!cfAnimOn()) { cfFrame(2); return; } cfFrame((Date.now() - cfAnimAt) / 1000); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function ceaseHero(s, cur){
   const key = String(s.ceaseEnds || (cur ? today() + '-' + cur.start : today()));
-  if (S.ceaseAnimFor !== key) { S.ceaseAnimFor = key; save(); if (!reduced()) { cfAnimAt = Date.now(); setTimeout(() => fx('seal'), 420); setTimeout(cfRun, 0); } }
+  if (S.ceaseAnimFor !== key) { S.ceaseAnimFor = key; save(); if (!reduced() && !cfAnimOn()) { cfAnimAt = Date.now(); setTimeout(() => fx('seal'), 420); setTimeout(cfRun, 0); } }
   const go = cfAnimOn(), endMin = s.ceaseEnds ? (d => d.getHours() * 60 + d.getMinutes())(new Date(s.ceaseEnds * 1000)) : (cur ? cur.end : 0);
   const night = cur && cur.start >= 1080;
   return weaponHero(go ? 'cf-on' : '', `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="cf-glow"></div><div style="position:relative;display:flex">${go ? cfSvg() : forged('ceasefire', true, 132)}</div></div>`,

@@ -609,7 +609,10 @@ function laurel(w){const cx=50,cy=50,r=40;let L='';
 function laurelWrap(svg, w){ const lw = Math.round(w * 1.55), h = w * 72 / 64;
   return `<span style="position:relative;display:inline-block;width:${w}px;height:${h}px;line-height:0;vertical-align:middle"><span style="position:absolute;left:${-(lw - w) / 2}px;top:${h / 2 - lw / 2 + lw * .02}px;pointer-events:none">${laurel(lw)}</span><span style="position:relative">${svg}</span></span>`; }
 function rivalCrest(m, w){ const g = leadsWeek(m); return `<span class="crestav ${g ? 'glow' : ''}">${crestSvg(crestOf(m), initial(m.name), g ? 'gold' : 'iron', w || 40)}</span>`; }
-function houseName(e){ return e === 'crown' ? 'House of Conquer' : e === 'swords' ? 'House of Swords' : e ? 'House of the ' + e.charAt(0).toUpperCase() + e.slice(1) : ''; }
+// Handoff 126: the moon, flame and compass keys now draw an owl, a bull and a boar (keys kept so saved crests don't break).
+const EMBLEM_SAYS = {moon:'owl', flame:'bull', compass:'boar'};
+const emblemWord = e => { const w = EMBLEM_SAYS[e] || e; return w.charAt(0).toUpperCase() + w.slice(1); };
+function houseName(e){ return e === 'crown' ? 'House of Conquer' : e === 'swords' ? 'House of Swords' : e ? 'House of the ' + emblemWord(e) : ''; }
 function avatar(m){ return rivalCrest(m, 40); }
 let crestDraft = null;
 function crestSheet(code){
@@ -618,7 +621,7 @@ function crestSheet(code){
   if (!crestDraft || crestDraft.code !== code) crestDraft = {code, ...(me ? myCrest() : crestOf(m))};
   const d = crestDraft, letter = me ? 'Y' : initial(m.name), rim = me ? 'gold' : 'iron';
   const ems = me ? ['crown', ...EMBLEM_LIST] : [null, ...EMBLEM_LIST];
-  const label = e => e ? e.charAt(0).toUpperCase() + e.slice(1) : 'Initial';
+  const label = e => e ? emblemWord(e) : 'Initial';
   sheet(`<div class="stack">
     <div class="spread" style="align-items:center"><button class="link" style="padding:6px 0" onclick="crestDraft=null;closeSheet()">Cancel</button><b class="s15">${me ? 'Your crest' : esc(m.name) + '\'s crest'}</b>
       <button class="link" style="padding:6px 0;color:var(--ink);font-weight:700" onclick="crestSave()">Save</button></div>

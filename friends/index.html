@@ -2516,7 +2516,7 @@ const ADV2=(g,u=1,ink=1,seal=1)=>{const OL='stroke="#000" stroke-opacity=".38" s
   <ellipse cx="42" cy="${bot+1.2}" rx="1.6" ry=".8" fill="#fff" opacity="${g.hi*.6}"/>
  </g>`;};
 // Handoff 121: Side Quests weapon medal (version B is the one used). drop / ang / glint drive the medal-won animation.
-const MEDAL2=(g,v='A',drop=0,ang=0,glint=-1)=>{const OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"', gold=g.on?'#e3c877':'#6d6862';
+const MEDAL2=(g,v='A',drop=0,ang=0,glint=-1)=>{const OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"', gold=g.stripe||(g.on?'#e3c877':'#6d6862');
  const crown=(cx,cy,s)=>`M${cx-7*s} ${cy+4*s} L${cx-8*s} ${cy-4*s} L${cx-3.6*s} ${cy-.6*s} L${cx} ${cy-6*s} L${cx+3.6*s} ${cy-.6*s} L${cx+8*s} ${cy-4*s} L${cx+7*s} ${cy+4*s} Z`;
  const cx=32, cy=v==='A'?44:45.5, r=v==='A'?17.5:16.5;
  let beads='';for(let i=0;i<32;i++){const a=i*Math.PI*2/32;beads+=`<circle cx="${(cx+(r-2.1)*Math.cos(a)).toFixed(2)}" cy="${(cy+(r-2.1)*Math.sin(a)).toFixed(2)}" r=".62" fill="${g.M}" stroke="#000" stroke-opacity=".3" stroke-width=".3"/>`;}
@@ -2544,9 +2544,9 @@ const MEDAL2=(g,v='A',drop=0,ang=0,glint=-1)=>{const OL='stroke="#000" stroke-op
  ${beads}
  <circle cx="${cx}" cy="${cy}" r="${r-4}" fill="${g.F}" stroke="#000" stroke-opacity=".45" stroke-width=".8"/>
  <circle cx="${cx}" cy="${cy}" r="${r-4.7}" fill="none" stroke="#fff" stroke-opacity="${g.hi*.35}" stroke-width=".4"/>
- <path d="${crown(cx,cy+.8,.88)}" fill="${g.M}" ${OL}/>
+ ${g.emb ? g.emb(cx,cy,OL) : `<path d="${crown(cx,cy+.8,.88)}" fill="${g.M}" ${OL}/>
  <rect x="${cx-6.2}" y="${cy+5.3}" width="12.4" height="1.8" rx=".6" fill="${g.M}" stroke="#000" stroke-opacity=".38" stroke-width=".5"/>
- ${[-7,0,7].map((dx,i)=>`<circle cx="${cx+dx}" cy="${cy+.8+(i==1?-5.3:-3.5)-.9}" r=".95" fill="${g.M}" stroke="#000" stroke-opacity=".38" stroke-width=".4"/>`).join('')}
+ ${[-7,0,7].map((dx,i)=>`<circle cx="${cx+dx}" cy="${cy+.8+(i==1?-5.3:-3.5)-.9}" r=".95" fill="${g.M}" stroke="#000" stroke-opacity=".38" stroke-width=".4"/>`).join('')}`}
  <path d="M${cx-r+1.6} ${cy-3} A${r-1.6} ${r-1.6} 0 0 1 ${cx-3} ${cy-r+1.6}" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.1" fill="none" stroke-linecap="round"/>${gl}</g></g>`;};
 const FORGE_ART={
 sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', in_='M32 9.5 L52.5 16.2 V31.5 C52.5 45.5 43.5 54.8 32 60.5 C20.5 54.8 11.5 45.5 11.5 31.5 V16.2 Z',
@@ -3822,23 +3822,25 @@ function msFrame(t){
 }
 function msRun(){ const step = () => { const t = (Date.now() - msAnimAt) / 1000; if (!msAnimOn()) { msFrame(4); return; } msFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 let MN=0;
+// Handoff 125 (Matthew 2026-12-13): side quest medals built on the Side Quests icon (medal B, handoff 121):
+// ribbon bar + ring + beaded rim + dark enamel centre, symbol raised in metal. Won = gold, not won yet = iron.
+const MEDAL_GOLD='<stop offset="0" stop-color="#fff1c2"/><stop offset=".4" stop-color="#e8cd7e"/><stop offset=".62" stop-color="#c9a54a"/><stop offset="1" stop-color="#7d5f22"/>';
+const MEDAL_STRIPE={dawn:'#e3c877',vigil:'#f6f0e0',hold:'#1d1a16'};
+const MEDAL_EMB={
+  dawn:(g)=>(cx,cy,OL)=>{let rays='';[-64,-32,0,32,64].forEach(d=>{const t=(d-90)*Math.PI/180,p=(r,o)=>[(cx+r*Math.cos(t+o)).toFixed(2),(cy+3+r*Math.sin(t+o)).toFixed(2)];const A=p(7.6,-.13),B=p(11.4,0),C=p(7.6,.13);rays+=`<path d="M${A} L${B} L${C} Z" fill="${g.M}" ${OL}/>`;});
+   return rays+`<path d="M${cx-6} ${cy+3} A6 6 0 0 1 ${cx+6} ${cy+3} Z" fill="${g.M}" ${OL}/><rect x="${cx-9.5}" y="${cy+3.6}" width="19" height="2" rx=".7" fill="${g.M}" ${OL}/>`;},
+  vigil:(g)=>(cx,cy,OL)=>`<path fill-rule="evenodd" d="M${cx-6.8} ${cy-9.2} H${cx+6.8} V${cy-6.8} H${cx+6.3} V${cy+6.8} H${cx+6.8} V${cy+9.2} H${cx-6.8} V${cy+6.8} H${cx-6.3} V${cy-6.8} H${cx-6.8} Z M${cx-4.9} ${cy-6.8} H${cx+4.9} V${cy+6.8} H${cx-4.9} Z" fill="${g.M}" stroke="#000" stroke-opacity=".38" stroke-width=".5" stroke-linejoin="round"/>
+   <path d="M${cx-4.2} ${cy-6.8} H${cx+4.2} C${cx+4.2} ${cy-2.6} ${cx+.9} ${cy-1.4} ${cx+.9} ${cy} C${cx+.9} ${cy+1.4} ${cx+4.2} ${cy+2.6} ${cx+4.2} ${cy+6.8} H${cx-4.2} C${cx-4.2} ${cy+2.6} ${cx-.9} ${cy+1.4} ${cx-.9} ${cy} C${cx-.9} ${cy-1.4} ${cx-4.2} ${cy-2.6} ${cx-4.2} ${cy-6.8} Z" fill="${g.F}" stroke="${g.M}" stroke-width=".9"/>
+   <clipPath id="hg${g.id}"><path d="M${cx-4.2} ${cy-6.8} H${cx+4.2} C${cx+4.2} ${cy-2.6} ${cx+.9} ${cy-1.4} ${cx+.9} ${cy} C${cx+.9} ${cy+1.4} ${cx+4.2} ${cy+2.6} ${cx+4.2} ${cy+6.8} H${cx-4.2} C${cx-4.2} ${cy+2.6} ${cx-.9} ${cy+1.4} ${cx-.9} ${cy} C${cx-.9} ${cy-1.4} ${cx-4.2} ${cy-2.6} ${cx-4.2} ${cy-6.8} Z"/></clipPath><g clip-path="url(#hg${g.id})"><path d="M${cx-5} ${cy+7} V${cy+4.6} C${cx-2.6} ${cy+4.2} ${cx-1} ${cy+2.4} ${cx} ${cy+2.2} C${cx+1} ${cy+2.4} ${cx+2.6} ${cy+4.2} ${cx+5} ${cy+4.6} V${cy+7} Z" fill="${g.on?'#c9a54a':'#57524b'}"/><path d="M${cx-5} ${cy+7} V${cy+4.6} C${cx-2.6} ${cy+4.2} ${cx-1} ${cy+2.4} ${cx} ${cy+2.2} V${cy+7} Z" fill="${g.on?'#ecd283':'#6d6862'}"/></g>
+   <path d="M${cx-5.9} ${cy-6.4} V${cy+6}" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".4"/>`,
+  hold:(g)=>(cx,cy,OL)=>`<path d="M${cx} ${cy-8.6} L${cx+7.4} ${cy-6} V${cy-.6} C${cx+7.4} ${cy+4.4} ${cx+4.2} ${cy+7.6} ${cx} ${cy+9.6} C${cx-4.2} ${cy+7.6} ${cx-7.4} ${cy+4.4} ${cx-7.4} ${cy-.6} V${cy-6} Z" fill="${g.M}" ${OL}/>
+   <path d="M${cx} ${cy-5.6} V${cy+6.4} M${cx-4.6} ${cy-1.2} H${cx+4.6}" stroke="${g.F}" stroke-width="1.8"/>
+   <path d="M${cx-6} ${cy-5} L${cx} ${cy-7.2}" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".6"/>`};
 function medal(kind,state,w){ // state: 'iron'|'gold'
- const id='md'+(++MN), g=state==='gold';
- const m=g?'<stop offset="0" stop-color="#fff1c2"/><stop offset=".35" stop-color="#e8cd7e"/><stop offset=".6" stop-color="#c9a54a"/><stop offset="1" stop-color="#7d5f22"/>':'<stop offset="0" stop-color="#b3ac9f"/><stop offset=".5" stop-color="#77716a"/><stop offset="1" stop-color="#46423d"/>';
- const f=g?'<stop offset="0" stop-color="#e2c271"/><stop offset="1" stop-color="#8f6d27"/>':'<stop offset="0" stop-color="#3a3733"/><stop offset="1" stop-color="#1d1c1f"/>';
- const rib=g?['#8a2433','#5e1520']:['#3a2a2c','#261b1d'];
- const ink=g?'#5a4316':'#a39d92';
- const em={
-  dawn:`<path d="M19 45 H45" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M23.5 45 A8.5 8.5 0 0 1 40.5 45 Z" fill="${ink}"/>${[-60,-30,0,30,60].map(a=>{const r=Math.PI*(a-90)/180;return `<line x1="${32+Math.cos(r)*11.5}" y1="${45+Math.sin(r)*11.5}" x2="${32+Math.cos(r)*15}" y2="${45+Math.sin(r)*15}" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`}).join('')}`,
-  vigil:`<path d="M25 30 H39 M25 54 H39" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M26.5 31 H37.5 L32 42 Z M32 42 L37.5 53 H26.5 Z" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/><path d="M29 51.5 H35 L32 46.5 Z" fill="${ink}"/>`,
-  hold:`<path d="M32 30 L42 33.5 V41 C42 47.5 37.8 51.8 32 54.5 C26.2 51.8 22 47.5 22 41 V33.5 Z" fill="none" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><path d="M32 34 V50.5 M25.5 41 H38.5" stroke="${ink}" stroke-width="1.6"/>`};
- return `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70"><defs><linearGradient id="m${id}" x1="0" y1="0" x2="1" y2="1">${m}</linearGradient><radialGradient id="f${id}" cx="40%" cy="35%" r="75%">${f}</radialGradient></defs>
-  <path d="M20 2 H30 L36 22 H26 Z" fill="${rib[0]}"/><path d="M44 2 H34 L28 22 H38 Z" fill="${rib[1]}"/>
-  <circle cx="32" cy="42" r="24" fill="url(#m${id})" stroke="#000" stroke-opacity=".4" stroke-width=".9"/>
-  ${Array.from({length:24},(_,i)=>{const r=Math.PI*2*i/24;return `<circle cx="${32+Math.cos(r)*21.3}" cy="${42+Math.sin(r)*21.3}" r=".9" fill="${g?'#fff6d6':'#8a847a'}" opacity="${g?.7:.5}"/>`}).join('')}
-  <circle cx="32" cy="42" r="18.5" fill="url(#f${id})" stroke="#000" stroke-opacity=".35" stroke-width=".8"/>
-  ${em[kind]}
-  <ellipse cx="24" cy="31" rx="7" ry="3" fill="#fff" opacity="${g?.45:.1}" transform="rotate(-35 24 31)"/></svg>`;}
+ const won=state==='gold', g=forgeDefs(won);
+ if(won) g.d=g.d.replace(/(<linearGradient id="[mv][^"]*"[^>]*>)[\s\S]*?(<\/linearGradient>)/g,'$1'+MEDAL_GOLD+'$2');
+ g.stripe=won?MEDAL_STRIPE[kind]:null; g.emb=MEDAL_EMB[kind](g);
+ return `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70">${g.d}${MEDAL2(g,'B')}</svg>`;}
 
 // ---------- Premium side quests (handoff 44): forged medals, one card per quest, the stamp, the medal case ----------
 const QUEST_KIND = {early9:'dawn', early10:'dawn', gap2:'vigil', gap3:'vigil', keep800:'hold', keep900:'hold'};

@@ -2000,6 +2000,7 @@ async function notifyMoment(kind, m){
 function firstResult(day, won){ if (S.firstResult) return; S.firstResult = day; save(); notifyMoment(won ? 'firstwin' : 'firstresult'); }
 function notifyPending(){ const p = S.nPending; if (!p || $('#reveal')) return; S.nPending = null; save(); notifyMoment(p.kind, S.matches.find(x => x.code === p.code)); }
 function notifyPrimer(kind, m){
+  // Apple HIG (pre-alert screens): one button, worded "Continue", that always opens Apple's alert; no Not now / close.
   closeSheet();
   const o = document.createElement('div'); o.className = 'reveal nprime'; o.id = 'reveal';
   const vs = (kind === 'accepted' || kind === 'joined') && m;
@@ -2010,7 +2011,7 @@ function notifyPrimer(kind, m){
   const h = vs && kind === 'joined' ? `You've joined ${esc(m.name)}'s battle.` : kind === 'sent' ? 'Know the moment the seal breaks.' : 'Want to know who wins each morning?';
   const sub = vs && kind === 'joined' ? 'Know the moment the seal breaks.' : 'Your battle results are ready at 8 AM.';
   o.innerHTML = `<div class="stage">${top}<div class="d" style="font-size:32px;line-height:1.15;margin:12px 0 10px">${h}</div><p class="dim s15" style="margin:0">${sub}</p><p class="faint" style="margin:6px 0 0">Choose when you're alerted in Settings.</p></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="notifyYes()">Notify me</button><button class="link" onclick="closeReveal()">Not now</button></div>`;
+    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="notifyYes()">Continue</button></div>`;
   document.body.appendChild(o);
 }
 async function notifyYes(){

@@ -2958,11 +2958,25 @@ function listCount(l){
   if (parts.length === 1) return plural(parts[0][0], parts[0][1], parts[0][2]);
   return plural(parts.reduce((t, x) => t + x[0], 0), 'item', 'items');
 }
+// Handoff 132 (Matthew 2026-12-15): one compact card. Icons + count (tap for the whole list), the weapons that aim here
+// (a weapon with its own targets, or still locked behind Dynasty, shows dimmed), and the apps kept open as one line.
+const LIST_WNAMES = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury'};
 function sharedListCard(){
-  return `<div class="card" style="padding:20px 18px 16px"><div class="spread" style="align-items:baseline"><h2 style="margin:0;font-size:22px">Your targets</h2><button class="link" style="padding:0;color:var(--ink)" onclick="pickWeaponList()">Edit</button></div>
-    <p class="dim s15" style="margin:6px 0 12px">Every weapon aims here unless you give it its own.</p>
-    ${guardRows('list', W.list, {max:3})}</div>${openCard('', W.list)}
-    <p class="faint">Open a weapon to give it its own targets.</p>`;
+  const l = W.list, n = (l.apps || 0) + (l.cats || 0) + (l.webs || 0);
+  const icons = Array.from({length:Math.min(n, 5)}, (_, i) => guardBox('list', i, 'icon', `width:40px;height:40px;border-radius:10px;margin-left:${i ? -12 : 0}px;box-shadow:0 0 0 2.5px #1d1b20`)).join('');
+  const more = n > 5 ? `<span style="margin-left:-12px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#2a2a31;box-shadow:0 0 0 2.5px #1d1b20;color:#ecd283;font-weight:700;font-size:14px">+${n - 5}</span>` : '';
+  const aims = LIST_WEAPONS.map(([id, wn]) => {
+    const own = !!(W.lists && W.lists[wn] && W.lists[wn].own), locked = !dynasty() && !(WEAPONS.find(w => w.id === id) || {}).free, dim = own || locked;
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;${dim ? 'opacity:.45' : ''}">${forged(id, !dim, 34)}<span style="font-size:10px;line-height:1.2;text-align:center;color:${dim ? 'var(--faint)' : 'var(--dim)'}">${own ? 'Own targets' : locked ? 'Dynasty' : LIST_WNAMES[id]}</span></div>`;
+  }).join('');
+  const open = (l.open > 0 && l.cats > 0) ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(236,228,208,.06);margin-top:14px;padding:12px 0 6px"><span class="faint" style="font-size:14px">${plural(l.open, 'app', 'apps')} kept open inside your categories</span><button class="link" style="padding:0;color:#ecd283;font-weight:600;font-size:14px" onclick="pickOpen('')">Edit</button></div>` : '';
+  return `<p class="lbl gold advrule" style="margin-top:0">Your targets</p>
+    <div class="card advc" style="padding:16px 16px 6px">
+      <button class="plain" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;padding:0;margin:0;color:inherit" onclick="sharedListAll()" aria-label="See all your targets"><span style="display:flex;align-items:center">${icons}${more}</span><span class="grow"></span><span class="chev">›</span></button>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:12px"><b class="s15">${listSummary(l)}</b><button class="link" style="padding:0;color:#ecd283;font-weight:600" onclick="pickWeaponList()">Edit</button></div>
+      <p class="lbl" style="margin:14px 0 8px">Aimed at by</p>
+      <div style="display:flex;gap:4px">${aims}</div>${open}
+    </div>`;
 }
 async function pickWeaponList(weapon, then){
   const r = await ST.weaponListPick(weapon ? {weapon} : {}).catch(() => ({picked:false}));

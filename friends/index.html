@@ -1663,12 +1663,7 @@ function matchesView(){
   if (rs.length && tab === 'all' && !dynasty()) body = goldPitch();
   else if (tab === 'all' && rs.length) body = reignView(rs);
   else if (!rs.length) body = waiting().length ? sealedCard()   // handoff 87: before the first battle
-    : `<div class="card" style="text-align:center;padding:22px 18px 18px;border-color:rgba(201,165,74,.35);margin-top:14px">
-      <div style="display:flex;justify-content:center">${seal(64)}</div>
-      <div class="d" style="font-size:24px;line-height:1.2;margin-top:12px">Start your first battle</div>
-      <p class="dim s15" style="margin:8px 4px 16px">Challenge a friend. You both start each day with 1,000 soldiers, and at 8 AM you see whose army stands stronger.</p>
-      ${Net.on() ? `<button class="main" style="margin:0" onclick="newInvite()">Challenge a friend</button>
-      <div style="margin-top:6px"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>` : ''}</div>`;
+    : firstBattleCard();   // handoff 133
   else {
     const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
     const rows = rs.map(m => ({m, ...totals(m, from, open)}));
@@ -1700,9 +1695,30 @@ function matchesView(){
   return `${backBar('Your rivals')}
     ${pre ? '' : grantBanner()}
     ${pre ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
-    ${body}${pre ? grantBanner(false, !waiting().length) : ''}
+    ${body}${pre ? grantReminder() : ''}
     ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
     <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `) : ''}Your one army fights in every rivalry.</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
+}
+// Handoff 133 (Matthew 2026-12-15): the first-day Rivals card. A face-off (your crest vs an empty shield), the battle in
+// three beats with our art, one oxblood button. The free-week offer is a quiet line until the first rival joins;
+// then the full Raise your banner card returns and fills in.
+function firstBattleCard(){
+  const mc = myCrest(), tiers = (g => `<svg width="32" height="35" viewBox="0 0 64 70" aria-hidden="true">${g.d}${VART.palette(g)}</svg>`)(forgeDefs(true));
+  const empty = `<svg width="70" height="80" viewBox="0 0 100 114" aria-hidden="true"><path d="M50 4 L94 18 V52 C94 82 74 100 50 110 C26 100 6 82 6 52 V18Z" fill="rgba(255,255,255,.02)" stroke="#9a937f" stroke-width="2.5" stroke-dasharray="7 6"/><text x="50" y="68" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="34" fill="#9a937f">?</text></svg>`;
+  const beat = (ic, t) => `<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(236,228,208,.06)"><span style="flex:none;width:40px;display:flex;justify-content:center">${ic}</span><span class="s15" style="text-align:left">${t}</span></div>`;
+  return `<div class="card advg" style="text-align:center;padding:22px 18px 18px;margin-top:14px">
+    <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+      <div style="width:110px"><div style="display:flex;justify-content:center">${crestSvg(mc, 'Y', 'gold', 70)}</div><div class="faint" style="font-size:12px;margin-top:6px">${houseName(mc.emblem) || 'You'}</div></div>
+      <div class="d" style="font-size:26px;color:var(--gold)">vs</div>
+      <div style="width:110px"><div style="display:flex;justify-content:center">${empty}</div><div class="faint" style="font-size:12px;margin-top:6px">Your rival</div></div></div>
+    <div class="d" style="font-size:26px;line-height:1.2;margin-top:16px">Start your first battle</div>
+    <div style="margin:14px 0 16px">${beat(crown(32), 'You both start each day with 1,000 soldiers.')}${beat(tiers, 'Red and Orange apps capture your soldiers.')}${beat(seal(34), 'At 8 AM the seal breaks. The stronger army wins.')}</div>
+    ${Net.on() ? `<button class="oxbtn" style="margin:0" onclick="newInvite()">Challenge a friend</button>
+    <div style="margin-top:8px"><button class="link" style="color:#ecd283" onclick="openJoin()">I have a code from a friend</button></div>` : ''}</div>`;
+}
+function grantReminder(){
+  if (!grantEligible()) return '';
+  return `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px;margin-top:12px;border:1px solid rgba(201,165,74,.3);background:transparent">${crown(26)}<div class="grow"><span class="s15" style="color:#ecd283;display:block">Recruit ${GRANT_NEED} rivals to claim a free week of Dynasty</span><span class="faint" style="font-size:12px;display:block;margin-top:2px">A rival counts after their first battle.</span></div></div>`;
 }
 function goldPitch(){
   return `<div class="card" style="text-align:center;padding:28px 20px">

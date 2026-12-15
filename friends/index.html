@@ -1993,7 +1993,7 @@ function askNotify(){ return applyNotify(); }   // handoff 50: never asks by its
 // spent on a "Notify me". At most two asks from our screen. If the player said Don't Allow, a small bar on Today points
 // to iPhone Settings while notifications stay off (back at most every 7 days after a dismiss).
 let nStatus = 'unknown';
-async function readNotify(){ nStatus = ((await (ST.notifyStatus ? ST.notifyStatus() : Promise.resolve({status: S.notifyFake || 'unknown'})).catch(() => ({}))).status) || nStatus; return nStatus; }
+async function readNotify(){ nStatus = ((await (ST.notifyStatus ? ST.notifyStatus() : Promise.resolve({status: S.notifyFake || 'unknown'})).catch(() => ({}))).status) || nStatus; if (nStatus === 'on' && !S.advDefaulted) advisorDefaultOn(); return nStatus; }
 // kind: 'sent' (first challenge sent), 'joined' (joined a friend's battle; m), 'accepted' (a rival accepted; m),
 // 'firstwin' / 'firstresult' (the first 8 AM result, won or not).
 async function notifyMoment(kind, m){
@@ -3533,6 +3533,14 @@ function aaFrame(t){
   return true;
 }
 function aaRun(){ const step = () => { const t = (Date.now() - aaAnimAt) / 1000; if (!aaAnimOn()) { aaFrame(4); return; } aaFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
+// Matthew 2026-12-14: the Monday report is ON by default. Once notifications are allowed, switch it on one time,
+// unless the player already chose (S.advisorPush set either way). Runs once (S.advDefaulted), no work on later opens.
+async function advisorDefaultOn(){
+  S.advDefaulted = true; save();
+  if (S.advisorPush != null) return;
+  const r = await ST.advisorPush({on:true, hour:S.notifyHour || REVEAL_HOUR}).catch(() => ({on:false}));
+  S.advisorPush = !!r.on; save();
+}
 function hourLabel(h){ return h === 12 ? 'noon' : h < 12 ? h + ' AM' : (h - 12) + ' PM'; }
 function advisorPushSync(){}   // the Advisor is free now (handoff 96): nothing to switch off when Dynasty ends
 // ---------- Royal Advisor: the week in review, made on the phone ----------

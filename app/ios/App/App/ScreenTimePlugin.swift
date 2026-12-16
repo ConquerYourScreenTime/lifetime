@@ -1273,10 +1273,16 @@ extension ScreenTimePlugin {
     @objc func weaponListPick(_ call: CAPPluginCall) {
         let w = call.getString("weapon") ?? ""
         let key = (w.isEmpty || Weapons.d?.data(forKey: "wlist") == nil || !Weapons.weaponNames.contains(w)) ? "wlist" : "wlist-" + w
+        // Handoff 140: the shared list's "Aimed at by" row, drawn in the page (forged art as PNG, label, dimmed or not).
+        let aims: [ListAim] = (call.getArray("aims") as? [[String: Any]] ?? []).map { a in
+            let img = (a["png"] as? String).flatMap { Data(base64Encoded: $0) }.flatMap { UIImage(data: $0) }
+            return ListAim(label: a["label"] as? String ?? "", dim: a["dim"] as? Bool ?? false, image: img)
+        }
         DispatchQueue.main.async {
+            _ = Self.playfair
             var saved = FamilyActivitySelection()
             if let old = (w.isEmpty ? nil : Weapons.targets(w)) ?? Weapons.targets("") { saved = old }
-            let picker = WeaponListPickerView(selection: saved) { picked in
+            let picker = WeaponListPickerView(selection: saved, aims: aims) { picked in
                 guard let picked = picked else { self.bridge?.viewController?.dismiss(animated: true); call.resolve(["picked": false]); return }
                 if picked.applicationTokens.count > Weapons.listMax { self.bridge?.viewController?.dismiss(animated: true); call.resolve(["picked": false, "reason": "many"]); return }
                 if let data = try? JSONEncoder().encode(picked) { Weapons.d?.set(data, forKey: key) }
@@ -1647,44 +1653,87 @@ private extension UIColor {
 
 // Apple's list for the weapons, with a tip pinned above it (handoff section 28c). Anything can be ticked. The one limit is
 // Apple's: a lock holds up to 50 single apps.
+private struct ListAim: Identifiable {
+    let id = UUID()
+    let label: String
+    let dim: Bool
+    let image: UIImage?
+}
+// Handoff 140 (Matthew 2026-12-15): "Your targets", Playfair heading, gold chips for what's picked (none at 0), a tip,
+// the weapons that aim at this list, gold Done, and Apple's list right under the card.
 private struct WeaponListPickerView: View {
     @State var selection: FamilyActivitySelection
+    let aims: [ListAim]
     let done: (FamilyActivitySelection?) -> Void
+    private static let gold = Color(red: 0xc9/255, green: 0xa5/255, blue: 0x4a/255)
+    private static let goldInk = Color(red: 0xec/255, green: 0xd2/255, blue: 0x83/255)
+    private static let faint = Color(red: 0x9a/255, green: 0x93/255, blue: 0x7f/255)
     private var apps: Int { selection.applicationTokens.count }
     private var cats: Int { selection.categoryTokens.count }
     private var webs: Int { selection.webDomainTokens.count }
     private var ok: Bool { apps <= Weapons.listMax }
     private func chip(_ t: String) -> some View {
-        Text(t).font(.system(size: 14, weight: .semibold)).foregroundColor(ConquerStyle.ink)
-            .padding(.horizontal, 12).padding(.vertical, 6).background(ConquerStyle.bg.opacity(0.6)).clipShape(Capsule())
+        Text(t).font(.system(size: 14, weight: .semibold)).foregroundColor(Self.goldInk)
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(Self.gold.opacity(0.08)).clipShape(Capsule())
+            .overlay(Capsule().stroke(Self.gold.opacity(0.6), lineWidth: 1))
     }
     var body: some View {
         NavigationView {
-            VStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Pick what pulls you in").font(.system(size: 17, weight: .semibold)).foregroundColor(ConquerStyle.ink)
-                    Text("Single apps, whole categories or websites. Nothing is picked for you.")
-                        .font(.system(size: 14)).foregroundColor(ConquerStyle.dim).fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 8) {
-                        chip(apps == 1 ? "1 app" : "\(apps) apps")
-                        chip(cats == 1 ? "1 category" : "\(cats) categories")
-                        chip(webs == 1 ? "1 website" : "\(webs) websites")
-                    }.padding(.top, 2)
+            VStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Pick what pulls you in").font(.custom("PlayfairDisplay-Bold", size: 24)).foregroundColor(ConquerStyle.ink)
+                    Text("Apps, whole categories or websites. Your weapons lock what you choose here.")
+                        .font(.system(size: 14.5)).foregroundColor(ConquerStyle.dim).fixedSize(horizontal: false, vertical: true)
+                    if apps + cats + webs > 0 {
+                        HStack(spacing: 8) {
+                            if apps > 0 { chip(apps == 1 ? "1 app" : "\(apps) apps") }
+                            if cats > 0 { chip(cats == 1 ? "1 category" : "\(cats) categories") }
+                            if webs > 0 { chip(webs == 1 ? "1 website" : "\(webs) websites") }
+                        }.padding(.top, 2)
+                    }
                     if apps > Weapons.listMax {
                         Text("Up to \(Weapons.listMax) apps. Untick a few.").font(.system(size: 14, weight: .semibold)).foregroundColor(ConquerStyle.red)
                     }
+                    (Text("Tip: ").font(.system(size: 13.5, weight: .semibold)).foregroundColor(Self.gold)
+                     + Text("tick a whole category like Social to catch new apps too.").font(.system(size: 13.5)).foregroundColor(Self.faint))
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+                    if !aims.isEmpty {
+                        Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1).padding(.top, 4)
+                        Text("AIMED AT BY").font(.system(size: 11, weight: .semibold)).kerning(2).foregroundColor(Self.faint)
+                        HStack(spacing: 4) {
+                            ForEach(aims) { a in
+                                VStack(spacing: 4) {
+                                    if let img = a.image { Image(uiImage: img).resizable().scaledToFit().frame(width: 34, height: 37) }
+                                    else { Color.clear.frame(width: 34, height: 37) }
+                                    Text(a.label).font(.system(size: 10.5)).lineLimit(1).minimumScaleFactor(0.8)
+                                        .foregroundColor(a.dim ? Self.faint : ConquerStyle.dim)
+                                }
+                                .frame(maxWidth: .infinity).opacity(a.dim ? 0.45 : 1)
+                            }
+                        }
+                    }
                 }
-                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                 .background(ConquerStyle.card).clipShape(RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.07), lineWidth: 1))
+                .zIndex(1)   // drawn over Apple's list, so its empty top band slides under the card
                 FamilyActivityPicker(selection: $selection)
+                    .padding(.top, -28)   // Apple's list brings ~35 pt of empty top inset; its first row lands ~8 pt under the card
             }
             .padding(.horizontal, 12).padding(.top, 8)
             .background(ConquerStyle.bg.ignoresSafeArea())
-            .navigationTitle("What your weapons lock")
+            .navigationTitle("Your targets")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { done(nil) } }
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { done(selection) }.disabled(!ok) }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button { done(selection) } label: {
+                        Text("Done").font(.system(size: 17, weight: .semibold)).foregroundColor(Color(red: 0x14/255, green: 0x12/255, blue: 0x10/255))
+                            .padding(.horizontal, 14).padding(.vertical, 6)
+                            .background(Self.gold.opacity(ok ? 1 : 0.4)).clipShape(Capsule())
+                    }.disabled(!ok)
+                }
             }
         }
     }

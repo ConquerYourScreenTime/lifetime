@@ -3050,8 +3050,22 @@ function sharedListCard(){
       <div style="display:flex;gap:4px">${aims}</div>${open}
     </div>`;
 }
+// Handoff 140: the native picker's "Aimed at by" row. Same rules as the Armory card (132); the forged art goes over as PNGs.
+async function svgPng(svg, w, h){
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  await img.decode(); const c = document.createElement('canvas'); c.width = w * 3; c.height = h * 3;
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/png').split(',')[1];
+}
+async function listAims(){
+  return Promise.all(LIST_WEAPONS.map(async ([id, wn]) => {
+    const own = !!(W && W.lists && W.lists[wn] && W.lists[wn].own), locked = !dynasty() && !(WEAPONS.find(w => w.id === id) || {}).free, dim = own || locked;
+    const png = await svgPng(forged(id, !dim, 34), 34, 37).catch(() => '');
+    return {label: own ? 'Own targets' : locked ? 'Dynasty' : LIST_WNAMES[id], dim, png};
+  })).catch(() => []);
+}
 async function pickWeaponList(weapon, then){
-  const r = await ST.weaponListPick(weapon ? {weapon} : {}).catch(() => ({picked:false}));
+  const opt = weapon ? {weapon} : {aims: await listAims()};
+  const r = await ST.weaponListPick(opt).catch(() => ({picked:false}));
   if (r.reason === 'many') toast('Up to 50 apps.');
   await loadWeapons(); repaint(); render();
   if (then && hasList()) openWeapon(then);

@@ -1650,16 +1650,27 @@ function todaySeal(rs){
     <div class="dim s15">Your army stands ${me} strong. ${line}</div></div></div>`;
 }
 // Handoff 87 (Matthew 2026-12-09): the Rivals tab before the first battle: the sealed challenge, invite another, nudge, your ranks.
+// Handoff 138 (Matthew 2026-12-15): waiting for your first rival. A face-off against a wax seal (their shield is still sealed),
+// Nudge as the main button, each waiting challenge can be withdrawn right here (one inline confirm, no dialog),
+// and the 12 empty shields are gone: the free-week reminder line takes their place.
 function sealedCard(){
-  const w = waiting(), last = [...w].sort((a, b) => (b.made || '').localeCompare(a.made || ''))[0], name = esc(last.name);
-  const n = rivalryCount(), max = maxRivals();
-  return `<div class="card" style="text-align:center;padding:22px 18px 18px;border-color:rgba(201,165,74,.35);margin-top:14px">
-    <div style="display:flex;justify-content:center">${seal(64)}</div>
-    <b class="d" style="font-size:24px;display:block;margin-top:10px">${w.length > 1 ? 'Your challenges are sealed and sent' : `Your challenge to ${name} is sealed and sent`}</b>
-    <p class="dim s15" style="margin:8px 0 16px">When ${name} joins, your first battle starts that day. You’ll see who won at 8 AM the next morning.</p>
-    <button class="main" style="margin:0" onclick="newInvite()">Invite another friend</button>
-    <button style="margin:10px 0 0;width:100%" onclick="shareInvite('${last.code}', true)">Nudge ${name}</button></div>
-    ${ranksCard('Your ranks', false, n, max, n < max)}`;
+  const w = [...waiting()].sort((a, b) => (b.made || '').localeCompare(a.made || '')), one = w.length === 1, last = w[0], name = esc(last.name), mc = myCrest();
+  const sent = m => m.made === today() ? 'Sent today' : m.made === addDays(today(), -1) ? 'Sent yesterday' : 'Sent ' + weekday(m.made);
+  const wd = m => pageState.wd === m.code
+    ? `<div class="s15" style="margin-top:10px">Withdraw your challenge to ${esc(m.name)}?<div style="display:flex;justify-content:center;gap:22px;margin-top:4px"><button class="link" style="color:var(--red);font-weight:600" onclick="pageState.wd=null;cancelInvite('${m.code}', this)">Withdraw</button><button class="link" style="color:var(--dim)" onclick="pageState.wd=null;repaint()">Keep it</button></div></div>`
+    : `<button class="link" style="color:var(--faint);font-size:13px;margin-top:10px" onclick="pageState.wd='${m.code}';repaint()">Withdraw challenge</button>`;
+  const rowsW = one ? '' : `<div style="margin:16px 0 0;text-align:left">${w.map(m => `<div style="border-top:1px solid rgba(236,228,208,.06);padding:10px 0"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;display:flex">${seal(30)}</span><div class="grow" style="min-width:0"><b class="clip">${esc(m.name)}</b><div class="faint" style="font-size:12px">${sent(m)} · <button class="link" style="color:var(--faint);font-size:12px;padding:0;text-decoration:underline" onclick="pageState.wd='${m.code}';repaint()">Withdraw</button></div></div>
+      <button class="small" style="padding:8px 14px;margin:0" onclick="shareInvite('${m.code}', true)">Nudge</button></div>${pageState.wd === m.code ? `<div style="text-align:center">${wd(m)}</div>` : ''}</div>`).join('')}</div>`;
+  return `<div class="card advg" style="text-align:center;padding:22px 18px 18px;margin-top:14px">
+    <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+      <div style="width:110px"><div style="display:flex;justify-content:center">${crestSvg(mc, 'Y', 'gold', 70)}</div><div class="faint" style="font-size:12px;margin-top:6px">You</div></div>
+      <div class="d" style="font-size:26px;color:var(--gold)">vs</div>
+      <div style="width:110px"><div style="display:flex;justify-content:center;height:80px;align-items:center">${seal(66)}</div><div class="faint" style="font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${one ? name : plural(w.length, 'friend', 'friends')}</div></div></div>
+    <div class="d" style="font-size:26px;line-height:1.2;margin-top:16px">${one ? `Waiting for ${name} to join` : `Waiting for ${w.length} friends to join`}</div>
+    <p class="dim s15" style="margin:6px 4px 16px">${one ? `${sent(last)}. Your first battle starts the day ${name} joins. The seal breaks at 8 AM the next morning.` : 'Your first battle starts the day the first one joins. The seal breaks at 8 AM the next morning.'}</p>
+    ${Net.on() ? `${one ? `<button class="oxbtn" style="margin:0" onclick="shareInvite('${last.code}', true)">Nudge ${name}</button>` : ''}
+    <div style="margin-top:${one ? 10 : 0}px"><button class="link" style="color:#ecd283;font-weight:600" onclick="newInvite()">Challenge another friend</button></div>
+    ${one ? wd(last) : rowsW}` : ''}</div>`;
 }
 function matchesView(){
   const rs = rivals();

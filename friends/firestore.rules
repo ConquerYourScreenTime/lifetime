@@ -90,5 +90,22 @@ service cloud.firestore {
       // A switch never moves backward in time (days already sent can't be changed anyway).
       allow update: if request.auth != null && request.auth.uid == uid && okDoc() && request.resource.data.from >= resource.data.from;
     }
+
+    // Android interest signup on the invite page (Matthew 2026-12-16; Lawyer: no IP/agent/location, emails never readable
+    // from the web). One vote per browser: the doc id is a random id the page keeps; create only, a date and nothing else.
+    match /androidVotes/{vid} {
+      allow list: if true;   // only to count; each doc holds a date
+      allow create: if vid.matches('^[A-Za-z0-9]{20,40}$')
+        && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+    }
+    // Emails: the doc id is the SHA-256 of the lowercased address, so each address signs up once. Never readable here;
+    // Matthew reads and deletes them in the Firebase console.
+    match /androidEmails/{hid} {
+      allow create: if hid.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasOnly(['email', 'at'])
+        && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.at == request.time;
+    }
   }
 }

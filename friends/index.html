@@ -476,6 +476,15 @@ CREST_EMBLEMS.wolf="<g transform=\"translate(32 35) scale(.92) translate(-32 -33
 CREST_DETAIL.wolf='';
 CREST_XF.wolf='';
 // kind: gold (you won), pewter (the rival won), or any single color (a silhouette, like the cut-out in calendar days).
+// Handoff 136 (Matthew 2026-12-15): the leader wears the crown. A gold crown rests on top of the leading side's shield
+// (overlapping the rim a little, with a soft dark rim so it reads apart from a crown emblem inside the shield).
+// The slot is always reserved, so both sides of a face-off stay level whoever leads.
+// Handoff 136 (Matthew 2026-12-15): whoever leads wears a crown seal: a small dark coin with a gold rim and a gold crown,
+// pinned to the top-right corner of their shield. Beside the shield, never on it, so the crown crest never gets crown on crown.
+// The space above is always reserved so both sides of a face-off stay level whoever leads.
+function crowned(crestHtml, w, lead){ const top = Math.round(w * .3), d = Math.round(w * .46);
+  const c = lead ? `<div style="position:absolute;z-index:1;line-height:0;top:${top - Math.round(d * .3)}px;right:${-Math.round(d * .38)}px;width:${d}px;height:${d}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e2a24,#141210);box-shadow:inset 0 0 0 1.5px #c9a54a,0 0 0 1.5px rgba(0,0,0,.6),0 0 8px rgba(227,200,119,.3);display:flex;align-items:center;justify-content:center">${crown(Math.round(d * .66), 'gold')}</div>` : '';
+  return `<div style="position:relative;display:inline-flex;flex-direction:column;align-items:center;padding-top:${top}px">${c}${crestHtml}</div>`; }
 function crown(w, kind){ kind = kind || 'gold'; const f = kind === 'gold' ? CROWN_GOLD : kind === 'pewter' ? CROWN_PEWTER : kind;
   return `<svg width="${w}" height="${Math.round(w*68/84)}" viewBox="8 11 84 68" aria-hidden="true">${crownPolys(f)}</svg>`; }
 let sealN = 0;
@@ -1670,32 +1679,45 @@ function matchesView(){
     const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);
     const left = 6 - ((toDate(open).getDay() + 6) % 7);
     const what = tab === 'day' ? (ahead.length ? `You won ${plural(ahead.length, 'battle', 'battles')} ${dayWord}.` : `No battles won ${dayWord}. A fresh 1,000 soldiers today.`)
-      : tab === 'week' ? (left > 0 ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + (lastWk ? ' going into Sunday.' : ' this week.') : lastWk ? 'No leads going into Sunday.' : 'No leads yet this week.'} ${lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Weekly crowns: Monday 8 AM.'}`
+      : tab === 'week' ? (left > 0 ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + (lastWk ? ' going into Sunday.' : '.') : lastWk ? 'No leads going into Sunday.' : 'No leads yet this week.'} ${lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Weekly crowns: Monday 8 AM.'}`
         : `${ahead.length ? 'You took ' + plural(ahead.length, 'weekly crown', 'weekly crowns') + ' last week.' : 'No weekly crowns last week.'} ${lastWk ? 'A new week has begun. First results tomorrow at 8 AM.' : 'The week is final.'}`)
       : `You hold ${ahead.length} of ${has.length} 30-Day titles. Results open at 8 AM each morning.`;
     const won = has.length && ahead.length * 2 >= has.length && ahead.length > 0;
-    const head = `<div class="card row csum ${won ? 'win' : ''}"><div>${crown(52, ahead.length ? 'gold' : 'pewter')}</div><div class="grow">
-      <div class="d" style="font-size:28px"><span class="${ahead.length ? 'gold' : ''}">${ahead.length} of ${has.length}</span> ${has.length === 1 ? 'crown' : 'crowns'}</div><div class="dim s15">${has.length ? what : 'No results yet. The first one opens at 8 AM after a full day together.'}</div></div></div>`;
+    // Handoff 135 (Matthew 2026-12-15): the war table. Your crest is the hero with the crown count; your rivals sit below it,
+    // each wearing a small gold crown while you lead them. Each rivalry is then a mini face-off.
+    const mc = myCrest(), council = rows.map(r => { const lead = r.n && r.b > r.a;
+      return `<button class="crestbtn" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0" aria-label="${esc(r.m.name)}" onclick="pageState.rival='${r.m.code}';openPage('rival')">
+        <span style="${r.n ? '' : 'opacity:.45'}">${crowned(rivalCrest(r.m, 36), 36, lead)}</span><span class="faint" style="font-size:11px;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.m.name)}</span>${r.n ? '' : '<span class="faint" style="font-size:10px;font-weight:600;letter-spacing:1px">8 AM</span>'}</button>`; }).join('');
+    const head = `<div class="card advg ${won ? 'win' : ''}" style="text-align:center;padding:20px 16px 16px">
+      <div style="position:relative;display:inline-block"><div class="whalo" style="width:180px;height:180px;margin:-90px 0 0 -90px"></div><div style="position:relative;display:flex;justify-content:center">${crowned(crestSvg(mc, 'Y', ahead.length ? 'gold' : 'iron', 88), 88, won)}</div></div>
+      <div class="d" style="font-size:30px;margin-top:8px"><span class="${ahead.length ? 'gold' : ''}">${ahead.length} of ${has.length}</span> ${has.length === 1 ? 'crown' : 'crowns'}</div>
+      <p class="dim s15" style="margin:4px 8px 14px">${has.length ? what : 'No results yet. The first one opens at 8 AM after a full day together.'}</p>
+      <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(236,228,208,.06);padding-top:12px">${council}</div></div>`;
     // P7: an established rivalry never shows "0 of 0": name whose army hasn't arrived.
     const late = rs.filter(m => m.startDay && m.startDay < open && them(m, open) == null);
     const headX = !has.length && late.length ? `<div class="card row csum"><div>${crown(52, 'pewter')}</div><div class="grow"><div class="d" style="font-size:26px">Waiting for results</div><div class="dim s15">Waiting for ${esc(listNames(late.map(m => m.name)))}${late.length === 1 ? '\'s army' : '\'s armies'}.</div></div></div>` : head;
+    const side = (crest, val, gold) => `<div style="flex:none;width:58px;text-align:center">${crest}${val == null ? '' : `<div class="d ${gold ? 'gold' : ''}" style="font-size:17px;margin-top:2px">${fmt(val)}</div>`}</div>`;
     const row = r => {
-      if (!r.n) return `<div class="card rrow"><div class="row" style="gap:12px">${avatar(r.m)}<div class="grow"><b>${esc(r.m.name)}</b><div class="faint">${r.m.startDay >= today() ? 'First battle day is today. Results at 8 AM tomorrow.' : 'Waiting for ' + esc(r.m.name) + '\'s army.'}</div></div></div></div>`;
+      if (!r.n) return `<div class="card rrow" style="display:flex;align-items:center;gap:10px;padding:14px 12px">${side(crowned(crestSvg(mc, 'Y', 'iron', 40), 40, false))}
+        <div class="grow" style="min-width:0;text-align:center"><b>${esc(r.m.name)}</b><div class="faint" style="font-size:13px">${r.m.startDay >= today() ? 'First battle today<br>Results tomorrow at 8 AM' : 'Waiting for ' + esc(r.m.name) + '\'s army.'}</div></div>
+        <div style="flex:none;width:58px;display:flex;justify-content:center;opacity:.6">${avatar(r.m)}</div></div>`;
       const d = r.a - r.b, mine = streak(r.m), theirs = theirStreak(r.m);
       const pp = pair(r.m, open);
       const line = mine ? `Crown held ${plural(mine, 'day', 'days')}` : theirs ? `${esc(r.m.name)} took ${theirs === 1 ? (isYest ? 'yesterday' : weekday(open)) : 'the last ' + theirs + ' days'}`
         : pp ? 'Level ' + dayWord.replace(/^on /, '') : 'Waiting for ' + esc(r.m.name) + '\'s army';
-      return `<button class="card rrow ${d > 0 ? 'lead' : ''}" onclick="pageState.rival='${r.m.code}';openPage('rival')"><div class="row" style="gap:12px">${avatar(r.m)}
-        <div class="grow" style="min-width:0"><div class="spread"><b>${esc(r.m.name)}${rivalTitle(r.m) ? `<span class="rtitle">${rivalTitle(r.m)}</span>` : ''}</b><b class="num ${d > 0 ? 'gold' : ''}">${d === 0 ? 'Level' : sign(d)}</b></div><div class="dim s15">${line}</div>${tug(r.a, r.b)}</div><span class="chev">›</span></div></button>`;
+      return `<button class="card rrow ${d > 0 ? 'lead' : ''}" style="display:flex;align-items:center;gap:10px;padding:14px 12px;width:100%;text-align:center" onclick="pageState.rival='${r.m.code}';openPage('rival')">
+        ${side(crowned(crestSvg(mc, 'Y', d > 0 ? 'gold' : 'iron', 40), 40, d > 0), r.a, d > 0)}
+        <div class="grow" style="min-width:0"><b>${esc(r.m.name)}${rivalTitle(r.m) ? `<span class="rtitle">${rivalTitle(r.m)}</span>` : ''}</b>
+          <div class="${d > 0 ? 'gold' : 'dim'}" style="font-size:13px;margin:2px 0 6px">${d === 0 ? 'Level' : d > 0 ? 'You lead by ' + fmt(d) : esc(r.m.name) + ' leads by ' + fmt(-d)}</div>${tug(r.a, r.b)}<div class="faint" style="font-size:12px;margin-top:6px">${line}</div></div>
+        ${side(crowned(rivalCrest(r.m, 40), 40, d < 0), r.b, false)}</button>`;
     };
-    body = `${headX}${todaySeal(rs)}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? shareWeekBtn('', 'margin-top:14px') : ''}`;
+    body = `${todaySeal(rs)}${has.length || late.length ? headX : ''}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? shareWeekBtn('link', 'display:block;margin:12px auto 0;padding:0;color:#ecd283;font-weight:600') : ''}`;
   }
   const n = rs.length + waiting().length;
   const pre = !rs.length;   // handoffs 87/90: the first-battle card leads; the banner card follows it (no button of its own when no invite is out)
   return `${backBar('Your rivals')}
-    ${pre ? '' : grantBanner()}
-    ${pre ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
-    ${body}${pre ? grantReminder() : ''}
+    ${pre || !grantRivals().length && rs.every(m => !Object.keys(S.res[m.code] || {}).some(d => pair(m, d))) ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
+    ${body}${pre ? grantReminder() : grantCompact()}
     ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) ? `<button class="oxbtn" style="margin-top:14px" onclick="openPage('invites')">Challenge a rival</button>` : ''}
     <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `) : ''}Your one army fights in every rivalry.</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
 }
@@ -1761,34 +1783,40 @@ function rivalView(){
   const logHead = sp ? `${toDate(shown).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})} · ${fmt(sp[0])} to ${fmt(sp[1])}` : '';
   const up = t30.a - t30.b;
   const endLabel = open === addDays(today(), -1) ? 'Yesterday' : shortDate(open);
+  // Handoff 134 (Matthew 2026-12-15): seal first, then a face-off (your crest vs theirs, the week's armies under each),
+  // stats once there is a result, the rivalry's own story, and recruiting last as a compact card.
+  const dayOne = !shown && m.startDay && m.startDay >= addDays(today(), -1), mc = myCrest();
+  const side = (crest, name, val, lead, btn) => `<div style="flex:1;min-width:0;text-align:center"><div style="height:104px;display:flex;align-items:flex-end;justify-content:center">${btn ? `<button class="crestbtn" style="display:flex" aria-label="Change ${nm}'s crest" onclick="crestSheet('${m.code}')">${crest}</button>` : crest}</div>
+      <div class="faint" style="font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div>${val == null ? '' : `<div class="d ${lead ? 'gold' : ''}" style="font-size:40px;line-height:1.1;margin-top:4px">${fmt(val)}</div>`}</div>`;
+  const faceoff = `<div class="card hero advg ${wk.n && d > 0 ? 'win' : ''}" style="padding:20px 18px 16px">
+      ${dayOne ? '' : `<p class="lbl gold" style="text-align:center;margin:0 0 12px">${weekStart(open) < weekStart(today()) ? 'Last week' : 'This week'}</p>`}
+      <div style="display:flex;align-items:flex-start;gap:8px">${side(crowned(crestSvg(mc, 'Y', d > 0 ? 'gold' : 'iron', 64), 64, !dayOne && wk.n && d > 0), 'You', dayOne ? null : wk.a, d > 0)}
+        <div class="d" style="font-size:24px;color:var(--gold);padding-top:56px">vs</div>${side(crowned(rivalCrest(m, 64), 64, !dayOne && wk.n && d < 0), nm, dayOne ? null : wk.b, false, true)}</div>
+      ${dayOne ? `<div class="d" style="font-size:26px;text-align:center;margin-top:14px">${m.startDay >= today() ? 'First battle today' : 'First battle ' + weekday(m.startDay)}</div>
+        <p class="dim s15" style="text-align:center;margin:4px 0 0">Results ${addDays(m.startDay, 1) === today() ? 'today' : 'tomorrow'} at 8 AM.</p>`
+      : `<div style="margin-top:12px">${tug(wk.a, wk.b)}${wkDays(m, open)}</div>
+        <div class="spread" style="margin-top:10px;align-items:baseline"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? (weekStart(open) < weekStart(today()) ? 'No battles last week' : 'No battles yet this week') : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
+        <span class="dim" style="font-size:13px">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Crown: Monday 8 AM'}</span></div>
+        ${shareWeekBtn('link', 'display:block;margin:10px auto 0;padding:0;color:#ecd283;font-weight:600')}`}</div>`;
   return `${rs.length > 1 || cameFrom() ? backBtn('Rivals', "pageState.logDay=null;openPage('matches')") : ''}
-    <div class="spread" style="align-items:center;gap:12px"><h1 style="margin:6px 0 2px">Rivalry with ${nm}</h1><button class="crestbtn" aria-label="Change ${nm}'s crest" onclick="crestSheet('${m.code}')">${rivalCrest(m, 48)}</button></div>
+    <h1 style="margin:6px 0 2px">Rivalry with ${nm}</h1>
     <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : ''}</p>
     ${early && m.startDay && m.startDay <= addDays(today(), -1) ? `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(addDays(today(), -1)).toUpperCase()}'S BATTLE</p><b class="s15">The battle is over. The victor is sealed.</b>
-      <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ' It decides the weekly crown.' : ''}</div></div></div>` : ''}
-    ${!shown && m.startDay && m.startDay >= addDays(today(), -1) ? `<div class="card hero"><p class="lbl" style="margin:0 0 6px">Your first battle</p>
-      <div class="d" style="font-size:28px">${m.startDay >= today() ? 'First battle today' : 'First battle ' + weekday(m.startDay)}</div>
-      <div class="dim s15">Results ${addDays(m.startDay, 1) === today() ? 'today' : 'tomorrow'} at 8 AM.</div></div>` : ''}
-    <div class="card hero ${wk.n && d > 0 ? 'win' : ''}" ${!shown && m.startDay && m.startDay >= addDays(today(), -1) ? 'hidden' : ''}>
-      <div class="spread lbl" style="margin:0"><span>You · ${weekStart(open) < weekStart(today()) ? 'last week' : 'this week'}</span><span>${nm}</span></div>
-      <div class="spread" style="align-items:center;margin:6px 0 10px"><span class="d ${d > 0 ? 'gold' : ''}" style="font-size:44px">${fmt(wk.a)}</span><span class="faint">vs</span><span class="d" style="font-size:44px;color:${d < 0 ? 'var(--ink)' : 'var(--dim)'}">${fmt(wk.b)}</span></div>
-      ${tug(wk.a, wk.b)}${wkDays(m, open)}
-      <div class="spread" style="margin-top:10px"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? (weekStart(open) < weekStart(today()) ? 'No battles last week' : 'No battles yet this week') : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
-        <span class="dim s15">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Weekly crowns: Monday 8 AM'}</span></div>
-</div>${shareWeekBtn('', 'margin-top:12px')}
-    ${early && m.startDay && m.startDay <= addDays(today(), -1) ? '' : todaySeal([m])}
-    ${early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}
-    ${grantBanner(true)}
-    <div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
-      <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>
+      <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ' It decides the weekly crown.' : ''}</div></div></div>` : dayOne ? '' : todaySeal([m])}
+    ${faceoff}
+    ${!dayOne && early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}
+    ${!shown ? '' : `<div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
+      <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>`}
     ${m.startDay && m.startDay <= open ? `<button class="dynrow" onclick="openPage('chronicle')">${seal(24)}<span class="grow">The Chronicle of you and ${nm}</span><span class="chev">›</span></button>` : ''}
     ${dynasty() ? allTimeCard(m) : ''}
-    <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
+    ${!shown ? '' : `    <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
     <div class="blog">${cells}</div>
     <div class="spread faint" style="margin-top:6px"><span>${shortDate(logFrom > open ? open : logFrom)}</span><span>${endLabel}</span></div>
     <div class="bkey">${crown(16, 'gold')} You won <span></span>${crown(16, 'pewter')} ${nm} won <span></span><i class="xs">${WICON.swords}</i> Stalemate <span></span>– No battle${anyCc ? ' <span></span><i class="cc" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dim);vertical-align:middle;margin-right:4px"></i>App colors changed' : ''}</div>
     ${shown && S.rcc && S.rcc[m.code] && S.rcc[m.code][shown] ? `<p class="dim s15" style="margin:6px 0 0">${nm} changed their app colors.</p>` : ''}
     <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
+`}
+    ${grantCompact()}
     ${dynasty() ? (rs.length === 1 ? reignExtras() : '') : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
     <p class="faint" style="text-align:center;margin-top:18px">To end this rivalry, go to Settings.</p>`;
 }
@@ -2182,14 +2210,28 @@ function startGrant(){
 }
 function emptySlot(w){ return `<svg width="${w}" height="${Math.round(w*72/64)}" viewBox="0 0 64 72"><path d="M32 3 L59 9 V32 C59 50 47 62 32 69 C17 62 5 50 5 32 V9 Z" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M32 28 V46 M23 37 H41" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-linecap="round"/></svg>`; }
 function grantSlots(w){
-  const got = grantRivals().slice(0, GRANT_NEED);
-  return `<div class="gslots">${Array.from({length:GRANT_NEED}, (_, i) => { const m = got[i];
+  // Handoff 134.1: rivals whose first result hasn't opened yet sit in the next slots, dimmed, marked "8 AM".
+  const got = grantRivals().slice(0, GRANT_NEED), wait = grantPending().slice(0, GRANT_NEED - got.length);
+  return `<div class="gslots">${Array.from({length:GRANT_NEED}, (_, i) => { const m = got[i], p = wait[i - got.length];
     return m ? `<div><span class="crestav">${crestSvg(crestOf(m), initial(m.name), 'gold', w)}</span><span class="faint">${esc(m.name)}</span></div>`
+         : p ? `<div style="opacity:.5"><span class="crestav">${crestSvg(crestOf(p), initial(p.name), 'iron', w)}</span><span class="faint">8 AM</span></div>`
              : `<div>${emptySlot(w)}<span class="faint">Open</span></div>`; }).join('')}</div>`;
 }
+function grantPending(){ const got = grantRivals(); return rivals().filter(m => (m.role !== 'p' || testMode()) && !got.includes(m)); }
 function challengeBtn(){ return Net.on() ? `<button class="oxbtn" onclick="closeReveal();openPage('invites')">Challenge a rival</button>` : ''; }
 // 1. Rivals tab: until the week is claimed.
 let bannerFull = false;   // full card for the rest of the visit it was first shown in
+// Handoff 134: on a rivalry page, recruiting comes after the rivalry, as a compact card (shields still fill in).
+function grantCompact(){
+  if (!grantEligible()) return '';
+  const n = Math.min(grantRivals().length, GRANT_NEED), left = GRANT_NEED - n;
+  if (left <= 0) return '';
+  return `<div class="card gbanner" style="margin-top:22px;padding:16px">${grantSlots(34)}
+    ${(() => { const w = grantPending().slice(0, left), more = left - w.length;
+      return `<p class="s15" style="text-align:center;margin:10px 0 12px"><b class="d" style="font-size:20px;display:block">${w.length ? esc(listNames(w.map(x => x.name))) + (w.length === 1 ? ' joins' : ' join') + ' your banner at 8 AM.' : n + ' of ' + GRANT_NEED + ' rivals'}</b><span class="dim" style="display:block;margin-top:2px">${more > 0 ? more + ' more to claim a free week of Dynasty.' : 'Then your free week of Dynasty is yours to claim.'}</span></p>`; })()}
+    ${Net.on() ? `<button class="oxbtn" style="margin:0" onclick="openPage('invites')">Challenge a rival</button>` : ''}
+    <p class="faint" style="text-align:center;font-size:12px;margin:10px 0 0">A rival counts after their first battle.</p></div>`;
+}
 function grantBanner(onRival, noBtn){
   if (!grantEligible()) return '';   // only players who can still earn it ever see the card
   const n = Math.min(grantRivals().length, GRANT_NEED), left = GRANT_NEED - n;

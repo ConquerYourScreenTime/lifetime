@@ -1553,11 +1553,12 @@ private struct GuardLabelView: View {
         }
         switch part {
         case "icon":
-            // Handoff 141 (Matthew 2026-12-15): Apple draws each kind at a different size for the same font (on his phone,
-            // in a 40 pt box at font 25: app ~20 pt, website ~29 pt). Scale per kind so every icon fills ~90% of its box.
-            // size = 0.62 x box (page side). Categories assumed to draw like apps; check on a device.
-            let k: CGFloat = { switch item { case .web: return 1.25; default: return 1.81 } }()
-            label.labelStyle(.iconOnly).font(.system(size: size * k)).imageScale(.large)
+            // Handoff 141 (Matthew 2026-12-15): Apple draws each kind at its own size and ignores a bigger font (build 133:
+            // in a 40 pt box at font 25, app ~20 pt, website ~29 pt). So draw at the page's size and scale the drawing itself
+            // per kind until every icon fills ~90% of its box. size = 0.62 x box. Categories assumed to draw like apps.
+            let k: CGFloat = { switch item { case .web: return 1.24; default: return 1.8 } }()
+            label.labelStyle(.iconOnly).font(.system(size: size)).imageScale(.large)
+                .scaleEffect(k, anchor: .center)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         case "title":
             label.labelStyle(.titleOnly).font(.system(size: size, weight: .semibold)).foregroundColor(color).lineLimit(1)

@@ -1748,39 +1748,77 @@ private struct LeaveOpenPickerView: View {
     @State var selection: FamilyActivitySelection
     let groups: [ActivityCategoryToken]
     let done: (FamilyActivitySelection?) -> Void
+    private static let gold = Color(red: 0xc9/255, green: 0xa5/255, blue: 0x4a/255)
+    private static let goldInk = Color(red: 0xec/255, green: 0xd2/255, blue: 0x83/255)
+    private static let faint = Color(red: 0x9a/255, green: 0x93/255, blue: 0x7f/255)
+    private var one: Bool { groups.count == 1 }
+    private var kept: Int { selection.applicationTokens.count }
+    // Handoff 142 (Matthew 2026-12-16): "Keep these open", one card (groups, gold how-to line, tip, kept count), Apple's
+    // list right under it, gold Done. A group's name only exists as Apple's label, so "Social" in the lines is that label.
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("STEP 2 OF 2").font(.system(size: 13, weight: .semibold)).kerning(1.5).foregroundColor(ConquerStyle.dim)
-            Text("Leave these unlocked").font(.custom("PlayfairDisplay-Bold", size: 28)).foregroundColor(ConquerStyle.ink)
-            Text("You picked these groups. Tick any apps inside them that should stay open.").font(.system(size: 15)).foregroundColor(ConquerStyle.dim)
-                .fixedSize(horizontal: false, vertical: true)
-            // The picked groups as full-width rows (icon + name). A horizontal ScrollView here had no height of its own, so it
-            // took most of the screen and gave Apple's token labels almost no width (a tall empty box with a clipped "G"),
-            // which also squeezed the picker below (Matthew 2026-12-02). Each row now has a fixed height and the full width.
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(groups.enumerated()), id: \.offset) { i, g in
-                    Label(g).labelStyle(.titleAndIcon).font(.system(size: 15, weight: .semibold)).foregroundColor(ConquerStyle.ink)
-                        .frame(maxWidth: .infinity, minHeight: 36, maxHeight: 36, alignment: .leading)
-                        .overlay(alignment: .top) { if i > 0 { Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1) } }
+            Text("STEP 2 OF 2").font(.system(size: 13, weight: .semibold)).kerning(1.5).foregroundColor(Self.gold)
+            Text("Keep these open").font(.custom("PlayfairDisplay-Bold", size: 29)).foregroundColor(ConquerStyle.ink)
+            Text(one ? "You picked a whole group. Tick any apps inside it that should stay open."
+                     : "You picked whole groups. Tick any apps inside them that should stay open.")
+                .font(.system(size: 15)).foregroundColor(ConquerStyle.dim).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 8) {
+                // The picked groups as full-width rows (icon + name), each a fixed height so Apple's labels get the width.
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(groups.enumerated()), id: \.offset) { i, g in
+                        Label(g).labelStyle(.titleAndIcon).font(.system(size: 16, weight: .semibold)).foregroundColor(ConquerStyle.ink)
+                            .frame(maxWidth: .infinity, minHeight: 38, maxHeight: 38, alignment: .leading)
+                            .overlay(alignment: .top) { if i > 0 { Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1) } }
+                    }
+                }
+                Group {
+                    if one, let g = groups.first {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 4) {
+                                Text("Open")
+                                Label(g).labelStyle(.titleOnly).lineLimit(1).fixedSize()
+                                Text("below,")
+                            }
+                            Text("then tick the apps to keep open.")
+                        }
+                    } else {
+                        Text("Open each group below, then tick the apps to keep open.").fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .font(.system(size: 15, weight: .semibold)).foregroundColor(Self.goldInk)
+                (Text("Tip: ").font(.system(size: 13.5, weight: .semibold)).foregroundColor(Self.gold)
+                 + Text("Messages, WhatsApp, Phone and Maps are good ones to keep open.").font(.system(size: 13.5)).foregroundColor(Self.faint))
+                    .fixedSize(horizontal: false, vertical: true)
+                if kept > 0 {
+                    Text(kept == 1 ? "1 app kept open" : "\(kept) apps kept open")
+                        .font(.system(size: 14, weight: .semibold)).foregroundColor(Self.goldInk)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(Self.gold.opacity(0.08)).clipShape(Capsule())
+                        .overlay(Capsule().stroke(Self.gold.opacity(0.6), lineWidth: 1))
                 }
             }
-            .padding(.horizontal, 14).padding(.vertical, 4)
+            .padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background(ConquerStyle.card).clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.07), lineWidth: 1))
             .fixedSize(horizontal: false, vertical: true)
-            Text("Messages, WhatsApp, Phone and Maps are good ones to leave open.").font(.system(size: 14)).foregroundColor(ConquerStyle.ink)
-                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                .background(ConquerStyle.card).overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.1), lineWidth: 1))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .fixedSize(horizontal: false, vertical: true)
+            .zIndex(1)   // drawn over Apple's list, so its empty top band slides under the card
             // Apple's picker gets all the height that's left, so its search bar and rows aren't squeezed.
             FamilyActivityPicker(selection: $selection)
+                .padding(.top, -28)   // same pull-up as the targets picker (handoff 140)
                 .frame(maxWidth: .infinity, maxHeight: .infinity).layoutPriority(1)
             Button { done(selection) } label: {
                 Text("Done").font(.system(size: 17, weight: .semibold)).foregroundColor(Color(red: 0x14/255, green: 0x12/255, blue: 0x10/255))
-                    .frame(maxWidth: .infinity).padding(.vertical, 15).background(ConquerStyle.ink).clipShape(RoundedRectangle(cornerRadius: 16))
+                    .frame(maxWidth: .infinity).padding(.vertical, 15).background(Self.gold).clipShape(RoundedRectangle(cornerRadius: 16))
             }
             Button { done(nil) } label: {
-                Text("Skip, lock them all").font(.system(size: 15, weight: .semibold)).foregroundColor(ConquerStyle.dim).frame(maxWidth: .infinity)
+                Group {
+                    if one, let g = groups.first {
+                        HStack(spacing: 4) { Text("Skip, lock all of"); Label(g).labelStyle(.titleOnly).lineLimit(1).fixedSize() }
+                    } else {
+                        Text("Skip, lock them all")
+                    }
+                }
+                .font(.system(size: 15, weight: .semibold)).foregroundColor(ConquerStyle.dim).frame(maxWidth: .infinity)
             }.padding(.bottom, 6)
         }
         .padding(.horizontal, 16).padding(.top, 18)

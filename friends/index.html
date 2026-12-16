@@ -1622,6 +1622,7 @@ function openCounts(){
 
 // ---------- Rivals (handoff 37, Matthew 2026-11-29) ----------
 // One rival: the tab opens straight to the rivalry. Two or more: the list, with a crowns summary and one row per rival.
+// Handoff 136: the tug bar was dropped from Rivals (Matthew 2026-12-15: confusing); numbers + lead line say it.
 function tug(a, b){ const t = a + b, w = t > 0 ? Math.round(a / t * 100) : 50; return `<div class="tug"><i style="width:${w}%"></i></div>`; }
 const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
 // Their run of wins up to the newest result (the mirror of streak()).
@@ -1708,7 +1709,7 @@ function matchesView(){
       return `<button class="card rrow ${d > 0 ? 'lead' : ''}" style="display:flex;align-items:center;gap:10px;padding:14px 12px;width:100%;text-align:center" onclick="pageState.rival='${r.m.code}';openPage('rival')">
         ${side(crowned(crestSvg(mc, 'Y', d > 0 ? 'gold' : 'iron', 40), 40, d > 0), r.a, d > 0)}
         <div class="grow" style="min-width:0"><b>${esc(r.m.name)}${rivalTitle(r.m) ? `<span class="rtitle">${rivalTitle(r.m)}</span>` : ''}</b>
-          <div class="${d > 0 ? 'gold' : 'dim'}" style="font-size:13px;margin:2px 0 6px">${d === 0 ? 'Level' : d > 0 ? 'You lead by ' + fmt(d) : esc(r.m.name) + ' leads by ' + fmt(-d)}</div>${tug(r.a, r.b)}<div class="faint" style="font-size:12px;margin-top:6px">${line}</div></div>
+          <div class="${d > 0 ? 'gold' : 'dim'}" style="font-size:13px;margin:2px 0 6px">${d === 0 ? 'Level' : d > 0 ? 'You lead by ' + fmt(d) : esc(r.m.name) + ' leads by ' + fmt(-d)}</div><div class="faint" style="font-size:12px">${line}</div></div>
         ${side(crowned(rivalCrest(r.m, 40), 40, d < 0), r.b, false)}</button>`;
     };
     body = `${todaySeal(rs)}${has.length || late.length ? headX : ''}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? shareWeekBtn('link', 'display:block;margin:12px auto 0;padding:0;color:#ecd283;font-weight:600') : ''}`;
@@ -1794,7 +1795,7 @@ function rivalView(){
         <div class="d" style="font-size:24px;color:var(--gold);padding-top:56px">vs</div>${side(crowned(rivalCrest(m, 64), 64, !dayOne && wk.n && d < 0), nm, dayOne ? null : wk.b, false, true)}</div>
       ${dayOne ? `<div class="d" style="font-size:26px;text-align:center;margin-top:14px">${m.startDay >= today() ? 'First battle today' : 'First battle ' + weekday(m.startDay)}</div>
         <p class="dim s15" style="text-align:center;margin:4px 0 0">Results ${addDays(m.startDay, 1) === today() ? 'today' : 'tomorrow'} at 8 AM.</p>`
-      : `<div style="margin-top:12px">${tug(wk.a, wk.b)}${wkDays(m, open)}</div>
+      : `<div style="margin-top:12px">${wkDays(m, open)}</div>
         <div class="spread" style="margin-top:10px;align-items:baseline"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? (weekStart(open) < weekStart(today()) ? 'No battles last week' : 'No battles yet this week') : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
         <span class="dim" style="font-size:13px">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Crown: Monday 8 AM'}</span></div>
         ${shareWeekBtn('link', 'display:block;margin:10px auto 0;padding:0;color:#ecd283;font-weight:600')}`}</div>`;
@@ -2451,7 +2452,7 @@ function reignView(rs){
     return `<button class="card rrow ${r.n && d > 0 ? 'gb' : ''}" onclick="pageState.rival='${r.m.code}';openPage('rival')"><div class="row" style="gap:12px">${avatar(r.m)}
       <div class="grow" style="min-width:0"><div class="spread"><b>${nm}</b>${r.n && d ? crown(22, d > 0 ? 'gold' : 'pewter') : ''}</div>
       <div class="s15 ${d > 0 ? 'gold' : 'dim'}">${!r.n ? 'Counting since ' + longDate(r.from) : d > 0 ? 'You lead by ' + fmt(d) + ' soldiers' : d < 0 ? nm + ' leads by ' + fmt(-d) + ' soldiers' : 'All square'}</div>
-      ${r.n ? `<div class="faint">${plural(r.won, 'battle', 'battles')} won, ${r.lost} lost</div>${tug(r.a, r.b)}` : ''}</div><span class="chev">›</span></div></button>`; };
+      ${r.n ? `<div class="faint">${plural(r.won, 'battle', 'battles')} won, ${r.lost} lost</div>` : ''}</div><span class="chev">›</span></div></button>`; };
   return `<div class="card reign gb">${crown(64)}<p class="lbl gold" style="margin:14px 0 4px">Your reign</p>
       ${has.length ? `<div class="d" style="font-size:30px;line-height:1.15"><span class="gold">${ahead.length} of ${has.length}</span> all-time ${has.length === 1 ? 'crown' : 'crowns'}</div>
       <p class="dim s15" style="margin:6px 0 0">Day ${day} of your reign. Counting since ${longDate(reignSince())}.</p>`

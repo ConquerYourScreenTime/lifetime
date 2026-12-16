@@ -1732,11 +1732,10 @@ private struct WeaponListPickerView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { done(nil) } }
                 ToolbarItem(placement: .confirmationAction) {
+                    // 140.1: one gold capsule drawn by the system (our own pill nested inside iOS 26's toolbar glass).
                     Button { done(selection) } label: {
                         Text("Done").font(.system(size: 17, weight: .semibold)).foregroundColor(Color(red: 0x14/255, green: 0x12/255, blue: 0x10/255))
-                            .padding(.horizontal, 14).padding(.vertical, 6)
-                            .background(Self.gold.opacity(ok ? 1 : 0.4)).clipShape(Capsule())
-                    }.disabled(!ok)
+                    }.buttonStyle(.borderedProminent).tint(Self.gold).disabled(!ok)
                 }
             }
         }

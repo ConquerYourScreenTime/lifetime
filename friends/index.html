@@ -3042,8 +3042,10 @@ function sharedListCard(){
   const open = (l.open > 0 && l.cats > 0) ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(236,228,208,.06);margin-top:14px;padding:12px 0 6px"><span class="faint" style="font-size:14px">${plural(l.open, 'app', 'apps')} kept open inside your categories</span><button class="link" style="padding:0;color:#ecd283;font-weight:600;font-size:14px" onclick="pickOpen('')">Edit</button></div>` : '';
   return `<p class="lbl gold advrule" style="margin-top:0">Your targets</p>
     <div class="card advc" style="padding:16px 16px 6px">
+      <p class="dim s15" style="margin:0 0 12px">The apps and websites your weapons lock.</p>
       <button class="plain" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;padding:0;margin:0;color:inherit" onclick="sharedListAll()" aria-label="See all your targets"><span style="display:flex;align-items:center">${icons}${more}</span><span class="grow"></span><span class="chev">›</span></button>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:12px"><b class="s15">${listSummary(l)}</b><button class="link" style="padding:0;color:#ecd283;font-weight:600" onclick="pickWeaponList()">Edit</button></div>
+      <b class="s15" style="display:block;margin-top:12px">${listSummary(l)}</b>
+      <button style="width:100%;margin:12px 0 0;background:transparent;border:1.5px solid rgba(201,165,74,.7);color:#ecd283;font-weight:600" onclick="pickWeaponList()">Choose your targets</button>
       <p class="lbl" style="margin:14px 0 8px">Aimed at by</p>
       <div style="display:flex;gap:4px">${aims}</div>${open}
     </div>`;

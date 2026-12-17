@@ -1571,7 +1571,7 @@ function goBack(f){
 }
 // The bottom tab bar (handoff section 23). Shown once setup is done. Tab pages have no back link; the app opens on Today.
 // Handoff 143 (Matthew 2026-12-16): tab icons in our own forged art. Today = war banner with a rising sun, hanging from a crossbar (no pole), Rivals = our faceted crown,
-// Armory = the faceted crossed swords (crest emblem), Settings = forged dials (two rails, faceted gold knobs, no jewels: Matthew 12-16). Inactive tabs are dimmed pewter (CSS filter),
+// Armory = the faceted crossed swords (crest emblem), Settings = forged dials (two rails, round gold knobs, no jewels: Matthew 12-16). Inactive tabs are dimmed pewter (CSS filter),
 // the active one is full color with a soft gold glow and a gold label.
 const TAB_ART = {
   today: () => `<svg viewBox="0 0 64 64" aria-hidden="true">
@@ -1590,11 +1590,11 @@ const TAB_ART = {
       <rect x="30" y="46" width="4" height="9" fill="#5c5544" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="32" cy="58" r="3.2" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="31" cy="57" r="1.1" fill="#f6e4a8"/></g><g transform="rotate(40 32 32)"><polygon points="32,3 32,42 28.6,42 28.6,10" fill="#f6f0e0"/><polygon points="32,3 35.4,10 35.4,42 32,42" fill="#a89e83"/><polygon points="32,3 35.4,10 35.4,42 28.6,42 28.6,10" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".8"/><line x1="32" y1="11" x2="32" y2="40" stroke="#7f775f" stroke-width=".8"/>
       <polygon points="21,42 43,42 41.5,46 22.5,46" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".7"/><polygon points="21,42 43,42 42.3,44 21.7,44" fill="#f2dc97"/>
       <rect x="30" y="46" width="4" height="9" fill="#5c5544" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="32" cy="58" r="3.2" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="31" cy="57" r="1.1" fill="#f6e4a8"/></g></svg>`,
-  settings: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="trl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e0"/><stop offset="1" stop-color="#7f775f"/></linearGradient></defs>
+  settings: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="trl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e0"/><stop offset="1" stop-color="#7f775f"/></linearGradient><radialGradient id="tknob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6e4a8"/><stop offset=".45" stop-color="#d6b55f"/><stop offset="1" stop-color="#86641f"/></radialGradient></defs>
 <rect x="4" y="12" width="56" height="9" rx="4.5" fill="#1d1a16" stroke="rgba(236,228,208,.25)" stroke-width=".8"/><rect x="4" y="43" width="56" height="9" rx="4.5" fill="#1d1a16" stroke="rgba(236,228,208,.25)" stroke-width=".8"/>
 <rect x="5.5" y="13.5" width="34" height="6" rx="3" fill="url(#trl)"/><rect x="5.5" y="44.5" width="16" height="6" rx="3" fill="url(#trl)"/>
-<g transform="translate(42 16.5) scale(1.35)"><polygon points="0,-9 8,-4 8,4 0,9 -8,4 -8,-4" fill="#c9a54a" stroke="rgba(0,0,0,.45)" stroke-width=".8"/><polygon points="0,-9 -8,-4 -8,4 0,0" fill="#f6e4a8"/><polygon points="0,9 8,4 8,-4 0,0" fill="#86641f"/><line x1="0" y1="-6" x2="0" y2="6" stroke="rgba(0,0,0,.35)" stroke-width="1"/></g>
-<g transform="translate(23 47.5) scale(1.35)"><polygon points="0,-9 8,-4 8,4 0,9 -8,4 -8,-4" fill="#c9a54a" stroke="rgba(0,0,0,.45)" stroke-width=".8"/><polygon points="0,-9 -8,-4 -8,4 0,0" fill="#f6e4a8"/><polygon points="0,9 8,4 8,-4 0,0" fill="#86641f"/><line x1="0" y1="-6" x2="0" y2="6" stroke="rgba(0,0,0,.35)" stroke-width="1"/></g></svg>` };
+<g transform="translate(42 16.5) scale(1.35)"><circle r="8.5" fill="url(#tknob)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><circle r="5.6" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><path d="M-5.5 -3 A6.4 6.4 0 0 1 -1 -6.2" stroke="#fff7dc" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>
+<g transform="translate(23 47.5) scale(1.35)"><circle r="8.5" fill="url(#tknob)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><circle r="5.6" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><path d="M-5.5 -3 A6.4 6.4 0 0 1 -1 -6.2" stroke="#fff7dc" stroke-width="1.2" fill="none" stroke-linecap="round"/></g></svg>` };
 const TABS = [['today', 'Today', TAB_ART.today], ['matches', 'Rivals', TAB_ART.matches], ['armory', 'Armory', TAB_ART.armory], ['settings', 'Settings', TAB_ART.settings]];
 function curTab(){ const o = $('#page'); return o ? (['invites', 'rival', 'chronicle'].includes(o.dataset.view) ? 'matches' : o.dataset.view) : 'today'; }
 function tabBar(){

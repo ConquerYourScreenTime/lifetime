@@ -2009,6 +2009,24 @@ function invitesView(){
     ? `<h1>Challenge friends</h1><p class="dim s15">${dynasty() ? 'Each friend who joins becomes a rivalry of its own. With Dynasty, hold up to 12 at once.' : 'Each friend who joins becomes a rivalry of its own. Hold up to 6 at once, or 12 with Dynasty.'}</p>`
     : `<h1>Your ranks are full</h1><p class="dim s15">${dynasty() ? 'Twelve rivalries is the most at once. Cancel a waiting invite to challenge someone new.' : 'Six rivalries is the most at once. Cancel a waiting invite to challenge someone new, or hold up to 12 with Dynasty.'}</p>`;
   if (!on) return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="faint">Playing with friends isn't switched on in this build.</p>`;
+  // Handoff 144 (Matthew 2026-12-16): first visit, nobody yet. Face-off hero, gold button up top, slots as one slim line.
+  if (n === 0) {
+    const dots = Array.from({length: max}, () => `<span style="width:9px;height:9px;border-radius:5px;border:1.4px solid rgba(201,165,74,.55)"></span>`).join('');
+    return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="dim s15">Each friend who joins becomes a rivalry of its own.</p>
+    <div class="card" style="margin-top:14px;padding:22px 16px 20px;text-align:center;border-color:rgba(201,165,74,.35);background:radial-gradient(120% 80% at 50% 30%,rgba(201,165,74,.10),transparent 70%),var(--card)">
+      <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">${crestSvg(myCrest(), 'Y', 'gold', 72)}<b style="font-size:14px">You</b></div>
+        <span class="d" style="font-size:26px;color:var(--gold);letter-spacing:1px;margin-bottom:22px">VS</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">${emptySlot(72)}<span class="faint" style="font-size:14px">Your rival</span></div></div>
+      <h2 style="margin:16px 0 4px;font-size:24px">Your first rival awaits.</h2>
+      <p class="dim s15" style="margin:0">Your rivalry starts the day they join.</p></div>
+    <button class="main gold-btn" style="margin-top:16px" onclick="newInvite()">Challenge a friend</button>
+    <div style="text-align:center"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>
+    ${testMode() ? `<div style="text-align:center"><button class="link" onclick="addPractice()">Test builds: add a pretend rival</button></div>` : ''}
+    ${how}
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 4px 0"><span class="lbl" style="margin:0">Rivalries</span><span style="display:flex;gap:6px">${dots}</span><span class="faint">0 of ${max}</span></div>
+    <p class="faint" style="text-align:center;margin-top:10px">${dynasty() ? 'Hold up to 12 at once with Dynasty.' : 'Hold up to 6 at once, or 12 with Dynasty.'}<br>Invites are always free.</p>`;
+  }
   return `${backBtn('Rivals', "openPage('matches')")}${head}
     ${card}${wait}
     ${room ? `<button class="main" style="margin-top:16px" onclick="newInvite()">Invite a friend</button>

@@ -1984,21 +1984,9 @@ function openGold(from, weapon){
 // every rivalry keeps going, but no new invite or join until the player is under 6. Rivals never see the count.
 function maxRivals(){ return dynasty() ? 12 : MAX_RIVALS; }
 function rivalryCount(){ return rivals().length + waiting().length; }
-// Handoff 86 (Matthew 2026-12-09): a card of crests (in battle), seals (waiting) and open shields; open ones tap to invite.
-function ranksCard(label, lapsed, n, max, room){
-  const slot = (art, name, sub, on_, tap) => `<div${tap ? ` role="button" tabindex="0" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0" onclick="${tap}"` : ' style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0"'}><div style="height:52px;display:flex;align-items:center">${art}</div><b class="clip" style="font-size:14px;max-width:100%;${on_ ? '' : 'color:var(--dim);font-weight:500'}">${name}</b><span class="faint" style="font-size:12px;margin-top:-3px">${sub}</span></div>`;
-  const slots = [...rivals().map(m => slot(rivalCrest(m, 44), esc(m.name), 'In battle', 1)), ...waiting().map(m => slot(seal(46), esc(m.name), 'Sealed', 1))];
-  while (slots.length < max) slots.push(slot(emptySlot(44), 'Open', '&nbsp;', 0, room ? 'newInvite()' : ''));
-  return `<div class="card" style="padding:16px 8px 14px;margin-top:14px"><div class="spread" style="padding:0 8px 10px"><span class="lbl" style="margin:0">${label}</span><span class="faint">${lapsed ? n + ' · 6 without Dynasty' : n + ' of ' + max}</span></div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px">${slots.join('')}</div></div>`;
-}
 function invitesView(){
   const max = maxRivals(), n = rivalryCount(), room = n < max, on = Net.on();
   const lapsed = !dynasty() && n > MAX_RIVALS;   // handoff 67.4: Dynasty ended with more than 6
-  const card = ranksCard('Your rivals', lapsed, n, max, room);
-  const wait = waiting().map(m => `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px;margin:14px 0 0"><div style="flex:none;display:flex">${seal(38)}</div><div class="grow" style="min-width:0"><b class="clip">${esc(m.name)} · waiting</b><div class="faint clip">Sealed and sent ${m.made === today() ? 'today' : weekday(m.made)}</div></div>
-      <button class="small" style="padding:9px 14px;margin:0" onclick="shareInvite('${m.code}', true)">Nudge</button></div>
-    <div style="text-align:right;margin:4px 6px 0"><button class="link inv-cancel" style="font-size:13px;color:var(--faint);padding:4px" onclick="cancelInvite('${m.code}', this)">Cancel invite</button></div>`).join('');
   const how = rivals().some(m => m.startDay) ? '' : `<div class="card howr" style="margin-top:14px"><p class="lbl gold" style="margin:0 0 6px">How a rivalry works</p>${[
       ['Send your challenge', 'Your friend gets a link sealed in wax.'],
       ['Battle every day', 'You each start with 1,000 soldiers. Red and Orange apps capture them.'],
@@ -2007,11 +1995,16 @@ function invitesView(){
   const head = lapsed ? `<h1>Your ranks are full</h1><p class="dim s15">Your ${n} rivalries keep going. Without Dynasty you can hold 6, so new ones can start once you have fewer than 6.</p>`
     : room
     ? `<h1>Challenge friends</h1><p class="dim s15">${dynasty() ? 'Each friend who joins becomes a rivalry of its own. With Dynasty, hold up to 12 at once.' : 'Each friend who joins becomes a rivalry of its own. Hold up to 6 at once, or 12 with Dynasty.'}</p>`
-    : `<h1>Your ranks are full</h1><p class="dim s15">${dynasty() ? 'Twelve rivalries is the most at once. Cancel a waiting invite to challenge someone new.' : 'Six rivalries is the most at once. Cancel a waiting invite to challenge someone new, or hold up to 12 with Dynasty.'}</p>`;
+    : `<h1>Your ranks are full</h1><p class="dim s15">${dynasty() ? 'Twelve rivalries is the most at once. Withdraw a waiting challenge to challenge someone new.' : 'Six rivalries is the most at once. Withdraw a waiting challenge to challenge someone new, or hold up to 12 with Dynasty.'}</p>`;
   if (!on) return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="faint">Playing with friends isn't switched on in this build.</p>`;
+  // Handoff 144/145: slots as one slim line of dots (gold = taken), never a grid of empty shields.
+  const dotsLine = st => `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;${st}"><span class="lbl" style="margin:0">Rivalries</span><span style="display:flex;gap:${max > 6 ? 5 : 6}px">${Array.from({length: Math.max(max, n)}, (_, i) => `<span style="width:9px;height:9px;border-radius:5px;${i < n ? 'background:var(--gold)' : 'border:1.4px solid rgba(201,165,74,.55)'}"></span>`).join('')}</span><span class="faint">${n} of ${max}</span></div>`;
+  const fine = `<p class="faint" style="text-align:center;margin-top:10px">${dynasty() ? 'Hold up to 12 at once with Dynasty.' : 'Hold up to 6 at once, or 12 with Dynasty.'}<br>Invites are always free.</p>`;
+  // Handoff 145 (Matthew 2026-12-16): challenges sent but nobody has joined yet: the same sealed face-off as the Rivals tab (138).
+  if (room && !lapsed && !rivals().length) return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="dim s15">Each friend who joins becomes a rivalry of its own.</p>
+    ${sealedCard()}${how}${dotsLine('margin:18px 4px 0')}${fine}`;
   // Handoff 144 (Matthew 2026-12-16): first visit, nobody yet. Face-off hero, gold button up top, slots as one slim line.
   if (n === 0) {
-    const dots = Array.from({length: max}, () => `<span style="width:9px;height:9px;border-radius:5px;border:1.4px solid rgba(201,165,74,.55)"></span>`).join('');
     return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="dim s15">Each friend who joins becomes a rivalry of its own.</p>
     <div class="card" style="margin-top:14px;padding:22px 16px 20px;text-align:center;border-color:rgba(201,165,74,.35);background:radial-gradient(120% 80% at 50% 30%,rgba(201,165,74,.10),transparent 70%),var(--card)">
       <div style="display:flex;align-items:center;justify-content:center;gap:18px">
@@ -2024,12 +2017,19 @@ function invitesView(){
     <div style="text-align:center"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>
     ${testMode() ? `<div style="text-align:center"><button class="link" onclick="addPractice()">Test builds: add a pretend rival</button></div>` : ''}
     ${how}
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 4px 0"><span class="lbl" style="margin:0">Rivalries</span><span style="display:flex;gap:6px">${dots}</span><span class="faint">0 of ${max}</span></div>
-    <p class="faint" style="text-align:center;margin-top:10px">${dynasty() ? 'Hold up to 12 at once with Dynasty.' : 'Hold up to 6 at once, or 12 with Dynasty.'}<br>Invites are always free.</p>`;
+    ${dotsLine('margin:18px 4px 0')}
+    ${fine}`;
   }
+  // Handoff 145: once a rival has joined, a roster: one row per rivalry (crest or seal), the dots in its header.
+  const sent = m => m.made === today() ? 'Sent today' : m.made === addDays(today(), -1) ? 'Sent yesterday' : 'Sent ' + weekday(m.made);
+  const rowR = m => `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(236,228,208,.06)"><span style="flex:none;display:flex">${rivalCrest(m, 34)}</span><div class="grow" style="min-width:0"><b class="clip">${esc(m.name)}</b><div class="faint" style="font-size:12.5px">In battle</div></div></div>`;
+  const rowW = m => `<div style="padding:10px 0;border-top:1px solid rgba(236,228,208,.06)"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;display:flex;width:34px;justify-content:center">${seal(32)}</span><div class="grow" style="min-width:0"><b class="clip">${esc(m.name)}</b><div class="faint" style="font-size:12.5px">${sent(m)} · <button class="link" style="color:var(--faint);font-size:12.5px;padding:0;text-decoration:underline" onclick="pageState.wd='${m.code}';repaint()">Withdraw</button></div></div>
+      <button class="small" style="padding:8px 14px;margin:0" onclick="shareInvite('${m.code}', true)">Nudge</button></div>
+    ${pageState.wd === m.code ? `<div class="s15" style="text-align:center;margin-top:8px">Withdraw your challenge to ${esc(m.name)}?<div style="display:flex;justify-content:center;gap:22px;margin-top:4px"><button class="link" style="color:var(--red);font-weight:600" onclick="pageState.wd=null;cancelInvite('${m.code}', this)">Withdraw</button><button class="link" style="color:var(--dim)" onclick="pageState.wd=null;repaint()">Keep it</button></div></div>` : ''}</div>`;
+  const roster = `<div class="card" style="margin-top:14px;padding:14px 16px 6px">${dotsLine('padding-bottom:10px')}${rivals().map(rowR).join('')}${waiting().map(rowW).join('')}</div>`;
   return `${backBtn('Rivals', "openPage('matches')")}${head}
-    ${card}${wait}
-    ${room ? `<button class="main" style="margin-top:16px" onclick="newInvite()">Invite a friend</button>
+    ${roster}
+    ${room ? `<button class="main gold-btn" style="margin-top:16px" onclick="newInvite()">Challenge another friend</button>
       <div style="text-align:center"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>
       ${testMode() ? `<div style="text-align:center"><button class="link" onclick="addPractice()">Test builds: add a pretend rival</button></div>` : ''}
       <p class="faint" style="text-align:center">Each code works once. Invites are always free.</p>`

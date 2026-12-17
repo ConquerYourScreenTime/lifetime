@@ -1748,7 +1748,7 @@ function matchesView(){
           <div class="${d > 0 ? 'gold' : 'dim'}" style="font-size:13px;margin:2px 0 6px">${d === 0 ? 'Level' : d > 0 ? 'You lead by ' + fmt(d) : esc(r.m.name) + ' leads by ' + fmt(-d)}</div><div class="faint" style="font-size:12px">${line}</div></div>
         ${side(crowned(rivalCrest(r.m, 40), 40, d < 0), r.b, false)}</button>`;
     };
-    body = `${todaySeal(rs)}${has.length || late.length ? headX : ''}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? shareWeekBtn('link', 'display:block;margin:12px auto 0;padding:0;color:#ecd283;font-weight:600') : ''}`;
+    body = `${todaySeal(rs)}${has.length || late.length ? headX : ''}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? conquestCard() : ''}`;
   }
   const n = rs.length + waiting().length;
   const pre = !rs.length;   // handoffs 87/90: the first-battle card leads; the banner card follows it (no button of its own when no invite is out)
@@ -4465,6 +4465,14 @@ function weekReport(){
   let ub = 0; for (let d = mon; d <= sun; d = addDays(d, 1)) if (S.mine[d] === BANK && rivals().some(m => pair(m, d))) ub++;
   if (!won && !ub) return null;
   return {mon, sun, won, of:rows.length, ub};
+}
+// Handoff 147.1 (draft): the way into Your Conquest, a small story thumbnail and a round gold share button.
+function conquestCard(){
+  const share = `<svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#1d1a16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 13V2M5 5.5 9 1.5l4 4"/><path d="M5.5 9H3.5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 3.5 18h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 9h-2"/></svg>`;
+  return `<button class="card" style="width:100%;margin-top:14px;display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border-color:rgba(201,165,74,.45);background:radial-gradient(120% 120% at 0% 0%,rgba(138,36,51,.35),transparent 60%),var(--card)" onclick="weekReportSheet()">
+    <span style="width:54px;height:96px;border-radius:7px;flex:none;background:radial-gradient(120% 70% at 50% 32%,#5a1622,#2e0c14 55%,#14080b);border:1px solid rgba(201,165,74,.7);display:flex;align-items:center;justify-content:center">${crown(30, 'gold')}</span>
+    <span class="grow" style="min-width:0"><span class="lbl gold" style="display:block;margin:0">Your conquest</span><b class="d" style="display:block;font-size:21px;margin-top:6px">${dynasty() ? 'Your year in battle' : '30 days of battle'}</b><span class="dim" style="display:block;font-size:13.5px;margin-top:3px">5 cards, ready to share</span></span>
+    <span style="width:40px;height:40px;border-radius:20px;flex:none;background:linear-gradient(180deg,#f3dc8e,#b8913a);display:flex;align-items:center;justify-content:center">${share}</span></button>`;
 }
 function shareWeekBtn(cls, style){ return weekReport() ? `<button class="${cls || ''}" ${style ? `style="${style}"` : ''} onclick="weekReportSheet()">Share your week</button>` : ''; }
 async function weekReportPng(r){

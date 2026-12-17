@@ -1571,7 +1571,7 @@ function goBack(f){
 }
 // The bottom tab bar (handoff section 23). Shown once setup is done. Tab pages have no back link; the app opens on Today.
 // Handoff 143 (Matthew 2026-12-16): tab icons in our own forged art. Today = war banner with a rising sun, hanging from a crossbar (no pole), Rivals = our faceted crown,
-// Armory = the faceted crossed swords (crest emblem), Settings = forged dials (two rails, faceted gold knobs). Inactive tabs are dimmed pewter (CSS filter),
+// Armory = the faceted crossed swords (crest emblem), Settings = forged dials (two rails, faceted gold knobs, no jewels: Matthew 12-16). Inactive tabs are dimmed pewter (CSS filter),
 // the active one is full color with a soft gold glow and a gold label.
 const TAB_ART = {
   today: () => `<svg viewBox="0 0 64 64" aria-hidden="true">
@@ -1593,8 +1593,8 @@ const TAB_ART = {
   settings: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="trl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e0"/><stop offset="1" stop-color="#7f775f"/></linearGradient></defs>
 <rect x="4" y="12" width="56" height="9" rx="4.5" fill="#1d1a16" stroke="rgba(236,228,208,.25)" stroke-width=".8"/><rect x="4" y="43" width="56" height="9" rx="4.5" fill="#1d1a16" stroke="rgba(236,228,208,.25)" stroke-width=".8"/>
 <rect x="5.5" y="13.5" width="34" height="6" rx="3" fill="url(#trl)"/><rect x="5.5" y="44.5" width="16" height="6" rx="3" fill="url(#trl)"/>
-<g transform="translate(42 16.5) scale(1.35)"><polygon points="0,-9 8,-4 8,4 0,9 -8,4 -8,-4" fill="#c9a54a" stroke="rgba(0,0,0,.45)" stroke-width=".8"/><polygon points="0,-9 -8,-4 -8,4 0,0" fill="#f6e4a8"/><polygon points="0,9 8,4 8,-4 0,0" fill="#86641f"/><circle r="2.6" fill="#8a2433"/></g>
-<g transform="translate(23 47.5) scale(1.35)"><polygon points="0,-9 8,-4 8,4 0,9 -8,4 -8,-4" fill="#c9a54a" stroke="rgba(0,0,0,.45)" stroke-width=".8"/><polygon points="0,-9 -8,-4 -8,4 0,0" fill="#f6e4a8"/><polygon points="0,9 8,4 8,-4 0,0" fill="#86641f"/><circle r="2.6" fill="#8a2433"/></g></svg>` };
+<g transform="translate(42 16.5) scale(1.35)"><polygon points="0,-9 8,-4 8,4 0,9 -8,4 -8,-4" fill="#c9a54a" stroke="rgba(0,0,0,.45)" stroke-width=".8"/><polygon points="0,-9 -8,-4 -8,4 0,0" fill="#f6e4a8"/><polygon points="0,9 8,4 8,-4 0,0" fill="#86641f"/><line x1="0" y1="-6" x2="0" y2="6" stroke="rgba(0,0,0,.35)" stroke-width="1"/></g>
+<g transform="translate(23 47.5) scale(1.35)"><polygon points="0,-9 8,-4 8,4 0,9 -8,4 -8,-4" fill="#c9a54a" stroke="rgba(0,0,0,.45)" stroke-width=".8"/><polygon points="0,-9 -8,-4 -8,4 0,0" fill="#f6e4a8"/><polygon points="0,9 8,4 8,-4 0,0" fill="#86641f"/><line x1="0" y1="-6" x2="0" y2="6" stroke="rgba(0,0,0,.35)" stroke-width="1"/></g></svg>` };
 const TABS = [['today', 'Today', TAB_ART.today], ['matches', 'Rivals', TAB_ART.matches], ['armory', 'Armory', TAB_ART.armory], ['settings', 'Settings', TAB_ART.settings]];
 function curTab(){ const o = $('#page'); return o ? (['invites', 'rival', 'chronicle'].includes(o.dataset.view) ? 'matches' : o.dataset.view) : 'today'; }
 function tabBar(){

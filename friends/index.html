@@ -1756,9 +1756,9 @@ function matchesView(){
     ${pre || !grantRivals().length && rs.every(m => !Object.keys(S.res[m.code] || {}).some(d => pair(m, d))) ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
     ${body}${pre ? grantReminder() : grantCompact()}
     ${rs.length && waiting().length && tab !== 'all' ? `<p class="lbl" style="margin:22px 0 8px">Waiting to join</p><div class="card" style="padding:4px 16px">${waiting().map(waitRow).join('').replace('border-top:1px solid rgba(236,228,208,.06)', 'border-top:0')}</div>` : ''}
-    ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) ? `<button class="oxbtn" style="margin-top:14px" onclick="newInvite()">Challenge a rival</button>
+    ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) && rivalryCount() < maxRivals() ? `<button class="oxbtn" style="margin-top:14px" onclick="newInvite()">Challenge a rival</button>
       <div style="text-align:center"><button class="link" style="font-size:14px;color:var(--faint)" onclick="openJoin()">I have a code from a friend</button></div>` : ''}
-    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `) : ''}Your one army fights in every rivalry.</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
+    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : (n >= maxRivals() ? `${n} of ${n} rivals. Your ranks are full.` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `)) : ''}${rs.length && n >= maxRivals() ? '' : 'Your one army fights in every rivalry.'}</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
 }
 // Handoff 133 (Matthew 2026-12-15): the first-day Rivals card. A face-off (your crest vs an empty shield), the battle in
 // three beats with our art, one oxblood button. The free-week offer is a quiet line until the first rival joins;
@@ -1797,8 +1797,8 @@ function goldPitch(){
 
 // ---------- Your crowns (free: the last 30 days, per rival) ----------
 // One rival's crowns (handoff section 24): opened from a row on Battles.
-// Matthew 2026-12-18: with one rival the Rivals tab IS that rivalry, so it needs its own way to challenge a second
-// friend when the free-week card (which has the button) isn't showing (Dynasty, or the week already earned).
+// Handoff 149 (Matthew 2026-12-18): battle log, Chronicle, then Dynasty (all-time crown, months and record book as
+// one-line rows while empty), then the recruiting block (with one rival the Rivals tab IS this page).
 function rivalView(){
   const rs = rivals();
   if (!rs.length) return matchesView();
@@ -1848,8 +1848,6 @@ function rivalView(){
     ${!dayOne && early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}
     ${!shown ? '' : `<div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
       <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>`}
-    ${m.startDay && m.startDay <= open ? `<button class="dynrow" onclick="openPage('chronicle')">${seal(24)}<span class="grow">The Chronicle of you and ${nm}</span><span class="chev">›</span></button>` : ''}
-    ${dynasty() ? allTimeCard(m) : ''}
     ${!shown ? '' : `    <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
     <div class="blog">${cells}</div>
     <div class="spread faint" style="margin-top:6px"><span>${shortDate(logFrom > open ? open : logFrom)}</span><span>${endLabel}</span></div>
@@ -1857,9 +1855,10 @@ function rivalView(){
     ${shown && S.rcc && S.rcc[m.code] && S.rcc[m.code][shown] ? `<p class="dim s15" style="margin:6px 0 0">${nm} changed their app colors.</p>` : ''}
     <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
 `}
-    ${(g => g || (rs.length === 1 && Net.on() ? `<button class="oxbtn" style="margin-top:18px" onclick="newInvite()">Challenge a rival</button>
-      <div style="text-align:center"><button class="link" style="font-size:14px;color:var(--faint)" onclick="openJoin()">I have a code from a friend</button></div>` : ''))(grantCompact())}
-    ${dynasty() ? (rs.length === 1 ? reignExtras() : '') : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
+    ${m.startDay && m.startDay <= open ? `<button class="dynrow" onclick="openPage('chronicle')">${seal(24)}<span class="grow">The Chronicle of you and ${nm}</span><span class="chev">›</span></button>` : ''}
+    ${dynasty() ? `<p class="lbl gold" style="margin:22px 0 8px">Dynasty</p>${allTimeCard(m).replace('class="card row atc', 'style="margin-top:0" class="card row atc')}${rs.length === 1 ? reignExtras(true) : ''}`
+      : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
+    ${(g => g || recruitBlock('margin-top:26px'))(grantCompact())}
     <p class="faint" style="text-align:center;margin-top:18px">To end this rivalry, go to Settings.</p>`;
 }
 // ---------- The Chronicle (Designer handoff 98, Matthew 2026-12-12): one per rivalry, a record and a saga ----------
@@ -1987,6 +1986,15 @@ function openGold(from, weapon){
 // ---------- Challenge friends (free invites; up to 6 rivalries at once, 12 with Dynasty; design handoff 16 and 66) ----------
 // Handoff 66 (Matthew + Game Mechanics 2026-12-03): 6 free, 12 with Dynasty (the free week counts). If Dynasty ends,
 // every rivalry keeps going, but no new invite or join until the player is under 6. Rivals never see the count.
+// Handoff 149: the recruiting block under a rivalry; at full ranks only the count line.
+function recruitBlock(st){
+  if (!Net.on()) return '';
+  const n = rivalryCount(), max = maxRivals();
+  if (n >= max) return `<p class="faint" style="text-align:center;margin-top:22px">${n} of ${max} rivals. Your ranks are full.</p>`;
+  return `<button class="oxbtn" style="${st}" onclick="newInvite()">Challenge a rival</button>
+    <div style="text-align:center"><button class="link" style="font-size:14px;color:var(--faint)" onclick="openJoin()">I have a code from a friend</button></div>
+    <p class="faint" style="text-align:center;margin-top:6px">${rivals().length} of ${max} rivals. Your one army fights in every rivalry.</p>`;
+}
 function maxRivals(){ return dynasty() ? 12 : MAX_RIVALS; }
 function rivalryCount(){ return rivals().length + waiting().length; }
 // Handoff 145/146: a waiting challenge as one slim row (seal, name, when, Withdraw with one inline confirm, Nudge).
@@ -2501,12 +2509,22 @@ function recordBook(){
     ${tile(comeback ? '+' + fmt(comeback) : '–', 'Biggest comeback', comeback ? 'Behind ' + weekday(cbDay) + ', won the week' : 'None yet')}
     ${tile(fmt(won), 'Battles won', 'of ' + fmt(fought) + ' fought')}</div>`;
 }
-function reignExtras(){
+function rbEmpty(){ const open = resultDay(); return !rivals().some(m => { for (let d = reignFrom(m); d <= open; d = addDays(d, 1)) if (pair(m, d)) return true; return false; }); }
+function reignExtras(compact){
   const ms = reignMonths();
+  if (compact) {   // handoff 149: while empty, each is one row; the last row closes with a line
+    const cur = ms[ms.length - 1], monthsRow = !ms.some(mo => mo.done), bookRow = rbEmpty();
+    const row = (ic, t, r, on, last) => `<${on ? 'button' : 'div'} class="dynrow" style="margin-top:0${last ? ';border-bottom:1px solid var(--line)' : ''}" ${on ? `onclick="${on}"` : ''}>${ic}<span class="grow">${t}</span><span class="faint" style="font-size:13px">${r}</span>${on ? '<span class="chev">›</span>' : ''}</${on ? 'button' : 'div'}>`;
+    return `${monthsRow ? row(crown(22, 'pewter'), 'Crowns by month', (cur ? cur.name : '') + ' in progress', cur ? `monthSheet('${cur.key}')` : '', bookRow ? false : true) : reignExtrasMonths(ms)}
+      ${bookRow ? row(seal(22), 'Record book', 'First entry tomorrow', '', true) : recordBook()}`;
+  }
+  return `${reignExtrasMonths(ms)}
+    ${recordBook()}`;
+}
+function reignExtrasMonths(ms){
   return `<p class="lbl" style="margin:22px 0 8px">Crowns by month</p><div class="mchips">${ms.map(mo => mo.done
       ? `<button class="card ${mo.won ? 'gb' : ''}" onclick="monthSheet('${mo.key}')">${crown(34, mo.won ? 'gold' : 'pewter')}<b class="${mo.won ? 'gold' : ''}">${mo.name}</b><span class="faint">${mo.won} of ${mo.res.length} ${mo.res.length === 1 ? 'crown' : 'crowns'}</span></button>`
-      : `<div class="card"><i class="dash"></i><b>${mo.name}</b><span class="faint">In progress</span></div>`).join('')}</div>
-    ${recordBook()}`;
+      : `<div class="card"><i class="dash"></i><b>${mo.name}</b><span class="faint">In progress</span></div>`).join('')}</div>`;
 }
 function reignView(rs){
   const rows = rs.map(m => ({m, ...reignStats(m)})), has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);

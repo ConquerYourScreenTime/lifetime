@@ -4779,7 +4779,7 @@ function settingsView(){
         <label class="sw"><input type="checkbox" id="non" ${n.on ? 'checked' : ''} onchange="setNotify()"><i></i></label></div>
       ${n.on ? `<div class="setrow">${vtile('seal')}<div class="grow"><b class="s15">Battle results alert</b><div class="faint">Results open at 8 AM for everyone. This only sets your alert.</div></div>
         <select class="hsel" onchange="S.notifyHour=+this.value;save();applyNotify();if(S.advisorPush)advisorPushSet(true)">${[[8,'8 AM'],[9,'9 AM'],[10,'10 AM'],[12,'Noon']].map(h => `<option value="${h[0]}" ${(S.notifyHour || 8) === h[0] ? 'selected' : ''}>${h[1]}</option>`).join('')}</select></div>` : ''}
-      <div class="setrow">${vtile('wave')}<div class="grow"><b class="s15">Sounds and haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
+      <div class="setrow">${vtile('wave')}<div class="grow"><b class="s15">Haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
         <label class="sw"><input type="checkbox" id="fxon" ${S.fx !== false ? 'checked' : ''} onchange="S.fx=this.checked;save()"><i></i></label></div>
       <div class="setrow">${vtile('medal')}<div class="grow"><b class="s15">Side quest won</b><div class="faint">A quiet banner when a side quest is won, even with Conquer closed.</div></div>
         <label class="sw"><input type="checkbox" ${S.questBanner ? 'checked' : ''} onchange="S.questBanner=this.checked;save();ST.questBanner({on:this.checked}).catch(()=>{})"><i></i></label></div>

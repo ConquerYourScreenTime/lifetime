@@ -1348,7 +1348,7 @@ function newYearCard(){
     <button class="link" aria-label="Dismiss" onclick="S.ny2027=true;save();render()" style="position:absolute;top:6px;right:8px;padding:6px 8px;font-size:18px;color:var(--faint)">×</button>
     <div style="display:flex;justify-content:center;filter:drop-shadow(0 0 12px rgba(201,165,74,.45))">${crown(46)}</div>
     <p class="lbl gold" style="margin:8px 0 4px">January 1, 2027</p>
-    <div class="d" style="font-size:28px;line-height:1.1">A new year. A new war.</div>
+    <div class="d" style="font-size:28px;line-height:1.1">New year, new rivalry.</div>
     <p class="dim s15" style="margin:8px 4px 14px">Claim the first crown of 2027. Challenge a friend to start the year with a battle.</p>
     <button class="main" style="margin:0" onclick="newInvite()">Rally your rivals</button></div>`;
 }
@@ -2076,7 +2076,7 @@ function newInvite(){
 const INVITE_URL = 'https://conqueryourscreentime.github.io/conquer/invite.html?c=';
 // nudge: re-sending a waiting invite never brings the notification ask back (playtest P23).
 async function shareInvite(code, nudge){
-  const text = (newYear() ? 'A new year. A new war. ' : '') + 'I challenge you. Come take my crown.', url = INVITE_URL + code;
+  const text = (newYear() ? 'New year, new rivalry. ' : '') + 'I challenge you. Come take my crown.', url = INVITE_URL + code;
   try { if (navigator.share) { await navigator.share({text, url}); if (!nudge) notifyMoment('sent'); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Paste it into a message.'); } catch(e) { toast('Your code is ' + code); }
   if (!nudge) notifyMoment('sent');

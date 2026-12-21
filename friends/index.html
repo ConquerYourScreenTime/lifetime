@@ -2024,7 +2024,7 @@ function invitesView(){
   const dotsLine = st => `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;${st}"><span class="lbl" style="margin:0">Rivalries</span><span style="display:flex;gap:${max > 6 ? 5 : 6}px">${Array.from({length: Math.max(max, n)}, (_, i) => `<span style="width:9px;height:9px;border-radius:5px;${i < n ? 'background:var(--gold)' : 'border:1.4px solid rgba(201,165,74,.55)'}"></span>`).join('')}</span><span class="faint">${n} of ${max}</span></div>`;
   const fine = `<p class="faint" style="text-align:center;margin-top:10px">${dynasty() ? 'Hold up to 12 at once with Dynasty.' : 'Hold up to 6 at once, or 12 with Dynasty.'}<br>Invites are always free.</p>`;
   // Handoff 145 (Matthew 2026-12-16): challenges sent but nobody has joined yet: the same sealed face-off as the Rivals tab (138).
-  if (room && !lapsed && !rivals().length) return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="dim s15">Each friend who joins becomes a rivalry of its own.</p>
+  if (room && !lapsed && !rivals().length && waiting().length) return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="dim s15">Each friend who joins becomes a rivalry of its own.</p>
     ${sealedCard()}${how}${dotsLine('margin:18px 4px 0')}${fine}`;
   // Handoff 144 (Matthew 2026-12-16): first visit, nobody yet. Face-off hero, gold button up top, slots as one slim line.
   if (n === 0) {

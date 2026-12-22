@@ -566,6 +566,7 @@ const fakeST = {
   async sentryPick(){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
   async sentrySet({mode}){ this._w().sentry.mode = mode; save(); return {}; },
   async sentryTiming(o){ const w = this._w(); w.timing = Object.assign({ready:3.6, enter:5}, w.timing, o || {}); save(); return w.timing; },
+  async askRating(){},
   async messageCompose({png, text}){ toast(png ? 'Messages opens with the scroll.' : 'Messages opens: ' + text); return {sent:false}; },
   async banishStop(){ this._w().banish = 0; save(); return {}; },
   async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:''}; },
@@ -4409,12 +4410,24 @@ function sharedSalute(m, day){
   return (S.saluted || {})[salKey(m, day)] ? `<button disabled>Salute sent 🫡</button>`
     : `<button class="main" id="salbtn-${m.code}" onclick="saluteSend('${m.code}','${day}',true)">Salute ${esc(m.name)}</button>`;
 }
+// Apple's own rating box (Matthew 2026-12-21): from the third battle won, the morning you win, once you are back on Today.
+// Never on the reveal, no question of our own first (Apple rule 5.6.1), at most every 120 days. Apple decides if it shows.
+function rateAsk(){
+  if (!S.setup || document.hidden || document.querySelector('#reveal,#sheet,#page') || (S.rateAsked && diffDays(S.rateAsked, today()) < 120)) return;
+  const open = resultDay(), ps = rivals().map(m => pair(m, open)).filter(Boolean);
+  if (S.seen !== open || ps.filter(dayWon).length <= ps.filter(dayLost).length) return;
+  let won = 0; for (const m of S.matches) for (const d in S.res[m.code] || {}) { const p = d <= open && pair(m, d); if (p && dayWon(p)) won++; }
+  if (won < 3) return;
+  S.rateAsked = today(); save(); ST.askRating().catch(()=>{});
+  if (testMode()) toast("Test build: Apple's rating box shows here.");   // it never appears in TestFlight
+}
 function closeReveal(){
   const r = $('#reveal'); if (r) r.remove();
   if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
   revealQ = []; render();
   if (unseenDays().length) { maybeReveal(); return; }   // another missed day waits behind this one
   setTimeout(() => { titleCheck(); showSalutes(); }, 400);
+  setTimeout(rateAsk, 1500);
   showSalutes(); grantCheck(); grantRecapCheck(); grantEndShow(); notifyPending();
 }
 

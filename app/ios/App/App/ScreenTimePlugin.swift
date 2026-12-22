@@ -94,6 +94,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "sentryFromList", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListReset", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "messageCompose", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "askRating", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "banishStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ceaseEndNow", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "treasuryOpen", returnType: CAPPluginReturnPromise),
@@ -1037,6 +1038,14 @@ extension ScreenTimePlugin {
     }
 
     // Handoff section 13: seal = one firm tap; win = success haptic + one short chime; loss = one soft tap. Nothing else.
+    // Apple's own rating box. iOS decides whether it appears (at most 3 times a year; never in TestFlight).
+    @objc func askRating(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            if let scene = self.bridge?.viewController?.view.window?.windowScene { AppStore.requestReview(in: scene) }
+            call.resolve()
+        }
+    }
+
     // Victory scroll and salute message (handoff 38/38a): opens Messages with the To field empty, never sends by itself.
     // png (base64, no prefix) is attached as the only content when given; text fills the body when given.
     // If this phone can't send messages, the share sheet opens instead.

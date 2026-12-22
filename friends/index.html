@@ -1239,7 +1239,7 @@ function setupView(){
     <div style="display:flex;align-items:center;gap:8px;margin:14px 0 12px"><span class="dot" style="background:${t.fill}"></span><b class="num" style="color:${t.color};font-size:18px">−${t.cost} soldiers</b><span class="faint">per 15 min</span></div>
     <div aria-hidden="true" style="position:relative;border-radius:14px;overflow:hidden;background:#1c1c1e;border:1px solid rgba(255,255,255,.08);pointer-events:none">
       <div style="padding:9px 14px 7px;${hd}">APPLE'S LIST</div>${list}</div>
-    <p class="faint" style="margin-top:16px"><b style="color:var(--free)">Free:</b> texts, calls, Maps, work, school, reading, fitness and everything else.</p>
+    <p class="faint" style="margin-top:16px"><b style="color:var(--free)">Free:</b> calls, Maps, work, school, reading, fitness and everything else.</p>
     ${S.tickWrong ? `<p class="faint" style="color:var(--red)">That doesn't look right. Tick only the ones listed, then tap Done.</p>` : ''}
     <div style="height:8px"></div>
     <button class="main" onclick="pickTier()">${S.tickWrong ? 'Try again' : 'Open Apple\'s list'}</button>
@@ -1742,7 +1742,7 @@ function openCounts(){
     ${TIERS.map(t => `<div class="card"><div class="spread"><div class="row"><span class="dot" style="background:${t.fill}"></span><b>${t.name}</b></div><div><b class="num" style="color:${t.color}">−${t.cost}</b> <span class="faint">per 15 min</span></div></div>
       <div style="margin-top:10px">${t.ticks.map(x => `<span class="pill" style="color:var(--ink)">${esc(x)}</span>`).join('')}</div><p class="faint" style="margin:2px 0 0">${esc(t.note)}</p></div>`).join('')}
     <div class="card"><div class="spread"><div class="row"><span class="dot" style="background:var(--free)"></span><b>Free</b></div><b class="num" style="color:var(--free)">0</b></div>
-      <p class="faint" style="margin:8px 0 0">Everything else: texts, calls, Maps, music, work, school, reading and fitness.</p></div>
+      <p class="faint" style="margin:8px 0 0">Everything else: calls, Maps, work, school, reading and fitness.</p></div>
     <p class="faint">Something not counting right? Fix it in Settings › Red and Orange apps. Changes start the next day.</p>`);
 }
 

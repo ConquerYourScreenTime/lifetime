@@ -112,6 +112,10 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
 
     private var defaults: UserDefaults? { UserDefaults(suiteName: Self.group) }
 
+    // The invite screen's Paste button while it is up (handoff 154).
+    private var pasteView: InvitePasteView?
+    private var pasteCall: CAPPluginCall?
+
     // Capacitor's notification router owns the notification delegate once the bridge is up; Conquer's 8 AM
     // notification actions are handled through it.
     override public func load() {
@@ -1456,8 +1460,6 @@ extension ScreenTimePlugin {
             }
         }
     }
-    private var pasteView: InvitePasteView?
-    private var pasteCall: CAPPluginCall?
     // Lays Apple's Paste button over the page at x, y, w, h (page points). Resolves with the invite's code after a paste
     // ("" when it isn't our invite), or hidden when the button goes away. The pasted text itself never leaves this file.
     @objc func pasteShow(_ call: CAPPluginCall) {

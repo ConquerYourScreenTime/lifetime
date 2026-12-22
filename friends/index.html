@@ -654,22 +654,28 @@ let crestDraft = null;
 function crestSheet(code){
   const me = code === 'me', m = me ? null : S.matches.find(x => x.code === code);
   if (!me && !m) return;
-  if (!crestDraft || crestDraft.code !== code) crestDraft = {code, ...(me ? myCrest() : crestOf(m))};
-  const d = crestDraft, letter = me ? 'Y' : initial(m.name), rim = me ? 'gold' : 'iron';
+  if (!crestDraft || crestDraft.code !== code) crestDraft = {code, ...(me ? myCrest() : {...crestOf(m), name:m.name})};
+  const d = crestDraft, letter = me ? 'Y' : initial(d.name || m.name), rim = me ? 'gold' : 'iron';
   const ems = me ? ['crown', ...EMBLEM_LIST] : [null, ...EMBLEM_LIST];
   const label = e => e ? emblemWord(e) : 'Initial';
   sheet(`<div class="stack">
-    <div class="spread" style="align-items:center"><button class="link" style="padding:6px 0" onclick="crestDraft=null;closeSheet()">Cancel</button><b class="s15">${me ? 'Your crest' : esc(m.name) + '\'s crest'}</b>
+    <div class="spread" style="align-items:center"><button class="link" style="padding:6px 0" onclick="crestDraft=null;closeSheet()">Cancel</button><b class="s15">${me ? 'Your crest' : 'Name and crest'}</b>
       <button class="link" style="padding:6px 0;color:var(--ink);font-weight:700" onclick="crestSave()">Save</button></div>
-    <div class="cprev"><span class="crestav glow">${crestSvg(d, letter, 'gold', 96)}</span><div class="dim s15" style="min-height:20px">${houseName(d.emblem)}</div></div>
-    <p class="lbl" style="margin:0">Color</p>
+    <div class="cprev"><span class="crestav glow" id="cprevc">${crestSvg(d, letter, 'gold', 96)}</span><div class="dim s15" style="min-height:20px">${houseName(d.emblem)}</div></div>
+    ${me ? '' : `<label class="lbl" for="rname" style="margin:-12px 0 0">Name</label>
+    <input type="text" id="rname" maxlength="20" value="${esc(d.name)}" placeholder="Name or nickname" autocomplete="off" enterkeyhint="done" oninput="crestName(this.value)" onkeydown="if (event.key === 'Enter') this.blur()">`}
+    <p class="lbl" style="margin:${me ? 0 : 8}px 0 0">Color</p>
     <div class="cswatch">${Object.keys(CREST_COLORS).map(c => `<button class="${d.color === c ? 'on' : ''}" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[c][0]},${CREST_COLORS[c][1]})" aria-label="${c}" onclick="crestDraft.color='${c}';crestSheet('${code}')"></button>`).join('')}</div>
     <p class="lbl" style="margin:8px 0 0">Emblem</p>
     <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 34)}</i><span>${label(e)}</span></button>`).join('')}</div>
-    <p class="faint" style="margin:0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the crests you choose.'}</p></div>`);
+    <p class="faint" style="margin:0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the name and crest you choose.'}</p></div>`);
 }
+// A rival's name can be changed any time (Matthew 2026-12-21). It stays on this phone, like the crest. Left empty, the old name stays.
+function crestName(v){ crestDraft.name = v; const m = S.matches.find(x => x.code === crestDraft.code); $('#cprevc').innerHTML = crestSvg(crestDraft, initial(v.trim() || m.name), 'gold', 96); }
 function crestSave(){
   const d = crestDraft; if (!d) return;
+  const m = S.matches.find(x => x.code === d.code), nm = (d.name || '').trim();
+  if (m && nm && nm !== m.name) { m.name = nm; applyNotify().catch(()=>{}); pushWidget(); }   // the morning notification and the widget use the name too
   const c = {color:d.color, emblem:d.emblem};
   if (d.code === 'me') { delete c.mine; S.myCrest = c; } else { S.crests = S.crests || {}; S.crests[d.code] = c; }
   crestDraft = null; save(); closeSheet(); fx('tap');
@@ -1753,9 +1759,9 @@ function matchesView(){
     const headX = !has.length && late.length ? `<div class="card row csum"><div>${crown(52, 'pewter')}</div><div class="grow"><div class="d" style="font-size:26px">Waiting for results</div><div class="dim s15">Waiting for ${esc(listNames(late.map(m => m.name)))}${late.length === 1 ? '\'s army' : '\'s armies'}.</div></div></div>` : head;
     const side = (crest, val, gold) => `<div style="flex:none;width:58px;text-align:center">${crest}${val == null ? '' : `<div class="d ${gold ? 'gold' : ''}" style="font-size:17px;margin-top:2px">${fmt(val)}</div>`}</div>`;
     const row = r => {
-      if (!r.n) return `<div class="card rrow" style="display:flex;align-items:center;gap:10px;padding:14px 12px">${side(crowned(crestSvg(mc, 'Y', 'iron', 40), 40, false))}
+      if (!r.n) return `<button class="card rrow" style="display:flex;align-items:center;gap:10px;padding:14px 12px;width:100%;text-align:center" onclick="pageState.rival='${r.m.code}';openPage('rival')">${side(crowned(crestSvg(mc, 'Y', 'iron', 40), 40, false))}
         <div class="grow" style="min-width:0;text-align:center"><b>${esc(r.m.name)}</b><div class="faint" style="font-size:13px">${r.m.startDay >= today() ? 'First battle today<br>Results tomorrow at 8 AM' : 'Waiting for ' + esc(r.m.name) + '\'s army.'}</div></div>
-        <div style="flex:none;width:58px;display:flex;justify-content:center;opacity:.6">${avatar(r.m)}</div></div>`;
+        <div style="flex:none;width:58px;display:flex;justify-content:center;opacity:.6">${avatar(r.m)}</div></button>`;
       const d = r.a - r.b, mine = streak(r.m), theirs = theirStreak(r.m);
       const pp = pair(r.m, open);
       const line = mine ? `Crown held ${plural(mine, 'day', 'days')}` : theirs ? `${esc(r.m.name)} took ${theirs === 1 ? (isYest ? 'yesterday' : weekday(open)) : 'the last ' + theirs + ' days'}`
@@ -1856,7 +1862,7 @@ function rivalView(){
         ${shareWeekBtn('link', 'display:block;margin:10px auto 0;padding:0;color:#ecd283;font-weight:600')}`}</div>`;
   return `${rs.length > 1 || cameFrom() ? backBtn('Rivals', "pageState.logDay=null;openPage('matches')") : ''}
     <h1 style="margin:6px 0 2px">Rivalry with ${nm}</h1>
-    <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : ''}</p>
+    <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) + ' · ' : ''}<button class="link" style="display:inline;width:auto;padding:0;margin:0;font-size:15px;color:#ecd283" onclick="crestSheet('${m.code}')">Edit name or crest</button></p>
     ${early && m.startDay && m.startDay <= addDays(today(), -1) ? `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(addDays(today(), -1)).toUpperCase()}'S BATTLE</p><b class="s15">The battle is over. The victor is sealed.</b>
       <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ' It decides the weekly crown.' : ''}</div></div></div>` : dayOne ? '' : todaySeal([m])}
     ${faceoff}
@@ -4792,7 +4798,7 @@ function settingsView(){
       <div class="seg" style="margin-top:12px"><button class="${titleForm() ? '' : 'on'}" onclick="setTitleForm('k')">King</button><button class="${titleForm() ? 'on' : ''}" onclick="setTitleForm('q')">Queen</button></div>
       <p class="faint" style="font-size:13px;margin:12px 0 0">Baron or Baroness, Duke or Duchess, King or Queen. Squire, Knight, Captain, Marshal and Conqueror are the same for everyone.</p></div>
     <p class="lbl" style="margin-top:18px">Your rivalries</p>
-    <div class="card vc" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15 vrival" style="padding:4px 0 0;width:auto;margin:0" onclick="crestSheet('${m.code}')">Change crest</button>`}</div>
+    <div class="card vc" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15 vrival" style="padding:4px 0 0;width:auto;margin:0" onclick="crestSheet('${m.code}')">Change name or crest</button>`}</div>
       ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')
       : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
     <p class="lbl" style="margin-top:18px">What we share</p>

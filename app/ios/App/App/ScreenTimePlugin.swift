@@ -1093,6 +1093,7 @@ extension ScreenTimePlugin {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.11) { UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 1) }
             case "win": UINotificationFeedbackGenerator().notificationOccurred(.success); Conquer.chime()
             case "loss": UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            case "medium": UIImpactFeedbackGenerator(style: .medium).impactOccurred()   // the 8 AM reveal: shields clash, swords lock
             case "tap": UISelectionFeedbackGenerator().selectionChanged()
             default: break
             }

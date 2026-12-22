@@ -325,6 +325,11 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .reveal{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(40px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center;overflow:hidden auto;animation:fade .3s}
 @media (max-height:700px){.reveal{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.reveal .stack>button{padding-top:11px;padding-bottom:11px}}
 .reveal .stage>*{max-width:100%}
+.reveal.scene{padding:0;background:#080605;overflow:hidden}.rbox{position:absolute;width:402px;height:874px;transform-origin:0 0;text-align:center;color:var(--ink)}
+.rtap{position:absolute;inset:0;z-index:6;width:100%;height:100%;margin:0;padding:0;background:none;border:0;border-radius:0}
+.rfoot button{margin:0;width:100%;min-height:56px;border-radius:15px;font-size:17px;font-weight:600;color:#f0dda6;background:linear-gradient(180deg,#33261a,#1d150e 55%,#17100a);box-shadow:inset 0 0 0 1px rgba(214,176,92,.62),inset 0 1.5px 0 1px rgba(255,232,170,.20),0 10px 26px rgba(0,0,0,.6)}
+.rfoot button:disabled{opacity:.7}.rfoot .rlinks{display:flex;justify-content:center;gap:4px;margin-top:12px}.rfoot button.link{width:auto;min-height:44px;padding:0 13px;font-size:15px;white-space:nowrap;color:#b9ab8c;background:none;box-shadow:none}.rfoot button.link.g{color:#e0c47e}
+.rscene .rchips{margin:0 0 8px}
 .reveal .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:400px}
 .sealwrap{position:relative;width:220px;height:220px;cursor:pointer;background:none;padding:0;border-radius:50%;flex:none}
 .sealwrap .bf-l,.sealwrap .bf-r{position:absolute;left:10px;top:10px;transition:transform .65s cubic-bezier(.5,0,.7,.4),opacity .65s}
@@ -1813,7 +1818,7 @@ function matchesView(){
     const what = tab === 'day' ? (ahead.length ? `You won ${plural(ahead.length, 'battle', 'battles')} ${dayWord}.` : `No battles won ${dayWord}. A fresh 1,000 soldiers today.`)
       : tab === 'week' ? (left > 0 ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + (lastWk ? ' going into Sunday.' : '.') : lastWk ? 'No leads going into Sunday.' : 'No leads yet this week.'} ${lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Weekly crowns: Monday 8 AM.'}`
         : `${ahead.length ? 'You took ' + plural(ahead.length, 'weekly crown', 'weekly crowns') + ' last week.' : 'No weekly crowns last week.'} ${lastWk ? 'A new week has begun. First results tomorrow at 8 AM.' : 'The week is final.'}`)
-      : `You hold ${ahead.length} of ${has.length} 30-Day titles. Results open at 8 AM each morning.`;
+      : (h => h.length ? `You hold ${h.filter(r => r.a > r.b).length} of ${h.length} 30-Day titles.` : has.length ? `First 30-Day title in ${plural(Math.min(...has.map(r => champWait(r.m, open))), 'day', 'days')}.` : '')(has.filter(r => champWait(r.m, open) <= 0)) + ' Results open at 8 AM each morning.';
     const won = has.length && ahead.length * 2 >= has.length && ahead.length > 0;
     // Handoff 135 (Matthew 2026-12-15): the war table. Your crest is the hero with the crown count; your rivals sit below it,
     // each wearing a small gold crown while you lead them. Each rivalry is then a mini face-off.
@@ -1913,7 +1918,7 @@ function rivalView(){
   }
   const sp = shown && pair(m, shown);
   const logHead = sp ? `${toDate(shown).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})} · ${fmt(sp[0])} to ${fmt(sp[1])}` : '';
-  const up = t30.a - t30.b;
+  const up = t30.a - t30.b, champIn = champWait(m, open), champBy = ((S.champ || {})[m.code] || {}).by;   // handoff 158: no champion before day 30
   const endLabel = open === addDays(today(), -1) ? 'Yesterday' : shortDate(open);
   // Handoff 134 (Matthew 2026-12-15): seal first, then a face-off (your crest vs theirs, the week's armies under each),
   // stats once there is a result, the rivalry's own story, and recruiting last as a compact card.
@@ -1940,7 +1945,7 @@ function rivalView(){
     ${banner}
     ${!dayOne && early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}
     ${!shown ? '' : `<div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
-      <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${t30.n ? crown(26, up > 0 ? 'gold' : 'pewter') : '–'}</div>${!t30.n ? 'No 30-Day title yet' : up > 0 ? '30-Day Champion' : up < 0 ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>`}
+      <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${!t30.n ? '–' : crown(26, champIn <= 0 && (up > 0 || !up && champBy === 'me') ? 'gold' : 'pewter')}</div>${!t30.n ? 'No 30-Day title yet' : champIn > 0 ? 'First 30-Day title in ' + plural(champIn, 'day', 'days') : up > 0 || !up && champBy === 'me' ? '30-Day Champion' : up < 0 || champBy ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>`}
     ${!shown ? '' : `    <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
     <div class="blog">${cells}</div>
     <div class="spread faint" style="margin-top:6px"><span>${shortDate(logFrom > open ? open : logFrom)}</span><span>${endLabel}</span></div>
@@ -4352,11 +4357,20 @@ function showCatchup(ds){
   S.seen = [S.seen || '', ds[ds.length - 1]].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar();
   fx('seal');
 }
-function closeCatchup(){ revealQ = []; closeReveal(); }
+function closeCatchup(){   // a 30-Day title taken while you were away plays right after this screen (handoff 158)
+  revealQ = []; const day = resultDay(), take = champTake(day, rivals().filter(m => pair(m, day)));
+  if (!take.length || $('#page')) { closeReveal(); return; }
+  revealDay = day; sceneQ = [{kind:'champ', take}]; sceneNext();
+}
 function reduced(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+// Handoffs 155 to 158: the 8 AM reveal is the 3D scene in reveal/scene.js. The screens below it stay for phones that can't run it.
 function showReveal(day){
   day = day || resultDay();
   const rs = rivals().filter(m => pair(m, day)); if (!rs.length) return;
+  if (sceneBad || !window.WebGL2RenderingContext) plainReveal(day, rs); else sceneReveal(day, rs);
+}
+function plainReveal(day, rs){
+  sceneStop();
   closePage(); closeSheet();
   const old = $('#reveal'); if (old) old.remove();
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
@@ -4371,10 +4385,11 @@ function showReveal(day){
   document.body.appendChild(o);
   $('#sealbtn').onclick = () => breakSeal(day, rs, head);
 }
+function markSeen(day){ S.seen = [S.seen || '', day].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar(); }
 function breakSeal(day, rs, head){
   const b = $('#sealbtn'); b.onclick = null; b.classList.remove('bf-bob'); b.classList.add('bf-open');
   fx(rs.length === 1 && S.mine[day] === BANK ? 'sealHeavy' : 'seal');   // handoff 70: an unbroken army breaks the seal harder
-  S.seen = [S.seen || '', day].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar();
+  markSeen(day);
   setTimeout(() => showResult(day, rs, head), reduced() ? 0 : 650);
 }
 function confetti(o){
@@ -4396,7 +4411,7 @@ function revealChips(m, day){
 function showResult(day, rs, head){
   const o = $('#reveal'), me = S.mine[day];
   if (!o) return;
-  revealQ = crownQueue(day, rs); revealDay = day; revealSalutes = [];
+  revealQ = crownQueue(day, rs).concat((t => t.length ? [{kind:'champ', take:t}] : [])(champTake(day, rs))); revealDay = day; revealSalutes = [];
   if (rs.length === 1) {
     const m = rs[0], b = them(m, day), diff = Math.abs(me - b), won = me > b, tie = me === b;
     const wk = totals(m, weekStart(day), day), wd = wk.a - wk.b;
@@ -4482,6 +4497,7 @@ function rateAsk(){
   if (testMode()) toast("Test build: Apple's rating box shows here.");   // it never appears in TestFlight
 }
 function closeReveal(){
+  sceneStop(); sceneQ = [];
   const r = $('#reveal'); if (r) r.remove();
   if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
   revealQ = []; render();
@@ -4497,6 +4513,7 @@ const VICTORY = {
   day:   {line:'Victory is sweet. Rest up, soldier.', lines:['Victory is sweet.', 'Rest up, soldier.']},
   week:  {line:'I came. I saw. I conquered.', lines:['I came. I saw.', 'I conquered.']},
   month: {line:'We have met the enemy, and they are ours.', lines:['We have met the enemy,', 'and they are ours.'], small:true},
+  champ: {line:'Thirty days of battle. One champion.', lines:['Thirty days of battle.', 'One champion.'], small:true},   // handoff 158
 };
 function victoryBtn(kind, day){
   return `<button class="main row" style="justify-content:center;gap:10px" onclick="victorySheet('${kind}','${day}')">${crown(22, 'currentColor')}Send a victory message</button>
@@ -4553,7 +4570,7 @@ async function scrollPng(kind, day){
   g.fillText(v.lines[0], cx, 690, PW - 90); g.fillText(v.lines[1], cx, 690 + fs * 1.16, PW - 90);
   rule(870);
   g.font = "italic 700 78px 'Playfair Display', Georgia, serif"; g.fillStyle = '#6A1A26'; g.textAlign = 'center'; g.fillText('The Victor', cx, 990);
-  caps(kind === 'day' ? 'OF ' + weekday(day).toUpperCase() + '’S BATTLE' : kind === 'week' ? 'OF LAST WEEK’S RIVALRY' : 'OF LAST MONTH’S RIVALRY', 1048, 24, 6, '#5a4630');
+  caps(kind === 'day' ? 'OF ' + weekday(day).toUpperCase() + '’S BATTLE' : kind === 'week' ? 'OF LAST WEEK’S RIVALRY' : kind === 'champ' ? 'OF THE LAST 30 DAYS' : 'OF LAST MONTH’S RIVALRY', 1048, 24, 6, '#5a4630');
   const sl = await svgImg(seal(210)); g.drawImage(sl, cx - 105, 1092, 210, 210);
   caps('CONQUER YOUR SCREEN TIME', BOT - 82, 21, 7, 'rgba(70,52,30,.6)');
   return c.toDataURL('image/png');
@@ -4690,6 +4707,14 @@ function revealDone(){
     fx('win');
     return;
   }
+  if (nx.kind === 'champ') {   // handoff 158, for phones that can't run the scene
+    champHold(nx.take); const c = champWords(nx.take);
+    o.innerHTML = `<div class="stage"><p class="lbl">YOUR LAST 30 DAYS</p><div class="bf-pop" style="margin:10px 0 4px">${crown(96)}</div>
+      <div class="d gold bf-pop" style="font-size:42px;line-height:1.05">30-Day Champion</div><p class="dim bf-up" style="font-size:20px;margin:8px 0 0">${c}</p><p class="faint bf-up">You took the title. Now defend it.</p></div>
+      <div style="width:100%;max-width:400px" class="stack">${victoryBtn('champ', revealDay)}<button class="link" onclick="revealDone()">Done</button></div>`;
+    confetti(o); fx('win');
+    return;
+  }
   if (nx.kind === 'weeksum') {
     // Handoff 53 (last weeks battles v1): won any = gold "2 of 5" with your crest; none = centered iron crest, no gold.
     // Handoff 55: every one won (2+ rivals) = the clean sweep; the month's summary uses the same three states with month wording.
@@ -4749,6 +4774,218 @@ function revealDone(){
 }
 // "Counted since you joined Dynasty on June 3." only when the reign began after January 1 of that year.
 function sinceLine(yr){ const s0 = S.dynastySince; return s0 && s0 > yr + '-01-01' && s0.slice(0, 4) === yr ? `Counted since you joined Dynasty on ${longDate(s0)}.` : ''; }
+// ---------- the 3D reveal (handoffs 155 to 158, Matthew 2026-12-21) ----------
+// reveal/scene.js draws; everything it shows is decided here, from the same results and rules as the plain screens above.
+// If it can't start, is too slow or loses the graphics, sceneBad is set and the plain screens carry on from the same point.
+let sceneBad = false, sceneOn = null, sceneQ = [];
+const sLine = (c, t) => `<div style="color:${c === 'g' ? '#e6cb86' : '#9f947c;font-size:14px'}">${t}</div>`;
+const sCrest = (c, letter) => ({c:{color:c.color, emblem:c.emblem}, l:letter});
+function sceneFit(){
+  const w = innerWidth, h = innerHeight, k = Math.min(w / 402, h / 874), b = $('#reveal .rbox');
+  if (b) { b.style.left = (w - 402 * k) / 2 + 'px'; b.style.top = (h - 874 * k) / 2 + 'px'; b.style.transform = `scale(${k})`; }
+  return w / k;
+}
+window.addEventListener('resize', () => { if (sceneOn) sceneFit(); });
+function sceneStop(){ if (!sceneOn) return; cancelAnimationFrame(sceneOn.raf); sceneOn = null; try { PR.free(); } catch (e) {} }
+function sceneScript(){
+  return window.PR ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'reveal/scene.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+// Opens the scene, or moves an open one to its next screen. plain() takes over when that isn't possible.
+async function sceneShow(data, plain){
+  let o = $('#reveal'), sc = sceneOn;
+  const fail = e => { console.log('reveal scene: ' + (e && e.message || e)); if (sceneOn !== sc) return; sceneBad = true; sceneStop(); const r = $('#reveal'); if (r) r.remove(); plain(); };
+  if (!sc) {
+    if (o) o.remove();
+    o = document.createElement('div'); o.className = 'reveal scene'; o.id = 'reveal'; o.innerHTML = '<div class="rbox rscene"></div>'; document.body.appendChild(o);
+    sc = sceneOn = {raf:0, plain, fail};
+  } else { cancelAnimationFrame(sc.raf); sc.plain = plain; sc.fail = fail; }
+  const box = o.querySelector('.rbox'), wide = sceneFit(), first = !sc.built;
+  if (first) box.style.visibility = 'hidden';
+  try {
+    data.base = 'reveal/tex/'; data.keep = !!window.SCENE_KEEP;
+    await Promise.race([(async () => {
+      await sceneScript(); await document.fonts.load("700 20px 'Playfair Display'");
+      if (first) await PR.build(box, data, wide); else await PR.next(data);
+    })(), new Promise((ok, no) => setTimeout(() => no(Error('slow start')), 9000))]);
+  } catch (e) { fail(e); return; }
+  if (sceneOn !== sc) { if (!sceneOn && window.PR) PR.free(); return; }   // closed while it was loading
+  sc.built = true; box.style.visibility = '';
+  scenePlay(sc, data, box);
+}
+function scenePlay(sc, data, box){
+  const old = box.querySelector('.rtap'); if (old) old.remove();
+  const still = reduced(), per = !!data.per, B = PR.beats(), base = per ? 0 : PR.TAP, born = performance.now();
+  const tap = document.createElement('button'); tap.className = 'rtap'; tap.setAttribute('aria-label', per ? 'Skip to the result' : 'Break the seal'); if (!per) tap.id = 'sealbtn';
+  box.appendChild(tap);
+  let start = per ? born : 0, done = false, fired = 0, last = 0, slow = [], lite = 0, n = 0;
+  const finish = () => { if (done) return; done = true; tap.remove(); };
+  const jump = () => { start = performance.now() - (B.len + .1) * 1000; if (fired < B.list.length) fx(B.list[B.list.length - 1][1]); fired = B.list.length; finish(); };
+  tap.onclick = () => {
+    if (!start) { start = performance.now(); tap.removeAttribute('id'); tap.setAttribute('aria-label', 'Skip to the result'); data.onTap(); if (still) { jump(); paint(performance.now()); } }
+    else jump();
+  };
+  const paint = now => PR.draw(start ? base + Math.max(0, now - start) / 1000 : (now - born) / 1000 - 1000);
+  sc.jump = jump;
+  const frame = now => {
+    if (sceneOn !== sc) return;
+    if (PR.lost()) { sc.fail('graphics lost'); return; }
+    sc.raf = requestAnimationFrame(frame);
+    if (document.hidden) { last = 0; return; }
+    const s = start ? (now - start) / 1000 : -1;
+    while (start && fired < B.list.length && s >= B.list[fired][0]) fx(B.list[fired++][1]);
+    if (start && s > B.len) finish();
+    if (still || (done && (n++ % 2 || $('#sheet')))) { last = 0; return; }   // calm once it has ended, and stopped under a sheet
+    paint(now);
+    // Too slow on this phone: first a lighter picture, then the plain screens (only while the seal is still whole).
+    if (last && now - last < 1000) slow.push(now - last);
+    last = now;
+    if (slow.length >= 24) { const mid = slow.sort((a, b) => a - b)[12]; slow = [];
+      if (mid > 42 && !window.SCENE_KEEP) { if (!lite) { lite = 1; PR.lite(); } else if (mid > 62 && !start) sc.fail('too slow'); } }
+  };
+  if (still && per) jump();
+  paint(performance.now());
+  sc.raf = requestAnimationFrame(frame);
+}
+function sceneFoot(h){ const f = $('#reveal .rfoot'); if (f) f.innerHTML = h; }
+const sBtn = (t, go, cr) => `<button onclick="${go}">${cr ? `<span style="display:inline-flex;align-items:center;gap:11px">${crown(22, 'gold')}${t}</span>` : t}</button>`;
+const sLinks = l => `<div class="rlinks">${l.filter(Boolean).map(([t, go, g]) => `<button class="link${g ? ' g' : ''}" onclick="${go}">${t}</button>`).join('')}</div>`;
+const S_DONE = ['Done', 'sceneNext()'], S_VICTORY = 'Send a victory message';
+
+// ---- the day ----
+function sceneReveal(day, rs){
+  closePage(); closeSheet();
+  sceneShow(sceneDay(day, rs), () => { if ((S.seen || '') >= day && revealDay === day) { plainReveal(day, rs); showResult(day, rs, $('#reveal .lbl').innerHTML); } else plainReveal(day, rs); });
+}
+function sceneDay(day, rs){
+  const me = S.mine[day], one = rs.length === 1, W = esc(weekday(day)), mc = myCrest(), again = `showReveal('${day}')`;
+  const x = {label:`${W.toUpperCase()}'S BATTLE${one ? '' : 'S'}`, a:me, me:sCrest(mc, 'Y'), win:false};
+  x.onTap = () => {
+    markSeen(day); revealDay = day; revealQ = []; revealSalutes = []; sceneQ = sceneQueue(day, rs);
+    if (x.salOffer) revealSalutes.push(x.salOffer);
+    if (x.win && !S.firstWin) { S.firstWin = day; save(); }
+    firstResult(day, x.win);
+  };
+  if (one) {
+    const m = rs[0], n = esc(m.name), b = them(m, day), won = me > b, tie = me === b, shared = tie && me === BANK, fresh = sLine('', 'New day, a fresh 1,000 soldiers for both of you.');
+    const wk = totals(m, weekStart(day), day), wd = wk.a - wk.b, wl = weekStart(day) < weekStart(today()) ? 'last week' : 'this week';
+    const rivalry = wk.n > 1 ? `<div style="color:${wd >= 0 ? '#d6b566' : '#bdb092'}">Rivalry ${wl}: ${wd > 0 ? `you lead by ${fmt(wd)} soldiers` : wd < 0 ? `${n} leads by ${fmt(-wd)} soldiers` : 'all square'}</div>` : '';
+    Object.assign(x, {b, name:n, nameT:m.name, op:sCrest(crestOf(m), initial(m.name)), win:won || shared, t1:myTitle(), t2:rivalTitle(m), inLine:'Both scores are in.'});
+    if (shared) Object.assign(x, {kind:'shared', title:'Victory to you both', sub:sLine('g', `Both armies stood unbroken.<br>You each take ${W}'s crown.`)});
+    else if (tie) Object.assign(x, {kind:'tie', title:'Stalemate', sub:sLine('g', `Both armies stood ${fmt(me)} strong.`) + fresh});
+    else if (won && me === BANK) Object.assign(x, {kind:'unb', title:'Unbroken', sub:revealChips(m, day) + sLine('g', `You defeated ${n}. Not one soldier fell.`) + fresh});
+    else if (won) Object.assign(x, {title:'You defeated ' + n, sub:revealChips(m, day) + rivalry + fresh});
+    else Object.assign(x, {kind:b === BANK ? 'unbR' : '', title:n + ' won this battle', sub:(b === BANK ? sLine('g', `${n}'s army stood unbroken.`) : '') + rivalry + fresh});
+    if (!won && !tie && saluteOffer(m, day) === 'offer') x.salOffer = salKey(m, day);
+    const canSalute = shared || !!x.salOffer;
+    x.footer = () => { const sent = (S.saluted || {})[salKey(m, day)], vic = `victorySheet('day','${day}')`;
+      if (won) return sBtn(S_VICTORY, vic, true) + sLinks([S_DONE]);
+      if (tie && !shared) return sBtn('Watch again', again) + sLinks([S_DONE]);
+      if (shared) return (sent ? '<button disabled>Salute sent 🫡</button>' : sBtn('Salute ' + n, `sceneSalute('${day}','${m.code}')`)) + sLinks([[S_VICTORY, vic, true], S_DONE]);
+      if (sent) return '<button disabled>Salute sent 🫡</button>' + sLinks([['Add a message', `saluteMsg('${m.code}')`, true], S_DONE]);
+      return canSalute ? sBtn('Salute ' + n, `sceneSalute('${day}','${m.code}')`) + sLinks([['Watch again', again], S_DONE]) : sBtn('Watch again', again) + sLinks([S_DONE]); };
+  } else {
+    const mu = rs.map(m => { const v = them(m, day); return {m, n:esc(m.name), t:m.name, v, ...sCrest(crestOf(m), initial(m.name)), s:me > v ? 'won' : me < v ? 'lost' : me === BANK ? 'shared' : 'tie'}; });
+    const wins = mu.filter(q => q.s === 'won' || q.s === 'shared').length, lost = mu.filter(q => q.s === 'lost'), sal = mu.filter(q => q.s === 'lost' || q.s === 'shared').map(q => q.m);
+    Object.assign(x, {multi:mu, vsName:rs.length + ' rivals', inLine:`All ${rs.length} results are in.`, win:wins > 0, kind:me === BANK ? 'unb' : '',
+      title:wins ? `You won ${wins} of ${mu.length}` : lost.length ? 'Your rivals prevailed' : 'Stalemate',
+      sub:(me === BANK ? sLine('g', 'Unbroken. Not one soldier fell.') : wins === mu.length ? sLine('g', 'A clean sweep.') : '') + sLine('', 'New day, a fresh 1,000 soldiers.')});
+    x.footer = () => { const left = sal.filter(m => !(S.saluted || {})[salKey(m, day)]), all = sal.length > 1 ? 'Salute the victors' : sal.length ? 'Salute ' + esc(sal[0].name) : '', go = `sceneSalute('${day}','${left.map(m => m.code).join()}')`;
+      if (wins) return sBtn(S_VICTORY, `victorySheet('day','${day}')`, true) + sLinks([left.length ? [all, go, true] : sal.length ? ['Saluted 🫡', '', true] : null, S_DONE]);
+      return !sal.length ? sBtn('Watch again', again) + sLinks([S_DONE]) : (left.length ? sBtn(all, go) : '<button disabled>Salute sent 🫡</button>') + sLinks([['Watch again', again], S_DONE]); };
+  }
+  x.foot = x.footer(); x.day = day; sceneNow = x;
+  return x;
+}
+let sceneNow = null;
+// One tap salutes everyone it names. Each salute is its own small write, as on the plain screens.
+async function sceneSalute(day, codes){
+  const b = document.activeElement, x = sceneNow; if (!x || x.busy) return; x.busy = true;
+  let bad = false;
+  for (const code of codes.split(',')) { const m = S.matches.find(q => q.code === code); if (!m || (S.saluted || {})[salKey(m, day)]) continue;
+    try { if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + code + '/salutes/' + day + '_' + S.me.uid, Net.enc({uid:S.me.uid, day, at:new Date()})); }
+    catch (e) { if (e.status !== 403) { bad = true; continue; } }
+    (S.saluted = S.saluted || {})[salKey(m, day)] = true; save(); }
+  x.busy = false;
+  if (bad) toast('The salute did not go through. Try again.'); else fx('tap');
+  if (sceneNow === x) sceneFoot(x.footer());
+}
+
+// ---- after the day: week, month (Dynasty), 30-Day Champion, then the Crown of the Year on its own screens ----
+function sceneQueue(day, rs){
+  const next = addDays(day, 1), q = [], per = (kind, from) => { const rows = rs.map(m => ({m, t:totals(m, from, day), sh:weekShared(m, from, day)})).filter(r => r.t.n); if (rows.length) q.push({kind, from, rows}); };
+  if (weekStart(next) === next) per('week', weekStart(day));
+  if (toDate(next).getDate() === 1 && dynasty()) per('month', day.slice(0, 8) + '01');
+  const take = champTake(day, rs); if (take.length) q.push({kind:'champ', take});
+  return q;
+}
+function sceneNext(){
+  const day = revealDay, nx = sceneQ.shift();
+  if (!nx) {   // January 1: the Crown of the Year keeps its own screens
+    const rest = crownQueue(day, rivals().filter(m => pair(m, day))).filter(x => x.kind === 'year' || x.per === 'year');
+    if (!rest.length || !sceneOn) { closeReveal(); return; }
+    sceneStop(); const r = $('#reveal'); r.className = 'reveal'; r.innerHTML = ''; revealQ = rest; revealDone(); return;
+  }
+  const plain = () => {   // the plain screens for this one and whatever follows
+    const left = [nx, ...sceneQ].map(x => x.kind); sceneQ = [];
+    revealQ = crownQueue(day, rivals().filter(m => pair(m, day))).filter(x => { const k = x.per || x.kind; return k === 'year' || left.includes(k); });
+    const c = nx.kind === 'champ' ? nx.take : champTake(day, rivals().filter(m => pair(m, day))); if (c.length) revealQ.push({kind:'champ', take:c});
+    const r = document.createElement('div'); r.className = 'reveal'; r.id = 'reveal'; document.body.appendChild(r); revealDone();
+  };
+  if (sceneBad || !window.WebGL2RenderingContext) { const r = $('#reveal'); if (r) r.remove(); plain(); return; }
+  sceneShow(nx.kind === 'champ' ? sceneChamp(nx.take, day) : scenePeriod(nx, day), plain);
+}
+function sceneDays(m, from, to){ const sa = [], sb = [], days = []; for (let d = from; d <= to; d = addDays(d, 1)) { const p = pair(m, d); sa.push(p ? p[0] : 0); sb.push(p ? p[1] : 0); days.push(dayWon(p) ? 1 : 0); } return {sa, sb, days}; }
+function scenePeriod(q, day){
+  const wk = q.kind === 'week', mon = toDate(day).toLocaleDateString('en-US', {month:'long'}), T = wk ? 'the week' : mon, adj = wk ? 'weekly' : 'monthly', rows = q.rows, one = rows.length === 1;
+  const fresh = sLine('', `A new ${q.kind} of battles starts today.`), share = wk && weekReport() ? ['Share your week', 'weekReportSheet()', true] : null, vic = sBtn(S_VICTORY, `victorySheet('${q.kind}','${day}')`, true);
+  const x = {per:q.kind, label:`${wk ? 'LAST WEEK' : mon.toUpperCase()}'S ${one ? 'RIVALRY' : 'BATTLES'}`, me:sCrest(myCrest(), 'Y'), look:wk ? '' : one ? 'ring' : 'court', win:false};
+  if (one) {
+    const {m, t, sh} = rows[0], n = esc(m.name), D = sceneDays(m, q.from, day), w = D.days.filter(Boolean).length;
+    Object.assign(x, D, {a:t.a, b:t.b, name:n, op:sCrest(crestOf(m), initial(m.name)), win:t.a > t.b});
+    if (sh) { const sal = () => (S.saluted || {})[salKey(m, day)] ? '<button disabled>Salute sent 🫡</button>' : sBtn('Salute ' + n, `sceneSalute('${day}','${m.code}')`);
+      Object.assign(x, {kind:'shared', win:true, title:wk ? 'You shared the week with ' + n : `You shared ${mon} with ${n}`, sub:sLine('g', wk ? 'Seven days, not one soldier lost.<br>The weekly crown goes to you both.' : 'Every day this month, not one soldier lost.<br>The monthly crown goes to you both.'), footer:() => sal() + sLinks([share, S_DONE])}); }
+    else if (t.a === t.b) Object.assign(x, {kind:'tie', title:wk ? 'Level week' : 'Level month', sub:sLine('g', `Both armies stood ${fmt(t.a)} strong.`) + fresh, footer:() => sBtn('Done', 'sceneNext()') + (share ? sLinks([share]) : '')});
+    else if (x.win) Object.assign(x, {title:'You conquered ' + T, sub:sLine('g', wk && w * 2 > t.n ? `You won ${w} of ${plural(t.n, 'battle', 'battles')} against ${n}.` : `You kept ${fmt(t.a - t.b)} more soldiers than ${n}.`) + fresh, footer:() => vic + sLinks([share, S_DONE])});
+    else Object.assign(x, {title:`${n} took ${T}`, sub:(w ? sLine('g', `You won ${w} of ${plural(t.n, 'battle', 'battles')}.`) : '') + fresh, footer:() => sBtn('Done', 'sceneNext()') + (share ? sLinks([share]) : '')});
+  } else {
+    // Rivals can have played a different number of days, so each battle's own totals decide it; your number is your whole period.
+    const mu = rows.map(({m, t, sh}) => ({m, n:esc(m.name), t:m.name, v:t.b, my:t.a, ...sCrest(crestOf(m), initial(m.name)), s:sh ? 'shared' : t.a > t.b ? 'won' : t.a < t.b ? 'lost' : 'tie'}));
+    const of = mu.length, wins = mu.filter(r => r.s === 'won' || r.s === 'shared').length, real = mu.some(r => r.s === 'won'), lost = mu.some(r => r.s === 'lost'), crowns = `${capWord(wins)} ${adj} ${wins === 1 ? 'crown is' : 'crowns are'} yours.`;
+    Object.assign(x, {multi:mu, a:Math.max(...mu.map(r => r.my)), win:wins > 0, days:mu.map((r, i) => i < wins ? 1 : 0),
+      title:!wins ? (lost ? 'Your rivals prevailed' : wk ? 'Level week' : 'Level month') : !wk && wins * 2 >= of ? 'You conquered ' + mon : `You took ${wins} of ${of}`,
+      sub:(wins ? sLine('g', !wk && wins * 2 >= of ? `You took ${wins} of ${of} monthly crowns.` : crowns) : '') + fresh,
+      footer:() => (real ? vic : wins ? sBtn('Done', 'sceneNext()') : sBtn('Done', 'sceneNext()')) + (real ? sLinks([share, S_DONE]) : share ? sLinks([share]) : '')});
+  }
+  x.foot = x.footer(); sceneNow = x;
+  return x;
+}
+
+// ---- 30-Day Champion (Game Mechanics "30-day champion moment v1", Matthew 2026-12-21) ----
+// S.champ[code] = {by:'me'|'them', played: the last day the moment was shown}. Most soldiers over the last 30 days holds the
+// title; a level total leaves it where it was. The moment plays the morning you take it, at most every 14 days per rival.
+const champWait = (m, open) => m.startDay ? 30 - (diffDays(m.startDay, open) + 1) : 30;   // days until the first title
+function champTake(day, rs){
+  const c = S.champ = S.champ || {}, take = [], month = dynasty() && toDate(addDays(day, 1)).getDate() === 1; let changed = false;
+  for (const m of rs) {
+    if (champWait(m, day) > 0) continue;
+    const t = totals(m, addDays(day, -29), day), h = c[m.code] || {}, by = !t.n || t.a === t.b ? h.by : t.a > t.b ? 'me' : 'them';
+    if (!by || by === h.by) continue;
+    if (by === 'me' && !month && !(h.played && diffDays(h.played, day) < 14)) { take.push({m, t, day}); continue; }   // saved when it is shown
+    c[m.code] = {...h, by}; changed = true;
+  }
+  if (changed) save();
+  return take;
+}
+function champHold(take){ for (const {m, day} of take) S.champ[m.code] = {by:'me', played:day}; save(); }
+const champWords = take => take.length === 1 ? `You kept ${fmt(take[0].t.a - take[0].t.b)} more soldiers than ${esc(take[0].m.name)}.` : `You took the title from ${esc(listNames(take.map(x => x.m.name)))}.`;
+function sceneChamp(take, day){
+  champHold(take);
+  const {m, t} = take[0], D = sceneDays(m, addDays(day, -29), day), x = {per:'month', look:'ring', ...D, days:D.days.map(() => 1), a:t.a, b:t.b, win:true, nototals:take.length > 1, name:esc(m.name), op:sCrest(crestOf(m), initial(m.name)),
+    label:'YOUR LAST 30 DAYS', title:'30-Day Champion', sub:sLine('g', champWords(take)) + sLine('', 'You took the title. Now defend it.')};
+  x.footer = () => sBtn(S_VICTORY, `victorySheet('champ','${day}')`, true) + sLinks([S_DONE]);
+  x.foot = x.footer(); sceneNow = x;
+  return x;
+}
 // The salute: the loser may salute the winner once per battle, offered only on that battle's reveal. Never for stalemates.
 const salKey = (m, day) => m.code + '_' + day;
 function saluteOffer(m, day){ const k = salKey(m, day); return (S.saluted || {})[k] ? 'sent' : (S.salOffered || {})[k] ? '' : 'offer'; }

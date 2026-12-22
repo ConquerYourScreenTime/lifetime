@@ -96,6 +96,7 @@ class MonitorExtension: DeviceActivityMonitor {
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
         log(activity.rawValue + " end")
+        if activity == DeviceActivityName("fretry") { return }
         // Fortress mode (Dynasty): the time the player chose is up, so the wall comes down.
         if activity == DeviceActivityName("wall") {
             Weapons.unlock("wall")
@@ -127,6 +128,7 @@ class MonitorExtension: DeviceActivityMonitor {
             if defaults?.string(forKey: "fclock-ran") == day { return }
             defaults?.set(day, forKey: "fclock-ran"); friendsMidnight(); return
         }
+        if activity == DeviceActivityName("fretry") { sendYesterday(); return }
         if activity == DeviceActivityName("wall") { return }
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseStarted(activity.rawValue); return }
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay(); return }
@@ -342,7 +344,7 @@ enum Friends {
     static func startWatchers(_ d: UserDefaults?) throws {
         let center = DeviceActivityCenter()
         // Blip Classic / Nomad watchers are not used by this game: stop them (iOS allows only 20 at once).
-        let mine = Set((tiers.map { "tier-" + $0 } + ["fclock", "wall"]).map { DeviceActivityName($0) })  // "wall" = Fortress mode
+        let mine = Set((tiers.map { "tier-" + $0 } + ["fclock", "fretry", "wall"]).map { DeviceActivityName($0) })  // "wall" = Fortress mode
         // Never call stopMonitoring with an empty list: iOS reads [] as "stop everything" (Matthew's log 2026-11-29: every
         // app open ended the Sentry pass watchers, Banish and the other weapons' monitors).
         let stale = center.activities.filter { !mine.contains($0) && !Weapons.keeps($0) }
@@ -370,7 +372,17 @@ enum Friends {
         catch { center.stopMonitoring([clock]); try center.startMonitoring(clock, during: schedule) }
         d?.set(true, forKey: "friends-ready")
         Weapons.startQuests()   // side quests judged in the background
+        startRetry(center)
         if d?.string(forKey: "friends-since") == nil { d?.set(dayString(), forKey: "friends-since"); d?.set(Date().timeIntervalSince1970, forKey: "friends-since-at") }  // first day that counts (and when, handoff 85)
+    }
+    // One more try at 7:45 AM, before the 8 AM results, for a total the midnight try couldn't send (Matthew 2026-12-22). It runs
+    // to the end of the day, so an iPhone switched on after 7:45 still gets its try. Left alone once it is running, and never
+    // takes the last of Apple's 20 watchers from a weapon.
+    static func startRetry(_ center: DeviceActivityCenter) {
+        let name = DeviceActivityName("fretry"), on = center.activities
+        guard !on.contains(name), on.count < 19 else { return }
+        try? center.startMonitoring(name, during: DeviceActivitySchedule(intervalStart: DateComponents(hour: 7, minute: 45),
+                                                                        intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true))
     }
     static func purge(_ d: UserDefaults?) {
         guard let d = d, let cutoff = Calendar.current.date(byAdding: .day, value: -keepDays, to: Date()) else { return }
@@ -416,6 +428,13 @@ extension MonitorExtension {
         let day = Friends.dayString(y)
         let mins = Friends.tiers.map { defaults?.integer(forKey: "fmin-" + $0 + "-" + day) ?? 0 }
         Weapons.armyMorning(day: Friends.dayString(), points: Friends.points(red: mins[0], orange: mins[1]))
+        sendYesterday()
+    }
+
+    // Sends yesterday's total: just after midnight, and again at 7:45 AM if that didn't go through. Does nothing once it's sent.
+    func sendYesterday() {
+        guard let y = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else { return }
+        let day = Friends.dayString(y)
         guard let since = defaults?.string(forKey: "friends-since"), day >= since else { return }
         guard defaults?.bool(forKey: "fsent-" + day) != true, let s = defaults?.dictionary(forKey: "friends-sync") as? [String: String],
               let key = s["apiKey"], let project = s["projectId"], let refresh = s["refreshToken"], let uid = s["uid"], let match = s["match"] else { return }
@@ -428,7 +447,7 @@ extension MonitorExtension {
         let codes = match.split(separator: ",").map(String.init).filter { !$0.isEmpty }
         if sendPoints(apiKey: key, project: project, refresh: refresh, uid: uid, matches: codes, day: day, points: points, device: s["device"] ?? "") {
             defaults?.set(true, forKey: "fsent-" + day); log("friends: sent \(day) to \(codes.count)")
-        } else { log("friends: send failed for some matches, the app will retry when opened") }
+        } else { log("friends: send failed for some matches, the next try is at 7:45 AM or when the app is opened") }
         WidgetCenter.shared.reloadAllTimelines()
     }
 

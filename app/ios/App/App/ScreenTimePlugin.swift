@@ -587,7 +587,7 @@ enum Friends {
     static func startWatchers(_ d: UserDefaults?) throws {
         let center = DeviceActivityCenter()
         // Blip Classic / Nomad watchers are not used by this game: stop them (iOS allows only 20 at once).
-        let mine = Set((tiers.map { "tier-" + $0 } + ["fclock", "wall"]).map { DeviceActivityName($0) })  // "wall" = Fortress mode
+        let mine = Set((tiers.map { "tier-" + $0 } + ["fclock", "fretry", "wall"]).map { DeviceActivityName($0) })  // "wall" = Fortress mode
         // Never call stopMonitoring with an empty list: iOS reads [] as "stop everything" (Matthew's log 2026-11-29: every
         // app open ended the Sentry pass watchers, Banish and the other weapons' monitors).
         let stale = center.activities.filter { !mine.contains($0) && !Weapons.keeps($0) }
@@ -618,7 +618,17 @@ enum Friends {
         catch { center.stopMonitoring([clock]); try center.startMonitoring(clock, during: schedule) }
         d?.set(true, forKey: "friends-ready")
         Weapons.startQuests()   // side quests judged in the background
+        startRetry(center)
         if d?.string(forKey: "friends-since") == nil { d?.set(dayString(), forKey: "friends-since"); d?.set(Date().timeIntervalSince1970, forKey: "friends-since-at") }  // first day that counts (and when, handoff 85)
+    }
+    // One more try at 7:45 AM, before the 8 AM results, for a total the midnight try couldn't send (Matthew 2026-12-22). It runs
+    // to the end of the day, so an iPhone switched on after 7:45 still gets its try. Left alone once it is running, and never
+    // takes the last of Apple's 20 watchers from a weapon.
+    static func startRetry(_ center: DeviceActivityCenter) {
+        let name = DeviceActivityName("fretry"), on = center.activities
+        guard !on.contains(name), on.count < 19 else { return }
+        try? center.startMonitoring(name, during: DeviceActivitySchedule(intervalStart: DateComponents(hour: 7, minute: 45),
+                                                                        intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true))
     }
     static func purge(_ d: UserDefaults?) {
         guard let d = d, let cutoff = Calendar.current.date(byAdding: .day, value: -keepDays, to: Date()) else { return }
@@ -908,7 +918,7 @@ extension ScreenTimePlugin {
     // "Delete my data": stops the watchers and removes everything this game kept on the phone.
     @objc func friendsWipe(_ call: CAPPluginCall) {
         let d = UserDefaults(suiteName: Self.group)
-        DeviceActivityCenter().stopMonitoring((Friends.tiers.map { "tier-" + $0 } + ["fclock"]).map { DeviceActivityName($0) })
+        DeviceActivityCenter().stopMonitoring((Friends.tiers.map { "tier-" + $0 } + ["fclock", "fretry"]).map { DeviceActivityName($0) })
         for key in (d?.dictionaryRepresentation() ?? [:]).keys where key.hasPrefix("fmin-") || key.hasPrefix("fsent-") || key.hasPrefix("at-tier-")
             || key.hasPrefix("tier-") || key.hasPrefix("friends-") { d?.removeObject(forKey: key) }
         d?.removeObject(forKey: Conquer.widgetKey)

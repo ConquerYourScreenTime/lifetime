@@ -4844,6 +4844,15 @@ const VART = {
     <path d="M13 23 H51 L47 63 H17Z" fill="${g.M}" ${VOL}/><path d="M24 30 L25.5 56 M32 30 V56 M40 30 L38.5 56" stroke="#000" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`,
   flask: g => `<path d="M25 6 H39 V24 L56 58 a5 5 0 0 1 -4.5 7 H12.5 a5 5 0 0 1 -4.5 -7 L25 24Z" fill="${g.M}" ${VOL}/><path d="M16.5 44 H47.5 L55 59 a4 4 0 0 1 -3.6 5 H12.6 a4 4 0 0 1 -3.6 -5Z" fill="${g.S}"/><rect x="22" y="3" width="20" height="5" rx="2" fill="${g.M}" ${VOL}/>`,
   eye: g => `<path d="M3 35 Q32 6 61 35 Q32 64 3 35Z" fill="${g.M}" ${VOL}/><circle cx="32" cy="35" r="13" fill="#1d1a16"/><circle cx="32" cy="35" r="13" fill="none" stroke="${g.E}" stroke-width="2.5"/><circle cx="27" cy="30" r="3" fill="#fff" opacity=".55"/>`,
+  quill: g => `<path d="M59 3 C40 4 23 16 17 36 C15.500 42 15 47 15 51 L20 53 C35 51 47 42 52 29 L45 29 L54.500 23 C57.500 16 58.800 9 59 3Z" fill="${g.M}" ${VOL}/>
+    <path d="M59 3 C40 4 23 16 17 36 C15.500 42 15 47 15 51 C24 34 38 17 59 3Z" fill="#fff" opacity=".28"/>
+    <path d="M59 3 C38 17 24 34 15.500 51 L7 66" fill="none" stroke="#4a4335" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M30 31 L20 34 M37 23.500 L27 24 M28 39 L41 39.500 M35 30.500 L44 29.500" stroke="#1d1a16" stroke-opacity=".55" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M18.500 47 L12.500 53.500 L5 68 L16.500 57 L21 50Z" fill="#c9a54a" ${VOL}/>`,
+  letter: g => `<rect x="3" y="13" width="58" height="44" rx="4" fill="${g.M}" ${VOL}/>
+    <path d="M5 55 L25 35 M59 55 L39 35" stroke="#1d1a16" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M4 15 Q4 13 7 13 H57 Q60 13 60 15 L34.500 38 Q32 40 29.500 38Z" fill="${g.V||g.M}" ${VOL}/><path d="M7 14.500 H57" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
+    <g transform="translate(19 25)"><svg width="26" height="26" viewBox="0 0 100 100" overflow="visible">${seal(64).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g>`,
   clock: g => `<circle cx="32" cy="35" r="27" fill="${g.M}" ${VOL}/><circle cx="32" cy="35" r="20" fill="#1d1a16"/>${[0,90,180,270].map(a => `<rect x="31" y="16.5" width="2" height="4.5" fill="#cdc2a6" transform="rotate(${a} 32 35)"/>`).join('')}<path d="M32 35 V22 M32 35 L41 40" stroke="${g.E}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="35" r="2.6" fill="#c9a54a"/>`,
 };
 function vtile(ic){
@@ -4851,6 +4860,17 @@ function vtile(ic){
     : (g => `<svg width="30" height="33" viewBox="0 0 64 70">${g.d}${VART[ic](g)}</svg>`)(forgeDefs(true));
   return `<span class="vtile" aria-hidden="true">${art}</span>`;
 }
+// Handoff 159 (Matthew 2026-12-21): always there for everyone, with no question first (Apple bans filtering who gets asked).
+const FEEDBACK_EMAIL = 'conqueryourscreentime@gmail.com';
+function rateConquer(){ window.open('https://apps.apple.com/app/id6828258627?action=write-review', '_blank'); }
+function sendFeedback(){
+  window.open('mailto:' + FEEDBACK_EMAIL + '?subject=' + encodeURIComponent('Conquer feedback'), '_blank');
+  // Nothing tells us that a phone has no mail app. If Conquer is still in front a moment later, show the address.
+  setTimeout(() => { if (!document.hidden && !$('#sheet')) sheet(`<div class="stack"><h2 style="margin:0">Send feedback</h2>
+    <p class="dim s15" style="margin:0;overflow-wrap:anywhere">If your mail app didn't open, write to us at <b>${FEEDBACK_EMAIL}</b>.</p>
+    <button class="main" onclick="copyFeedback()">Copy the address</button><button class="link" onclick="closeSheet()">Done</button></div>`); }, 1800);
+}
+async function copyFeedback(){ try { await navigator.clipboard.writeText(FEEDBACK_EMAIL); closeSheet(); toast('Address copied.'); } catch(e) {} }
 function settingsView(){
   const n = S.notify || {on:false}, rs = S.matches.filter(m => m.active || (m.ended && m.role !== 'a'));
   const since = d => d ? toDate(d).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : '';
@@ -4886,6 +4906,11 @@ function settingsView(){
     <div class="card vc" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15 vrival" style="padding:4px 0 0;width:auto;margin:0;text-align:left" onclick="crestSheet('${m.code}')">Change name or crest</button>`}</div>
       ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')
       : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
+    <p class="lbl" style="margin-top:18px">Have your say</p>
+    <div class="card vc" style="padding:4px 16px">
+      <button class="setrow plain" onclick="rateConquer()">${vtile('quill')}<div class="grow"><b class="s15">Rate Conquer</b><div class="faint">Leave a review on the App Store</div></div><span class="chev">›</span></button>
+      <button class="setrow plain" onclick="sendFeedback()">${vtile('letter')}<div class="grow"><b class="s15">Send feedback</b><div class="faint">Email us an idea or a problem</div></div><span class="chev">›</span></button>
+    </div>
     <p class="lbl" style="margin-top:18px">What we share</p>
     <div class="card vc"><p class="faint" style="margin:0">Your rivals see your army total for each day, and a note on any day you change your app colors. No one, not even us, sees how long you were on your phone, which apps you used, or anyone's name.</p>
       <p class="faint" style="margin:8px 0 0">Your last 30 days of battles are always here. With Dynasty, your whole reign stays on this iPhone.</p>

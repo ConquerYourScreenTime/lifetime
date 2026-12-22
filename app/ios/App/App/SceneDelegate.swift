@@ -20,8 +20,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         URLContexts.forEach { Self.keepLink($0.url) }
     }
     // conquer://weapon/banish (the Live Activity's tap, handoff 43): the page asks for it with ScreenTime.pendingLink().
+    // conquer://join/CODE (the invite page's "I already have the app", handoff 154) is kept the same way.
     static func keepLink(_ url: URL) {
-        guard url.scheme == "conquer", url.host == "weapon" else { return }
+        guard url.scheme == "conquer" else { return }
+        if url.host == "join" {
+            let code = url.lastPathComponent.uppercased()
+            if code.range(of: "^[A-Z0-9]{6}$", options: .regularExpression) != nil { UserDefaults.standard.set(code, forKey: "conquer-open-join") }
+            return
+        }
+        guard url.host == "weapon" else { return }
         UserDefaults.standard.set(url.lastPathComponent, forKey: "conquer-open-weapon")
     }
 

@@ -98,7 +98,11 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "banishStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ceaseEndNow", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "treasuryOpen", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "pendingLink", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pendingLink", returnType: CAPPluginReturnPromise),
+        // Joining from an invite (handoff 154)
+        CAPPluginMethod(name: "clipLink", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pasteShow", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pasteHide", returnType: CAPPluginReturnPromise)
     ]
 
     static let group = "group.io.github.gamesbyvidal.lifetime"
@@ -1436,7 +1440,49 @@ extension ScreenTimePlugin {
     @objc func pendingLink(_ call: CAPPluginCall) {
         let w = UserDefaults.standard.string(forKey: "conquer-open-weapon") ?? ""
         UserDefaults.standard.removeObject(forKey: "conquer-open-weapon")
-        call.resolve(["weapon": w])
+        let j = UserDefaults.standard.string(forKey: "conquer-open-join") ?? ""
+        UserDefaults.standard.removeObject(forKey: "conquer-open-join")
+        call.resolve(["weapon": w, "join": j])
+    }
+
+    // Handoff 154. Does the clipboard probably hold a web link? Only asks iOS for a yes or no: nothing is read, so no alert.
+    @objc func clipLink(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            UIPasteboard.general.detectPatterns(for: [.probableWebURL]) { result in
+                var link = false
+                if case .success(let found) = result { link = found.contains(.probableWebURL) }
+                call.resolve(["link": link])
+            }
+        }
+    }
+    private var pasteView: InvitePasteView?
+    private var pasteCall: CAPPluginCall?
+    // Lays Apple's Paste button over the page at x, y, w, h (page points). Resolves with the invite's code after a paste
+    // ("" when it isn't our invite), or hidden when the button goes away. The pasted text itself never leaves this file.
+    @objc func pasteShow(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let web = self.bridge?.webView else { call.resolve(["hidden": true]); return }
+            self.pasteCall?.resolve(["hidden": true])
+            self.pasteCall = call
+            self.pasteView?.removeFromSuperview()
+            let v = InvitePasteView(frame: CGRect(x: call.getDouble("x") ?? 0, y: call.getDouble("y") ?? 0,
+                                                  width: call.getDouble("w") ?? 0, height: call.getDouble("h") ?? 0))
+            v.onPaste = { [weak self] code in
+                self?.pasteCall?.resolve(["code": code])
+                self?.pasteCall = nil
+            }
+            web.addSubview(v)
+            self.pasteView = v
+        }
+    }
+    @objc func pasteHide(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.pasteView?.removeFromSuperview()
+            self.pasteView = nil
+            self.pasteCall?.resolve(["hidden": true])
+            self.pasteCall = nil
+            call.resolve()
+        }
     }
     @objc func ceaseSet(_ call: CAPPluginCall) {
         let list = (call.getArray("list", JSObject.self) ?? []).prefix(6).map { w -> [String: Any] in
@@ -1953,5 +1999,44 @@ extension ScreenTimePlugin {
             try? await AppStore.sync()
             call.resolve(await Dynasty.status())
         }
+    }
+}
+
+// Apple's Paste button in Conquer's cream, for the "Did a friend challenge you?" screen (handoff 154).
+// Tapping it pastes without the permission alert. Only the code of a Conquer invite link is passed on.
+final class InvitePasteView: UIView {
+    var onPaste: ((String) -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        pasteConfiguration = UIPasteConfiguration(acceptableTypeIdentifiers: ["public.url", "public.utf8-plain-text", "public.plain-text"])
+        let c = UIPasteControl.Configuration()
+        c.baseBackgroundColor = UIColor(red: 236 / 255, green: 228 / 255, blue: 208 / 255, alpha: 1)
+        c.baseForegroundColor = UIColor(red: 20 / 255, green: 18 / 255, blue: 16 / 255, alpha: 1)
+        c.cornerStyle = .fixed
+        c.cornerRadius = 14
+        c.displayMode = .iconAndLabel
+        let b = UIPasteControl(configuration: c)
+        b.frame = bounds
+        b.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        b.target = self
+        addSubview(b)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func paste(itemProviders: [NSItemProvider]) {
+        guard let p = itemProviders.first(where: { $0.canLoadObject(ofClass: URL.self) || $0.canLoadObject(ofClass: String.self) }) else { finish(nil); return }
+        if p.canLoadObject(ofClass: String.self) {
+            _ = p.loadObject(ofClass: String.self) { text, _ in self.finish(text) }
+        } else {
+            _ = p.loadObject(ofClass: URL.self) { url, _ in self.finish(url?.absoluteString) }
+        }
+    }
+    nonisolated private func finish(_ text: String?) {
+        var code = ""
+        if let t = text, let r = t.range(of: "invite\\.html\\?c=[A-Za-z0-9]{6}(?![A-Za-z0-9])", options: .regularExpression) {
+            code = String(t[r].suffix(6)).uppercased()
+        }
+        DispatchQueue.main.async { self.onPaste?(code) }
     }
 }

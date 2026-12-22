@@ -566,7 +566,7 @@ const fakeST = {
   async sentryTiming(o){ const w = this._w(); w.timing = Object.assign({ready:3.6, enter:5}, w.timing, o || {}); save(); return w.timing; },
   async messageCompose({png, text}){ toast(png ? 'Messages opens with the scroll.' : 'Messages opens: ' + text); return {sent:false}; },
   async banishStop(){ this._w().banish = 0; save(); return {}; },
-  async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:''}; },
+  async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:'', join:''}; }, async clipLink(){ return {link:false}; }, async pasteShow(){ return {hidden:true}; }, async pasteHide(){ return {}; },
   async sentryClosePasses(){ this._d().passes = []; save(); return {}; },
   async banishStart(){ const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(7, 0, 0, 0); this._w().banish = t / 1000; save(); return {until: t / 1000}; },
   async banishMorning({minutes}){ this._w().morning = minutes; save(); return {}; },
@@ -1100,10 +1100,20 @@ async function refresh(){
 const $ = s => document.querySelector(s);
 function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
 let setupTier = 0;
+// Handoff 154: a rival without a name is "Your friend", and "your friend" in the middle of a sentence ("you and your friend").
+// Done in one place, just before anything new on screen is painted, rather than in every sentence that has a name in it.
+const midName = t => t.replace(/([a-z,] )Your friend\b/g, '$1your friend');
+new MutationObserver(list => {
+  if (!S.matches || !S.matches.some(m => m.name === 'Your friend')) return;
+  for (const c of list) for (const n of c.addedNodes) {
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+    for (let t = n.nodeType === 3 ? n : w.nextNode(); t; t = w.nextNode()) if (t.data.includes('Your friend')) { const v = midName(t.data); if (v !== t.data) t.data = v; }
+  }
+}).observe(document.body, {childList:true, subtree:true});
 
 function render(){
   const app = $('#app');
-  if (!S.setup) { app.innerHTML = setupView(); tabBar(); return; }
+  if (!S.setup) { app.innerHTML = setupView(); tabBar(); pastePlace(); return; }
   app.innerHTML = todayView();
   repaint(); tabBar();
 }
@@ -1116,6 +1126,7 @@ function testMode(){ return !IS_APP || (!STORE_BUILD && S.testflight); }
 // ---------- welcome, invitation and setup ----------
 function setupView(){
   const st = S.setupStep || 'welcome';
+  if (st === 'welcome' && clipStep) return clipView();
   if (st === 'welcome') {
     // Handoff 84 (Matthew 2026-12-09): sample battle card (illustration only), three steps, buttons at the bottom.
     // Handoff 99 (Matthew 2026-12-13): the three rule rows moved to the turn screen; one line under the sample battle. Handoff 102: centered, flex spacer on top, Pat's crest is a wolf.
@@ -1255,25 +1266,76 @@ function setupView(){
   }
   return '';
 }
-function invitedView(){
+// Handoff 154: the first screen after downloading, once, when the clipboard probably holds a web link (asked without reading it,
+// so iOS shows no prompt). Apple's own Paste button is laid over #pasteslot; pasting with it needs no permission alert either.
+let clipStep = false, clipErr = '', joinBack = '';
+async function clipCheck(){
+  if (S.setup || S.clipAsked || (S.setupStep || 'welcome') !== 'welcome' || S.showCode) return;
+  const r = await ST.clipLink().catch(() => ({}));
+  if (r.link) { S.clipAsked = true; clipStep = true; save(); }
+}
+function clipView(){
   return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
-    <div style="text-align:center;margin-top:8px">
-      <div style="position:relative;height:150px;display:flex;justify-content:center">
-        <div style="position:absolute;top:70px;left:50%;margin-left:-104px;clip-path:polygon(0 0,53% 0,45% 30%,56% 55%,46% 78%,51% 100%,0 100%);transform:rotate(-16deg)">${seal(92)}</div>
-        <div style="position:absolute;top:70px;left:50%;margin-left:12px;clip-path:polygon(52% 0,100% 0,100% 100%,50% 100%,45% 78%,55% 55%,44% 30%);transform:rotate(16deg)">${seal(92)}</div>
-        <div style="position:absolute;top:0;filter:drop-shadow(0 0 16px rgba(201,165,74,.5))" class="bf-up">${crown(92)}</div>
-      </div>
-      <p class="lbl gold" style="margin-top:28px">A friend challenged you</p>
-      <h1 style="font-size:40px">Challenge accepted?</h1>
-    </div>
-    <div class="card" style="margin:14px 0 0"><p class="lbl" style="margin-top:0">What you get</p>
-      <div class="perk"><span>◆</span><div>A rivalry with the friend who challenged you</div></div>
-      <div class="perk" style="padding-bottom:0"><span>◆</span><div>Invites of your own, free. Hold up to 6 rivalries, or 12 with Dynasty.</div></div></div>
-    <label class="faint" for="fname" style="display:block;margin:18px 0 6px">Who challenged you?</label>
-    <input type="text" id="fname" maxlength="20" placeholder="Sam" autocomplete="off">
-    <p class="faint" style="margin:6px 0 0;font-size:12.5px">What do you call them? Only you see this.</p>
+    <div style="flex:1"></div>
+    <div style="text-align:center"><div style="display:flex;justify-content:center;filter:drop-shadow(0 0 22px rgba(201,165,74,.45))">${crown(140)}</div>
+      <div class="d" style="font-size:17px;margin-top:30px">Conquer Your Screen Time</div>
+      <h1 style="font-size:38px;line-height:1.08;margin:14px 0 0">Did a friend challenge you?</h1>
+      <p class="dim s15" style="margin:14px 20px 0">Paste their invite and your battle is set.</p></div>
+    <div style="flex:1.1;min-height:16px"></div>
+    <p class="faint" id="err" style="text-align:center;margin:0 0 10px">${esc(clipErr)}</p>
+    <div id="pasteslot" style="height:56px;flex:none"></div>
+    <p class="faint" style="text-align:center;margin:10px 0 0">Or open their invite again and tap "I already have the app".</p>
+    <div style="text-align:center;margin:10px 0 14px"><button class="link" onclick="clipDone();render()">No, start playing</button></div></div>`;
+}
+function clipDone(){ clipStep = false; clipErr = ''; }
+// Puts Apple's button over the slot, or takes it away on every other screen. It answers with the invite's code only, never the text.
+let pasteOn = false;
+async function pastePlace(){
+  const el = $('#pasteslot');
+  if (!el) { if (pasteOn) { pasteOn = false; ST.pasteHide().catch(()=>{}); } return; }
+  pasteOn = true;
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  if (!el.isConnected) return;
+  const b = el.getBoundingClientRect();
+  const r = await ST.pasteShow({x:b.x, y:b.y, w:b.width, h:b.height}).catch(() => ({hidden:true}));
+  if (r.hidden || !clipStep) return;
+  const code = cleanCode(r.code);
+  if (code.length === 6) await openInvite(code);
+  else { clipErr = 'That isn\'t a Conquer invite. Copy it again, or start playing.'; render(); }
+}
+// An invite link's code, pasted or from conquer://join/CODE: opens "Challenge accepted?", in setup or as a page once set up.
+async function openInvite(code){
+  if (S.setup && !roomForOne()) return;
+  try { await checkCode(code); }
+  catch(e) { if (netErr(e) === e.message) {   // a real answer from the server; without a connection, Accept checks again
+    if (clipStep) { clipErr = e.message; render(); } else toast(e.message); return; } }
+  S.pendingCode = code;
+  if (S.setup) { save(); openPage('invited'); return; }
+  const st = S.setupStep || 'welcome';
+  if (st !== 'welcome' && st !== 'invited') joinBack = st;   // already further along in setup: carry on from there afterwards
+  clipDone(); go('invited');
+}
+// The friend's shield is sapphire here and in the rivalry, unless another rival already has that color.
+function inviteColor(){ const used = Object.values(S.crests || {}).map(c => c.color); return used.includes('sapphire') ? CREST_ORDER.find(c => !used.includes(c)) || 'sapphire' : 'sapphire'; }
+function inviteCrest(name){ return crest({color:inviteColor(), letter:name && name.trim() ? initial(name) : '?', rim:'iron'}, 134); }
+function invitedView(){
+  const sword = r => `<g transform="rotate(${r})"><path d="M0 -136 L7 -122 L6 30 L0 30Z" fill="#8f866d"/><path d="M0 -136 L-7 -122 L-6 30 L0 30Z" fill="#efe7d3"/><path d="M0 -122V28" stroke="#5c5544" stroke-width="1"/><path d="M-25 30 L-20 25 H20 L25 30 L20 37 H-20Z" fill="#c9a54a"/><path d="M-20 25H20L25 30H-25Z" fill="#ecd283"/><rect x="-4.5" y="37" width="9" height="26" rx="2" fill="#5a1a24"/><path d="M-4.5 44h9M-4.5 51h9M-4.5 57h9" stroke="#2c0b11" stroke-width="1.5"/><path d="M0 62 L7 69 L0 76 L-7 69Z" fill="#c9a54a"/><path d="M0 62 L7 69 H-7Z" fill="#ecd283"/></g>`;
+  const page = S.setup;
+  return `${page ? '<button class="back" onclick="delete S.pendingCode;save();closePage()">‹ Back</button>' : ''}<div style="min-height:calc(100dvh - ${page ? 170 : 44}px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
+    <div aria-hidden="true" style="position:relative;height:300px;flex:none;margin:0 -20px;pointer-events:none">
+      <div style="position:absolute;inset:-60px 0 -40px;background:radial-gradient(ellipse 58% 50% at 50% 46%,rgba(226,160,70,.30),rgba(138,36,51,.16) 52%,transparent 76%)"></div>
+      <svg style="position:absolute;left:50%;top:0;margin-left:-160px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))" width="320" height="300" viewBox="-160 -190 320 300">${sword(-38)}${sword(38)}</svg>
+      <div style="position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;filter:drop-shadow(0 0 18px rgba(226,180,80,.6))">${crown(96)}</div>
+      <div style="position:absolute;left:50%;margin-left:-164px;top:120px;transform:rotate(-7deg);filter:drop-shadow(0 12px 16px rgba(0,0,0,.75))">${crestSvg(myCrest(), '', 'gold', 134)}</div>
+      <div id="invcrest" style="position:absolute;left:50%;margin-left:30px;top:120px;transform:rotate(7deg);filter:drop-shadow(0 12px 16px rgba(0,0,0,.75))">${inviteCrest('')}</div></div>
+    <div style="text-align:center;position:relative"><p class="lbl gold" style="margin:14px 0 0">A friend challenged you</p>
+      <h1 style="font-size:40px;margin:8px 0 0">Challenge accepted?</h1>
+      <p class="dim" style="font-size:16.5px;line-height:1.45;margin:12px 6px 0">You each get 1,000 soldiers today. Social and video apps capture them. The stronger army takes the crown.</p></div>
+    <label class="faint" for="fname" style="display:block;margin:22px 0 6px">What do you call your friend? (optional)</label>
+    <input type="text" id="fname" maxlength="20" placeholder="Name or nickname" autocomplete="off" enterkeyhint="done" oninput="$('#invcrest').innerHTML = inviteCrest(this.value)" onkeydown="if (event.key === 'Enter') this.blur()">
+    <p class="faint" style="margin:6px 0 0;font-size:12.5px">Only you see this.</p>
     <p class="faint" id="err" style="color:var(--red);margin:6px 0 0"></p>
-    <div style="flex:1;min-height:16px"></div>
+    <div style="flex:1;min-height:14px"></div>
     <button class="main" id="go" style="margin-bottom:0" onclick="claimSeat()">Accept the challenge</button>
     <p class="faint" style="text-align:center">Free to play. Ages 13 and up.</p></div>`;
 }
@@ -1306,7 +1368,13 @@ function netErr(e){ return /^net|sign-in|token|Failed|Load failed|NetworkError/.
 // Handoff 99: the name box is on the screen itself (no pop-up); an empty name becomes "Your friend", as the sheet did.
 async function claimSeat(){
   const b = $('#go'); b.disabled = true;
-  try { await joinMatch(S.pendingCode, ($('#fname').value || '').trim() || 'Your friend'); delete S.pendingCode; go('wake'); }
+  try {
+    const code = S.pendingCode, color = inviteColor();
+    await joinMatch(code, ($('#fname').value || '').trim() || 'Your friend');
+    (S.crests = S.crests || {})[code] = {color, emblem:null}; delete S.pendingCode; save();
+    if (S.setup) { closePage(); askNotify(); notifyMoment('joined', S.matches.find(x => x.code === code)); refresh(); }
+    else { const to = joinBack || 'wake'; joinBack = ''; go(to); }
+  }
   catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
 }
 async function connectST(){
@@ -1567,7 +1635,7 @@ function matchCard(){
 }
 
 // ---------- full-screen pages and sheets ----------
-const PAGES = {matches: matchesView, rival: rivalView, chronicle: chronicleView, invites: invitesView, settings: settingsView, armory: armoryView};
+const PAGES = {invited: invitedView, matches: matchesView, rival: rivalView, chronicle: chronicleView, invites: invitesView, settings: settingsView, armory: armoryView};
 const pageState = {tab:'week', rival:null};
 function openPage(view){
   const from = curTab();
@@ -2192,7 +2260,7 @@ async function applyNotify(){
   const n = S.notify, quiet = !n && rivals().length && ['unknown', 'quiet'].includes(await readNotify());
   if (!quiet && (!n || !n.on || !rivals().length)) return ST.remindOff().catch(()=>{});
   const items = [];
-  for (let i = new Date().getHours() >= (S.notifyHour || REVEAL_HOUR) ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), nb = notifyBody(d); if (nb) items.push({day:d, body:nb.body, army:nb.army}); }
+  for (let i = new Date().getHours() >= (S.notifyHour || REVEAL_HOUR) ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), nb = notifyBody(d); if (nb) items.push({day:d, body:midName(nb.body), army:nb.army}); }
   if (!items.length) return ST.remindOff().catch(()=>{});
   const r = await ST.notifySchedule({hour:S.notifyHour || REVEAL_HOUR, items, quiet: !!quiet}).catch(() => ({granted:false}));
   if (quiet) { readNotify(); return; }
@@ -3431,9 +3499,11 @@ function ceaseNow(list){
   return list.find(c => c.on && (c.start < c.end ? m >= c.start && m < c.end && ceaseDayList(c).includes(wd)
     : (m >= c.start && ceaseDayList(c).includes(wd)) || (m < c.end && ceaseDayList(c).includes(yd))));
 }
-// The Live Activity's tap (conquer://weapon/banish) opens that weapon's page.
+// The Live Activity's tap (conquer://weapon/banish) opens that weapon's page; the invite page's "I already have the app"
+// (conquer://join/CODE) opens "Challenge accepted?".
 async function openLinked(){
   const r = await (ST.pendingLink ? ST.pendingLink() : Promise.resolve({})).catch(() => ({}));
+  if (r && r.join) { await openInvite(cleanCode(r.join)); return; }
   if (r && r.weapon && WEAPONS.some(w => w.id === r.weapon)) { await loadWeapons(); openArmory(r.weapon); }
 }
 async function sentryPick(){
@@ -4909,7 +4979,9 @@ function demoDays(n){
 (async function start(){
   load(); await restore();
   await deviceId().catch(()=>{});
+  if (!S.setup) await clipCheck();
   render();
+  if (!S.setup) openLinked();
   if (IS_APP && !S.age) ageCheck().catch(()=>{});
   if (!S.me && Net.on()) restoreArmy().then(ok => { if (ok) { toast('Welcome back. Your battles are restored.'); if (S.setup) { syncNative(); refresh(); } else render(); } }).catch(()=>{});
   ST.env().then(e => { const t = !!(e && e.testflight); if (t !== !!S.testflight) { S.testflight = t; save(); if ($('#page')) repaint(); else render(); } }).catch(()=>{});   // repaint so an open page (Settings) shows the test tools too
@@ -4923,7 +4995,8 @@ function demoDays(n){
     dynastyRefresh();
   }
   // Coming back to the app (also after "Break the seal" on the morning notification) refreshes, and the reveal shows by itself.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.setup) { if (!busy) { armyCounting = true; armyAnim = 0; render(); } refresh(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.setup) { openLinked(); setTimeout(openLinked, 1500); clipCheck().then(() => { if (clipStep) render(); }); }
+    if (!document.hidden && S.setup) { if (!busy) { armyCounting = true; armyAnim = 0; render(); } refresh(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
 })();
 </script>
 </body>

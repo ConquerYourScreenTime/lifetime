@@ -22,12 +22,12 @@ img{width:100%;border-radius:6px}
 h1{font-family:'Playfair Display',Georgia,serif;font-size:28px;margin:24px 0 8px}
 p{color:#b5ad99;font-size:15px;line-height:1.5;margin:0 0 18px}
 .lbl{font-size:11px;font-weight:600;letter-spacing:1.5px;color:#9a937f;margin-bottom:8px}
-.codebox{display:flex;align-items:center;gap:10px;background:#1c1c21;border:1px solid rgba(236,228,208,.07);border-radius:14px;padding:10px 10px 10px 20px;width:100%;box-sizing:border-box}
-.code{font-size:26px;font-weight:700;letter-spacing:5px;flex-grow:1;text-align:left;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-button.copy{background:#2a2a31;color:#f5f1e6;border:0;border-radius:10px;min-height:44px;padding:0 16px;font:600 15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer}
-a.btn{display:block;width:100%;box-sizing:border-box;background:#ece4d0;color:#141210;text-decoration:none;font-weight:600;font-size:17px;padding:16px;border-radius:14px;margin-top:14px}
-ol{text-align:left;color:#b5ad99;font-size:15px;line-height:1.5;padding-left:22px;margin:20px 0 0;width:100%;box-sizing:border-box}
-ol li{margin-bottom:6px} ol b{color:#f5f1e6}
+main{min-height:100vh;min-height:100dvh;box-sizing:border-box}
+#live{flex:1}
+h1.big{font-size:36px;margin-top:34px}
+p.lead{font-size:17px}
+.tl{color:#ecd283;font-weight:600;font-size:16px;text-decoration:none;margin-top:12px;padding:10px}
+a.ab{text-decoration:none;text-align:center}
 small{color:#9a937f;font-size:13px;margin-top:14px}
 .ab{display:block;width:100%;box-sizing:border-box;background:#ece4d0;color:#141210;border:0;font:600 17px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:16px;border-radius:14px;margin-top:6px;cursor:pointer}
 .kc{font-size:13px;color:#9a937f;margin-top:16px}.kc b{color:#f5f1e6;letter-spacing:2px}
@@ -83,28 +83,51 @@ small{color:#9a937f;font-size:13px;margin-top:14px}
 <div class="emsg" id="emsg" style="display:none"></div>
 <div class="kc" id="kc2">Keep your challenge code: <b class="kcode"></b></div>
 </div>
-<div id="ios" style="width:100%;display:flex;flex-direction:column;align-items:center">
-<h1>Do you accept?</h1>
-<p>Each day you both start with an army of 1,000 soldiers. Social and video apps capture the most. At 8 AM, the seal breaks and you see whose army stood stronger.</p>
-<div id="codewrap" style="width:100%">
-<div class="lbl">YOUR CHALLENGE CODE</div>
-<div class="codebox"><span class="code" id="code"></span><button class="copy" id="copy" type="button">Copy</button></div>
-</div>
-<a class="btn" href="https://apps.apple.com/app/id6828258627">Get the app</a>
-<ol id="steps"><li><b>Copy your code</b> above.</li><li><b>Get Conquer</b>. It's free.</li><li>Open it, and it offers to <b>paste your code</b>. Your rivalry begins.</li></ol>
+<!-- Handoff 154 (Matthew 2026-12-21): one button; it copies the whole invite link, then opens the App Store. -->
+<div id="ios" style="width:100%;flex:1;display:flex;flex-direction:column;align-items:center">
+<h1 class="big">Do you accept?</h1>
+<p class="lead">You each get 1,000 soldiers per day. Social and video apps capture them. The stronger army takes the crown.</p>
+<div style="flex:1"></div>
+<button class="ab" id="accept" type="button">Accept the challenge</button>
+<div class="kc" id="copies" style="margin-top:10px">Copies your invite and opens the App Store.</div>
+<a class="tl own" id="own" href="#">I already have the app</a>
+<div style="flex:.6"></div>
 <small>Free to play. Ages 13 and up.</small>
-<div class="and">On Android? <a href="#" id="onand">Let us know</a></div>
+<div class="and" id="andline">On Android? <a href="#" id="onand">Let us know</a></div>
+</div>
+<div id="ready" style="display:none;width:100%;flex:1;flex-direction:column;align-items:center">
+<h1 class="big">Your invite is ready</h1>
+<p class="lead">Once Conquer is on your iPhone, open it and tap Paste. Your battle is waiting.</p>
+<div style="flex:1"></div>
+<a class="ab own" id="open" href="#">Open Conquer</a>
+<a class="tl" href="https://apps.apple.com/app/id6828258627">Get it on the App Store</a>
+<div style="flex:.6"></div>
+<div class="kc" style="line-height:1.7">Asked for a code? <b class="kcode"></b><br>Trouble? Open this page in Safari.</div>
 </div>
 </div>
 </main>
 <script>
 var c=(new URLSearchParams(location.search).get('c')||'').replace(/[^A-Za-z0-9-]/g,'').toUpperCase().slice(0,14);
-var codeEl=document.getElementById('code'),btn=document.getElementById('copy');
-if(c){codeEl.textContent=c;}else{document.getElementById('codewrap').style.display='none';document.getElementById('steps').style.display='none';}
-btn.addEventListener('click',function(){
-  function done(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy';},2000);}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).then(done,fallback);}else{fallback();}
-  function fallback(){var r=document.createRange();r.selectNodeContents(codeEl);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');done();}catch(e){}}
+var STORE='https://apps.apple.com/app/id6828258627',OK='conquer-accepted';
+// iPads say "Macintosh"; only a touch screen tells them apart from a Mac.
+var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+var byId=function(i){return document.getElementById(i);};
+function showPart(id){['andr','raised','ios','ready'].forEach(function(x){byId(x).style.display=x===id?'flex':'none';});window.scrollTo(0,0);}
+[].forEach.call(document.querySelectorAll('.own'),function(a){a.href='conquer://join/'+c;if(!IOS||!c)a.style.display='none';});
+if(IOS)byId('andline').style.display='none';
+if(!c)byId('copies').textContent='Opens the App Store.';
+function copyOld(t){
+  var a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);
+  a.select();a.setSelectionRange(0,t.length);try{document.execCommand('copy');}catch(e){}a.remove();
+}
+byId('accept').addEventListener('click',function(){
+  var went=false;
+  function go(){if(went)return;went=true;if(c&&IOS)showPart('ready');location.href=STORE;}
+  if(!c){go();return;}
+  try{localStorage.setItem(OK,c);}catch(e){}
+  var link='https://conqueryourscreentime.github.io/conquer/invite.html?c='+c;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(go,function(){copyOld(link);go();});setTimeout(go,800);}
+  else{copyOld(link);go();}
 });
 // Handoff 66: a cancelled invite (ended, nobody joined) says "This challenge was withdrawn." No reason, no name.
 // Reading a match needs a sign-in (Firestore rules), so the page uses an anonymous one, kept on this browser.
@@ -128,8 +151,6 @@ btn.addEventListener('click',function(){
 // Emails: androidEmails/<sha256 of the address>, never readable from here. No IP, device or location is stored.
 (function(){
   var P='blip-6f2df',B='https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents',V='conquer-android-vote';
-  var andr=document.getElementById('andr'),raised=document.getElementById('raised'),ios=document.getElementById('ios');
-  function show(el){[andr,raised,ios].forEach(function(x){x.style.display=x===el?'flex':'none';});window.scrollTo(0,0);}
   [].forEach.call(document.querySelectorAll('.kcode'),function(b){b.textContent=c;});
   if(!c){document.getElementById('kc1').style.display='none';document.getElementById('kc2').style.display='none';}
   function voted(){try{return !!localStorage.getItem(V);}catch(e){return false;}}
@@ -143,11 +164,13 @@ btn.addEventListener('click',function(){
     var id=null;try{id=localStorage.getItem(V);}catch(e){}
     if(!id){id=rid();try{localStorage.setItem(V,id);}catch(e){}}
     commit('androidVotes/'+id,{}).catch(function(){});   // a second try from this browser is refused by the rules, which is fine
-    show(raised);
+    showPart('raised');
   }
-  if(/Android/i.test(navigator.userAgent))show(voted()?raised:andr);
+  var back=null;try{back=localStorage.getItem(OK);}catch(e){}
+  if(/Android/i.test(navigator.userAgent))showPart(voted()?'raised':'andr');
+  else if(IOS&&c&&back===c)showPart('ready');
   document.getElementById('vote').addEventListener('click',vote);
-  document.getElementById('onand').addEventListener('click',function(e){e.preventDefault();show(voted()?raised:andr);});
+  document.getElementById('onand').addEventListener('click',function(e){e.preventDefault();showPart(voted()?'raised':'andr');});
   document.getElementById('emf').addEventListener('submit',function(e){
     e.preventDefault();
     var inp=document.getElementById('email'),em=(inp.value||'').trim(),msg=document.getElementById('emsg');

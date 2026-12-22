@@ -140,7 +140,9 @@ async function crawl([size, tab]){   // breadth first, two taps from each tab
   return {found:[...new Set(found)], screens:seen.size, taps, left, shots};
 }
 (async () => {
-  fs.mkdirSync(out, {recursive:true}); const b = await chromium.launch(); let bad = 0;
+  fs.mkdirSync(out, {recursive:true}); let bad = 0;
+  // These let the 8 AM reveal's 3D scene load from a file and draw without a graphics card.
+  const b = await chromium.launch({args:['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
   const only = process.env.PT_ONLY && new RegExp('^(' + process.env.PT_ONLY + ')$'), list = P.map((o, k) => ({o, k})).filter(x => !only || only.test(x.o.name));
   for (let i = part; i < list.length; i += parts) {
     const {o, k} = list[i], small = k % 3 === 2, ctx = await b.newContext({viewport: small ? {width:375, height:667} : {width:402, height:874}, reducedMotion:'reduce'}), p = await ctx.newPage(), early = [];
@@ -149,13 +151,15 @@ async function crawl([size, tab]){   // breadth first, two taps from each tab
     await p.goto(FILE); await p.waitForTimeout(150); await p.evaluate(seed, o);
     // Opened again as this player, the way a phone would, then checked as it stands (the results, a page or setup).
     await p.reload(); await p.evaluate(tools); await p.waitForTimeout(600);
+    const settled = () => p.waitForFunction(() => !sceneOn || sceneOn.built && !sceneOn.busy, null, {timeout:15000}).catch(() => {});   // the next picture is drawn
+    await settled();
     const file = path.join(out, String(k).padStart(2, '0') + ' ' + o.name.replace(/[^\w, ]/g, ''));
     await p.screenshot({path:file + ' - 0 open.png'});
     const found = (await p.evaluate(() => PT.check())).filter(x => !/Pretend/.test(x)).map(x => 'on opening: ' + x);
     if (o.seen !== true && !o.step) {   // the results: tap through to the end
       for (let i = 0; i < 14 && await p.evaluate(() => !!document.querySelector('.reveal')); i++) {
         const t = await p.evaluate(() => { const l = PT.taps(), e = l.find(x => x.id === 'sealbtn') || l.find(x => /^(Done|Continue|Next)/.test(PT.label(x))) || l[l.length - 1]; if (!e) return ''; const n = PT.label(e); e.click(); return n; });
-        await p.waitForTimeout(t === 'Break the seal' ? 1700 : 500);
+        await p.waitForTimeout(t === 'Break the seal' ? 1700 : 500); await settled(); await p.waitForTimeout(300);
         found.push(...(await p.evaluate(() => PT.check())).map(x => `results after "${t}": ` + x)); await p.screenshot({path:`${file} - r${i + 1}.png`});
         if (!t) { found.push('results: nothing to tap'); break; }
       }

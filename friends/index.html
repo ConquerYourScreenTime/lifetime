@@ -10,6 +10,7 @@ html,body{touch-action:manipulation}   /* Matthew 2026-12-19: no double-tap zoom
 /* Conquer Your Screen Time, design handoff 2026-11-25 (approved by Matthew). Two fonts only:
    Playfair Display Bold (bundled, SIL OFL, see fonts/OFL.txt) for display text 22px and up, SF Pro for everything else. No italics. */
 @font-face{font-family:'Playfair Display';src:url(fonts/PlayfairDisplay-Bold.ttf) format('truetype');font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:'Conquer Numerals';src:url(fonts/ConquerNumerals-Bold.ttf) format('truetype');font-weight:700;font-style:normal;font-display:block}
 @font-face{font-family:'Playfair Display';src:url(fonts/PlayfairDisplay-BoldItalic.ttf) format('truetype');font-weight:700;font-style:italic;font-display:swap}
 :root{
   --bg:#0d0d0f; --card:#1c1c21; --card2:#2a2a31; --ink:#f5f1e6; --dim:#b5ad99; --faint:#9a937f; --line:rgba(255,255,255,.08);
@@ -328,7 +329,7 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .reveal.scene{padding:0;background:#080605;overflow:hidden}.rbox{position:absolute;width:402px;height:874px;transform-origin:0 0;text-align:center;color:var(--ink)}
 .rtap{position:absolute;inset:0;z-index:6;width:100%;height:100%;margin:0;padding:0;background:none;border:0;border-radius:0}
 .rfoot button{margin:0;width:100%;min-height:56px;border-radius:15px;font-size:17px;font-weight:600;color:#f0dda6;background:linear-gradient(180deg,#33261a,#1d150e 55%,#17100a);box-shadow:inset 0 0 0 1px rgba(214,176,92,.62),inset 0 1.5px 0 1px rgba(255,232,170,.20),0 10px 26px rgba(0,0,0,.6)}
-.rfoot button:disabled{opacity:.7}.rfoot .rlinks{display:flex;justify-content:center;gap:4px;margin-top:12px}.rfoot button.link{width:auto;min-height:44px;padding:0 13px;font-size:15px;white-space:nowrap;color:#b9ab8c;background:none;box-shadow:none}.rfoot button.link.g{color:#e0c47e}
+.rfoot button:disabled{opacity:.7}.rfoot .rlinks{display:flex;justify-content:center;gap:4px;margin-top:12px}.rfoot button.link{width:auto;min-height:44px;padding:0 13px;font-size:15px;white-space:nowrap;color:#b9ab8c;background:none;box-shadow:none}.rfoot button.link.g{color:#e0c47e}.rfoot button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rfoot button.link.g{max-width:230px}
 .rscene .rchips{margin:0 0 8px}
 .reveal .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:400px}
 .sealwrap{position:relative;width:220px;height:220px;cursor:pointer;background:none;padding:0;border-radius:50%;flex:none}
@@ -1848,7 +1849,7 @@ function matchesView(){
           <div class="${d > 0 ? 'gold' : 'dim'}" style="font-size:13px;margin:2px 0 6px">${d === 0 ? 'Level' : d > 0 ? 'You lead by ' + fmt(d) : esc(r.m.name) + ' leads by ' + fmt(-d)}</div><div class="faint" style="font-size:12px">${line}</div></div>
         ${side(crowned(rivalCrest(r.m, 40), 40, d < 0), r.b, false)}</button>`;
     };
-    body = `${todaySeal(rs)}${has.length || late.length ? headX : ''}${grantCard()}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${tab === 'week' ? shareWeekBtn('link', 'display:block;margin:12px auto 0;padding:0;color:#ecd283;font-weight:600') : ''}`;
+    body = `${todaySeal(rs)}${has.length || late.length ? headX : ''}${grantCard()}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${conquestCard()}`;
   }
   const n = rs.length + waiting().length;
   const pre = !rs.length;   // handoffs 87/90: the first-battle card leads; the banner card follows it (no button of its own when no invite is out)
@@ -1934,8 +1935,7 @@ function rivalView(){
         <p class="dim s15" style="text-align:center;margin:4px 0 0">Results ${addDays(m.startDay, 1) === today() ? 'today' : 'tomorrow'} at 8 AM.</p>`
       : `<div style="margin-top:12px">${wkDays(m, open)}</div>
         <div class="spread" style="margin-top:10px;align-items:baseline"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? (weekStart(open) < weekStart(today()) ? 'No battles last week' : 'No battles yet this week') : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
-        <span class="dim" style="font-size:13px">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Crown: Monday 8 AM'}</span></div>
-        ${shareWeekBtn('link', 'display:block;margin:10px auto 0;padding:0;color:#ecd283;font-weight:600')}`}</div>`;
+        <span class="dim" style="font-size:13px">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Crown: Monday 8 AM'}</span></div>`}</div>`;
   return `${rs.length > 1 || cameFrom() ? backBtn('Rivals', "pageState.logDay=null;openPage('matches')") : ''}
     <h1 style="margin:6px 0 2px;overflow-wrap:anywhere">Rivalry with ${nm}</h1>
     <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) + ' · ' : ''}<button class="link" style="display:inline;width:auto;padding:0;margin:0;font-size:15px;color:#ecd283" onclick="crestSheet('${m.code}')">Edit name or crest</button></p>
@@ -1954,6 +1954,7 @@ function rivalView(){
     <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
 `}
     ${m.startDay && m.startDay <= open ? `<button class="dynrow" onclick="openPage('chronicle')">${seal(24)}<span class="grow">The Chronicle of you and ${nm}</span><span class="chev">›</span></button>` : ''}
+    ${rs.length === 1 ? conquestCard() : ''}
     ${dynasty() ? `<p class="lbl gold" style="margin:22px 0 8px">Dynasty</p>${allTimeCard(m).replace('class="card row atc', 'style="margin-top:0" class="card row atc')}${rs.length === 1 ? reignExtras(true) : ''}`
       : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
     ${banner ? '' : recruitBlock('margin-top:26px')}
@@ -4351,7 +4352,7 @@ function showCatchup(ds){
   const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal'; o.style.overflowY = 'auto';
   o.innerHTML = `<div class="stage" style="justify-content:flex-start;padding-top:20px;flex:none"><div style="width:100%;max-width:400px;text-align:left"><p class="lbl">WHILE YOU WERE AWAY · ${plural(ds.length, 'DAY', 'DAYS')}</p>
       <div class="d" style="font-size:34px;line-height:1.1">You held <span class="${won ? 'gold' : ''}">${won} of ${of}</span> crowns</div><p class="dim s15" style="margin:6px 0 16px">${span}</p></div>
-    ${grid}${week}${sun ? shareWeekBtn('', 'width:100%;max-width:400px;margin-top:12px') : ''}<p class="faint" style="width:100%;max-width:400px;text-align:left">Tap a rival to see each battle.</p></div>
+    ${grid}${week}<p class="faint" style="width:100%;max-width:400px;text-align:left">Tap a rival to see each battle.</p></div>
     <div style="width:100%;max-width:400px" class="stack">${weekWon ? victoryBtn('week', sun) + '<button class="link" onclick="closeCatchup()">Done</button>' : '<button class="main" onclick="closeCatchup()">Done</button>'}</div>`;
   document.body.appendChild(o);
   S.seen = [S.seen || '', ds[ds.length - 1]].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar();
@@ -4575,70 +4576,83 @@ async function scrollPng(kind, day){
   caps('CONQUER YOUR SCREEN TIME', BOT - 82, 21, 7, 'rgba(70,52,30,.6)');
   return c.toDataURL('image/png');
 }
-// ---------- Handoff 74: the weekly battle report share card (look B, no numbers). Free for everyone. ----------
-// Last week = the latest full Monday-to-Sunday week that has been revealed. Shown only with a weekly crown (shared counts)
-// or an unbroken day. No rival names or scores; no digits but the dates.
 const NUM_WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 const numWord = n => NUM_WORDS[n] || String(n), capWord = n => { const w = numWord(n); return w.charAt(0).toUpperCase() + w.slice(1); };
-function weekReport(){
-  const sun = addDays(weekStart(resultDay()), -1), mon = weekStart(sun);
-  if (resultDay() < sun) return null;
-  const rows = rivals().map(m => ({t:totals(m, mon, sun), sh:weekShared(m, mon, sun)})).filter(x => x.t.n);
-  const won = rows.filter(x => x.t.a > x.t.b || x.sh).length;
-  let ub = 0; for (let d = mon; d <= sun; d = addDays(d, 1)) if (S.mine[d] === BANK && rivals().some(m => pair(m, d))) ub++;
-  if (!won && !ub) return null;
-  return {mon, sun, won, of:rows.length, ub};
+// Handoff 148 (Matthew 2026-12-16/17): the one share card, from the Rivals tab only. Never on the 8 AM reveal, which stays a
+// message to the rival you beat. Lawyer: rivals' names, scores, minutes and apps never appear on it, and sharing earns nothing.
+function conquest(){
+  const open = resultDay(), rs = rivals(), starts = rs.map(m => m.startDay).filter(Boolean).sort();
+  const from = [addDays(open, -29), starts[0] || open].sort()[dynasty() ? 0 : 1];   // free play keeps the last 30 days
+  let won = 0, run = 0, unbroken = 0, on = true, whole = true;
+  for (let d = open; d >= from; d = addDays(d, -1)) {
+    const c = dayCrowns(d); won += c.won;
+    if (on && c.won) run++; else on = false;
+    if (whole && c.of && S.mine[d] === BANK) unbroken++; else whole = false;
+  }
+  const took = (a, b) => rs.some(m => weekWon(m, totals(m, a, b), a, b));
+  const sun = addDays(weekStart(addDays(open, 1)), -1), ms = addDays(open, 1).slice(0, 8) + '01', end = addDays(ms, -1);
+  const week = took(weekStart(sun), sun), month = dynasty() && diffDays(end, open) < 7 && took(end.slice(0, 8) + '01', end);
+  const label = month ? 'Monthly crown' : week ? 'Weekly crown' : unbroken > 1 ? `Day ${unbroken} unbroken` : won ? 'Victory' : 'A challenge';
+  return {won, run, label, holds:month || week || !!dayCrowns(open).won};
 }
-function shareWeekBtn(cls, style){ return weekReport() ? `<button class="${cls || ''}" ${style ? `style="${style}"` : ''} onclick="weekReportSheet()">Share your week</button>` : ''; }
-async function weekReportPng(r){
+function conquestCard(){
+  const share = `<svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#1d1a16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 13V2M5 5.5 9 1.5l4 4"/><path d="M5.5 9H3.5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 3.5 18h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 9h-2"/></svg>`;
+  return `<button class="card" style="width:100%;margin-top:14px;display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border-color:rgba(201,165,74,.45);background:radial-gradient(120% 120% at 0% 0%,rgba(138,36,51,.35),transparent 60%),var(--card)" onclick="conquestSheet()">
+    <span style="width:54px;height:96px;border-radius:7px;flex:none;background:radial-gradient(120% 70% at 50% 32%,#5a1622,#2e0c14 55%,#14080b);border:1px solid rgba(201,165,74,.7);display:flex;align-items:center;justify-content:center">${crown(30, 'gold')}</span>
+    <span class="grow" style="min-width:0"><span class="lbl gold" style="display:block;margin:0">Your conquest</span><b class="d" style="display:block;font-size:21px;margin-top:6px">Share my conquest</b><span class="dim" style="display:block;font-size:13.5px;margin-top:3px">One card, always up to date</span></span>
+    <span style="width:40px;height:40px;border-radius:20px;flex:none;background:linear-gradient(180deg,#f3dc8e,#b8913a);display:flex;align-items:center;justify-content:center">${share}</span></button>`;
+}
+// Drawn on the phone, 1080 x 1920.
+async function conquestPng(q){
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), cx = W / 2;
-  try { await Promise.all([document.fonts.load("italic 700 60px 'Playfair Display'"), document.fonts.load("700 120px 'Playfair Display'")]); } catch (e) {}
-  let gr = g.createRadialGradient(cx, 560, 60, cx, 760, 1250); gr.addColorStop(0, '#5a1622'); gr.addColorStop(.55, '#2e0c14'); gr.addColorStop(1, '#14080b');
+  const g = c.getContext('2d'), cx = W / 2, sans = "-apple-system, 'Helvetica Neue', Arial, sans-serif";
+  // Conquer Numerals = Playfair's level figures. A canvas can't ask for them, and the font's own digits hang below the line.
+  try { await Promise.all([document.fonts.load("700 120px 'Playfair Display'"), document.fonts.load("700 120px 'Conquer Numerals'", '1')]); } catch (e) {}
+  const gr = g.createRadialGradient(cx, 560, 60, cx, 760, 1250); gr.addColorStop(0, '#5a1622'); gr.addColorStop(.55, '#2e0c14'); gr.addColorStop(1, '#14080b');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(201,165,74,.75)'; g.lineWidth = 4; g.strokeRect(56, 56, W - 112, H - 112);
-  g.strokeStyle = 'rgba(201,165,74,.4)'; g.lineWidth = 2; g.strokeRect(80, 80, W - 160, H - 160);
-  const caps = (t, y, size, sp, col, font) => {
-    g.font = font || `600 ${size}px -apple-system, 'Helvetica Neue', Arial, sans-serif`; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    const ws = [...t].map(ch => g.measureText(ch).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
-    let x = cx - tw / 2; [...t].forEach((ch, i) => { g.fillText(ch, x, y); x += ws[i] + sp; });
+  const frame = (at, a, w, rad) => { g.strokeStyle = `rgba(201,165,74,${a})`; g.lineWidth = w; g.beginPath(); g.roundRect(at, at, W - 2 * at, H - 2 * at, rad); g.stroke(); };
+  frame(42, .75, 3, 36); frame(57, .3, 3, 27);
+  const caps = (t, x, y, size, sp, col) => {
+    g.font = `600 ${size}px ${sans}`; g.fillStyle = col; g.textAlign = 'left'; t = t.toUpperCase();
+    const ws = [...t].map(ch => g.measureText(ch).width); let at = x - (ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1)) / 2;
+    [...t].forEach((ch, i) => { g.fillText(ch, at, y); at += ws[i] + sp; });
   };
-  const md = d => toDate(d).toLocaleDateString('en-US', {month:'short', day:'numeric'});
-  caps('THE WEEK’S BATTLE REPORT', 300, 36, 11, '#e3c877');
-  g.font = "400 38px -apple-system, 'Helvetica Neue', Arial, sans-serif"; g.fillStyle = 'rgba(245,241,230,.7)'; g.textAlign = 'center'; g.fillText(md(r.mon) + ' to ' + md(r.sun), cx, 372);
-  const mc = myCrest(), cr = await svgImg(crest({color:mc.color, emblem:mc.emblem, letter:'Y', rim:'gold'}, 300));
-  g.save(); g.shadowColor = 'rgba(232,205,126,.45)'; g.shadowBlur = 60; g.drawImage(cr, cx - 150, 430, 300, 300 * 72 / 64); g.restore();
-  const head = r.won ? [capWord(r.won) + ' weekly', r.won === 1 ? 'crown' : 'crowns'] : [capWord(r.ub) + (r.ub === 1 ? ' day' : ' days'), 'unbroken'];
-  g.font = "700 150px 'Playfair Display', Georgia, serif"; g.fillStyle = '#e8cd7e'; g.textAlign = 'center';
-  g.fillText(head[0], cx, 920, W - 200); g.fillText(head[1], cx, 1070, W - 200);
-  let y = 1120;
-  if (r.won) {
-    const n = r.of, cw = Math.min(150, Math.floor((W - 260) / n) - 20), ch = Math.round(cw * 68 / 84), gap = 24, tw = n * cw + (n - 1) * gap;
-    const gold = await svgImg(crown(cw, 'gold')), pew = await svgImg(crown(cw, 'pewter'));
-    for (let i = 0; i < n; i++) g.drawImage(i < r.won ? gold : pew, cx - tw / 2 + i * (cw + gap), y + 20, cw, ch);
-    y += ch + 70;
-  } else y += 40;
-  const l = g.createLinearGradient(cx - 320, 0, cx + 320, 0); l.addColorStop(0, 'rgba(201,165,74,0)'); l.addColorStop(.5, 'rgba(201,165,74,.8)'); l.addColorStop(1, 'rgba(201,165,74,0)');
-  g.fillStyle = l; g.fillRect(cx - 320, y, 640, 3);
-  const line = !r.won ? ['Not one soldier fell.'] : r.ub ? [capWord(r.ub) + (r.ub === 1 ? ' day' : ' days') + ' unbroken.', 'Not one soldier fell.'] : ['I came. I saw.', 'I conquered.'];
-  g.font = "italic 700 76px 'Playfair Display', Georgia, serif"; g.fillStyle = '#f5f1e6';
-  line.forEach((t, i) => g.fillText(t, cx, y + 115 + i * 92, W - 220));
-  caps('CONQUER YOUR SCREEN TIME', H - 215, 34, 12, '#e3c877');
-  g.font = "400 34px -apple-system, 'Helvetica Neue', Arial, sans-serif"; g.fillStyle = 'rgba(245,241,230,.65)'; g.textAlign = 'center';
-  g.fillText('conqueryourscreentime.github.io/conquer', cx, H - 158);
+  const serif = (t, x, y, size, col) => { g.font = `700 ${size}px 'Conquer Numerals', 'Playfair Display', Georgia, serif`; g.fillStyle = col; g.textAlign = 'center'; g.fillText(t, x, y, W - 200); };
+  caps(q.label, cx, 201, 33, 12, '#c9a54a');
+  const mc = myCrest(), cw = 450, ch = Math.round(cw * 72 / 64), top = 282;
+  const img = await svgImg(crest({color:mc.color, emblem:mc.emblem, letter:'Y', rim:'gold'}, cw));
+  g.save(); g.shadowColor = 'rgba(227,200,119,.4)'; g.shadowBlur = 78; g.drawImage(img, cx - cw / 2, top, cw, ch); g.restore();
+  if (q.holds) {   // the crown seal, pinned to the shield's top right corner
+    const R = 94, x = cx + cw / 2 - 38, y = top + 58, sg = g.createRadialGradient(x - 19, y - 28, 8, x, y, R); sg.addColorStop(0, '#2a2a31'); sg.addColorStop(1, '#0d0d0f');
+    g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 24; g.shadowOffsetY = 6; g.fillStyle = sg; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.restore();
+    g.strokeStyle = '#c9a54a'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, R - 3, 0, 7); g.stroke();
+    const k = await svgImg(crown(118, 'gold')); g.drawImage(k, x - 59, y - 48, 118, Math.round(118 * 68 / 84));
+  }
+  if (q.won) {
+    serif('Victory.', cx, 955, 102, '#e3c877');
+    if (myTitle()) caps(myTitle(), cx, 1036, 36, 9, '#f5f1e6');
+    g.fillStyle = 'rgba(201,165,74,.35)'; g.fillRect(84, 1112, W - 168, 3);
+    const st = [[q.won, q.won === 1 ? 'Crown won' : 'Crowns won'], ...(q.run ? [[q.run, 'Day streak']] : [])];
+    st.forEach(([n, l], i) => { const x = st.length === 1 ? cx : cx + (i ? 1 : -1) * 228; serif(fmt(n), x, 1272, 120, '#e3c877'); caps(l, x, 1338, 30, 7, 'rgba(245,241,230,.7)'); });
+  } else {
+    serif('My army stands', cx, 940, 90, '#f5f1e6'); serif('1,000 strong.', cx, 1035, 90, '#e3c877');
+    g.font = `400 42px ${sans}`; g.fillStyle = 'rgba(245,241,230,.72)'; g.fillText('Every day, a battle for the crown.', cx, 1128);
+  }
+  serif('Think you can', cx, 1555, 90, '#f5f1e6'); serif('take my crown?', cx, 1650, 90, '#f5f1e6');
+  caps('Conquer your screen time', cx, 1782, 33, 12, '#e3c877');
+  g.font = `400 30px ${sans}`; g.fillStyle = 'rgba(245,241,230,.6)'; g.textAlign = 'center'; g.fillText('conqueryourscreentime.github.io/conquer', cx, 1834);
   return c.toDataURL('image/png');
 }
-async function weekReportSheet(){
-  const r = weekReport(); if (!r) return;
-  sheet(`<div class="stack" style="align-items:center"><p class="lbl" style="margin:4px 0 0;text-align:center">Your week’s battle report</p>
-    <div id="wrprev" style="width:100%;max-width:240px;margin:0 auto;aspect-ratio:1080/1920;display:flex;align-items:center;justify-content:center"><span class="faint">Drawing…</span></div>
-    <button class="main" id="sendwr" disabled>Share your week</button><button class="link" style="width:100%" onclick="closeSheet()">Not now</button></div>`);
+async function conquestSheet(){
+  sheet(`<div class="stack" style="align-items:center"><p class="lbl" style="margin:4px 0 0;text-align:center">Your conquest</p>
+    <div id="cqprev" style="width:100%;max-width:240px;margin:0 auto;aspect-ratio:1080/1920;display:flex;align-items:center;justify-content:center"><span class="faint">Drawing…</span></div>
+    <button class="main" id="sendcq" disabled>Share</button><button class="link" style="width:100%" onclick="closeSheet()">Not now</button></div>`);
   $('#sheet').style.zIndex = 40;
-  let png = ''; try { png = await weekReportPng(r); } catch (e) {}
-  if (!$('#sendwr')) return;
-  if (!png) { $('#wrprev').innerHTML = '<span class="faint">The report could not be drawn.</span>'; return; }
-  $('#wrprev').innerHTML = `<img src="${png}" alt="Your week's battle report" style="width:100%;height:auto;border-radius:6px">`;
-  const b = $('#sendwr'); b.disabled = false;
+  let png = ''; try { png = await conquestPng(conquest()); } catch (e) {}
+  if (!$('#sendcq')) return;
+  if (!png) { $('#cqprev').innerHTML = '<span class="faint">The card could not be drawn.</span>'; return; }
+  $('#cqprev').innerHTML = `<img src="${png}" alt="Your conquest card" style="width:100%;height:auto;border-radius:12px">`;
+  const b = $('#sendcq'); b.disabled = false;
   b.onclick = async () => { b.disabled = true; await ST.messageCompose({png: png.split(',')[1], sheet: true}).catch(()=>{}); closeSheet(); };
 }
 async function victorySheet(kind, day){
@@ -4739,7 +4753,7 @@ function revealDone(){
         return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b${bs}>${sweep ? n : rowT(w, t, n)}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
       ${(nx.fresh || []).map(m => `<p class="faint bf-up" style="width:100%;max-width:400px;margin:10px 0 0;text-align:${won && !sweep ? 'left' : 'center'}">Your first full year with ${esc(m.name)} begins now.</p>`).join('')}
       <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won && !sweep ? 'left' : 'center'}">${since ? since + ' ' : ''}A new ${P} of battles starts today.</p></div>
-      <div style="width:100%;max-width:400px" class="stack">${(shs => nx.combined ? shs.map(x => sharedSalute(x.m, revealDay)).join('') + (nx.rows.some(x => x.t.a > x.t.b && !x.sh) ? (shs.length ? victoryBtn(P, revealDay).replace('class="main row"', 'class="row"') : victoryBtn(P, revealDay)) : '') + (P === 'week' ? shareWeekBtn() : '') + '<button class="link" onclick="revealDone()">Done</button>' : (P === 'week' ? shareWeekBtn() : '') + '<button class="main" onclick="revealDone()">Done</button>')(nx.rows.filter(x => x.sh))}</div>`;
+      <div style="width:100%;max-width:400px" class="stack">${(shs => nx.combined ? shs.map(x => sharedSalute(x.m, revealDay)).join('') + (nx.rows.some(x => x.t.a > x.t.b && !x.sh) ? (shs.length ? victoryBtn(P, revealDay).replace('class="main row"', 'class="row"') : victoryBtn(P, revealDay)) : '') + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>')(nx.rows.filter(x => x.sh))}</div>`;
     if (nx.combined) confetti(o);
     fx(won ? 'win' : 'loss');
     return;
@@ -4769,7 +4783,7 @@ function revealDone(){
     <div class="vs bf-up"><div class="won"><div class="cr">${crown(28)}</div><div class="dim s15">Your ${W}</div><div class="score">${fmt(nx.t.a)}</div></div>
       <div><div class="cr"></div><div class="dim s15">${n}'s ${W}</div><div class="score">${fmt(nx.t.b)}</div></div></div>
     <p class="faint bf-up">A new ${W} of battles starts today.</p></div>
-    <div style="width:100%;max-width:400px" class="stack">${victoryBtn(k, revealDay)}${k === 'week' && !revealQ.some(x => x.per === 'week') ? shareWeekBtn() : ''}<button class="link" onclick="revealDone()">Done</button></div>`;
+    <div style="width:100%;max-width:400px" class="stack">${victoryBtn(k, revealDay)}<button class="link" onclick="revealDone()">Done</button></div>`;
   confetti(o); fx('win');
 }
 // "Counted since you joined Dynasty on June 3." only when the reign began after January 1 of that year.
@@ -4787,8 +4801,9 @@ function sceneFit(){
 }
 window.addEventListener('resize', () => { if (sceneOn) sceneFit(); });
 function sceneStop(){ if (!sceneOn) return; cancelAnimationFrame(sceneOn.raf); sceneOn = null; try { PR.free(); } catch (e) {} }
+let sceneJs = null;
 function sceneScript(){
-  return window.PR ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'reveal/scene.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  return sceneJs = sceneJs || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'reveal/scene.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 }
 // Opens the scene, or moves an open one to its next screen. plain() takes over when that isn't possible.
 async function sceneShow(data, plain){
@@ -4800,6 +4815,7 @@ async function sceneShow(data, plain){
     sc = sceneOn = {raf:0, plain, fail};
   } else { cancelAnimationFrame(sc.raf); sc.plain = plain; sc.fail = fail; }
   const box = o.querySelector('.rbox'), wide = sceneFit(), first = !sc.built;
+  sc.busy = true;
   if (first) box.style.visibility = 'hidden';
   try {
     data.base = 'reveal/tex/'; data.keep = !!window.SCENE_KEEP;
@@ -4808,8 +4824,8 @@ async function sceneShow(data, plain){
       if (first) await PR.build(box, data, wide); else await PR.next(data);
     })(), new Promise((ok, no) => setTimeout(() => no(Error('slow start')), 9000))]);
   } catch (e) { fail(e); return; }
-  if (sceneOn !== sc) { if (!sceneOn && window.PR) PR.free(); return; }   // closed while it was loading
-  sc.built = true; box.style.visibility = '';
+  if (sceneOn !== sc) return;   // closed while it was loading
+  sc.built = true; sc.busy = false; box.style.visibility = '';
   scenePlay(sc, data, box);
 }
 function scenePlay(sc, data, box){
@@ -4853,6 +4869,7 @@ const S_DONE = ['Done', 'sceneNext()'], S_VICTORY = 'Send a victory message';
 
 // ---- the day ----
 function sceneReveal(day, rs){
+  if (sceneOn && sceneOn.busy) return;
   closePage(); closeSheet();
   sceneShow(sceneDay(day, rs), () => { if ((S.seen || '') >= day && revealDay === day) { plainReveal(day, rs); showResult(day, rs, $('#reveal .lbl').innerHTML); } else plainReveal(day, rs); });
 }
@@ -4919,6 +4936,7 @@ function sceneQueue(day, rs){
   return q;
 }
 function sceneNext(){
+  if (sceneOn && sceneOn.busy) return;   // the next screen is already on its way
   const day = revealDay, nx = sceneQ.shift();
   if (!nx) {   // January 1: the Crown of the Year keeps its own screens
     const rest = crownQueue(day, rivals().filter(m => pair(m, day))).filter(x => x.kind === 'year' || x.per === 'year');
@@ -4937,16 +4955,16 @@ function sceneNext(){
 function sceneDays(m, from, to){ const sa = [], sb = [], days = []; for (let d = from; d <= to; d = addDays(d, 1)) { const p = pair(m, d); sa.push(p ? p[0] : 0); sb.push(p ? p[1] : 0); days.push(dayWon(p) ? 1 : 0); } return {sa, sb, days}; }
 function scenePeriod(q, day){
   const wk = q.kind === 'week', mon = toDate(day).toLocaleDateString('en-US', {month:'long'}), T = wk ? 'the week' : mon, adj = wk ? 'weekly' : 'monthly', rows = q.rows, one = rows.length === 1;
-  const fresh = sLine('', `A new ${q.kind} of battles starts today.`), share = wk && weekReport() ? ['Share your week', 'weekReportSheet()', true] : null, vic = sBtn(S_VICTORY, `victorySheet('${q.kind}','${day}')`, true);
+  const fresh = sLine('', `A new ${q.kind} of battles starts today.`), vic = sBtn(S_VICTORY, `victorySheet('${q.kind}','${day}')`, true);
   const x = {per:q.kind, label:`${wk ? 'LAST WEEK' : mon.toUpperCase()}'S ${one ? 'RIVALRY' : 'BATTLES'}`, me:sCrest(myCrest(), 'Y'), look:wk ? '' : one ? 'ring' : 'court', win:false};
   if (one) {
     const {m, t, sh} = rows[0], n = esc(m.name), D = sceneDays(m, q.from, day), w = D.days.filter(Boolean).length;
     Object.assign(x, D, {a:t.a, b:t.b, name:n, op:sCrest(crestOf(m), initial(m.name)), win:t.a > t.b});
     if (sh) { const sal = () => (S.saluted || {})[salKey(m, day)] ? '<button disabled>Salute sent 🫡</button>' : sBtn('Salute ' + n, `sceneSalute('${day}','${m.code}')`);
-      Object.assign(x, {kind:'shared', win:true, title:wk ? 'You shared the week with ' + n : `You shared ${mon} with ${n}`, sub:sLine('g', wk ? 'Seven days, not one soldier lost.<br>The weekly crown goes to you both.' : 'Every day this month, not one soldier lost.<br>The monthly crown goes to you both.'), footer:() => sal() + sLinks([share, S_DONE])}); }
-    else if (t.a === t.b) Object.assign(x, {kind:'tie', title:wk ? 'Level week' : 'Level month', sub:sLine('g', `Both armies stood ${fmt(t.a)} strong.`) + fresh, footer:() => sBtn('Done', 'sceneNext()') + (share ? sLinks([share]) : '')});
-    else if (x.win) Object.assign(x, {title:'You conquered ' + T, sub:sLine('g', wk && w * 2 > t.n ? `You won ${w} of ${plural(t.n, 'battle', 'battles')} against ${n}.` : `You kept ${fmt(t.a - t.b)} more soldiers than ${n}.`) + fresh, footer:() => vic + sLinks([share, S_DONE])});
-    else Object.assign(x, {title:`${n} took ${T}`, sub:(w ? sLine('g', `You won ${w} of ${plural(t.n, 'battle', 'battles')}.`) : '') + fresh, footer:() => sBtn('Done', 'sceneNext()') + (share ? sLinks([share]) : '')});
+      Object.assign(x, {kind:'shared', win:true, title:wk ? 'You shared the week with ' + n : `You shared ${mon} with ${n}`, sub:sLine('g', wk ? 'Seven days, not one soldier lost.<br>The weekly crown goes to you both.' : 'Every day this month, not one soldier lost.<br>The monthly crown goes to you both.'), footer:() => sal() + sLinks([S_DONE])}); }
+    else if (t.a === t.b) Object.assign(x, {kind:'tie', title:wk ? 'Level week' : 'Level month', sub:sLine('g', `Both armies stood ${fmt(t.a)} strong.`) + fresh, footer:() => sBtn('Done', 'sceneNext()')});
+    else if (x.win) Object.assign(x, {title:'You conquered ' + T, sub:sLine('g', wk && w * 2 > t.n ? `You won ${w} of ${plural(t.n, 'battle', 'battles')} against ${n}.` : `You kept ${fmt(t.a - t.b)} more soldiers than ${n}.`) + fresh, footer:() => vic + sLinks([S_DONE])});
+    else Object.assign(x, {title:`${n} took ${T}`, sub:(w ? sLine('g', `You won ${w} of ${plural(t.n, 'battle', 'battles')}.`) : '') + fresh, footer:() => sBtn('Done', 'sceneNext()')});
   } else {
     // Rivals can have played a different number of days, so each battle's own totals decide it; your number is your whole period.
     const mu = rows.map(({m, t, sh}) => ({m, n:esc(m.name), t:m.name, v:t.b, my:t.a, ...sCrest(crestOf(m), initial(m.name)), s:sh ? 'shared' : t.a > t.b ? 'won' : t.a < t.b ? 'lost' : 'tie'}));
@@ -4954,7 +4972,7 @@ function scenePeriod(q, day){
     Object.assign(x, {multi:mu, a:Math.max(...mu.map(r => r.my)), win:wins > 0, days:mu.map((r, i) => i < wins ? 1 : 0),
       title:!wins ? (lost ? 'Your rivals prevailed' : wk ? 'Level week' : 'Level month') : !wk && wins * 2 >= of ? 'You conquered ' + mon : `You took ${wins} of ${of}`,
       sub:(wins ? sLine('g', !wk && wins * 2 >= of ? `You took ${wins} of ${of} monthly crowns.` : crowns) : '') + fresh,
-      footer:() => (real ? vic : wins ? sBtn('Done', 'sceneNext()') : sBtn('Done', 'sceneNext()')) + (real ? sLinks([share, S_DONE]) : share ? sLinks([share]) : '')});
+      footer:() => real ? vic + sLinks([S_DONE]) : sBtn('Done', 'sceneNext()')});
   }
   x.foot = x.footer(); sceneNow = x;
   return x;
@@ -4981,7 +4999,7 @@ const champWords = take => take.length === 1 ? `You kept ${fmt(take[0].t.a - tak
 function sceneChamp(take, day){
   champHold(take);
   const {m, t} = take[0], D = sceneDays(m, addDays(day, -29), day), x = {per:'month', look:'ring', ...D, days:D.days.map(() => 1), a:t.a, b:t.b, win:true, nototals:take.length > 1, name:esc(m.name), op:sCrest(crestOf(m), initial(m.name)),
-    label:'YOUR LAST 30 DAYS', title:'30-Day Champion', sub:sLine('g', champWords(take)) + sLine('', 'You took the title. Now defend it.')};
+    label:'YOUR LAST 30 DAYS', title:'30-Day Champion', sub:sLine('g', champWords(take)) + sLine('', take.length > 1 ? 'Now defend it.' : 'You took the title. Now defend it.')};
   x.footer = () => sBtn(S_VICTORY, `victorySheet('champ','${day}')`, true) + sLinks([S_DONE]);
   x.foot = x.footer(); sceneNow = x;
   return x;

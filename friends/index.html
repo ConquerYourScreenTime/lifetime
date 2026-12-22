@@ -659,16 +659,16 @@ function crestSheet(code){
   const ems = me ? ['crown', ...EMBLEM_LIST] : [null, ...EMBLEM_LIST];
   const label = e => e ? emblemWord(e) : 'Initial';
   sheet(`<div class="stack">
-    <div class="spread" style="align-items:center"><button class="link" style="padding:6px 0" onclick="crestDraft=null;closeSheet()">Cancel</button><b class="s15">${me ? 'Your crest' : 'Name and crest'}</b>
+    <div class="spread" style="align-items:center;position:sticky;top:-8px;z-index:2;background:var(--bg);box-shadow:0 -12px 0 var(--bg)"><button class="link" style="padding:6px 0" onclick="crestDraft=null;closeSheet()">Cancel</button><b class="s15">${me ? 'Your crest' : 'Name and crest'}</b>
       <button class="link" style="padding:6px 0;color:var(--ink);font-weight:700" onclick="crestSave()">Save</button></div>
-    <div class="cprev"><span class="crestav glow" id="cprevc">${crestSvg(d, letter, 'gold', 96)}</span><div class="dim s15" style="min-height:20px">${houseName(d.emblem)}</div></div>
-    ${me ? '' : `<label class="lbl" for="rname" style="margin:-12px 0 0">Name</label>
+    <div class="cprev"><span class="crestav glow" id="cprevc">${crestSvg(d, letter, 'gold', 96)}</span>${me || d.emblem ? `<div class="dim s15" style="min-height:20px">${houseName(d.emblem)}</div>` : ''}</div>
+    ${me ? '' : `<label class="lbl" for="rname" style="margin:0">Name</label>
     <input type="text" id="rname" maxlength="20" value="${esc(d.name)}" placeholder="Name or nickname" autocomplete="off" enterkeyhint="done" oninput="crestName(this.value)" onkeydown="if (event.key === 'Enter') this.blur()">`}
-    <p class="lbl" style="margin:${me ? 0 : 8}px 0 0">Color</p>
+    <p class="lbl" style="margin:${me ? 0 : 10}px 0 0">Color</p>
     <div class="cswatch">${Object.keys(CREST_COLORS).map(c => `<button class="${d.color === c ? 'on' : ''}" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[c][0]},${CREST_COLORS[c][1]})" aria-label="${c}" onclick="crestDraft.color='${c}';crestSheet('${code}')"></button>`).join('')}</div>
     <p class="lbl" style="margin:8px 0 0">Emblem</p>
     <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 34)}</i><span>${label(e)}</span></button>`).join('')}</div>
-    <p class="faint" style="margin:0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the name and crest you choose.'}</p></div>`);
+    <p class="faint" style="margin:14px 0 0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the name and crest you choose.'}</p></div>`);
 }
 // A rival's name can be changed any time (Matthew 2026-12-21). It stays on this phone, like the crest. Left empty, the old name stays.
 function crestName(v){ crestDraft.name = v; const m = S.matches.find(x => x.code === crestDraft.code); $('#cprevc').innerHTML = crestSvg(crestDraft, initial(v.trim() || m.name), 'gold', 96); }
@@ -1106,6 +1106,16 @@ async function refresh(){
 const $ = s => document.querySelector(s);
 function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
 let setupTier = 0;
+// A rival without a name is "Your friend", and "your friend" in the middle of a sentence ("you and your friend").
+// Done in one place, just before anything new on screen is painted, rather than in every sentence that has a name in it.
+const midName = t => t.replace(/([a-z,] )Your friend\b/g, '$1your friend');
+new MutationObserver(list => {
+  if (!S.matches || !S.matches.some(m => m.name === 'Your friend')) return;
+  for (const c of list) for (const n of c.addedNodes) {
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+    for (let t = n.nodeType === 3 ? n : w.nextNode(); t; t = w.nextNode()) if (t.data.includes('Your friend')) { const v = midName(t.data); if (v !== t.data) t.data = v; }
+  }
+}).observe(document.body, {childList:true, subtree:true});
 
 function render(){
   const app = $('#app');
@@ -1861,7 +1871,7 @@ function rivalView(){
         <span class="dim" style="font-size:13px">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Crown: Monday 8 AM'}</span></div>
         ${shareWeekBtn('link', 'display:block;margin:10px auto 0;padding:0;color:#ecd283;font-weight:600')}`}</div>`;
   return `${rs.length > 1 || cameFrom() ? backBtn('Rivals', "pageState.logDay=null;openPage('matches')") : ''}
-    <h1 style="margin:6px 0 2px">Rivalry with ${nm}</h1>
+    <h1 style="margin:6px 0 2px;overflow-wrap:anywhere">Rivalry with ${nm}</h1>
     <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) + ' · ' : ''}<button class="link" style="display:inline;width:auto;padding:0;margin:0;font-size:15px;color:#ecd283" onclick="crestSheet('${m.code}')">Edit name or crest</button></p>
     ${early && m.startDay && m.startDay <= addDays(today(), -1) ? `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(addDays(today(), -1)).toUpperCase()}'S BATTLE</p><b class="s15">The battle is over. The victor is sealed.</b>
       <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ' It decides the weekly crown.' : ''}</div></div></div>` : dayOne ? '' : todaySeal([m])}
@@ -2198,7 +2208,7 @@ async function applyNotify(){
   const n = S.notify, quiet = !n && rivals().length && ['unknown', 'quiet'].includes(await readNotify());
   if (!quiet && (!n || !n.on || !rivals().length)) return ST.remindOff().catch(()=>{});
   const items = [];
-  for (let i = new Date().getHours() >= (S.notifyHour || REVEAL_HOUR) ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), nb = notifyBody(d); if (nb) items.push({day:d, body:nb.body, army:nb.army}); }
+  for (let i = new Date().getHours() >= (S.notifyHour || REVEAL_HOUR) ? 1 : 0; i < 9 && items.length < 7; i++) { const d = addDays(today(), i), nb = notifyBody(d); if (nb) items.push({day:d, body:midName(nb.body), army:nb.army}); }
   if (!items.length) return ST.remindOff().catch(()=>{});
   const r = await ST.notifySchedule({hour:S.notifyHour || REVEAL_HOUR, items, quiet: !!quiet}).catch(() => ({granted:false}));
   if (quiet) { readNotify(); return; }

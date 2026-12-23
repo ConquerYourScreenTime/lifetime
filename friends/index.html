@@ -155,7 +155,7 @@ input.wk::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;bo
 .ct{background:var(--card);border-radius:14px;padding:10px 2px;font-size:12px;font-weight:400;color:var(--dim);display:flex;flex-direction:column;align-items:center;border:1.5px solid transparent;width:auto}
 .ct.on{border-color:#ece4d0} .ct div{margin:6px 0 2px;display:flex;justify-content:center;height:20px;align-items:center} .ct b{font-size:15px;color:var(--ink)} .ct b.gold{color:var(--gold)}
 .rowbtn{width:100%;background:none;text-align:left;font-weight:400;padding-left:0;padding-right:0;border-radius:0} .rowbtn .chev{margin-left:8px;color:var(--dim)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:18;display:flex;justify-content:center;background:linear-gradient(180deg,rgba(32,30,34,.96),rgba(14,13,15,.97));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid rgba(201,165,74,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);padding:7px 8px env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:18;display:flex;justify-content:center;background:linear-gradient(180deg,#201e22,#0e0d0f);border-top:1px solid rgba(201,165,74,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);padding:7px 8px env(safe-area-inset-bottom)}
 .tabbar div{display:flex;width:100%;max-width:480px}
 .tabbar button{flex:1;background:none;color:#7d7869;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px -apple-system,system-ui,sans-serif;width:auto;border-radius:0}
 .tabbar button.on{color:#ecd283}
@@ -1752,7 +1752,7 @@ function sealNow(rs){
   const open = resultDay(), y = addDays(today(), -1), one = rs.length === 1;
   if ((S.seen || '') < open && dayCrowns(open).of > 0) return `<button class="card row tbattle" onclick="maybeReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${one ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
   const n = new Date().getHours() < REVEAL_HOUR ? rs.filter(m => m.startDay && m.startDay <= y).length : 0;
-  return !n ? '' : `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(y)}'s ${n === 1 ? 'battle' : 'battles'}</p><b class="s15">${n === 1 ? 'The battle is over. The victor is sealed.' : 'The battles are over. The victors are sealed.'}</b>
+  return !n ? '' : `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(y)}'s ${n === 1 ? 'battle' : 'battles'}</p><b class="s15">${n === 1 ? 'The battle is over.<br>The victor is sealed.' : 'The battles are over.<br>The victors are sealed.'}</b>
     <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ` ${n === 1 ? 'It decides the weekly crown.' : 'They decide the weekly crowns.'}` : ''}</div></div></div>`;
 }
 // Handoff 87 (Matthew 2026-12-09): the Rivals tab before the first battle: the sealed challenge, invite another, nudge, your ranks.
@@ -1816,7 +1816,7 @@ function rivalBoard(rs, tab){
   const sec = (t, a, g) => a.length ? `${t ? `<p class="lbl${g ? ' gold' : ''}" style="margin:${sm ? 14 : 18}px 0 2px">${t}</p>` : ''}${a.map(row).join('')}` : '';
   return `${rstage(Math.round(S1 * 1.125) + 40, `<div class="on">${worn(mc, 'Y', S1, top)}</div>`)}
     <div class="rhead"><div class="d">${led.length ? `You ${past ? 'won' : 'lead'} <span class="gold">${led.length} of ${rs.length}</span>` : `${rs.length} crowns to win`}</div><p class="dim s15">${line}</p></div>
-    ${grantCard()}${sec(past ? 'You won' : 'You lead', led, true)}${sec('To conquer', chase)}${rest.length ? `<div style="margin-top:${led.length || chase.length ? 0 : 8}px">${sec('', rest)}</div>` : ''}`;
+    ${grantCard()}${sec(past ? 'You won' : 'You lead', led, true)}${sec('To conquer', chase)}${rest.length ? `<div style="margin-top:${led.length || chase.length ? 30 : 8}px">${sec('', rest)}</div>` : ''}`;
 }
 // Before the first rival: your crest against an empty shield, and the battle in three lines.
 function firstRivalView(){

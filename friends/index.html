@@ -90,11 +90,25 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .tabs{display:flex;background:var(--card);border-radius:12px;padding:3px;margin:10px 0 14px}
 .tabs button{flex:1;padding:9px 4px;font-size:13px;background:transparent;color:var(--dim);border-radius:10px}
 .tabs button.on{background:var(--accent);color:var(--accent-ink)}
-.gbanner{border:1px solid rgba(201,165,74,.45);background:radial-gradient(120% 60% at 50% 0,rgba(201,165,74,.14),transparent 70%),var(--card);margin-bottom:14px}
-.gslots{display:flex;justify-content:center;gap:8px}.gslots>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:56px;font-size:13px}.gslots .faint{max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Handoff 168: the Rivals page. A lit stage, no cards around it, a crown in every battle. */
+.rv{position:relative;z-index:0}.rtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}.rtop h1{margin:0;overflow-wrap:anywhere;min-width:0}.rv .tabs{margin:8px 0 4px}.rv .sealedc,.rv .tbattle{margin:10px 0 0}
+.rstage{position:relative;margin:0 -20px}.rstage .lamp{position:absolute;z-index:-1;left:0;bottom:auto;width:100%;top:calc(100% - 22px - 1.0992*min(100vw,480px));pointer-events:none}.rstage .on{position:absolute;left:14px;right:14px;bottom:24px;display:flex;justify-content:center;align-items:center}.rstage .two>span{flex:1;display:flex;justify-content:center}
+.worn{position:relative;display:inline-flex;flex:none;line-height:0;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}.worn>i{position:absolute;right:-9%;top:-7%;border-radius:50%;background:#15130f;border:1.5px solid #c9a54a;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.rhead{position:relative;text-align:center}.rhead>.d{font-size:32px;line-height:1.12}.rhead p{margin:5px 0 0;text-wrap:balance}
+.rr{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:11px 4px 11px 0;background:none;border:0;border-bottom:1px solid rgba(236,228,208,.07);border-radius:0;color:var(--ink);font-weight:400;text-align:center}.rr.many{padding:8px 4px 8px 0}.rr .grow{min-width:0}.rr .grow>b{font-size:18px;font-weight:600}.rr .rtitle{display:block;margin:0}
+.rr .by{display:block;font-size:14px;color:var(--dim);margin-top:1px}.rr .by b{font-size:22px;line-height:1.1;color:var(--ink)}.rr .by.g,.rr .by.g b{color:#ecd283}
+.armies{position:relative;display:flex;margin:0 -6px;gap:26px}.armies>div{flex:1;min-width:0;text-align:center}.armies span{font-size:14px}.armies b{display:block;font-size:44px;line-height:1.05}
+.wk{display:flex;margin:18px 0 0;padding:12px 0;border-top:1px solid rgba(236,228,208,.09);border-bottom:1px solid rgba(236,228,208,.09)}.wk>div{flex:1;text-align:center;font-size:12.5px;color:var(--dim)}.wk>div>span{height:28px;display:flex;align-items:center;justify-content:center}.wk>div>span>i{width:7px;height:7px;border-radius:50%;background:rgba(236,228,208,.22)}.wk .now{color:var(--ink);font-weight:600}
+.st3{display:flex;margin:14px 0 12px}.st3>div{flex:1;min-width:0;text-align:center;font-size:13px;color:var(--dim)}.st3 b{display:flex;justify-content:center;align-items:center;height:32px;font-size:26px;color:var(--ink)}
+.beat{display:flex;align-items:center;gap:14px;padding:9px 0;font-size:16px;line-height:1.3}.beat>span{flex:none;width:42px;display:flex;justify-content:center}
+.offer{margin:16px 0 0;padding:14px 16px 12px;border-color:rgba(201,165,74,.5);background:radial-gradient(120% 130% at 100% 0%,rgba(138,36,51,.42),transparent 62%),var(--card)}.offer .d{font-size:18.5px;letter-spacing:-.2px;line-height:1.25;white-space:nowrap}.offer .faint{font-size:12.5px;line-height:1.4}.offer .slots{display:flex;justify-content:space-between;margin:13px 2px 10px}.offer .slots>*{flex:none}
+.arms{position:relative;flex:none;width:114px;height:68px;--f:66px}.arms .wp{position:absolute;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.five{display:flex;justify-content:center;gap:14px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.rpin{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;padding:22px max(20px,calc(50vw - 220px)) 12px;background:linear-gradient(transparent,var(--bg) 24px);text-align:center;pointer-events:none}.rpin button{margin:0;pointer-events:auto}.rpin .link{margin-top:2px}.rgap{height:78px}.rgap.two{height:118px}
+body.hasbar:has(.rpin) .toast{bottom:calc(158px + env(safe-area-inset-bottom))}
+@media (max-width:389px){.offer .d{font-size:17px}.beat{font-size:15px;gap:12px}}
+@media (max-height:880px){.beat{padding:5px 0}}
+@media (max-height:740px){.rhead>.d{font-size:27px}.armies b{font-size:38px}.wk{margin-top:12px}.offer{margin-top:12px}}
 .gweap{display:flex;justify-content:center;gap:12px;opacity:.45}
-.garc{position:relative;width:100%;height:210px;margin:12px 0 6px}.garc .crestav{position:absolute}.garc .gme{left:calc(50% - 60px);top:58px}
-.gunlock{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;width:100%}.gunlock>div{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.5;transition:opacity .3s}.gunlock>div.on{opacity:1}.gunlock>div.on .faint{color:var(--gold)}.gunlock i{display:flex}
 .nprime{background:radial-gradient(120% 45% at 50% 0,rgba(138,36,51,.45),transparent 70%),var(--bg)}
 .nbar{display:flex;align-items:center;gap:6px;background:var(--redfill);border-radius:14px;padding:0 8px 0 0;margin-top:10px}.nbar>button.grow{display:flex;align-items:center;gap:10px;background:none;color:#fff;font-size:15px;font-weight:600;padding:12px 4px 12px 12px;text-align:left}.nbar .chev{color:#fff;margin-left:auto}
 .scorebar{margin-top:10px;padding:14px 16px}
@@ -119,17 +133,13 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .av{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#fff;flex:none}
 .mrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
-.tug{height:6px;border-radius:3px;background:rgba(236,228,208,.22);overflow:hidden;margin-top:8px}.tug i{display:block;height:100%;background:var(--ink);border-radius:3px}
-.hero{padding:16px 18px;border-radius:20px}.hero.win,.rrow.lead,.csum.win{border-color:rgba(201,165,74,.5)}
-.csum{gap:14px;padding:18px}.tbattle{gap:14px;width:100%;text-align:left;font-weight:400}
+.tbattle{gap:14px;width:100%;text-align:left;font-weight:400}
 .gb{box-shadow:inset 0 0 0 1.5px var(--gold)}
-.reign{text-align:center;padding:24px 18px}.reign svg{filter:drop-shadow(0 0 16px rgba(201,165,74,.4))}
 .atc{gap:14px;margin-top:14px}.atc .glow svg{filter:drop-shadow(0 0 12px rgba(201,165,74,.45))}
 .mchips{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.mchips>*{flex:none;width:96px;margin:0;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:400}
 .mchips b{font-size:15px}.mchips .faint{font-size:12px}.mchips .dash{width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--faint);margin:2px 0}
 .rbook{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rbook .card{margin:0;padding:14px}.rbook b.d{font-size:32px;display:block;margin-bottom:4px}
 .chron{gap:14px}
-.rrow{display:block;width:100%;text-align:left;font-weight:400;padding:14px 16px;margin-bottom:10px}
 .tiles.stat>div{padding:14px 6px}.tiles.stat b{font-size:26px;margin:0 0 4px}
 .blog{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
 .blog button{aspect-ratio:1;border-radius:8px;background:var(--card);border:1px solid rgba(236,228,208,.07);display:flex;align-items:center;justify-content:center;padding:0;min-height:0}
@@ -204,7 +214,7 @@ body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 /* Handoff 82: Dynasty page pinned buy bar */
 /* Handoff 167: the Dynasty page. The top scrolls; the plans and the button stay put. --f = where the stage's floor is */
 .dy{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;animation:fade .2s;--f:214px}.dy>*{width:100%;max-width:480px;margin-left:auto;margin-right:auto;box-sizing:border-box}
-.dhero{position:relative;height:calc(var(--f) + 16px);flex:none}.dhero .lamp{position:absolute;left:0;top:calc(var(--f) - 1.0992*min(100vw,480px));width:100%;filter:brightness(1.1)}.dhero .wp{position:absolute;filter:drop-shadow(0 6px 7px rgba(0,0,0,.6))}
+.dhero{position:relative;height:calc(var(--f) + 16px);flex:none}.dhero .lamp{position:absolute;left:0;top:calc(var(--f) - 1.0992*min(100vw,480px));width:100%;filter:brightness(1.1)}.dhero .wp{position:absolute;transition:filter .35s;filter:drop-shadow(0 6px 7px rgba(0,0,0,.6))}.dhero .wp.dark{filter:brightness(.3) saturate(.5) drop-shadow(0 6px 7px rgba(0,0,0,.6))}
 .dhero .cw{position:absolute;left:0;right:0;top:calc(var(--f) - 128px);display:flex;justify-content:center;filter:drop-shadow(0 0 22px rgba(201,165,74,.4))}.dhero .ib{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));z-index:2}
 .dtx{position:relative;flex:1;min-height:0;overflow:auto;padding:4px 20px 22px;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}.dtx .lbl{text-align:center;margin:0}.dtx h1{font-size:33px;letter-spacing:-.6px;margin:2px 0 4px;text-align:center;line-height:1.12;white-space:nowrap}
 .dtx .sb{text-align:center;color:var(--dim);font-size:15.5px;line-height:1.35;margin:0 auto 14px;max-width:352px;text-wrap:balance}.dtx .bnf{display:flex;gap:12px;padding:7px 0}.dtx .bnf svg{flex:none;margin-top:1px}.dtx .bnf b{display:block;font-size:16px;line-height:1.25}.dtx .bnf span{display:block;color:var(--dim);font-size:14px;line-height:1.3}
@@ -620,7 +630,7 @@ function crestOf(m){
   return S.crests[m.code];
 }
 function myCrest(){ return {...(S.myCrest || {color:'oxblood', emblem:'crown'}), mine:true}; }
-function leadsWeek(m){ const open = resultDay(), wk = totals(m, weekStart(open), open); return wk.n > 0 && wk.a > wk.b; }
+function theyLead(m){ const open = resultDay(), wk = totals(m, weekStart(open), open); return wk.b > wk.a; }
 function crestSvg(c, letter, rim, w){ const svg = crest({color:c.color, emblem:c.emblem, letter, rim}, w); return c.mine && S.laurel ? laurelWrap(svg, w) : svg; }
 // Handoff 56.3: the laurel (laurel.js from the Designer). Once any year crown is won it wraps your own crest everywhere, on this phone only.
 function laurel(w){const cx=50,cy=50,r=40;let L='';
@@ -633,7 +643,8 @@ function laurel(w){const cx=50,cy=50,r=40;let L='';
 // The crest keeps its own size in every layout; the laurel spreads around it (1.55x, as crestL in laurel.js).
 function laurelWrap(svg, w){ const lw = Math.round(w * 1.55), h = w * 72 / 64;
   return `<span style="position:relative;display:inline-block;width:${w}px;height:${h}px;line-height:0;vertical-align:middle"><span style="position:absolute;left:${-(lw - w) / 2}px;top:${h / 2 - lw / 2 + lw * .02}px;pointer-events:none">${laurel(lw)}</span><span style="position:relative">${svg}</span></span>`; }
-function rivalCrest(m, w){ const g = leadsWeek(m); return `<span class="crestav ${g ? 'glow' : ''}">${crestSvg(crestOf(m), initial(m.name), g ? 'gold' : 'iron', w || 40)}</span>`; }
+// Handoff 168: whoever leads the week has the gold rim.
+function rivalCrest(m, w){ const g = theyLead(m); return `<span class="crestav ${g ? 'glow' : ''}">${crestSvg(crestOf(m), initial(m.name), g ? 'gold' : 'iron', w || 40)}</span>`; }
 // Handoff 126: the moon, flame and compass keys now draw an owl, a bull and a boar (keys kept so saved crests don't break).
 const EMBLEM_SAYS = {moon:'owl', flame:'bull', compass:'boar'};
 const emblemWord = e => { const w = EMBLEM_SAYS[e] || e; return w.charAt(0).toUpperCase() + w.slice(1); };
@@ -1466,7 +1477,7 @@ function rivalToday(){
   if (!rs.length || new Date().getHours() < REVEAL_HOUR || todayBattle()) return '';
   const from = weekStart(today()), open = resultDay(), one = rs.length === 1, nm = esc(rs[0].name);
   const t = rs.map(m => ({m, ...(open < from ? {a:0, b:0, n:0} : totals(m, from, open))}));   // Monday: the new week has no result yet
-  const fresh = !t.some(r => r.n), d = t[0].a - t[0].b, led = t.filter(r => r.a > r.b).length;
+  const fresh = !t.some(r => r.n), d = t[0].a - t[0].b, led = t.filter(r => weekWon(r.m, r, from, open)).length;
   const crests = one ? `${crowned(crestSvg(myCrest(), 'Y', d > 0 ? 'gold' : 'iron', 34), 34, d > 0)}<span class="d gold" style="font-size:13px">vs</span>${crowned(rivalCrest(rs[0], 34), 34, d < 0)}`
     : rs.length > 3 ? crestSvg(myCrest(), 'Y', led ? 'gold' : 'iron', 34) : t.map(r => crowned(rivalCrest(r.m, 28), 28, r.b > r.a)).join('');
   const head = fresh ? (one ? 'A new week with ' + nm : 'A new week of battles') : !one ? `You lead ${led} of ${rs.length} rivals`
@@ -1716,32 +1727,33 @@ function openCounts(){
 
 // ---------- Rivals (handoff 37, Matthew 2026-11-29) ----------
 // One rival: the tab opens straight to the rivalry. Two or more: the list, with a crowns summary and one row per rival.
-// Handoff 136: the tug bar was dropped from Rivals (Matthew 2026-12-15: confusing); numbers + lead line say it.
-function tug(a, b){ const t = a + b, w = t > 0 ? Math.round(a / t * 100) : 50; return `<div class="tug"><i style="width:${w}%"></i></div>`; }
 const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
-// Their run of wins up to the newest result (the mirror of streak()).
-function theirStreak(m){ let n = 0; for (let d = resultDay(); n < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!p || !(p[1] > p[0] || perfect(p))) break; n++; } return n; }
-// Handoff 52: which days the week card covers (revealed for both players), and the one still sealed before 8 AM.
-function wkDays(m, open){
-  const ws = weekStart(open), got = [];
-  for (let d = ws; d <= open; d = addDays(d, 1)) if (pair(m, d)) got.push(d);
-  if (!got.length) return '';
-  const a = weekday(got[0]), b = weekday(got[got.length - 1]);
-  const span = got.length === 1 ? a : got.length === 2 ? a + ' and ' + b : a + ' to ' + b;
-  const next = addDays(open, 1), sealed = new Date().getHours() < REVEAL_HOUR && next < today() && weekStart(next) === ws;
-  return `<p class="faint" style="margin:8px 0 0;font-size:13px">${span}.${sealed ? ' ' + weekday(next) + ' is still sealed.' : ''}</p>`;
+// Handoff 168 (Matthew 2026-12-23): the Armory's lit stage behind the title and the crests, and a crown in every battle.
+const smallScreen = () => innerHeight <= 740;
+// A crest with the crown pinned to it while it leads, and the gold rim that goes with it.
+function worn(c, letter, w, lead){ const d = Math.round(w * .44);
+  return `<span class="worn">${crestSvg(c, letter, lead ? 'gold' : 'iron', w)}${lead ? `<i style="width:${d}px;height:${d}px">${crown(Math.round(d * .66), 'gold')}</i>` : ''}</span>`; }
+const rstage = (h, inner) => `<div class="rstage" style="height:${h}px"><img class="lamp" src="weapons/stage.webp" alt="">${inner}</div>`;
+const rtop = (title, share) => `<div class="rtop"><h1>${title}</h1>${share ? `<button class="ib" aria-label="Share my conquest" onclick="conquestSheet()"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#ecd283" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 13V2M5 5.5 9 1.5l4 4"/><path d="M5.5 9H3.5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 3.5 18h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 9h-2"/></svg></button>` : ''}</div>`;
+// The button above the tab bar. Full ranks: no button.
+function rpin(){
+  if (!Net.on() || rivalryCount() >= maxRivals()) return '';
+  const first = !rivals().length;
+  return `<div class="rgap${first ? ' two' : ''}"></div><div class="rpin"><button class="oxbtn" onclick="newInvite()">Challenge a ${first ? 'friend' : 'rival'}</button>${first ? '<button class="link" style="color:#ecd283" onclick="openJoin()">I have a code from a friend</button>' : ''}</div>`;
 }
-function todaySeal(rs){
-  const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0, me = fmt(todayMin.points);
-  if (unseen) return `<button class="card row tbattle" onclick="maybeReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
-  // Before 8 AM yesterday's results are sealed. After 8 AM they're out: today's battle is on, and a rival whose phone
-  // hasn't sent yesterday's total yet is named.
-  const late = new Date().getHours() >= REVEAL_HOUR, wait = late ? rs.filter(m => m.startDay && m.startDay <= open && them(m, open) == null) : [];
-  const line = !late ? (rs.length === 1 ? esc(rs[0].name) + '\'s is sealed until 8 AM.' : rs.length + ' results sealed until 8 AM.')
-    : wait.length ? 'Waiting for ' + esc(listNames(wait.map(m => m.name))) + (wait.length === 1 ? '\'s army.' : '\'s armies.')
-    : 'Results tomorrow at 8 AM.';
-  return `<div class="card row tbattle"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${rs.length === 1 ? 'Today\'s battle' : 'Today\'s battles'}</b>
-    <div class="dim s15">Your army stands ${me} strong. ${line}</div></div></div>`;
+// How the list ends: the code link and how many rivals you hold.
+function ranksEnd(){
+  const n = rivalryCount(), max = maxRivals(), inv = waiting().length;
+  return `${Net.on() && n < max ? '<div style="text-align:center;margin-top:12px"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>' : ''}
+    <p class="faint" style="text-align:center;margin:4px 0 0">${!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty.` : n >= max ? `${n} of ${n} rivals. Your ranks are full.` : `${rivals().length} of ${max} rivals${inv ? ', ' + plural(inv, 'invite', 'invites') + ' waiting' : ''}. Your one army fights in every rivalry.`}</p>`;
+}
+// Above the stage: results waiting to be opened, or before 8 AM yesterday's sealed ones.
+function sealNow(rs){
+  const open = resultDay(), y = addDays(today(), -1), one = rs.length === 1;
+  if ((S.seen || '') < open && dayCrowns(open).of > 0) return `<button class="card row tbattle" onclick="maybeReveal()"><div class="seals">${seal(40)}</div><div class="grow"><b class="s15">${one ? 'Your result is in' : 'Your results are in'}</b><div class="dim s15">Tap to break the seal.</div></div><span class="chev">›</span></button>`;
+  const n = new Date().getHours() < REVEAL_HOUR ? rs.filter(m => m.startDay && m.startDay <= y).length : 0;
+  return !n ? '' : `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(y)}'s ${n === 1 ? 'battle' : 'battles'}</p><b class="s15">${n === 1 ? 'The battle is over. The victor is sealed.' : 'The battles are over. The victors are sealed.'}</b>
+    <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ` ${n === 1 ? 'It decides the weekly crown.' : 'They decide the weekly crowns.'}` : ''}</div></div></div>`;
 }
 // Handoff 87 (Matthew 2026-12-09): the Rivals tab before the first battle: the sealed challenge, invite another, nudge, your ranks.
 // Handoff 138 (Matthew 2026-12-15): waiting for your first rival. A face-off against a wax seal (their shield is still sealed),
@@ -1768,96 +1780,65 @@ function sealedCard(){
 }
 function matchesView(){
   const rs = rivals();
+  if (!rs.length) return waiting().length ? `${backBar('Your rivals')}${sealedCard()}${grantCard()}<p class="faint" style="text-align:center;margin-top:14px">Your one army fights in every rivalry.</p>` : firstRivalView();
   if (rs.length === 1) { pageState.rival = rs[0].code; return rivalView(); }
   const tab = pageState.tab, open = resultDay(), lastWk = weekStart(open) < weekStart(today());
   // Monday (and Tuesday before 8 AM): the newest results still belong to last week, so the tab says Last week.
   // Before 8 AM the newest revealed day is the day before yesterday: it's named by its weekday, never "yesterday" (P5).
-  const isYest = open === addDays(today(), -1), dayWord = isYest ? 'yesterday' : 'on ' + weekday(open);
+  const isYest = open === addDays(today(), -1);
   const tabs = [['day', isYest ? 'Yesterday' : weekday(open)],['week', lastWk ? 'Last week' : 'This week'],['m30','30 days'],['all','All time']];
-  let body = '';
-  if (rs.length && tab === 'all' && !dynasty()) body = goldPitch();
-  else if (tab === 'all' && rs.length) body = reignView(rs);
-  else if (!rs.length) body = waiting().length ? sealedCard()   // handoff 87: before the first battle
-    : firstBattleCard();   // handoff 133
-  else {
-    const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
-    const rows = rs.map(m => ({m, ...totals(m, from, open)}));
-    const has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);
-    const left = 6 - ((toDate(open).getDay() + 6) % 7);
-    const what = tab === 'day' ? (ahead.length ? `You won ${plural(ahead.length, 'battle', 'battles')} ${dayWord}.` : `No battles won ${dayWord}. A fresh 1,000 soldiers today.`)
-      : tab === 'week' ? (left > 0 ? `${ahead.length ? 'You lead ' + plural(ahead.length, 'rivalry', 'rivalries') + (lastWk ? ' going into Sunday.' : '.') : lastWk ? 'No leads going into Sunday.' : 'No leads yet this week.'} ${lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Weekly crowns: Monday 8 AM.'}`
-        : `${ahead.length ? 'You took ' + plural(ahead.length, 'weekly crown', 'weekly crowns') + ' last week.' : 'No weekly crowns last week.'} ${lastWk ? 'A new week has begun. First results tomorrow at 8 AM.' : 'The week is final.'}`)
-      : (h => h.length ? `You hold ${h.filter(r => r.a > r.b).length} of ${h.length} 30-Day titles.` : has.length ? `First 30-Day title in ${plural(Math.min(...has.map(r => champWait(r.m, open))), 'day', 'days')}.` : '')(has.filter(r => champWait(r.m, open) <= 0)) + ' Results open at 8 AM each morning.';
-    const won = has.length && ahead.length * 2 >= has.length && ahead.length > 0;
-    // Handoff 135 (Matthew 2026-12-15): the war table. Your crest is the hero with the crown count; your rivals sit below it,
-    // each wearing a small gold crown while you lead them. Each rivalry is then a mini face-off.
-    const mc = myCrest(), council = rows.map(r => { const lead = r.n && r.b > r.a;
-      return `<button class="crestbtn" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0" aria-label="${esc(r.m.name)}" onclick="pageState.rival='${r.m.code}';openPage('rival')">
-        <span style="${r.n ? '' : 'opacity:.45'}">${crowned(rivalCrest(r.m, 36), 36, lead)}</span><span class="faint" style="font-size:11px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.m.name)}</span>${r.n ? '' : '<span class="faint" style="font-size:10px;font-weight:600;letter-spacing:1px">8 AM</span>'}</button>`; }).join('');
-    const head = `<div class="card advg ${won ? 'win' : ''}" style="text-align:center;padding:20px 16px 16px">
-      <div style="position:relative;display:inline-block"><div class="whalo" style="width:180px;height:180px;margin:-90px 0 0 -90px"></div><div style="position:relative;display:flex;justify-content:center">${crowned(crestSvg(mc, 'Y', ahead.length ? 'gold' : 'iron', 88), 88, won)}</div></div>
-      <div class="d" style="font-size:30px;margin-top:8px"><span class="${ahead.length ? 'gold' : ''}">${ahead.length} of ${has.length}</span> ${has.length === 1 ? 'crown' : 'crowns'}</div>
-      <p class="dim s15" style="margin:4px 8px 14px">${has.length ? what : 'No results yet. The first one opens at 8 AM after a full day together.'}</p>
-      <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(236,228,208,.06);padding-top:12px">${council}</div></div>`;
-    // P7: an established rivalry never shows "0 of 0": name whose army hasn't arrived.
-    const late = rs.filter(m => m.startDay && m.startDay < open && them(m, open) == null);
-    const headX = !has.length && late.length ? `<div class="card row csum"><div>${crown(52, 'pewter')}</div><div class="grow"><div class="d" style="font-size:26px">Waiting for results</div><div class="dim s15">Waiting for ${esc(listNames(late.map(m => m.name)))}${late.length === 1 ? '\'s army' : '\'s armies'}.</div></div></div>` : head;
-    const side = (crest, val, gold) => `<div style="flex:none;width:58px;text-align:center">${crest}${val == null ? '' : `<div class="d ${gold ? 'gold' : ''}" style="font-size:17px;margin-top:2px">${fmt(val)}</div>`}</div>`;
-    const row = r => {
-      if (!r.n) return `<button class="card rrow" style="display:flex;align-items:center;gap:10px;padding:14px 12px;width:100%;text-align:center" onclick="pageState.rival='${r.m.code}';openPage('rival')">${side(crowned(crestSvg(mc, 'Y', 'iron', 40), 40, false))}
-        <div class="grow" style="min-width:0;text-align:center"><b>${esc(r.m.name)}</b><div class="faint" style="font-size:13px">${r.m.startDay >= today() ? 'First battle today<br>Results tomorrow at 8 AM' : 'Waiting for ' + esc(r.m.name) + '\'s army.'}</div></div>
-        <div style="flex:none;width:58px;display:flex;justify-content:center;opacity:.6">${avatar(r.m)}</div></button>`;
-      const d = r.a - r.b, mine = streak(r.m), theirs = theirStreak(r.m);
-      const pp = pair(r.m, open);
-      const line = mine ? `Crown held ${plural(mine, 'day', 'days')}` : theirs ? `${esc(r.m.name)} took ${theirs === 1 ? (isYest ? 'yesterday' : weekday(open)) : 'the last ' + theirs + ' days'}`
-        : pp ? 'Level ' + dayWord.replace(/^on /, '') : 'Waiting for ' + esc(r.m.name) + '\'s army';
-      return `<button class="card rrow ${d > 0 ? 'lead' : ''}" style="display:flex;align-items:center;gap:10px;padding:14px 12px;width:100%;text-align:center" onclick="pageState.rival='${r.m.code}';openPage('rival')">
-        ${side(crowned(crestSvg(mc, 'Y', d > 0 ? 'gold' : 'iron', 40), 40, d > 0), r.a, d > 0)}
-        <div class="grow" style="min-width:0"><b>${esc(r.m.name)}${rivalTitle(r.m) ? `<span class="rtitle">${rivalTitle(r.m)}</span>` : ''}</b>
-          <div class="${d > 0 ? 'gold' : 'dim'}" style="font-size:13px;margin:2px 0 6px">${d === 0 ? 'Level' : d > 0 ? 'You lead by ' + fmt(d) : esc(r.m.name) + ' leads by ' + fmt(-d)}</div><div class="faint" style="font-size:12px">${line}</div></div>
-        ${side(crowned(rivalCrest(r.m, 40), 40, d < 0), r.b, false)}</button>`;
-    };
-    body = `${todaySeal(rs)}${has.length || late.length ? headX : ''}${grantCard()}<p class="lbl" style="margin:18px 0 8px">${tabs.find(t => t[0] === tab)[1]}</p>${rows.map(row).join('')}${conquestCard()}`;
-  }
-  const n = rs.length + waiting().length;
-  const pre = !rs.length;   // handoffs 87/90: the first-battle card leads; the banner card follows it (no button of its own when no invite is out)
-  return `${backBar('Your rivals')}
-    ${pre || !grantRivals().length && rs.every(m => !Object.keys(S.res[m.code] || {}).some(d => pair(m, d))) ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
-    ${body}${pre || tab === 'all' ? grantCard() : ''}
-    ${rs.length && waiting().length && tab !== 'all' ? `<p class="lbl" style="margin:22px 0 8px">Waiting to join</p><div class="card" style="padding:4px 16px">${waiting().map(waitRow).join('').replace('border-top:1px solid rgba(236,228,208,.06)', 'border-top:0')}</div>` : ''}
-    ${rs.length && Net.on() && tab !== 'all' && (S.grantClaimed || subscribed()) && rivalryCount() < maxRivals() ? `<button class="oxbtn" style="margin-top:14px" onclick="newInvite()">Challenge a rival</button>
-      <div style="text-align:center"><button class="link" style="font-size:14px;color:var(--faint)" onclick="openJoin()">I have a code from a friend</button></div>` : ''}
-    <p class="faint" style="text-align:center;margin-top:14px">${rs.length ? (!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty. ` : (n >= maxRivals() ? `${n} of ${n} rivals. Your ranks are full.` : `${rs.length} of ${maxRivals()} rivals${waiting().length ? ', ' + plural(waiting().length, 'invite', 'invites') + ' waiting' : ''}. `)) : ''}${rs.length && n >= maxRivals() ? '' : 'Your one army fights in every rivalry.'}</p>`;   // T2-P2: after Dynasty, same words as Challenge friends
+  const noneYet = !rs.some(m => Object.keys(S.res[m.code] || {}).some(d => pair(m, d)));
+  const pitch = tab === 'all' && !dynasty(), wait = waiting();
+  return `<div class="rv">${rtop('Your rivals', true)}
+    ${noneYet ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
+    ${pitch ? goldPitch() : `${tab === 'all' ? '' : sealNow(rs)}${rivalBoard(rs, tab)}
+    ${tab === 'all' ? reignExtras() : wait.length ? `<p class="lbl" style="margin:22px 0 8px">Waiting to join</p><div class="card" style="padding:4px 16px">${wait.map(waitRow).join('').replace('border-top:1px solid rgba(236,228,208,.06)', 'border-top:0')}</div>` : ''}
+    ${ranksEnd()}${rpin()}`}</div>`;
 }
-// Handoff 133 (Matthew 2026-12-15): the first-day Rivals card. A face-off (your crest vs an empty shield), the battle in
-// three beats with our art, one oxblood button. The free-week offer is a quiet line until the first rival joins;
-// then the full Raise your banner card returns and fills in.
-function firstBattleCard(){
-  const mc = myCrest(), tiers = (g => `<svg width="32" height="35" viewBox="0 0 64 70" aria-hidden="true">${g.d}${VART.palette(g)}</svg>`)(forgeDefs(true));
-  const empty = `<svg width="70" height="80" viewBox="0 0 100 114" aria-hidden="true"><path d="M50 4 L94 18 V52 C94 82 74 100 50 110 C26 100 6 82 6 52 V18Z" fill="rgba(255,255,255,.02)" stroke="#9a937f" stroke-width="2.5" stroke-dasharray="7 6"/><text x="50" y="68" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="34" fill="#9a937f">?</text></svg>`;
-  const beat = (ic, t) => `<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(236,228,208,.06)"><span style="flex:none;width:40px;display:flex;justify-content:center">${ic}</span><span class="s15" style="text-align:left">${t}</span></div>`;
-  return `<div class="card advg" style="text-align:center;padding:22px 18px 18px;margin-top:14px">
-    <div style="display:flex;align-items:center;justify-content:center;gap:18px">
-      <div style="width:110px"><div style="display:flex;justify-content:center">${crestSvg(mc, 'Y', 'gold', 70)}</div><div class="faint" style="font-size:12px;margin-top:6px">${houseName(mc.emblem) || 'You'}</div></div>
-      <div class="d" style="font-size:26px;color:var(--gold)">vs</div>
-      <div style="width:110px"><div style="display:flex;justify-content:center">${empty}</div><div class="faint" style="font-size:12px;margin-top:6px">Your rival</div></div></div>
-    <div class="d" style="font-size:26px;line-height:1.2;margin-top:16px">Start your first battle</div>
-    <div style="margin:14px 0 16px">${beat(crown(32), 'You both start each day with 1,000 soldiers.')}${beat(tiers, 'Red and Orange apps capture your soldiers.')}${beat(seal(34), 'At 8 AM the seal breaks. The stronger army wins.')}</div>
-    ${Net.on() ? `<button class="oxbtn" style="margin:0" onclick="newInvite()">Challenge a friend</button>
-    <div style="margin-top:8px"><button class="link" style="color:#ecd283" onclick="openJoin()">I have a code from a friend</button></div>` : ''}</div>`;
+// Two rivals or more: your crest with the crowns you hold, then every battle once, the leader wearing the crown.
+function rivalBoard(rs, tab){
+  const open = resultDay(), lastWk = weekStart(open) < weekStart(today()), sm = smallScreen(), mc = myCrest();
+  const weekOver = weekStart(addDays(open, 1)) > weekStart(open), past = tab === 'day' || tab === 'week' && weekOver;   // a finished battle is won, not led
+  const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
+  const rows = rs.map(m => { const t = tab === 'all' ? reignStats(m) : {...totals(m, from, open), from}; return {m, ...t, d:t.a - t.b, won:weekWon(m, t, t.from, open)}; });
+  const has = rows.filter(r => r.n), led = has.filter(r => r.won).sort((a, b) => b.d - a.d), chase = has.filter(r => r.d < 0).sort((a, b) => b.d - a.d);
+  const rest = [...has.filter(r => !r.won && !r.d), ...rows.filter(r => !r.n)];
+  const titled = has.filter(r => champWait(r.m, open) <= 0);
+  const line = tab === 'all' ? `Day ${diffDays(reignSince(), today()) + 1} of your reign. Counting since ${longDate(reignSince())}.`
+    : tab === 'day' ? (has.length && !led.length ? `No battles won ${open === addDays(today(), -1) ? 'yesterday' : 'on ' + weekday(open)}. A fresh 1,000 soldiers today.` : 'Results open at 8 AM each morning.')
+    : tab === 'week' ? (!weekOver ? (lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Weekly crowns are decided Monday at 8 AM.') : `A new week has begun. First results ${weekStart(today()) === today() ? 'tomorrow' : 'today'} at 8 AM.`)
+    : (titled.length ? `You hold ${titled.filter(r => r.d > 0).length} of ${titled.length} 30-Day titles.` : has.length ? `First 30-Day title in ${plural(Math.min(...has.map(r => champWait(r.m, open))), 'day', 'days')}.` : '') + ' Results open at 8 AM each morning.';
+  const S1 = sm ? 92 : 118, Z = rs.length > 6 ? 44 : 50, top = led.length > 0 && led.length * 2 >= rs.length;
+  const row = r => { const nm = esc(r.m.name), ttl = rivalTitle(r.m), by = r.won && !r.d ? 'Both unbroken' : !r.n ? (r.from > open || !(r.m.startDay <= open) ? (tab === 'all' ? 'Counting since ' + longDate(r.from) : 'First result at 8 AM') : `Waiting for ${nm}'s army`)
+      : !r.d ? 'Level' : `${r.d > 0 ? 'You' : nm} ${past ? 'won' : r.d > 0 ? 'lead' : 'leads'} by`, num = r.n && r.d ? fmt(Math.abs(r.d)) : '';
+    return `<button class="rr${rs.length > 6 ? ' many' : ''}" aria-label="${nm}, ${(by.startsWith('You') ? 'you' + by.slice(3) : by) + (num ? ' ' + num : '')}" onclick="pageState.rival='${r.m.code}';openPage('rival')">${worn(mc, 'Y', Z, r.won)}
+      <span class="grow"><b class="clip">${nm}</b>${ttl ? `<span class="rtitle">${ttl}</span>` : ''}<span class="by${r.won ? ' g' : ''}">${by}${num ? ` <b class="d">${num}</b>` : ''}</span></span>${worn(crestOf(r.m), initial(r.m.name), Z, r.d < 0 || r.won && !r.d)}</button>`; };
+  const sec = (t, a, g) => a.length ? `${t ? `<p class="lbl${g ? ' gold' : ''}" style="margin:${sm ? 14 : 18}px 0 2px">${t}</p>` : ''}${a.map(row).join('')}` : '';
+  return `${rstage(Math.round(S1 * 1.125) + 40, `<div class="on">${worn(mc, 'Y', S1, top)}</div>`)}
+    <div class="rhead"><div class="d">${led.length ? `You ${past ? 'won' : 'lead'} <span class="gold">${led.length} of ${rs.length}</span>` : `${rs.length} crowns to win`}</div><p class="dim s15">${line}</p></div>
+    ${grantCard()}${sec(past ? 'You won' : 'You lead', led, true)}${sec('To conquer', chase)}${rest.length ? `<div style="margin-top:${led.length || chase.length ? 0 : 8}px">${sec('', rest)}</div>` : ''}`;
+}
+// Before the first rival: your crest against an empty shield, and the battle in three lines.
+function firstRivalView(){
+  const sm = smallScreen(), w = sm ? 96 : innerHeight < 880 ? 108 : 124, tiers = (g => `<svg width="32" height="35" viewBox="0 0 64 70" aria-hidden="true">${g.d}${VART.palette(g)}</svg>`)(forgeDefs(true));
+  const empty = `<svg width="${w}" height="${Math.round(w * 1.125)}" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2 L60 9 V38 C60 55 47 65 32 71 C17 65 4 55 4 38 V9Z" fill="rgba(255,255,255,.03)" stroke="#b5ad99" stroke-width="1.4" stroke-dasharray="4 3.4"/><text x="32" y="45" text-anchor="middle" font-family="'Playfair Display'" font-weight="700" font-size="28" fill="#b5ad99">?</text></svg>`;
+  const beat = (ic, s) => `<div class="beat"><span>${ic}</span>${s}</div>`;
+  return `<div class="rv">${rtop('Your rivals')}${rstage(Math.round(w * 1.125) + 46, `<div class="on" style="gap:22px">${worn(myCrest(), 'Y', w, false)}<b class="d gold" style="font-size:26px">vs</b>${empty}</div>`)}
+    <div class="rhead"><div class="d" style="font-size:${sm ? 25 : 28}px;white-space:nowrap">Who will you conquer first?</div><p class="dim s15">Your first result lands at 8 AM after a full day.</p></div>
+    <div style="margin:${w < 124 ? 8 : 18}px 0 0">${beat(crown(34), 'Each day, you both get 1,000 soldiers.')}${beat(tiers, 'Red and Orange apps capture them.')}${beat(seal(36), 'At 8 AM, the stronger army wins.')}</div>
+    ${grantCard()}${rpin()}</div>`;
 }
 function goldPitch(){
-  return `<div class="card" style="text-align:center;padding:28px 20px">
-    <div style="display:flex;justify-content:center;filter:drop-shadow(0 0 18px rgba(201,165,74,.45))">${crown(96)}</div>
-    <p class="lbl gold" style="margin-top:18px">Dynasty</p>
-    <h2 style="font-size:28px">Who rules all time?</h2>
-    <p class="dim s15">Free play keeps the last 30 days. With Dynasty, every rival gets an all-time crown that keeps counting for as long as you play.</p>
-    <div style="text-align:left;margin:12px 0">
+  const w = smallScreen() ? 80 : 128;
+  return `${rstage(w + 30, `<div class="on" style="filter:drop-shadow(0 0 22px rgba(201,165,74,.4))">${crown(w)}</div>`)}
+    <div class="rhead"><p class="lbl gold" style="margin:0 0 2px">Dynasty</p><div class="d">Who rules all time?</div>
+    <p class="dim s15">Free play keeps the last 30 days. With Dynasty, every rival gets an all-time crown that keeps counting for as long as you play.</p></div>
+    <div style="margin:14px 0">
       <div class="perk"><span>✦</span><div>An all-time crown with each rival</div></div>
       <div class="perk"><span>✦</span><div>Every weapon against screen time</div></div>
       <div class="perk"><span>✦</span><div>Your record book</div></div></div>
-    <p class="faint">Counting starts the day you join. Dynasty never changes who wins.</p>
-    <button class="main" style="margin-top:8px" onclick="openGold('record')">See Dynasty</button></div>`;
+    <p class="faint" style="text-align:center">Counting starts the day you join. Dynasty never changes who wins.</p>
+    <button class="main" style="margin-top:8px" onclick="openGold('record')">See Dynasty</button>${grantCard()}`;
 }
 
 // ---------- Your crowns (free: the last 30 days, per rival) ----------
@@ -1868,8 +1849,7 @@ function rivalView(){
   const rs = rivals();
   if (!rs.length) return matchesView();
   const m = rs.find(x => x.code === pageState.rival) || rs[0], open = resultDay(), nm = esc(m.name);
-  const wk = totals(m, weekStart(open), open), t30 = totals(m, addDays(open, -29), open), d = wk.a - wk.b;
-  const left = 6 - ((toDate(open).getDay() + 6) % 7), early = new Date().getHours() < REVEAL_HOUR;
+  const ws = weekStart(open), wk = totals(m, ws, open), t30 = totals(m, addDays(open, -29), open), d = wk.a - wk.b, shared = !d && weekWon(m, wk, ws, open);
   // The last 30 days: wins, losses, the longest run of wins, and each day's mark for the battle log.
   let wins = 0, losses = 0, run = 0, best = 0, cells = '', anyCc = false;
   const sel = pageState.logDay && pageState.logDay > addDays(open, -30) && pageState.logDay <= open ? pageState.logDay : null;
@@ -1887,33 +1867,32 @@ function rivalView(){
   }
   const sp = shown && pair(m, shown);
   const logHead = sp ? `${toDate(shown).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})} · ${fmt(sp[0])} to ${fmt(sp[1])}` : '';
-  const up = t30.a - t30.b, champIn = champWait(m, open), champBy = ((S.champ || {})[m.code] || {}).by;   // handoff 158: no champion before day 30
+  const mc = myCrest(), up = t30.a - t30.b, champIn = champWait(m, open), champBy = ((S.champ || {})[m.code] || {}).by;   // handoff 158: no champion before day 30
   const endLabel = open === addDays(today(), -1) ? 'Yesterday' : shortDate(open);
-  // Handoff 134 (Matthew 2026-12-15): seal first, then a face-off (your crest vs theirs, the week's armies under each),
-  // stats once there is a result, the rivalry's own story, and recruiting last as a compact card.
-  const dayOne = !shown && m.startDay && m.startDay >= addDays(today(), -1), mc = myCrest();
-  const side = (crest, name, val, lead, btn) => `<div style="flex:1;min-width:0;text-align:center"><div style="height:104px;display:flex;align-items:flex-end;justify-content:center">${btn ? `<button class="crestbtn" style="display:flex" aria-label="Change ${nm}'s crest" onclick="crestSheet('${m.code}')">${crest}</button>` : crest}</div>
-      <div class="faint" style="font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div>${val == null ? '' : `<div class="d ${lead ? 'gold' : ''}" style="font-size:40px;line-height:1.1;margin-top:4px">${fmt(val)}</div>`}</div>`;
-  const banner = rs.length === 1 ? grantCard() : '';   // handoff 153: here the Rivals tab is this page
-  const faceoff = `<div class="card hero advg ${wk.n && d > 0 ? 'win' : ''}" style="padding:20px 18px 16px">
-      ${dayOne ? '' : `<p class="lbl gold" style="text-align:center;margin:0 0 12px">${weekStart(open) < weekStart(today()) ? 'Last week' : 'This week'}</p>`}
-      <div style="display:flex;align-items:flex-start;gap:8px">${side(crowned(crestSvg(mc, 'Y', d > 0 ? 'gold' : 'iron', 64), 64, !dayOne && wk.n && d > 0), 'You', dayOne ? null : wk.a, d > 0)}
-        <div class="d" style="font-size:24px;color:var(--gold);padding-top:56px">vs</div>${side(crowned(rivalCrest(m, 64), 64, !dayOne && wk.n && d < 0), nm, dayOne ? null : wk.b, false, true)}</div>
-      ${dayOne ? `<div class="d" style="font-size:26px;text-align:center;margin-top:14px">${m.startDay >= today() ? 'First battle today' : 'First battle ' + weekday(m.startDay)}</div>
-        <p class="dim s15" style="text-align:center;margin:4px 0 0">Results ${addDays(m.startDay, 1) === today() ? 'today' : 'tomorrow'} at 8 AM.</p>`
-      : `<div style="margin-top:12px">${wkDays(m, open)}</div>
-        <div class="spread" style="margin-top:10px;align-items:baseline"><span class="s15" style="color:${d > 0 ? 'var(--gold)' : 'var(--dim)'}">${!wk.n ? (weekStart(open) < weekStart(today()) ? 'No battles last week' : 'No battles yet this week') : d > 0 ? 'You lead by ' + fmt(d) : d < 0 ? nm + ' leads by ' + fmt(-d) : 'All square'}</span>
-        <span class="dim" style="font-size:13px">${left === 0 ? 'Weekly crown decided' : early && toDate(today()).getDay() === 1 ? 'Crown today at 8 AM' : 'Crown: Monday 8 AM'}</span></div>`}</div>`;
-  return `${rs.length > 1 || cameFrom() ? backBtn('Rivals', "pageState.logDay=null;openPage('matches')") : ''}
-    <h1 style="margin:6px 0 2px;overflow-wrap:anywhere">Rivalry with ${nm}</h1>
-    <p class="dim s15" style="margin-top:0">${m.startDay ? 'Rivals since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) + ' · ' : ''}<button class="link" style="display:inline;width:auto;padding:0;margin:0;font-size:15px;color:#ecd283" onclick="crestSheet('${m.code}')">Edit name or crest</button></p>
-    ${early && m.startDay && m.startDay <= addDays(today(), -1) ? `<div class="card row sealedc"><div style="flex:none;display:flex">${seal(48)}</div><div class="grow"><p class="lbl" style="margin:0 0 4px">${weekday(addDays(today(), -1)).toUpperCase()}'S BATTLE</p><b class="s15">The battle is over. The victor is sealed.</b>
-      <div class="dim s15">Revealed at 8 AM.${toDate(today()).getDay() === 1 ? ' It decides the weekly crown.' : ''}</div></div></div>` : dayOne ? '' : todaySeal([m])}
-    ${faceoff}
-    ${banner}
-    ${!dayOne && early && m.startDay && m.startDay <= today() ? `<div class="card row tbattle"><div style="flex:none;display:flex">${crown(30, 'pewter')}</div><div class="grow"><b class="s15">Today's battle</b><div class="dim s15">Your army stands ${fmt(todayMin.points)} strong. The battle has just begun.</div></div></div>` : ''}
-    ${!shown ? '' : `<div class="tiles stat"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
-      <div><div style="display:flex;justify-content:center;height:24px;align-items:center">${!t30.n ? '–' : crown(26, champIn <= 0 && (up > 0 || !up && champBy === 'me') ? 'gold' : 'pewter')}</div>${!t30.n ? 'No 30-Day title yet' : champIn > 0 ? 'First 30-Day title in ' + plural(champIn, 'day', 'days') : up > 0 || !up && champBy === 'me' ? '30-Day Champion' : up < 0 || champBy ? nm + ' is 30-Day Champion' : '30-Day title level'}</div></div>`}
+  const dayOne = !shown && m.startDay && m.startDay >= addDays(today(), -1), sm = smallScreen(), w = sm ? 104 : 128;
+  const lastWk = ws < weekStart(today()), over = weekStart(addDays(open, 1)) > ws, monday = weekStart(today()) === today();
+  const late = new Date().getHours() >= REVEAL_HOUR && m.startDay && m.startDay <= open && them(m, open) == null ? `Waiting for ${nm}'s army.` : '';
+  const say = dayOne ? (m.startDay >= today() ? 'First battle today' : 'First battle ' + weekday(m.startDay))
+    : !wk.n ? late || (lastWk ? 'No battles last week' : 'No battles yet this week') : shared ? 'Both armies stand unbroken.'
+    : !d ? (over ? 'Last week ended level.' : 'The week is level.') : `${d > 0 ? 'You' : nm} ${over ? 'won last week' : d > 0 ? 'lead the week' : 'leads the week'} by ${fmt(Math.abs(d))}.`;
+  const sub = dayOne ? `Result ${addDays(m.startDay, 1) === today() ? 'today' : 'tomorrow'} at 8 AM.` : wk.n && late ? late
+    : over ? `A new week has begun. First result ${monday ? 'tomorrow' : 'today'} at 8 AM.` : `The weekly crown is decided ${lastWk ? 'today' : 'Monday'} at 8 AM.`;
+  const army = (name, v, lead) => `<div><span class="dim clip">${name}</span>${wk.n ? `<b class="d ${lead ? 'gold' : ''}">${fmt(v)}</b>` : ''}</div>`;
+  // The week, day by day: a crown for each battle, a seal until 8 AM, a dot for the days to come.
+  const strip = Array.from({length:7}, (_, i) => { const day = addDays(ws, i), now = day === today();
+    return `<div class="${now ? 'now' : ''}"><span>${day > today() ? '<i></i>' : day > open ? seal(26) : dayMark(pair(m, day), 24)}</span>${now ? 'Today' : weekday(day).slice(0, 3)}</div>`; }).join('');
+  const champ = champIn <= 0 && (up > 0 || !up && champBy === 'me');
+  return `<div class="rv">${rs.length > 1 || cameFrom() ? backBtn('Rivals', "pageState.logDay=null;openPage('matches')") : ''}
+    ${rtop('You vs ' + nm, rs.length === 1)}
+    ${sealNow([m])}
+    ${rstage(Math.round(w * 1.125) + 58, `<div class="on two"><span>${worn(mc, 'Y', w, d > 0 || shared)}</span><b class="d gold" style="font-size:24px">vs</b><span><button class="crestbtn" aria-label="Edit ${nm}'s name or crest" onclick="crestSheet('${m.code}')">${worn(crestOf(m), initial(m.name), w, d < 0 || shared)}</button></span></div>`)}
+    <div class="armies">${army('You', wk.a, d > 0 || shared)}${army(nm, wk.b, shared)}</div>
+    <div class="rhead" style="margin-top:${sm ? 4 : 8}px"><b class="${d > 0 || shared ? 'gold' : ''}">${say}</b><p class="dim s15" style="margin-top:2px">${sub}</p></div>
+    ${rs.length === 1 ? grantCard() : ''}
+    <div class="wk">${strip}</div>
+    ${!shown ? '' : `<div class="st3"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
+      <div>${t30.n && champIn > 0 ? `<b class="d">${champIn}</b>${champIn === 1 ? 'Day' : 'Days'} to champion` : `<b class="d">${!t30.n ? '–' : crown(28, champ ? 'gold' : 'pewter')}</b>${!t30.n ? 'No 30-Day title yet' : champ ? '30-Day Champion' : up < 0 || champBy ? nm + ' is 30-Day Champion' : '30-Day title level'}`}</div></div>`}
+    ${m.startDay && m.startDay <= open ? `<button class="dynrow" style="margin-top:0" onclick="openPage('chronicle')">${seal(24)}<span class="grow">The Chronicle of you and ${nm}</span><span class="chev">›</span></button>` : ''}
     ${!shown ? '' : `    <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
     <div class="blog">${cells}</div>
     <div class="spread faint" style="margin-top:6px"><span>${shortDate(logFrom > open ? open : logFrom)}</span><span>${endLabel}</span></div>
@@ -1921,12 +1900,11 @@ function rivalView(){
     ${shown && S.rcc && S.rcc[m.code] && S.rcc[m.code][shown] ? `<p class="dim s15" style="margin:6px 0 0">${nm} changed their app colors.</p>` : ''}
     <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
 `}
-    ${m.startDay && m.startDay <= open ? `<button class="dynrow" onclick="openPage('chronicle')">${seal(24)}<span class="grow">The Chronicle of you and ${nm}</span><span class="chev">›</span></button>` : ''}
-    ${rs.length === 1 ? conquestCard() : ''}
     ${dynasty() ? `<p class="lbl gold" style="margin:22px 0 8px">Dynasty</p>${allTimeCard(m).replace('class="card row atc', 'style="margin-top:0" class="card row atc')}${rs.length === 1 ? reignExtras(true) : ''}`
       : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
-    ${banner ? '' : recruitBlock('margin-top:26px')}
-    <p class="faint" style="text-align:center;margin-top:18px">To end this rivalry, go to Settings.</p>`;
+    <div style="text-align:center;margin-top:18px"><button class="link" onclick="crestSheet('${m.code}')">Edit name or crest</button></div>
+    <p class="faint" style="text-align:center;margin:0;text-wrap:balance">${m.startDay ? `Rivals since ${longDate(m.startDay)}. ` : ''}To end this rivalry, go to Settings.</p>
+    ${rs.length === 1 ? ranksEnd() : ''}${rpin()}</div>`;
 }
 // ---------- The Chronicle (Designer handoff 98, Matthew 2026-12-12): one per rivalry, a record and a saga ----------
 // Written from the daily results the phone already has, each time it opens; nothing new is stored or sent.
@@ -2032,17 +2010,19 @@ function openGold(from, weapon){
 async function goldPrices(){ dynPlansFailed = false; goldRedraw(); await loadPlans(); goldRedraw(); }
 function goldRedraw(){ const b = $('.dy .dbuy'); if (b) b.innerHTML = goldBuy(); }
 function goldPick(p){ goldPlan = p; fx('tap'); goldRedraw(); }
+// The five Dynasty weapons together, standing on --f (the floor of the light) around the middle.
+const stageWeapon = (id, s, x, y, z) => `<img class="wp" src="${weaponSrc(id, s)}" alt="" style="width:${s}px;left:calc(50% + ${x - s / 2}px);top:calc(var(--f) + ${y - s}px);z-index:${z}">`;
+const fiveWeapons = k => [['ceasefire', 122, -78, -32, 0], ['herald', 112, 76, -46, 0], ['banish', 98, -122, -2, 1], ['treasury', 84, 114, 2, 2], ['fortress', 138, 0, 4, 1]].map(([id, s, x, y, z]) => stageWeapon(id, s * k, x * k, y * k, z)).join('');
 // From a locked weapon: its own headline (handoff 167.1). The Royal Advisor is free, so it has none.
 const GOLD_WEAPON = {fortress:['Raise the Fortress.', 'Lock your targets until the gates open.'], ceasefire:['Call a Ceasefire.', 'Your targets stand down at set times.'], banish:['Banish your targets.', 'One tap, and they\'re gone until morning.'],
   treasury:['Guard your Treasury.', 'Set a daily allowance for your targets.'], herald:['Hear the Herald.', 'A midday check-in on your army.'], sentry:['Guard every target.', 'The Sentry watches them all, not just one app.']};
 function goldArt(from, weapon){
   const k = innerHeight <= 740 ? .66 : 1;
-  const w = (id, s, x, y, z) => `<img class="wp" src="${weaponSrc(id, s)}" alt="" style="width:${s}px;left:calc(50% + ${x - s / 2}px);top:calc(var(--f) + ${y - s}px);z-index:${z}">`;
   if (from === 'record') return `<div class="cw">${crown(k < 1 ? 80 : 128, 'gold')}</div>`;
   if (from === 'rivals') return [['compass', 'slate', 86, -104, -14], ['eagle', 'sapphire', 98, 104, -10], ['lion', 'oxblood', 122, 0, 0]].map(([emblem, color, s, x, y]) =>
     `<div class="wp" style="left:calc(50% + ${x * k - s * k / 2}px);top:calc(var(--f) + ${(y - 10 - s * 1.125) * k}px)">${crest({color, emblem, rim: x ? 'iron' : 'gold'}, Math.round(s * k))}</div>`).join('');
-  if (GOLD_WEAPON[weapon]) return w(weapon, k < 1 ? 128 : 176, 0, 4, 1);
-  return w('ceasefire', 122 * k, -78 * k, -32 * k, 0) + w('herald', 112 * k, 76 * k, -46 * k, 0) + w('banish', 98 * k, -122 * k, -2 * k, 1) + w('treasury', 84 * k, 114 * k, 2 * k, 2) + w('fortress', 138 * k, 0, 4 * k, 1);
+  if (GOLD_WEAPON[weapon]) return stageWeapon(weapon, k < 1 ? 128 : 176, 0, 4, 1);
+  return fiveWeapons(k);
 }
 function goldWords(){
   // A free week's record carries over when the player subscribes, so "from today" is only for a first Dynasty.
@@ -2114,15 +2094,6 @@ function lifetimeOwned(){ dynastyOwned('Lifetime Dynasty', 'Every weapon is in y
 // ---------- Challenge friends (free invites; up to 6 rivalries at once, 12 with Dynasty; design handoff 16 and 66) ----------
 // Handoff 66 (Matthew + Game Mechanics 2026-12-03): 6 free, 12 with Dynasty (the free week counts). If Dynasty ends,
 // every rivalry keeps going, but no new invite or join until the player is under 6. Rivals never see the count.
-// Handoff 149: the recruiting block under a rivalry; at full ranks only the count line.
-function recruitBlock(st){
-  if (!Net.on()) return '';
-  const n = rivalryCount(), max = maxRivals();
-  if (n >= max) return `<p class="faint" style="text-align:center;margin-top:22px">${n} of ${max} rivals. Your ranks are full.</p>`;
-  return `<button class="oxbtn" style="${st}" onclick="newInvite()">Challenge a rival</button>
-    <div style="text-align:center"><button class="link" style="font-size:14px;color:var(--faint)" onclick="openJoin()">I have a code from a friend</button></div>
-    <p class="faint" style="text-align:center;margin-top:6px">${rivals().length} of ${max} rivals. Your one army fights in every rivalry.</p>`;
-}
 function maxRivals(){ return dynasty() ? 12 : MAX_RIVALS; }
 function rivalryCount(){ return rivals().length + waiting().length; }
 // Handoff 145/146: a waiting challenge as one slim row (seal, name, when, Withdraw with one inline confirm, Nudge).
@@ -2131,9 +2102,6 @@ const sentWhen = m => m.made === today() ? 'Sent today' : m.made === addDays(tod
 function waitRow(m){ return `<div style="padding:10px 0;border-top:1px solid rgba(236,228,208,.06)"><div style="display:flex;align-items:center;gap:12px"><span style="flex:none;display:flex;width:34px;justify-content:center">${seal(32)}</span><div class="grow" style="min-width:0"><b class="clip">${esc(m.name)}</b><div class="faint" style="font-size:12.5px">${sentWhen(m)} · <button class="link" style="color:var(--faint);font-size:12.5px;padding:0;text-decoration:underline" onclick="pageState.wd='${m.code}';repaint()">Withdraw</button></div></div>
       <button class="small" style="padding:8px 14px;margin:0" onclick="shareInvite('${m.code}', true)">Nudge</button></div>
     ${pageState.wd === m.code ? `<div class="s15" style="text-align:center;margin-top:8px">Withdraw your challenge to ${esc(m.name)}?<div style="display:flex;justify-content:center;gap:22px;margin-top:4px"><button class="link" style="color:var(--red);font-weight:600" onclick="pageState.wd=null;cancelInvite('${m.code}', this)">Withdraw</button><button class="link" style="color:var(--dim)" onclick="pageState.wd=null;repaint()">Keep it</button></div></div>` : ''}</div>`; }
-// Handoff 146 (Matthew 2026-12-16): once a rival has joined, "Challenge a rival" goes straight to the invite
-// (who's it for, then Messages); the Challenge friends page is only for before the first rival or full ranks.
-function challengeGo(){ return rivals().length ? 'newInvite()' : "openPage('invites')"; }
 function invitesView(){
   const max = maxRivals(), n = rivalryCount(), room = n < max, on = Net.on();
   const lapsed = !dynasty() && n > MAX_RIVALS;   // handoff 67.4: Dynasty ended with more than 6
@@ -2417,31 +2385,18 @@ function startGrant(){
   save(); loadWeapons().then(() => { render(); if ($('#page')) repaint(); });
 }
 function emptySlot(w){ return `<svg width="${w}" height="${Math.round(w*72/64)}" viewBox="0 0 64 72"><path d="M32 3 L59 9 V32 C59 50 47 62 32 69 C17 62 5 50 5 32 V9 Z" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M32 28 V46 M23 37 H41" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-linecap="round"/></svg>`; }
-function grantSlots(w){
-  // Handoff 134.1: rivals whose first result hasn't opened yet sit in the next slots, dimmed, marked "8 AM".
-  const got = grantRivals().slice(0, GRANT_NEED), wait = grantPending().slice(0, GRANT_NEED - got.length);
-  return `<div class="gslots">${Array.from({length:GRANT_NEED}, (_, i) => { const m = got[i], p = wait[i - got.length];
-    return m ? `<div><span class="crestav">${crestSvg(crestOf(m), initial(m.name), 'gold', w)}</span><span class="faint">${esc(m.name)}</span></div>`
-         : p ? `<div style="opacity:.5"><span class="crestav">${crestSvg(crestOf(p), initial(p.name), 'iron', w)}</span><span class="faint">8 AM</span></div>`
-             : `<div>${emptySlot(w)}<span class="faint">Open</span></div>`; }).join('')}</div>`;
-}
 function grantPending(){ const got = grantRivals(); return rivals().filter(m => (m.role !== 'p' || testMode()) && !got.includes(m)); }
-// 1. Rivals tab, until the week is claimed (handoff 153): one card right under the hero, or a smaller one without a button
-// under "Start your first battle" while there are no rivals. A grant, not a trial: nothing to pay, it ends on its own.
+// 1. Rivals tab, until the week is claimed (handoff 168): one card under the hero, a short one before the first rival.
+// Rivals who count fill the shields; one whose first battle isn't over sits in the next shield, dimmed.
 function grantCard(){
   if (!grantEligible()) return '';   // only players who can still earn it ever see the card
-  const n = Math.min(grantRivals().length, GRANT_NEED), left = GRANT_NEED - n;
+  const got = grantRivals().slice(0, GRANT_NEED), wait = grantPending().slice(0, GRANT_NEED - got.length), left = GRANT_NEED - got.length, w = smallScreen() ? 38 : 42;
   if (left <= 0) return '';
-  if (!rivals().length) return `<div class="card gbanner" style="margin-top:12px;padding:14px 16px">${grantSlots(30)}
-    <p class="s15" style="text-align:center;margin:8px 0 0"><b class="d" style="font-size:18px">Raise your banner</b><br><span class="dim">Recruit ${GRANT_NEED} rivals to claim a free week of Dynasty. Every weapon, and The Sentry on every app.</span></p>
-    <p class="faint" style="text-align:center;font-size:12px;margin:8px 0 0">The week ends on its own. Nothing to cancel.</p></div>`;
-  return `<div class="card gbanner" style="margin-top:14px;padding:18px 16px 16px"><p class="lbl gold" style="text-align:center;margin:0 0 12px">Raise your banner</p>${grantSlots(40)}
-    <div class="d" style="font-size:24px;text-align:center;margin-top:10px">${n} of ${GRANT_NEED} rivals</div>
-    <p class="dim s15" style="text-align:center;margin:4px 0 12px">Recruit ${left} more to claim a free week of Dynasty.</p>
-    <div class="gweap">${GRANT_WEAPONS.map(w => forged(w[0], true, 26)).join('')}</div>
-    <p class="faint" style="text-align:center;margin:6px 0 14px;font-size:13px">Every weapon, The Sentry on every app</p>
-    ${Net.on() ? `<button class="oxbtn" style="margin:0" onclick="${challengeGo()}">Challenge a rival</button>` : ''}
-    <p class="faint" style="text-align:center;font-size:12px;margin:10px 0 0">A rival counts after their first battle. The week ends on its own. Nothing to cancel.</p></div>`;
+  const slot = `<svg width="${w}" height="${Math.round(w * 1.125)}" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2 L60 9 V38 C60 55 47 65 32 71 C17 65 4 55 4 38 V9Z" fill="rgba(0,0,0,.25)" stroke="#c9a54a" stroke-opacity=".75" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M32 27v18M23 36h18" stroke="#ecd283" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  return `<div class="card offer"><div class="row" style="gap:4px"><div class="grow" style="min-width:0"><p class="lbl gold" style="margin:0 0 4px">Raise your banner</p><div class="d">${!got.length ? GRANT_NEED + ' rivals earn' : left === 1 ? '1 more rival earns' : left + ' more rivals earn'} you a<br>free week of Dynasty</div></div><div class="arms">${fiveWeapons(.34)}</div></div>
+    ${!rivals().length ? '<p class="faint" style="margin:7px 0 0">The week ends on its own. Nothing to cancel.</p>'
+      : `<div class="slots">${got.map(m => crestSvg(crestOf(m), initial(m.name), 'iron', w)).join('')}${wait.map(m => `<span style="opacity:.45">${crestSvg(crestOf(m), initial(m.name), 'iron', w)}</span>`).join('')}${slot.repeat(left - wait.length)}</div>
+    <p class="faint" style="margin:0;text-align:center">A rival counts after your first battle together.<br>The week ends on its own. Nothing to cancel.</p>`}</div>`;
 }
 // 2. The unlock moment, the first time the fifth rival finishes a battle.
 function grantCheck(){
@@ -2457,20 +2412,15 @@ function grantCheck(){
 }
 function showGrant(got, last){
   closePage(); closeSheet();
-  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
-  const pos = [[-118,52],[-64,4],[0,-14],[64,4],[118,52]];
-  o.innerHTML = `<div class="stage" style="justify-content:flex-start"><p class="lbl gold">${esc(last.name).toUpperCase()} ANSWERED THE CHALLENGE</p>
-    <div class="garc">${got.map((m, i) => `<span class="crestav bf-pop" style="left:calc(50% + ${pos[i][0]}px - 21px);top:${pos[i][1]}px;animation-delay:${reduced() ? 0 : .1 * i}s">${crestSvg(crestOf(m), initial(m.name), 'iron', 42)}</span>`).join('')}
-      <span class="crestav glow gme">${crestSvg(myCrest(), 'Y', 'gold', 120)}</span></div>
-    <div class="d gold" style="font-size:36px;line-height:1.1">The Dynasty is yours</div><div class="d" style="font-size:22px;margin:2px 0 10px">for 7 days</div>
-    <p class="dim s15" style="margin:0 0 18px">Five rivals answered your call. You've earned 1 free week of Dynasty, and every weapon is now in your hands.</p>
-    <div class="gunlock">${GRANT_WEAPONS.map((w, i) => `<div id="gu${i}"><i>${forged(w[0], false, 40)}</i><b class="s15">${w[1]}</b><span class="faint">Unlocking…</span></div>`).join('')}</div></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal();openArmory('sentry')">Set up The Sentry</button>
-         <p class="faint" style="text-align:center;margin:0">It ends on ${grantDate(S.grant.end)}. Nothing to pay, and no subscription starts.</p></div>`;
-  document.body.appendChild(o);
-  GRANT_WEAPONS.forEach((w, i) => setTimeout(() => { const el = $('#gu' + i); if (!el) return;
-    el.querySelector('i').innerHTML = forged(w[0], true, 40); el.classList.add('on'); el.querySelector('span').textContent = 'Unlocked'; if (!reduced()) fx('tap'); }, reduced() ? 0 : 900 + i * 250));
-  fx('win');
+  const o = document.createElement('div'); o.className = 'dy'; o.id = 'reveal'; o.style.zIndex = 30;
+  o.innerHTML = `<div class="dhero"><img class="lamp" src="weapons/stage.webp" alt="">${fiveWeapons(smallScreen() ? .74 : 1.05)}</div>
+    <div class="dtx"><p class="lbl gold">${esc(last.name)} answered the challenge</p><h1 class="gold" style="font-size:36px">The Dynasty is yours</h1><div class="d" style="font-size:23px;text-align:center;margin-bottom:10px">for 7 days</div>
+    <p class="sb" style="margin-bottom:22px">Five rivals answered your call. Every weapon is now in your hands.</p><div class="five">${got.map(m => crestSvg(crestOf(m), initial(m.name), 'gold', 50)).join('')}</div></div>
+    <div class="dbuy" style="border:0"><button class="main" onclick="closeReveal();openArmory('sentry')">Set up The Sentry</button><p class="fn" style="font-size:13px;margin-top:12px">It ends on ${grantDate(S.grant.end)}.<br>Nothing to pay, and no subscription starts.</p></div>`;
+  document.body.appendChild(o); fx('win');
+  if (reduced()) return;
+  const art = [...o.querySelectorAll('.wp')]; art.forEach(el => el.classList.add('dark'));   // the weapons light up one by one
+  art.forEach((el, i) => setTimeout(() => { if (!el.isConnected) return; el.classList.remove('dark'); fx('tap'); }, 700 + i * 250));
 }
 // When the week runs out: back to the free weapons. Dynasty-only weapons that would keep running on their own are switched off.
 async function grantEndCheck(){
@@ -2626,21 +2576,6 @@ function reignExtrasMonths(ms){
   return `<p class="lbl" style="margin:22px 0 8px">Crowns by month</p><div class="mchips">${ms.map(mo => mo.done
       ? `<button class="card ${mo.won ? 'gb' : ''}" onclick="monthSheet('${mo.key}')">${crown(34, mo.won ? 'gold' : 'pewter')}<b class="${mo.won ? 'gold' : ''}">${mo.name}</b><span class="faint">${mo.won} of ${mo.res.length} ${mo.res.length === 1 ? 'crown' : 'crowns'}</span></button>`
       : `<div class="card"><i class="dash"></i><b>${mo.name}</b><span class="faint">In progress</span></div>`).join('')}</div>`;
-}
-function reignView(rs){
-  const rows = rs.map(m => ({m, ...reignStats(m)})), has = rows.filter(r => r.n), ahead = has.filter(r => r.a > r.b);
-  const day = diffDays(reignSince(), today()) + 1;
-  const row = r => { const d = r.a - r.b, nm = esc(r.m.name);
-    return `<button class="card rrow ${r.n && d > 0 ? 'gb' : ''}" onclick="pageState.rival='${r.m.code}';openPage('rival')"><div class="row" style="gap:12px">${avatar(r.m)}
-      <div class="grow" style="min-width:0"><div class="spread"><b>${nm}</b>${r.n && d ? crown(22, d > 0 ? 'gold' : 'pewter') : ''}</div>
-      <div class="s15 ${d > 0 ? 'gold' : 'dim'}">${!r.n ? 'Counting since ' + longDate(r.from) : d > 0 ? 'You lead by ' + fmt(d) + ' soldiers' : d < 0 ? nm + ' leads by ' + fmt(-d) + ' soldiers' : 'All square'}</div>
-      ${r.n ? `<div class="faint">${plural(r.won, 'battle', 'battles')} won, ${r.lost} lost</div>` : ''}</div><span class="chev">›</span></div></button>`; };
-  return `<div class="card reign gb">${crown(64)}<p class="lbl gold" style="margin:14px 0 4px">Your reign</p>
-      ${has.length ? `<div class="d" style="font-size:30px;line-height:1.15"><span class="gold">${ahead.length} of ${has.length}</span> all-time ${has.length === 1 ? 'crown' : 'crowns'}</div>
-      <p class="dim s15" style="margin:6px 0 0">Day ${day} of your reign. Counting since ${longDate(reignSince())}.</p>`
-      : `<div class="d" style="font-size:30px;line-height:1.15">Your reign begins</div>
-      <p class="dim s15" style="margin:6px 0 0">${rs.length ? 'Your first crown is decided at 8 AM.' : 'Challenge a rival to fight for your first crown.'}</p>`}</div>
-    <p class="lbl" style="margin:18px 0 8px">All-time rivalries</p>${rows.map(row).join('')}${reignExtras()}`;
 }
 function allTimeCard(m){
   const t = reignStats(m), d = t.a - t.b, nm = esc(m.name), lead = t.n && d > 0;
@@ -4252,13 +4187,6 @@ function conquest(){
   const week = took(weekStart(sun), sun), month = dynasty() && diffDays(end, open) < 7 && took(end.slice(0, 8) + '01', end);
   const label = month ? 'Monthly crown' : week ? 'Weekly crown' : unbroken > 1 ? `Day ${unbroken} unbroken` : won ? 'Victory' : 'A challenge';
   return {won, run, label, holds:month || week || !!dayCrowns(open).won};
-}
-function conquestCard(){
-  const share = `<svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#1d1a16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 13V2M5 5.5 9 1.5l4 4"/><path d="M5.5 9H3.5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 3.5 18h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 9h-2"/></svg>`;
-  return `<button class="card" style="width:100%;margin-top:14px;display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border-color:rgba(201,165,74,.45);background:radial-gradient(120% 120% at 0% 0%,rgba(138,36,51,.35),transparent 60%),var(--card)" onclick="conquestSheet()">
-    <span style="width:54px;height:96px;border-radius:7px;flex:none;background:radial-gradient(120% 70% at 50% 32%,#5a1622,#2e0c14 55%,#14080b);border:1px solid rgba(201,165,74,.7);display:flex;align-items:center;justify-content:center">${crown(30, 'gold')}</span>
-    <span class="grow" style="min-width:0"><span class="lbl gold" style="display:block;margin:0">Your conquest</span><b class="d" style="display:block;font-size:21px;margin-top:6px">Share my conquest</b><span class="dim" style="display:block;font-size:13.5px;margin-top:3px">One card, always up to date</span></span>
-    <span style="width:40px;height:40px;border-radius:20px;flex:none;background:linear-gradient(180deg,#f3dc8e,#b8913a);display:flex;align-items:center;justify-content:center">${share}</span></button>`;
 }
 // Drawn on the phone, 1080 x 1920.
 async function conquestPng(q){

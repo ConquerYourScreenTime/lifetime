@@ -2302,7 +2302,8 @@ async function dynastyRefresh(){
 // (never sent to our server, never in the log). A minor buys Dynasty only on an account a parent set up
 // (Family Sharing, where Apple's Ask to Buy gets the parent's OK).
 async function ageCheck(){
-  if (S.age && S.age.status !== 'unavailable') return S.age;
+  // "Not required" is only true for today: a state's law can start later, or the player can move. So Apple is asked again (Lawyer 2026-12-22).
+  if (S.age && !['unavailable', 'not-required'].includes(S.age.status)) return S.age;
   const r = await ST.ageCheck().catch(() => null);
   if (r && r.status) { S.age = {status:r.status, by:r.by || ''}; save(); }
   return S.age || {status:'unavailable'};

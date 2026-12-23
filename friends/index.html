@@ -644,7 +644,7 @@ function crestSheet(code){
     <p class="lbl" style="margin:${me ? 0 : 10}px 0 0">Color</p>
     <div class="cswatch">${Object.keys(CREST_COLORS).map(c => `<button class="${d.color === c ? 'on' : ''}" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[c][0]},${CREST_COLORS[c][1]})" aria-label="${c}" onclick="crestDraft.color='${c}';crestSheet('${code}')"></button>`).join('')}</div>
     <p class="lbl" style="margin:8px 0 0">Emblem</p>
-    <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 34)}</i><span>${label(e)}</span></button>`).join('')}</div>
+    <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 48)}</i><span>${label(e)}</span></button>`).join('')}</div>
     <p class="faint" style="margin:14px 0 0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the name and crest you choose.'}</p></div>`);
 }
 // A rival's name can be changed any time (Matthew 2026-12-21). It stays on this phone, like the crest. Left empty, the old name stays.

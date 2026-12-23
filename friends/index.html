@@ -385,8 +385,25 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .reveal.gshare{box-shadow:inset 0 0 0 3px rgba(201,165,74,.9),inset 0 0 90px rgba(201,165,74,.3);background:radial-gradient(85% 60% at 50% 32%,#2a2312,var(--bg) 78%)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1a1a1f}.seg button{flex:1;margin:0;min-height:40px;border-radius:9px;background:transparent;color:var(--dim);font-family:var(--display);font-weight:700;font-size:16px}.seg button.on{background:#ece4d0;color:#141210}
 .ttlcard{position:relative;display:flex;align-items:center;gap:14px;padding:15px 16px;margin:20px 0 0;border-color:rgba(201,165,74,.4)}.ttlcard .ttltap{position:absolute;inset:0;margin:0;padding:0;background:none;border-radius:inherit}.ttlcard>:not(.ttltap){position:relative;pointer-events:none}.ttlcard .tc{flex:none;display:flex}.ttlcard b.d{font-size:22px;color:#ecd283}.ttlcard .link{pointer-events:auto;margin:-12px -12px -12px 0;padding:12px;font-size:14px;font-weight:400;white-space:nowrap}.ttlcard .qbar{margin:7px 0}
-.ttllist{padding:0;overflow:hidden}.ttlrow{display:flex;align-items:baseline;gap:10px;padding:13px 16px;border-top:1px solid var(--line)}.ttlrow:first-child{border-top:0}
-.ttlrow b{font-size:19px}.ttlrow.got b{color:var(--gold)}.ttlrow.cur{background:rgba(201,165,74,.1)}.ttlrow.cur b{color:#e8cd7e}.ttlrow.next b{color:var(--ink)}.ttlrow.later b{color:var(--dim)}
+.ttlnow{text-align:center;margin-top:-6px}.ttlnow>.d{font-size:42px;line-height:1.1;color:#ecd283}.ttlnow .qbar{height:8px;border-radius:4px;margin:14px 6px 8px}.ttlnow .spread{margin:0 6px;font-size:14px}.ttlnow .g{color:#ecd283}
+.ladder{list-style:none;margin:14px 0 0;padding:0}.ladder li{--r:5px;position:relative;display:flex;align-items:center;height:40px;padding:0 16px 0 46px;border-radius:14px}.ladder b{flex:1;font-size:19px;color:var(--dim)}.ladder span{font-size:14px;color:var(--faint)}
+.ladder li+li::before{content:'';position:absolute;left:23px;top:-20px;height:40px;width:2px;background:rgba(236,228,208,.16)}.ladder .got+.got::before,.ladder .cur+.got::before{background:#c9a54a}
+.ladder li::after{content:'';position:absolute;z-index:1;left:calc(24px - var(--r));top:calc(50% - var(--r));width:calc(2*var(--r));height:calc(2*var(--r));box-sizing:border-box;border-radius:50%;background:#17161a;border:2px solid rgba(236,228,208,.3)}
+.ladder .got b,.ladder .cur b{color:#ecd283}.ladder .got::after,.ladder .cur::after{background:#e3c877;border:0}.ladder .cur{--r:7px;background:rgba(201,165,74,.12);box-shadow:inset 0 0 0 1px rgba(201,165,74,.5)}.ladder .cur b{font-size:22px}.ladder .cur span{color:#ecd283}.ladder .next b,.ladder .next span{color:var(--ink)}
+/* Handoff 170: a new title. The rules give the last screen; .play runs the film once (seconds from the film), a tap drops it. */
+.promo{background:#0d0d0f;overflow:hidden}.promo .rv{width:100%;max-width:480px;flex:1;display:flex;flex-direction:column}.promo .rstage{margin:0 -24px}.promo .lamp{filter:brightness(1.4);-webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
+.promo .glow{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;background:radial-gradient(closest-side,rgba(236,200,110,.32),transparent)}
+.promo .pmedal,.promo .pcrest{position:absolute;left:0;right:0;display:flex;justify-content:center}.promo .pcrest{transform-origin:50% 60%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}.promo .pmedal{opacity:0;transform-origin:50% 58%}.promo .pmedal img{transform-origin:50% 6%;filter:drop-shadow(0 12px 12px rgba(0,0,0,.6))}
+.promo .pcount{position:absolute;left:0;right:0;top:100%;font-size:30px;line-height:1.3;text-wrap:balance;opacity:0}.promo .pname{align-self:center;white-space:nowrap;line-height:1;color:#ecd283}.promo .pline{font-size:22px;margin:14px 0 0;color:var(--ink);text-wrap:balance}
+.promo.play .lamp{animation:pon .5s ease-out both,phot .3s ease-out 2.75s both}.promo.play .glow{animation:pglow .5s ease-out 2.75s both}
+.promo.play .pmedal{animation:pdrop .75s .25s both,pdrawn .5s cubic-bezier(.55,.06,.68,.19) 2.4s forwards}.promo.play .pmedal img{animation:pswing 1.42s ease-in-out .7s both}
+.promo.play .pcount{animation:faRise .45s ease-out 1.05s both,pout .25s 2.3s forwards}.promo.play .pcrest{animation:pland .5s 2.8s both}.promo.play .pname{animation:pname .6s cubic-bezier(.2,.7,.3,1) 3.15s both}
+.promo.play .up{animation:faRise .45s ease-out var(--at) both}
+@keyframes pon{from{opacity:0}}@keyframes phot{from{filter:brightness(1)}65%{filter:brightness(1.6)}}@keyframes pglow{from{opacity:0}40%{opacity:1;transform:scale(1.25)}}@keyframes pout{to{opacity:0}}
+@keyframes pdrop{from{opacity:1;transform:translateY(-470px);animation-timing-function:cubic-bezier(.55,.06,.68,.19)}66.7%{transform:none;animation-timing-function:ease-out}80%{transform:translateY(-6px);animation-timing-function:ease-in}to{opacity:1;transform:none}}
+@keyframes pdrawn{from{opacity:1;transform:none}76%{opacity:1}96%,to{opacity:0}to{transform:translateY(-4px) scale(.28)}}@keyframes pswing{0%,to{rotate:0deg}11.6%{rotate:4.3deg}41%{rotate:-1.5deg}70.6%{rotate:.5deg}}
+@keyframes pland{from{opacity:0;transform:scale(1.22);animation-timing-function:cubic-bezier(.55,.06,.68,.19)}16%{opacity:1}40%{transform:scale(.97);animation-timing-function:ease-out}68%{transform:scale(1.008)}to{transform:none}}@keyframes pname{from{opacity:0;transform:translateY(22px) scale(.94)}}
+@media (max-height:740px){.ttlnow>.d{font-size:32px}.ttlnow .qbar{margin-top:8px}.ladder{margin-top:8px}.ladder li{height:38px}.ladder li+li::before{top:-19px;height:38px}}
 .rtitle{font-family:var(--display);font-weight:700;font-size:13.5px;color:#b5ad99;margin-left:6px}.stitle{font-family:var(--display);font-weight:700;font-size:12.5px;color:#b5ad99;margin-top:-4px}.stitle.me{color:var(--gold)}
 .spill{flex:none;border:1px solid rgba(201,165,74,.7);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;width:auto;min-height:0;margin:0}.spill:disabled{border-color:var(--line);color:var(--dim)}
 .upill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(201,165,74,.7);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;margin-top:12px}
@@ -1682,7 +1699,7 @@ const TAB_ART = {
 const TABS = [['today', 'Today', TAB_ART.today], ['matches', 'Rivals', TAB_ART.matches], ['armory', 'Armory', TAB_ART.armory], ['settings', 'Settings', TAB_ART.settings]];
 function curTab(){ const o = $('#page'); return o ? (['invites', 'rival', 'chronicle'].includes(o.dataset.view) ? 'matches' : o.dataset.view) : 'today'; }
 // My Side Quests lights the tab its back button goes to (it is opened from Today or Settings, not only the Armory).
-function litTab(){ return curTab() === 'armory' && pageState.weapon === 'missions' && cameFrom() || curTab(); }
+function litTab(){ return curTab() === 'armory' && ['missions', 'titles'].includes(pageState.weapon) && cameFrom() || curTab(); }
 function tabBar(){
   let bar = $('#tabbar');
   const show = !!S.setup;
@@ -1694,7 +1711,7 @@ function tabBar(){
   bar.innerHTML = `<div>${TABS.map(([id, name, ic]) => `<button class="${id === cur ? 'on' : ''}${id === 'matches' && unseen ? ' badge' : ''}" aria-label="${name}" onclick="goTab('${id}')">${ic()}<span>${name}</span></button>`).join('')}</div>`;
 }
 function goTab(id){
-  if (id === curTab() && !(id === 'armory' && pageState.weapon === 'missions')) return;
+  if (id === curTab() && !(id === 'armory' && ['missions', 'titles'].includes(pageState.weapon))) return;
   fx('tap');
   if (id === 'today') closePage();
   else if (id === 'armory') openArmory();
@@ -2776,6 +2793,7 @@ const WEAPON_LINE = {sentry:'Five seconds to think before a target opens.', fort
 const unlocked = id => dynasty() || !!WEAPONS.find(w => w.id === id).free;
 function armoryView(){
   if (pageState.weapon === 'missions') return missionsPage();
+  if (pageState.weapon === 'titles') return titlesPage();
   const id = pageState.weapon || armoryFirst(), open = unlocked(id), st = W ? stageOf(id) : {body:'<p class="note">Loading…</p>'}, lit = !open || !!st.lit;
   const line = st.status ? `<div class="stt">${st.status}</div>` : `<div class="sub">${WEAPON_LINE[id]}</div>`;
   const body = `<div class="body">${st.big ? `<div class="hours">${st.big}</div><div class="under">${st.under}</div>` : ''}${st.body}</div>${st.foot || ''}`;
@@ -3799,22 +3817,31 @@ function myTitle(){ return rankName(rankIdx(medals())); }
 // What rivals get: "duke" or "duke:q". Never the medal count.
 function myTitleKey(){ const i = rankIdx(medals()); return i < 0 ? '' : RANKS[i].k + (titleForm() ? ':q' : ''); }
 function rivalTitle(m){ const v = ((S.rtitle || {})[m.code] || {}).ti || ''; const [k, f] = v.split(':'), i = RANKS.findIndex(r => r.k === k); return i < 0 ? '' : rankName(i, f === 'q' ? 1 : 0); }
+// Where you stand on the ladder: your title, how far to the next one (0 to 100) and what it takes.
+function titleNow(){
+  const n = medals(), i = rankIdx(n), nx = RANKS[i + 1], from = i < 0 ? 0 : RANKS[i].n, next = nx && rankName(i + 1);
+  return {n, i, name: i < 0 ? 'No title yet' : rankName(i), pct: nx ? (n - from) / (nx.n - from) * 100 : 100,
+    line: nx ? `${fmt(nx.n - n)} more to become ${/^[AEIOU]/.test(next) ? 'an' : 'a'} ${next}` : 'The highest title in the land.'};
+}
 function titleCard(){
-  const n = medals(), i = rankIdx(n), nx = RANKS[i + 1], from = i < 0 ? 0 : RANKS[i].n;
-  const pct = nx ? Math.max(0, Math.min(100, (n - from) / (nx.n - from) * 100)) : 100;
-  const an = w => (/^[AEIOU]/.test(w) ? 'an ' : 'a ') + w;
-  const line = !nx ? 'The highest title in the land.' : `${nx.n - n} more to become ${an(rankName(i + 1))}`;
-  return `<div class="card ttlcard"><button class="ttltap" aria-label="${i < 0 ? 'No title yet' : 'Your title: ' + rankName(i)}. ${line} See all titles" onclick="titlesSheet()"></button><span class="tc">${crestSvg(myCrest(), 'Y', 'gold', 50)}</span>
-    <div class="grow" style="min-width:0"><div class="spread" style="align-items:baseline"><b class="d">${i < 0 ? 'No title yet' : rankName(i)}</b><button class="link" onclick="medalSheet()">${plural(n, 'medal', 'medals')} ›</button></div>
+  const {n, i, name, pct, line} = titleNow();
+  return `<div class="card ttlcard"><button class="ttltap" aria-label="${i < 0 ? 'No title yet' : 'Your title: ' + rankName(i)}. ${line} See all titles" onclick="showTitles(true)"></button><span class="tc">${crestSvg(myCrest(), 'Y', 'gold', 50)}</span>
+    <div class="grow" style="min-width:0"><div class="spread" style="align-items:baseline"><b class="d">${name}</b><button class="link" onclick="medalSheet()">${fmt(n)} ${n === 1 ? 'medal' : 'medals'} ›</button></div>
       <div class="qbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="dim" style="font-size:14px">${line}</div></div></div>`;
 }
-function titlesSheet(){
-  const n = medals(), i = rankIdx(n);
-  sheet(`<p class="lbl" style="text-align:center;margin:6px 0 4px">Your titles</p><p class="dim s15" style="text-align:center;margin:0 0 14px">Every medal you win counts toward your next title.</p>
-    <div class="card ttllist">${RANKS.map((r, j) => `<div class="ttlrow ${j === i ? 'cur' : j < i ? 'got' : j === i + 1 ? 'next' : 'later'}"><b class="d">${rankName(j)}</b><span class="faint">${r.n.toLocaleString('en-US')} medals</span><span class="grow"></span>
-      <span class="${j <= i ? 'gold' : 'dim'}" style="font-size:13px">${j === i ? 'Your title' : j < i ? 'Earned' : j === i + 1 ? 'Next · ' + (r.n - n) + ' to go' : ''}</span></div>`).join('')}</div>
-    <p class="faint" style="text-align:center;font-size:13px;margin:12px 0 4px">Shown as ${titleForm() ? 'Queen' : 'King'}. You can change it in Settings.</p>
-    <button class="link" style="width:100%" onclick="closeSheet()">Done</button>`);
+// Handoff 170 (Matthew 2026-12-23): every title on one page, King at the top, opened from the title card on My Side Quests.
+function showTitles(on){ pageState.weapon = on ? 'titles' : 'missions'; repaint(); $('#page').scrollTop = 0; }
+const plainCrest = w => { const c = myCrest(); return crest({color:c.color, emblem:c.emblem, letter:'Y', rim:'iron'}, w); };
+function titlesPage(){
+  const {n, i, name, pct, line} = titleNow(), sm = smallScreen();
+  const row = (r, j) => { const say = j === i ? 'Your title' : j < i ? 'Earned' : j === i + 1 ? fmt(r.n - n) + ' to go' : '', cost = fmt(r.n) + ' medals';
+    return `<li class="${j === i ? 'cur' : j < i ? 'got' : j === i + 1 ? 'next' : ''}" role="img" aria-label="${rankName(j)}, ${cost}${say ? ', ' + say.toLowerCase() : ''}"><b class="d">${rankName(j)}</b><span>${say || cost}</span></li>`; };
+  return `<div class="rv"><button class="back" onclick="showTitles(false)">‹ My Side Quests</button>
+    ${rstage(sm ? 112 : 164, `<div class="on">${plainCrest(sm ? 72 : 104)}</div>`)}
+    <div class="ttlnow"><div class="d" role="heading" aria-level="1">${name}</div><div class="qbar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="spread"><span class="g">${fmt(n)} ${n === 1 ? 'medal' : 'medals'} won</span><span class="dim">${line}</span></div></div>
+    <ul class="ladder">${RANKS.map(row).reverse().join('')}</ul>
+    <p class="faint" style="text-align:center;font-size:12.5px;margin:14px 0 0">Shown as ${titleForm() ? 'Queen' : 'King'}. You can change it in Settings.</p></div>`;
 }
 // Once per title, after any seal reveal; if several were crossed at once, only the highest.
 function titleCheck(){
@@ -3823,18 +3850,37 @@ function titleCheck(){
   const i = rankIdx(medals());
   if (S.titleSeen == null) { S.titleSeen = i; save(); if (i < 0) return; S.titleSeen = -1; }
   if (i <= S.titleSeen) return;
-  S.titleSeen = i; save();
+  S.titleSeen = i; S.medalsSeen = medals(); save();   // the promotion plays the new medal, so the page doesn't play it again
   closePage(); closeSheet();
-  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
-  o.style.background = 'radial-gradient(80% 45% at 50% 40%,rgba(201,165,74,.22),transparent 72%),var(--bg)';
-  const first = i === 0, r = RANKS[i], mc = myCrest();
-  o.innerHTML = `<div class="stage"><p class="lbl gold">${first ? 'Your first title' : 'A new rank'}</p>
-    <span class="bf-pop" style="margin:18px 0 10px;filter:drop-shadow(0 0 22px rgba(232,205,126,.4))">${laurelWrap(crest({color:mc.color, emblem:mc.emblem, letter:'Y', rim:'gold'}, 100), 150)}</span>
-    <div class="d bf-pop" style="font-size:56px;line-height:1.1;color:var(--ink)">${rankName(i)}</div>
-    <p class="dim bf-up" style="font-size:18px;margin:10px 0 0;text-wrap:balance">${titleForm() && r.lineQ ? r.lineQ : r.line}</p>
-    <p class="faint bf-up" style="margin-top:14px">${first ? 'Your rivals see your title.' : 'Your rivals will see it under your crest.'}</p></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeReveal()">Done</button></div>`;
-  document.body.appendChild(o); fx('win');
+  showPromotion(i);
+}
+// The medal that was won last: it carries the promotion.
+function lastMedal(){
+  const m = S.missions || {}, d = Object.keys(m).filter(k => Object.keys(m[k].done || {}).length).sort().pop();
+  return QUEST_KIND[d && Object.keys(m[d].done).pop()] || 'hold';
+}
+// Handoff 170 (Matthew 2026-12-23): the last medal drops in with the count, is drawn into your crest, and the title rises.
+// The count is said once: the approved line is split at its first full stop between the two screens. Reduce Motion shows only the last
+// screen, with the whole line.
+function showPromotion(i){
+  const r = RANKS[i], first = i === 0, sm = smallScreen(), still = reduced(), all = titleForm() && r.lineQ || r.line, cut = all.indexOf('. ') + 1;
+  const o = document.createElement('div'); o.className = 'reveal promo' + (still ? '' : ' play'); o.id = 'reveal';
+  const up = s => `style="--at:${s}s"`;
+  o.innerHTML = `<div class="rv"><p class="lbl gold up" ${up(3.15)}>${first ? 'Your first title' : 'A new title'}</p>
+    ${rstage(sm ? 280 : 380, `<div class="glow"></div><div class="pcrest" style="bottom:${sm ? 46 : 70}px">${plainCrest(sm ? 124 : 156)}</div>
+      ${still ? '' : `<div class="pmedal" style="bottom:${sm ? 30 : 44}px">${medal(lastMedal(), true, sm ? 230 : 290)}</div><div class="pcount d" aria-hidden="true">${all.slice(0, cut)}</div>`}`)}
+    <div class="d pname" style="font-size:${sm ? 60 : 76}px">${rankName(i)}</div>
+    <p class="pline up" style="--at:3.75s${still ? ';font-size:19px' : ''}">${still ? all.slice(0, cut) + '<br>' + all.slice(cut + 1) : all.slice(cut + 1)}</p>
+    <p class="dim s15 up" style="margin:10px 0 0;--at:3.95s">${first ? 'Your rivals see your title.' : 'Your rivals will see it under your crest.'}</p>
+    <span class="grow"></span><div class="stack up" ${up(4.35)}><button class="main" onclick="closeReveal()">Done</button></div></div>`;
+  document.body.appendChild(o);
+  const nm = o.querySelector('.pname'), room = nm.parentElement.clientWidth;   // a long title shrinks to one line
+  if (nm.offsetWidth > room) nm.style.fontSize = Math.floor(parseFloat(nm.style.fontSize) * room / nm.offsetWidth) + 'px';
+  if (still) { fx('heavy'); return; }
+  const end = () => { ts.forEach(clearTimeout); o.classList.remove('play'); o.removeEventListener('click', skip, true); };
+  const skip = e => { e.stopPropagation(); end(); };
+  const ts = [setTimeout(() => fx('light'), 750), setTimeout(() => fx('heavy'), 3000), setTimeout(end, 4900)];
+  o.addEventListener('click', skip, true);
 }
 function setTitleForm(f){ S.titleForm = f; save(); syncNative(); repaint(); }
 // The medal case: every medal won, and how many of each.

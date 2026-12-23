@@ -246,7 +246,7 @@ a.ul{color:inherit;text-decoration:underline}
 .arm .big3d.gone{animation:armOut .3s calc(0s - var(--ago)) both}.arm.fade .light{animation:armDim .3s calc(0s - var(--ago)) backwards}.arm.fade.lit .light{animation-name:armGlow}
 @keyframes armOut{to{opacity:0;visibility:hidden}}@keyframes armIn{from{opacity:0;visibility:hidden;transform:translateY(8px)}}@keyframes armDot{from{opacity:0;transform:scale(.4)}60%{transform:scale(1.7)}}
 @keyframes armDim{from{opacity:1;filter:brightness(1.12)}}@keyframes armGlow{from{opacity:.55;filter:saturate(.35)}}
-.arm .ctrl{margin-top:18px;text-align:center;touch-action:pan-y}
+.arm .ctrl{margin-top:18px;padding-bottom:10px;text-align:center;touch-action:pan-y}
 .arm .nm{font:700 32px/1.1 var(--display)}.arm .stt{color:#ecd283;font-weight:600;font-size:15px;line-height:1.35;margin-top:4px}.arm .sub{color:var(--dim);font-size:15px;line-height:1.35;margin-top:4px}
 .arm .body{margin:14px 4px 0}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:50px;border-radius:14px;margin:10px 0 0;padding:2.5px 10px 0;font-size:17px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
 .arm .ghost{background:rgba(42,42,49,.75);color:var(--ink)}.arm .two{display:flex;gap:8px}.arm .two .ghost+.ghost{flex:0 0 32%}
@@ -256,7 +256,9 @@ a.ul{color:inherit;text-decoration:underline}
 .arow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;margin:0;padding:8px 16px;border-radius:14px;background:rgba(42,42,49,.75);border:1px solid rgba(236,228,208,.08);text-align:left;color:var(--ink);font:400 17px/1.3 var(--text)}.arow+.arow{margin-top:8px}
 .arow b{font-weight:600;font-size:16px;display:block}.arow .faint{display:block}.arow .d{font-size:19px;white-space:nowrap}
 .arm .sw.ivory input:checked+i{background:#c9a54a}.arm .sw.ivory input:checked+i:after{background:#fbf7ec}
-.arm .note{color:var(--faint);font-size:13px;line-height:1.4;margin:9px 0 0}.arm .locks{display:block;width:auto;margin:4px auto 0;padding:8px 12px;background:none;border:0;color:var(--faint);font:400 13px/1.4 var(--text)}.arm .locks.gold{color:var(--gold)}
+.arm .note{color:var(--faint);font-size:13px;line-height:1.4;margin:9px 0 0}.arm .locks{display:block;width:auto;margin:4px auto 0;padding:8px 12px 2px;background:none;border:0;color:var(--gold);font:400 13px/1.4 var(--text)}
+.arm .trow{height:46px;flex:none;width:auto;margin:auto 4px 0;padding:0 14px 0 11px;display:flex;align-items:center;gap:6px;border:1px solid rgba(201,165,74,.38);border-radius:14px;background:none;color:var(--ink);font:400 14px/1.2 var(--text);white-space:nowrap}
+.trow b{flex:1;margin-left:3px;text-align:left;font-weight:600;font-size:16px}.trow span{color:var(--dim)}.trow i{font-style:normal;font-size:17px;color:var(--dim)}.arm .trow+.all{margin-top:10px;padding-top:0}
 .arm .all{margin:auto -6px 0;padding-top:12px}.arm .all>div{border-top:1px solid rgba(236,228,208,.1);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:center;row-gap:8px}
 .arm .all button{width:25%;max-width:96px;height:88px;margin:0;padding:5px 0 0;border:0;border-radius:14px;background:none;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--dim);font:400 13px/1.35 var(--text)}
 .arm .all button.on{background:radial-gradient(60px 60px at 50% 45%,rgba(236,210,131,.2),transparent);color:var(--ink);font-weight:600}
@@ -264,7 +266,7 @@ a.ul{color:inherit;text-decoration:underline}
 .arm .dot{width:6px;height:6px;border-radius:3px;background:#ecd283;box-shadow:0 0 6px rgba(236,210,131,.8)}
 @media (max-height:900px){.arm{--s:160px;--sh:160px}.arm .ctrl{margin-top:14px}.arm .body{margin-top:12px}.arm .all button{height:80px;gap:4px}.arm .all .wimg{width:50px;height:50px}.arm .all>div{padding-top:8px;row-gap:4px}}
 @media (max-height:830px){.arm{--s:146px;--sh:144px}.arm .all button{height:76px}.arm .ctrl{margin-top:12px}}
-@media (max-height:740px){.arm .sub{font-size:14px;white-space:nowrap}.arm{--s:132px;--sh:128px;--hh:44px}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:46px}.arm .arow{min-height:50px;padding-top:5px;padding-bottom:5px}.arm .note{margin-top:6px}.arm .ctrl{margin-top:10px}.arm .nm{font-size:29px}.arm .body{margin-top:10px}.arm .all{padding-top:6px}.arm .all button{height:70px;gap:2px;padding-top:3px}.arm .all .wimg{width:44px;height:44px}.arm .all>div{padding-top:5px;row-gap:0}.arm .locks{margin-top:1px;padding:6px 12px}}
+@media (max-height:740px){.arm .sub{font-size:14px;white-space:nowrap}.arm{--s:132px;--sh:128px;--hh:44px}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:46px}.arm .arow{min-height:50px;padding-top:5px;padding-bottom:5px}.arm .note{margin-top:6px}.arm .ctrl{margin-top:8px}.arm .nm{font-size:29px}.arm .body{margin-top:8px}.arm .all{padding-top:6px}.arm .all button{height:70px;gap:2px;padding-top:3px}.arm .all .wimg{width:44px;height:44px}.arm .all>div{padding-top:5px;row-gap:0}.arm .locks{margin-top:0;padding:5px 12px 0;line-height:1.2}.arm .hours{font-size:40px}.arm .trow{height:42px}.arm .trow+.all{margin-top:8px}.arm .ctrl{padding-bottom:6px}.arm .body>.main,.arm .body>.oxbtn,.arm .body .ghost,.arm .two{margin-top:8px}.arm .two .ghost{margin-top:0}}
 /* Handoff 131 (Matthew 2026-12-14): Royal Advisor pages restyled. */
 .advc{background:linear-gradient(180deg,#211f24,#1a191d);border:1px solid rgba(236,228,208,.08);box-shadow:inset 0 1px 0 rgba(227,200,119,.10),0 8px 24px rgba(0,0,0,.35)}
 .advg{border:1px solid rgba(201,165,74,.45);background:linear-gradient(180deg,#25211c,#1a181a);box-shadow:inset 0 1px 0 rgba(227,200,119,.18),0 8px 24px rgba(0,0,0,.35)}
@@ -2847,7 +2849,7 @@ function armoryView(){
   return `<div class="arm${lit ? ' lit' : ''}${film ? ' film' : t ? ' fade' : ''}" style="--b:${FLOOR[id]}${id === 'herald' ? ';--up:14px' : ''}${t ? `;--hit:${WeaponStage.SHOW[id].hit}s;--ago:${(performance.now() - t.at) / 1000}s` : ''}"><div class="light"></div>
     <h1>My Armory</h1>${grantChip()}
     <div class="stage" aria-hidden="true">${img(pic, 'big3d')}${t && !film ? img(stagePic(id, !lit), 'big3d gone') : ''}<div class="shine">${img(pic)}</div></div>
-    <div class="ctrl"><div class="nm" role="heading" aria-level="2">${TITLE[id] || SHORT[id]}</div>${st.big ? swap(line + body, t && t.all) : swap(line, t && t.line) + body}</div>
+    <div class="ctrl"><div class="nm" role="heading" aria-level="2">${TITLE[id] || SHORT[id]}</div>${st.big ? swap(line + body, t && t.all) : swap(line, t && t.line) + body}</div>${W && open && WNAME[id] ? targetsRow(id) : ''}
     <div class="all"><div>${WEAPON_ART.map(k => rowItem(k, k === id)).join('')}</div></div></div>`;
 }
 // ---------- Turning on and off (handoff 162) ----------
@@ -2902,26 +2904,29 @@ function rowItem(k, cur){
 const arow = (title, line, right, tap) => `<${tap ? `button onclick="${tap}"` : 'div'} class="arow"><span class="grow" style="min-width:0"><b>${title}</b>${line ? `<span class="faint">${line}</span>` : ''}</span>${right}</${tap ? 'button' : 'div'}>`;
 const ghost = (t, fn) => `<button class="ghost" onclick="${fn}">${t}</button>`;
 const mainBtn = (t, fn) => `<button class="main" onclick="${fn}">${t}</button>`;
-// "Locks 4 apps, 1 category and 1 website ›" opens that weapon's targets.
-function locksLink(id){
-  if (!hasList()) return `<button class="locks" onclick="firstPick('${id}')">Pick what it locks ›</button>`;
-  const wn = WNAME[id], l = (W.lists && W.lists[wn]) || W.list;
-  return `<button class="locks" onclick="guardSheet('${wn}')">${l.own ? 'Custom targets: ' : id === 'sentry' ? 'Guards ' : 'Locks '}${listSummary(l)} ›</button>`;
+const textCtx = document.createElement('canvas').getContext('2d'), textWidth = (t, font) => { textCtx.font = font + ' ' + getComputedStyle(document.documentElement).getPropertyValue('--text'); return textCtx.measureText(t).width; };
+// Handoff 163: "Your targets", in the same place on every weapon that locks apps. Opens that weapon's targets.
+function targetsRow(id){
+  const wn = WNAME[id], l = (W.lists && W.lists[wn]) || W.list || {}, n = [[l.apps, 'app', 'apps'], [l.cats, 'category', 'categories'], [l.webs, 'site', 'sites']].filter(x => x[0]);
+  const all = n.map(x => plural(...x)).join(', '), name = l.own ? 'Custom targets' : 'Your targets';
+  const fits = textWidth(name, '600 16px') + textWidth(all, '400 14px') <= Math.min(innerWidth, 480) - 131;   // 131: the page's sides, the logo, the arrow and the gaps
+  const says = !hasList() ? 'Choose' : fits ? all : plural(n.reduce((s, x) => s + x[0], 0), 'item', 'items');
+  return `<button class="trow" onclick="${hasList() ? `guardSheet('${wn}')` : `firstPick('${id}')`}"><img src="weapons/target-96.webp" alt="" decoding="sync" width="28" height="28"><b>${name}</b><span>${says}</span><i>›</i></button>`;
 }
-// What the stage shows for a weapon: {lit, status (gold line), big + under (time left), body (its controls), foot}.
+// What the stage shows for a weapon: {lit, status (gold line), big + under (time left), body (its controls), foot (a line under them)}.
 function stageOf(id){
-  const s = W || {}, foot = LIST_WEAPONS.some(x => x[0] === id) ? locksLink(id) : '';
+  const s = W || {};
   if (!unlocked(id)) return {body:`<div class="under" style="margin:0 0 16px">One of five more weapons with Dynasty</div><button class="oxbtn" onclick="openGold('', '${id}')">Get ${SHORT[id]} with Dynasty</button>`};
   switch (id) {
-    case 'sentry': return sentryStage(s, foot);
+    case 'sentry': return sentryStage(s);
     case 'fortress':
-      if (s.fortress > nowSec()) return {lit:true, status:'The drawbridge is up', big:`<span data-left="${s.fortress}">${fortLeft(s.fortress)}</span>`, under:'Gates open at ' + clock(s.fortress), body:ghost('Lower the drawbridge', 'leaveWall()'), foot};
-      return {body:`<div class="picks four p3d">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>` + mainBtn('Raise the drawbridge', 'raiseWall()'), foot};
+      if (s.fortress > nowSec()) return {lit:true, status:'The drawbridge is up', big:`<span data-left="${s.fortress}">${fortLeft(s.fortress)}</span>`, under:'Gates open at ' + clock(s.fortress), body:ghost('Lower the drawbridge', 'leaveWall()')};
+      return {body:`<div class="picks four p3d">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>` + mainBtn('Raise the drawbridge', 'raiseWall()')};
     case 'banish':
-      if (s.banish > nowSec()) return {lit:true, status:'Your targets are banished', big:'until ' + hmClock(secMin(s.banish)), under:'Gone until morning.', body:ghost('Call them back', 'banishBack()'), foot};
-      return {body:arow('Morning starts at', '', `<span class="d">${hhmm2(s.morning || 420)} ›</span>`, 'morningSheet()') + mainBtn('Banish until ' + hhmm(s.morning || 420), 'banishNow()'), foot};
-    case 'ceasefire': return ceaseStage(s, foot);
-    case 'treasury': return treasuryStage(s, foot);
+      if (s.banish > nowSec()) return {lit:true, status:'Your targets are banished', big:'until ' + hmClock(secMin(s.banish)), under:'Gone until morning.', body:ghost('Call them back', 'banishBack()')};
+      return {body:arow('Morning starts at', '', `<span class="d">${hhmm2(s.morning || 420)} ›</span>`, 'morningSheet()') + mainBtn('Banish until ' + hhmm(s.morning || 420), 'banishNow()')};
+    case 'ceasefire': return ceaseStage(s);
+    case 'treasury': return treasuryStage(s);
     case 'herald': return {lit:s.herald, status:s.herald ? 'Calls at ' + hhmm(s.heraldAt || 720) : '', body:arow('Midday check-in', '', swt(s.herald, 'heraldSet(this.checked)')) + ghost('Change the time', 'heraldSheet()')};
     case 'advisor': {
       const wk = advisorWeek(), first = wk ? '' : advisorFirst().when;
@@ -2931,14 +2936,14 @@ function stageOf(id){
   }
 }
 // Dynasty (Matthew 2026-11-28): the Sentry guards every target, on or off. Free play: one app, picked from the targets.
-function sentryStage(s, foot){
+function sentryStage(s){
   const sen = s.sentry || {}, dy = dynasty(), ps = openPasses(), on = dy ? sen.mode === 'all' : sen.mode === 'one' && !!sen.apps, held = (s.holds || {})[today()];
   const status = ps.length ? 'Pass open' : on ? 'On guard' + (held ? ' · Held ' + (held === 1 ? 'once' : held + ' times') : '') : '';
   const pass = ps.length ? `<button class="arow" onclick="passSheet()"><span class="row grow" style="gap:12px;min-width:0">${guardBox('pass', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('pass', 0, 'title', 'height:20px;font-size:16px')}<span class="faint">Guarded again at ${clock(ps[0].until)}</span></span></span><span class="d">${passLeft(ps[0])} ›</span></button>` : '';
-  if (dy) return {lit:on, status, body:pass + arow('Guard all your targets', '', swt(on, "sentryMode(this.checked ? 'all' : 'off')")), foot};
+  if (dy) return {lit:on, status, body:pass + arow('Guard all your targets', '', swt(on, "sentryMode(this.checked ? 'all' : 'off')"))};
   const app = sen.apps ? `<div class="arow"><span class="row grow" style="gap:12px;min-width:0">${guardBox('sentry', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('sentry', 0, 'title', 'height:22px;font-size:16px')}</span></span>${swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')")}</div>` : '';
   return {lit:on, status, body:pass + app + (sen.apps ? ghost('Change the app', 'sentryChoose()') : mainBtn('Choose one app to guard', 'sentryChoose()')),
-    foot:`<button class="locks gold" onclick="openGold('', 'sentry')">Guard all your targets with Dynasty ›</button>`};
+    foot:`<button class="locks" onclick="openGold('', 'sentry')">Guard all your targets with Dynasty ›</button>`};
 }
 function passSheet(){ sheet(`<i hidden data-again="pass"></i><h2 style="margin:0">The Sentry</h2>${passesCard()}<button class="link" style="width:100%" onclick="closeSheet()">Done</button>`); }
 // When a ceasefire next starts, by its days.
@@ -2947,16 +2952,16 @@ function ceaseStart(c){
   for (let i = 0; i < 9; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 0, c.start); if (d > now && ceaseDayList(c).includes(d.getDay() + 1)) return d; }
   return null;
 }
-function ceaseStage(s, foot){
+function ceaseStage(s){
   const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT, starts = list.map((c, i) => ({c, i, d:ceaseStart(c)}));
   const next = starts.filter(x => x.c.on && x.d).sort((a, b) => a.d - b.d)[0], note = s.ceasePending ? '<p class="note">Your changes start tomorrow.</p>' : '';
   if (s.ceaseOn) { const c = ceaseNow(list), end = s.ceaseEnds ? secMin(s.ceaseEnds) : c ? c.end : 0;
-    return {lit:true, status:'Ceasefire in force', big:'until ' + hmClock(end), under:`${c ? esc(c.name) + ' ceasefire. ' : ''}Your targets stand down.`, body:`<div class="two">${ghost('End it early', 'ceaseEndEarly()') + ghost("Edit ›", "ceaseAll()")}</div>` + note, foot}; }
+    return {lit:true, status:'Ceasefire in force', big:'until ' + hmClock(end), under:`${c ? esc(c.name) + ' ceasefire. ' : ''}Your targets stand down.`, body:`<div class="two">${ghost('End it early', 'ceaseEndEarly()') + ghost("Edit ›", "ceaseAll()")}</div>` + note}; }
   const x = next || starts[0], more = list.length - 1, ds = next && dayStr(next.d);
   const when = !next ? '' : (ds === today() ? '' : ds === addDays(today(), 1) ? 'tomorrow ' : weekday(ds) + ' ') + 'at ' + hhmm(next.c.start);
   return {lit:!!next, status:next ? 'Next ' + when : '',
     body:`<div class="arow" onclick="if(!event.target.closest('.sw'))ceaseOpen(${x.i})"><button class="plain grow" style="min-width:0;padding:0;text-align:left;color:inherit;font:inherit"><b>${esc(x.c.name)}</b><span class="faint">${hhmm(x.c.start)} to ${hhmm(x.c.end)}, ${ceaseDaysSay(x.c)}</span></button>${swt(x.c.on, `ceaseEdit(${x.i},'on',this.checked)`)}</div>
-      <div class="two">${list.length < 6 ? ghost('Add a ceasefire', 'ceaseOpen(null)') : ''}${more ? ghost(more + ' more ›', 'ceaseAll()') : ''}</div>` + (note || '<p class="note">Changes start the next day.</p>'), foot};
+      <div class="two">${list.length < 6 ? ghost('Add a ceasefire', 'ceaseOpen(null)') : ''}${more ? ghost(more + ' more ›', 'ceaseAll()') : ''}</div>` + note};
 }
 const ceaseDaysSay = c => { const t = ceaseDaysText(c); return t === 'Every day' ? 'every day' : t; };
 // All of them, with the day drawn as a strip.
@@ -2975,11 +2980,11 @@ function ceaseAll(){
 const TREASURY = [[30, '30', 'min', '30 minutes'], [60, '1', 'hour', '1 hour'], [120, '2', 'hours', '2 hours']];
 const treasuryPicks = fn => `<div class="picks p3d">${TREASURY.map(([v, n, u]) => `<button class="${v === (pageState.allow || (W && W.treasury) || 60) ? 'on' : ''}" onclick="pageState.allow=${v};${fn}"><b class="d">${n}</b><span>${u}</span></button>`).join('')}</div>`;
 const treasuryBtn = () => { const v = pageState.allow || W.treasury || 60; return mainBtn('Set ' + (TREASURY.find(x => x[0] === v) || [0, 0, 0, hmLong(v)])[3] + ' per day', `closeSheet();treasurySet(${v})`); };
-function treasuryStage(s, foot){
+function treasuryStage(s){
   const tm = s.treasury || 0, now = s.treasuryNow || 0, note = tm !== now ? '<p class="note">Your change starts tomorrow.</p>' : '';
-  if (!tm && !now) return {body:treasuryPicks('repaint()') + treasuryBtn(), foot};
-  if (s.treasuryOut) return {lit:true, status:'The Treasury is closed', big:'Spent', under:'Your targets are locked until midnight.', body:ghost('Open the treasury for today', 'treasuryOpenEarly()') + note, foot};
-  return {lit:!!now, status:now ? 'The Treasury is guarded' : 'Starts tomorrow', big:hmShort2(now || tm), under:'per day, then your targets lock until midnight.', body:ghost('Change the allowance', 'treasurySheet()') + note, foot};
+  if (!tm && !now) return {body:treasuryPicks('repaint()') + treasuryBtn()};
+  if (s.treasuryOut) return {lit:true, status:'The Treasury is closed', big:'Spent', under:'Your targets are locked until midnight.', body:ghost('Open the treasury for today', 'treasuryOpenEarly()') + note};
+  return {lit:!!now, status:now ? 'The Treasury is guarded' : 'Starts tomorrow', big:hmShort2(now || tm), under:'per day, then your targets lock until midnight.', body:ghost('Change the allowance', 'treasurySheet()') + note};
 }
 function treasurySheet(){
   sheet(`<i hidden data-again="treasury"></i><div class="stack"><h2 style="margin:0">Your daily allowance</h2>${treasuryPicks('treasurySheet()')}<div>${treasuryBtn()}</div>
@@ -3058,22 +3063,18 @@ async function pickOpen(wn){ closeSheet(); await ST.weaponOpenPick(wn ? {weapon:
 // Handoff 104: with a list, one row ("Change ›") that opens a sheet with the shared and custom list options.
 // No list yet: the first-time pick card.
 const WTHE = {sentry:'the Sentry', wall:'the Fortress', cease:'Ceasefire', banish:'Banish', treasury:'the Treasury'};
-function listSummary(l){
-  const parts = [[l.apps, 'app', 'apps'], [l.cats, 'category', 'categories'], [l.webs, 'website', 'websites']].filter(x => x[0] > 0).map(x => plural(x[0], x[1], x[2]));
-  return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || '';
-}
 // A weapon's targets: what it locks, where to change them, which weapons share them, and the small print.
 function guardSheet(wn){
-  const l = (W.lists && W.lists[wn]) || W.list, a = l.apps || 0, c = l.cats || 0, w = l.webs || 0, key = 'list-' + wn, the = WTHE[wn] || 'this weapon';
+  const l = (W.lists && W.lists[wn]) || W.list, a = l.apps || 0, c = l.cats || 0, w = l.webs || 0, key = 'list-' + wn, the = WTHE[wn] || 'this weapon', one = wn === 'sentry' && !dynasty();   // free play: one app
   const rows = [[a, 0], [c, a], [w, a + c]].map(([n, base]) => Array.from({length:n}, (_, i) => guardRow(key, base + i)).join('')).join('');
-  sheet(`<h2 style="margin:6px 0 4px">What ${the} ${wn === 'sentry' ? 'guards' : 'locks'}</h2>
-    <p class="dim s15" style="margin:0 0 14px">${l.own ? 'These targets are just for ' + the + '.' : 'Right now it aims at your targets, like your other weapons.'}</p>
+  sheet(`<h2 style="margin:6px 0 4px">${one ? 'Your targets' : `What ${the} ${wn === 'sentry' ? 'guards' : 'locks'}`}</h2>
+    <p class="dim s15" style="margin:0 0 14px">${one ? 'The Sentry guards one of these apps.' : l.own ? 'These targets are just for ' + the + '.' : 'Right now it aims at your targets, like your other weapons.'}</p>
     <div class="card glist" style="margin:0 0 14px;padding:2px 14px">${rows}</div>${openCard(l.own ? wn : '', l)}
     ${l.own ? `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList('${wn}')">Edit these targets</button>
       <button style="margin:0" onclick="closeSheet();weaponListReset('${wn}')">Use your targets again</button>`
     : `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList()">Edit your targets</button>
       <p class="lbl" style="text-align:center;margin:14px 0 8px">Aimed at by</p><div style="display:flex;gap:4px;margin:0 0 16px">${aimedBy()}</div>
-      <button style="margin:0" onclick="closeSheet();pickWeaponList('${wn}')">Pick targets just for ${the}</button>`}
+      ${one ? '' : `<button style="margin:0" onclick="closeSheet();pickWeaponList('${wn}')">Pick targets just for ${the}</button>`}`}
     <p class="faint" style="text-align:center;margin:14px 0 0">Anything you didn't pick stays open. Emergency calls always work. ${WEAPON_FOOT[wn]}</p>
     <div style="text-align:center;margin-top:10px"><button class="link" onclick="closeSheet()">Done</button></div>`);
 }
@@ -3208,6 +3209,7 @@ function ceaseSheet(){
       <select id="cp" onchange="ceaseWheel()">${opt(0, 'AM', t < 720)}${opt(1, 'PM', t >= 720)}</select></div>
     <div class="dchips">${CHIP_DAYS.map(([n, l, full]) => `<button class="${d.days.includes(n) ? 'on' : ''}" aria-label="${full}" onclick="ceaseDay(${n})">${l}</button>`).join('')}</div>
     <p class="s15" style="text-align:center;margin:0;color:${len ? 'var(--ink)' : 'var(--red)'}">${len ? 'Your apps stand down for ' + hrs + ', ' + dayTxt + '.' : 'A ceasefire needs a start and an end.'}</p>
+    <p class="faint" style="text-align:center;margin:0">Changes start the next day.</p>
     ${d.i == null ? '' : `<button class="link" style="color:#c4505e;padding-left:0;text-align:left" onclick="ceaseDelete()">Delete this ceasefire</button>`}</div>`);
 }
 function ceaseWheel(){ const v = id => Number($(id).value); ceaseDraft[ceaseDraft.sel] = (v('#ch') + (v('#cp') ? 12 : 0)) * 60 + v('#cm'); ceaseSheet(); }

@@ -96,7 +96,7 @@ function tools(){
     label(e){ return ((e.innerText || '').trim().replace(/\s+/g, ' ') || e.getAttribute('aria-label') || e.id || e.className || e.tagName).slice(0, 44); },
     state(){ const t = top(); return t.innerHTML.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/\d+/g, '#') + document.querySelectorAll('.toast').length + '|' + document.querySelectorAll('.on').length + '|' + JSON.stringify(S).length + '|' + LEFT; },
     sig(){ return (top().id || top().className) + ':' + (top().innerText || '').replace(/\d+/g, '#').replace(/\s+/g, ' ').slice(0, 400); },
-    check(){ const t = top(), x = t.innerText || '', p = []; const bad = x.match(/.{0,20}(undefined|NaN|\[object|\bnull\b|Infinity|\$\{).{0,20}/); if (bad) p.push('broken text: ' + bad[0]);
+    check(){ const t = top(), x = t.innerText || '', p = []; const bad = x.match(/.{0,20}(undefined|NaN|\[object|\bnull\b|Infinity|\$\{).{0,20}/); if (bad) p.push('broken text: ' + bad[0]); const tag = x.match(/<\/?(span|b|div|i|br|button|svg)\b.{0,30}/); if (tag) p.push('code showing as text: ' + tag[0]);
       if (x.replace(/\s/g, '').length < 25 && !t.querySelector('canvas,img')) p.push('nearly empty: "' + x.trim().slice(0, 40) + '"');
       for (const e of this.taps()) { const r = e.getBoundingClientRect(); if (r.bottom <= innerHeight + 2) continue;   // below the screen is fine only if something scrolls to it
         let q = e, ok = false; while ((q = q.parentElement)) { const c = getComputedStyle(q); if (q === document.documentElement || (/auto|scroll/.test(c.overflowY) && q.scrollHeight > q.clientHeight)) { ok = true; break; } if (c.position === 'fixed') break; }

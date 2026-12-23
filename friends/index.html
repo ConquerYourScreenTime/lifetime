@@ -36,6 +36,21 @@ p{margin:6px 0}
 .card{border-radius:20px;padding:16px;margin:12px 0}
 .win{position:relative}
 .win:after{content:'';position:absolute;inset:4px;border:1px solid rgba(201,165,74,.45);border-radius:16px;pointer-events:none}
+/* Today (handoff 160) */
+#app{position:relative}
+#army,#armyslot{position:absolute;left:0;top:calc(env(safe-area-inset-top) - 26px);width:100%;aspect-ratio:393/470;pointer-events:none}
+#army canvas{display:block;width:100%;height:100%;-webkit-mask:linear-gradient(#000 86%,transparent);mask:linear-gradient(#000 86%,transparent)}
+.tpage{position:relative}.tarmy{text-align:center;margin-top:12px}.tarmy .lbl{color:#cdb67c}
+.tnum{font-family:var(--display);font-weight:700;line-height:1;font-variant-numeric:lining-nums tabular-nums;margin-top:4px;color:#f8f1de;text-shadow:0 2px 18px rgba(0,0,0,.65)}
+.tof{font-size:15px;color:#cfc3a6;margin-top:4px;text-shadow:0 1px 6px #000}
+.tcaps{display:flex;gap:14px;padding:0 2px 2px}.tcaps button{flex:1;min-width:0;width:auto;background:none;border:0;border-radius:0;margin:0;padding:0;text-align:left;display:flex;gap:9px;align-items:flex-start;font-weight:400}.tcaps button+button{border-left:1px solid rgba(236,228,208,.12);padding-left:14px}
+.tcaps .dot{width:9px;height:9px;margin-top:7px;flex:none}.tcaps b{display:block;font:700 min(19px,5vw)/1.15 var(--display);font-variant-numeric:lining-nums;white-space:nowrap}.tcaps b i{font:400 15px var(--text);color:var(--faint)}.tcaps .faint{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
+.tfirst{margin-top:0;padding:20px 18px 12px;text-align:center;border-color:rgba(201,165,74,.4)}.tfirst>b{font-size:24px;display:block;line-height:1.2}.tfirst p{margin:6px 0 16px}.tfirst .oxbtn{margin:0}.tfirst .link{color:#ecd283;margin-top:4px}.tvs{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px}.tvs span{font-size:18px}
+button.link.tmore{padding:0;margin:0;color:#cdb67c;font-size:14px;font-weight:400}
+.tquests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tquest{margin:0;width:auto;min-width:0;padding:12px 4px 11px;display:block;text-align:center;font-weight:400}.tquest.won{border-color:rgba(201,165,74,.55)}
+.tmedal{display:flex;justify-content:center;opacity:.5}.tquest.won .tmedal{opacity:1;filter:drop-shadow(0 0 9px rgba(201,165,74,.4))}.tquest b{display:block;font-size:14px;margin-top:6px}.tquest>span:last-child{font-size:12px;color:var(--faint)}.tquest.won>span:last-child{color:#d6b566}
+.tweapons{width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;margin:12px 0 0;text-align:left;font-weight:400}.ticons{display:flex;gap:9px;flex:none}.tweapons b{font-size:15px}.tweapons .grow{min-width:0}.tweapons .faint{font-size:13px;margin-left:7px}
+.tcaps{margin-bottom:14px}.tcome{animation:tcome .4s cubic-bezier(.2,.7,.3,1) both}@keyframes tcome{from{opacity:0;transform:translateY(14px)}}
 .rule{display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--faint)}
 .rule i{display:block;width:44px;height:1px;background:rgba(236,228,208,.25)}
 .rule b{display:block;width:7px;height:7px;border:1px solid rgba(236,228,208,.45);transform:rotate(45deg)}
@@ -302,14 +317,7 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 .mission.done b{text-decoration:line-through;color:var(--faint)} .mission.missed,.mission.cant{opacity:.55}
 .mdot{width:22px;height:22px;border-radius:11px;border:1.5px solid rgba(236,228,208,.35);display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:12px;color:#141210}.mdot.done{background:var(--accent);border-color:var(--accent)}.mdot.done svg{width:14px;height:14px}.mdot.missed{opacity:.4}
 .rchips{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}.rchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.03)}.rchip.gold{color:var(--gold);border-color:rgba(201,165,74,.55)}
-.qw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wtile.tease{border-color:rgba(201,165,74,.55)}.dpill{font-style:normal;color:var(--gold);border:1px solid rgba(201,165,74,.6);border-radius:999px;padding:1px 9px;font-size:12px}
-.wtile{background:var(--card);border:1px solid rgba(236,228,208,.06);border-radius:16px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font-weight:600;font-size:14px}
-.wtile span{font-size:12px;font-weight:500;color:var(--faint);display:flex;align-items:center;gap:5px}
-.wtile span.gold{color:var(--gold)}   /* handoff 90.1: "Guard one app" stays gold inside the tile */
-.wtile.on{border-color:rgba(236,228,208,.55);box-shadow:0 0 14px rgba(236,228,208,.16);background:linear-gradient(180deg,#2a2824,var(--card))}
 .pbar{height:3px;border-radius:2px;background:rgba(236,228,208,.12);margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--ink);border-radius:2px}
-.wtile.on span{color:var(--ink);font-weight:600} .wtile.on span i{width:6px;height:6px;border-radius:3px;background:var(--ink);box-shadow:0 0 6px rgba(236,228,208,.8)}
-.tierrow{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line)} .tierrow:first-child{border-top:0} .tierrow .chev{margin-left:2px}
 .wico.forge{background:none;width:40px;height:44px}
 .tabbar .badge{position:relative}.tabbar .badge::after{content:'';position:absolute;top:3px;left:calc(50% + 11px);width:10px;height:10px;border-radius:5px;background:radial-gradient(circle at 35% 30%,#b23a4d,#8a2433 55%,#5c1520);box-shadow:inset 0 0 0 1px rgba(227,200,119,.7),0 0 0 2px #141316}
 .mission .tick{width:26px;height:26px;border-radius:13px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
@@ -384,6 +392,7 @@ select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align
 <body>
 <div class="app" id="app"></div>
 <script src="config.js"></script>
+<script src="today/army.js"></script>
 <script>
 'use strict';
 // =====================================================================================
@@ -1029,26 +1038,32 @@ async function trimOld(){
 
 // ---------- the daily cycle: send finished days, fetch rivals' totals, find what to reveal ----------
 let tierInfo = null, todayMin = {red:0, orange:0, points:BANK}, busy = false, offline = false, wallUntil = 0;
-// Handoff 79 "Army marches in": until the first read of this app session, Today shows "Counting your soldiers"; when the
-// read lands the number counts up from 0 (1.4 s, ease-out), then the Red and Orange rows appear. Never a 1,000-then-drop.
-let armyCounting = true, armyAnim = 0;
-const ARMY_MS = 1400;
+// Handoff 160 (Matthew 2026-12-22): the army on the ridge (today/army.js). Until the first read of the day Today shows the
+// empty ridge and "Rallying your troops"; then the army marches in, once a day. Later opens show it already standing at the
+// last count of the day (S.army), and anything lost since then fades out when the new count lands. Never a 1,000-then-drop.
+let armyCounting = true, armyMarching = false;
+const armyKnown = () => !!(S.army && S.army.d === today());
+function armyNote(){ if (JSON.stringify(todayMin) !== JSON.stringify((S.army || {}).m) || !armyKnown()) { S.army = {...S.army, d:today(), m:todayMin}; save(); } }
 function armyMarch(){
-  const t0 = armyAnim, to = todayMin.points;
-  const step = () => {
-    if (armyAnim !== t0) return;
-    const t = Math.min(1, (Date.now() - t0) / ARMY_MS), e = 1 - Math.pow(1 - t, 3), v = Math.round(to * e);
-    const n = document.getElementById('armynum'), b = document.getElementById('armybar');
-    if (n) n.textContent = fmt(v); if (b) b.style.width = (v / BANK * 100) + '%';
-    if (t < 1) requestAnimationFrame(step); else { armyAnim = 0; render(); }
-  };
-  requestAnimationFrame(step);
+  if (reduced() || !window.Army || S.army.marched === today()) return;
+  armyMarching = true;
+  const num = () => document.getElementById('armynum');
+  Army.march(todayMin.points, {start:render, count(n){ const e = num(); if (e && e.textContent !== fmt(n)) e.textContent = fmt(n); }, halt(last){ fx(last ? 'medium' : 'tap'); },
+    done(){ armyMarching = false; S.army.marched = today(); save(); render(); }});
+}
+// Puts the army's picture into the page that was just drawn.
+function armyPlace(){
+  const slot = document.getElementById('armyslot'); if (!slot || !window.Army) return;
+  Army.place(slot);
+  const c = S.myCrest || {color:'oxblood', emblem:'crown'}, [c1, c2] = CREST_COLORS[c.color], dark = '#' + c2.slice(1).match(/../g).map(x => Math.round(parseInt(x, 16) * .55).toString(16).padStart(2, '0')).join('');
+  Army.crest(JSON.stringify([c.color, c.emblem]), crest({color:c.color, emblem:c.emblem, letter:'Y', rim:'gold'}, 320).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), c.color === 'oxblood' ? ['#8f2434', '#561019', '#2a070c'] : [c1, c2, dark]);
+  if (armyCounting) Army.empty(); else if (!armyMarching) Army.stand(todayMin.points);
 }
 // Re-reads today's minutes after a recount and redraws Today if the count changed.
 async function rereadToday(){
   if (busy) return;
   const mm = await ST.friendsMinutes({day:today()}).catch(() => null);
-  if (mm && JSON.stringify(mm) !== JSON.stringify(todayMin)) { todayMin = mm; render(); pushWidget(); }
+  if (mm && JSON.stringify(mm) !== JSON.stringify(todayMin)) { todayMin = mm; armyNote(); render(); pushWidget(); }
 }
 async function refresh(){
   if (busy) return; busy = true;
@@ -1067,11 +1082,9 @@ async function refresh(){
     tierInfo = await ST.tierStatus().catch(() => null);
     const firstRead = armyCounting;
     todayMin = await ST.friendsMinutes({day:today()}).catch(() => todayMin);
-    if (firstRead) {
-      armyCounting = false;
-      const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!still) { armyAnim = Date.now(); render(); armyMarch(); }
-    }
+    armyCounting = false; armyNote();
+    if (firstRead) armyMarch();
+    render();
     wallUntil = dynasty() ? ((await ST.wallStatus().catch(() => ({until:0}))).until || 0) : 0;
     offline = false;
     await checkMatches().catch(() => { offline = true; });
@@ -1129,7 +1142,7 @@ new MutationObserver(list => {
 function render(){
   const app = $('#app');
   if (!S.setup) { app.innerHTML = setupView(); tabBar(); pastePlace(); return; }
-  app.innerHTML = todayView();
+  app.innerHTML = todayView(); armyPlace();
   repaint(); tabBar();
 }
 // STORE_BUILD: true for the build sent to App Review. App Review installs builds the same way TestFlight does
@@ -1435,32 +1448,41 @@ function newYearCard(){
     <p class="dim s15" style="margin:8px 4px 14px">Claim the first crown of 2027. Challenge a friend to start the year with a battle.</p>
     <button class="main" style="margin:0" onclick="newInvite()">Rally your rivals</button></div>`;
 }
+// Handoff 160: the army, Red and Orange, the rival, side quests, weapons. Until the first rival joins: only the army and the
+// invitation to find one (side quests still count, and the Armory tab has everything).
+const todayWide = () => Math.min(innerWidth, 480) / 393;
+const neverRival = () => !S.matches.some(m => m.startDay);
 function todayView(){
-  const m = todayMin, pts = m.points, counting = armyCounting && S.setup, marching = !!armyAnim, hold = counting || marching;
-  const spent = TIERS.map(t => ({t, min:m[t.id]||0, pts:Math.floor((m[t.id]||0)/STEP)*t.cost}));
+  const pts = todayMin.points, counting = armyCounting, k = todayWide(), first = neverRival();
+  const at = armyMarching && window.Army ? Army.time() : null; let row = 0;
+  const come = h => h && at != null ? `<div class="tcome" style="animation-delay:${(.62 + row++ * .11 - at).toFixed(2)}s">${h}</div>` : h;
   return `
-  <div class="top">${dynasty() ? '<span></span>' : dynPill()}<div class="crest" aria-hidden="true">${crown(24)}<span>Conquer</span></div></div>
-  ${notifyBar()}
-  ${grantChip()}
-  ${scoreBanner()}
-  <div style="margin-top:12px"><span class="lbl">My army</span>
-    <div class="big" id="armynum"${counting ? ' style="opacity:.12"' : ''}>${counting || marching ? '0' : fmt(pts)}</div>
-    <div class="rule"><i></i><b></b><span class="s15">${counting ? 'Rallying your troops' : `of ${fmt(BANK)} soldiers`}</span></div></div>
-  <div class="bar${counting ? ' counting' : ''}">${counting ? '' : `<i id="armybar" style="width:${marching ? 0 : pts/BANK*100}%;background:var(--accent)"></i>${hold ? '' : spent.slice().reverse().map(s => `<i style="width:${s.pts/BANK*100}%;background:${s.t.fill}"></i>`).join('')}`}</div>
-  ${newYearCard()}
-  ${noRivalYet() && Net.on() ? `<button class="card" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;margin-top:14px;border-color:rgba(201,165,74,.35)" onclick="openPage('invites')">
-    <span style="flex:none;display:flex">${seal(40)}</span>
-    <span class="grow"><b class="d" style="font-size:18px;display:block;line-height:1.2">No rival yet</b><span class="faint" style="display:block;margin-top:2px">Challenge a friend to start your first battle.</span></span><span class="chev">›</span></button>` : ''}
-  ${rivalToday()}
-  ${advisorCard()}
-  <div class="card lines" style="margin-top:14px;padding:2px 16px">
-    ${spent.map(s => `<button class="rowbtn tierrow" onclick="openTier('${s.t.id}')"><span class="dot" style="background:${s.t.fill}"></span><span class="grow">${s.t.name} apps${hold ? '' : ' · ' + hms(s.min)}</span>${hold ? '<span class="dim s15">Rallying…</span>' : `<span class="num" style="color:${s.t.color};font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:lining-nums">${fmt(s.pts)} captured</span>`}<span class="chev">›</span></button>`).join('')}
+  <div id="armyslot"></div>
+  <div class="tpage">
+  <div class="top">${dynasty() || first ? '<span></span>' : dynPill()}<div class="crest" aria-hidden="true">${crown(24)}<span>Conquer</span></div></div>
+  <div class="tarmy" role="img" aria-label="${counting ? 'My army. Rallying your troops' : `My army, ${fmt(pts)} of ${fmt(BANK)} soldiers`}" style="${k < .9 ? 'margin-top:0;' : ''}height:${Math.round(403 * k - (k < .9 ? 86 : 98))}px">
+    <span class="lbl">My army</span>
+    <div class="tnum" id="armynum" style="font-size:${Math.round(k < .9 ? 58 : 82 * Math.min(1, k))}px${counting ? ';opacity:.12' : ''}">${counting || at != null ? '0' : fmt(pts)}</div>
+    <div class="tof">${counting ? 'Rallying your troops' : `of ${fmt(BANK)} soldiers`}</div></div>
+  ${counting || !(todayMin.red || todayMin.orange) ? '' : come(`<div class="tcaps">${TIERS.map(t => { const min = todayMin[t.id] || 0;
+    return `<button onclick="openTier('${t.id}')"><span class="dot" style="background:${t.fill}"></span><span><b style="color:${t.id === 'red' ? '#d8606d' : '#d98f52'}">${fmt(Math.floor(min / STEP) * t.cost)} captured <i>›</i></b><span class="faint">${t.name} apps · ${hms(min)}</span></span></button>`; }).join('')}</div>`)}
+  ${come((first ? '' : notifyBar() + grantChip()) + scoreBanner() + (first ? '' : newYearCard()) + (tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''))}
+  ${first ? come(firstRivalCard()) : come(todayBattle() || rivalToday() || nextRivalCard()) + come(advisorCard()) + come(todayMissions()) + come(todayWeapons())}
   </div>
-  ${tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''}
-  ${todayBattle()}
-  ${todayWeapons()}
-  ${todayMissions()}
   ${!IS_APP ? demoTools() : ''}`;
+}
+function firstRivalCard(){
+  const w = waiting();
+  if (w.length) return `<div class="card tfirst"><b class="d">Waiting for ${esc(listNames(w.map(m => m.name)))}</b><p class="dim s15">Your rivalry starts the day they join with your code.</p><button class="oxbtn" onclick="openPage('invites')">See your challenges</button></div>`;
+  return `<div class="card tfirst"><div class="tvs">${crestSvg(myCrest(), 'Y', 'gold', 58)}<span class="d gold">vs</span><svg width="58" height="65" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 L59 9 V32 C59 50 47 62 32 69 C17 62 5 50 5 32 V9 Z" fill="rgba(255,255,255,.03)" stroke="#8d8268" stroke-width="1.6" stroke-dasharray="4 4"/><text x="32" y="45" text-anchor="middle" font-family="'Playfair Display'" font-weight="700" font-size="26" fill="#b5ad99">?</text></svg></div>
+    <b class="d">Your army needs a rival</b><p class="dim s15">Challenge a friend. The day they join, your first battle begins.</p>
+    ${Net.on() ? `<button class="oxbtn" onclick="openPage('invites')">Challenge a friend</button><button class="link" onclick="openJoin()">I have a code from a friend</button>` : ''}</div>`;
+}
+// Every rivalry has ended and no invite is out.
+function nextRivalCard(){
+  return noRivalYet() && Net.on() ? `<button class="card" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;margin-top:14px;border-color:rgba(201,165,74,.35)" onclick="openPage('invites')">
+    <span style="flex:none;display:flex">${seal(40)}</span>
+    <span class="grow"><b class="d" style="font-size:18px;display:block;line-height:1.2">No rival yet</b><span class="faint" style="display:block;margin-top:2px">Challenge a friend to start your first battle.</span></span><span class="chev">›</span></button>` : '';
 }
 // Handoff 57: the Today battle card. Two states only: sealed before 8 AM, then "results are in" until the seal is broken.
 // Once the reveal has been seen, rivalToday() (handoff 152) takes over with the week so far.
@@ -1549,11 +1571,17 @@ function openTier(id){
     <p class="faint" style="margin-top:0">The same for every player, so every battle is fair.</p>`);
 }
 function todayMissions(){
-  // Handoff 85: on day one the quests run from the moment Conquer was set up; one that can't be won in the time left is greyed.
-  const list = missionsToday(), at = setupAt();
-  return `<div class="spread" style="margin:22px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><button class="link qpips" style="padding:0;color:var(--dim)" onclick="openArmory('missions')" aria-label="My Side Quests">${questPips(list)}<span class="chev">›</span></button></div>
+  // Handoff 85: on day one the quests run from the moment Conquer was set up; one that can't be won in the time left waits for tomorrow.
+  const list = missionsToday(), at = setupAt(), won = list.filter(m => m.state === 'done').length;
+  return `<div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl">Today's side quests</span><button class="link tmore" onclick="openArmory('missions')">${won} of ${list.length} won ›</button></div>
     ${dayOne() && at ? `<p class="faint" style="margin:-2px 0 10px">Day one: counting started when you joined at ${clock(at)}.</p>` : ''}
-    ${list.map(m => questCard(m, true)).join('')}`;
+    <div class="tquests">${list.map(questTile).join('')}</div>`;
+}
+// A side quest on Today: its medal, its name and where it stands ("Won", "35m to go", "From 10 AM").
+function questTile(m){
+  const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', stamp = questStamp(m), left = / in (\d.*)$/.exec(m.pill || '');
+  const line = won ? 'Won' : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : m.state === 'later' ? 'Tomorrow' : left ? left[1] + ' to go' : m.pill || m.note || 'Checking…';
+  return `<button class="card tquest${won ? ' won' : ''}" onclick="openQuest('${m.id}')" aria-label="${esc(m.name)}. ${line}"><span class="tmedal${stamp && !reduced() ? ' qstamp' : ''}">${medal(k, won ? 'gold' : 'iron', 38)}</span><b>${MEDAL_NAME[k]}</b><span>${line}</span></button>`;
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
 function quickWeapon(id){ const w = WEAPONS.find(x => x.id === id); if (!w.free && !dynasty()) { openGold('', id); return; } openArmory(id); }
@@ -1601,54 +1629,20 @@ function weaponState(id){
     case 'missions': { const n = missionsToday().filter(x => x.state === 'done').length; return n ? {on:true, text:n + ' of 3 won'} : {on:false, text:'Ready'}; }
     case 'advisor': return S.advisorPush ? {on:true, text:'Report Monday'} : {on:false, text:'Off'};   // lit only when the Monday report is switched on
     case 'herald': return s.herald ? {on:true, text:hhmm(s.heraldAt) + ' check-in'} : {on:false, text:'Ready'};
+    case 'fortress': return line[2] ? {on:true, text:fortLeft(s.fortress) + ' left'} : {on:false, text:'Ready'};
     default: return line[2] ? {on:true, text:line[1]} : {on:false, text:'Ready'};
   }
 }
 const SHORT = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury', advisor:'Advisor', herald:'Herald', missions:'Side Quests'};
-function weaponTile(id){
-  const st = weaponState(id), tease = !dynasty() && !WEAPONS.find(x => x.id === id).free;
-  // Handoff 58.2: a locked weapon on a free player's Today is a teaser, gold edge and a gold "Dynasty" pill.
-  if (tease) return `<button class="wtile tease" onclick="quickWeapon('${id}')">${forged(id, false, 40)}<b>${SHORT[id]}</b><span><em class="dpill">Dynasty</em></span></button>`;
-  return `<button class="wtile ${st.on ? 'on' : ''}" onclick="quickWeapon('${id}')">${forged(id, st.on, 40)}<b>${SHORT[id]}</b><span>${st.on ? '<i></i>' : ''}${st.html || esc(st.text)}</span></button>`;
-}
-// My weapons: anything in use first, then the Sentry, Fortress and Banish, three to a row.
+// My weapons, one line. A weapon in use takes the line with its name and time left; with several, the one running out first
+// speaks and the others show their icons.
 function todayWeapons(){
-  const lit = W ? WEAPONS.filter(w => !['missions', 'advisor'].includes(w.id) && weaponState(w.id).on).map(w => w.id) : [];
-  // Handoff 58.2: free players see what they have (the Sentry, Side Quests), then one Dynasty teaser (Fortress).
-  const ids = [...lit, ...(dynasty() ? ['sentry', 'fortress', 'banish'] : ['sentry', 'missions', 'fortress']).filter(x => !lit.includes(x))];
-  const show = ids.slice(0, Math.max(3, Math.ceil(lit.length / 3) * 3));
-  return `<div class="spread" style="margin:22px 0 8px;align-items:baseline"><span class="lbl">My weapons</span><button class="link" style="padding:0;color:var(--dim)" onclick="openArmory()">Armory ›</button></div>
-    <div class="qw">${show.map(weaponTile).join('')}</div>`;
+  const s = W || {}, timed = {sentry:openPasses().length, fortress:1, banish:1, ceasefire:s.ceaseOn};
+  const lit = W ? WEAPONS.filter(w => !['missions', 'advisor'].includes(w.id) && weaponState(w.id).on).map(w => w.id).sort((a, b) => !!timed[b] - !!timed[a]) : [];
+  const st = lit.length ? weaponState(lit[0]) : null, icons = lit.length ? lit.slice(0, 3) : ['sentry', 'fortress', 'banish'];
+  return `<button class="card tweapons" onclick="${lit.length === 1 ? `quickWeapon('${lit[0]}')` : 'openArmory()'}"><span class="ticons">${icons.map(w => forged(w, true, 25)).join('')}</span>
+    <span class="grow">${st ? `<b>${SHORT[lit[0]]}</b><span class="faint">${st.html || esc(st.text)}</span>` : '<b>My weapons</b>'}</span><span class="dim s15">Armory ›</span></button>`;
 }
-function matchCard(){
-  const rs = rivals(), w = waiting();
-  if (!rs.length) {
-    if (w.length) return `<div class="card stack"><h2>Waiting for ${esc(listNames(w.map(m => m.name)))}</h2>
-      <p class="dim s15">Your rivalry starts the day they join with your code.</p><button class="main" onclick="openPage('invites')">See your challenges</button></div>`;
-    return `<div class="card stack"><p class="lbl" style="margin:0">No rival yet</p><h2>Who will you challenge?</h2>
-      <p class="dim s15">Invites are free. Your first result arrives at 8 AM after a full day together.</p>
-      ${Net.on() ? `<button class="main" onclick="openPage('invites')">Challenge a rival</button>` : ''}
-      ${Net.on() ? `<button onclick="openJoin()">I have a code</button>` : ''}
-      ${testMode() ? `<button onclick="addPractice()">Add a pretend rival</button><p class="faint">Test builds only.</p>` : ''}</div>`;
-  }
-  const open = resultDay(), dc = dayCrowns(open);
-  const unseen = (S.seen || '') < open && dc.of > 0;
-  const tap = unseen ? 'maybeReveal()' : 'openPage(\'matches\')';
-  if (rs.length === 1) {
-    const r = rs[0], wk = totals(r, weekStart(open), open), diff = wk.a - wk.b;
-    return `<button class="card row ${wk.n && diff > 0 && !unseen ? 'win' : ''}" style="text-align:left;font-weight:400;padding:16px" onclick="${tap}">
-      <div class="seals">${seal(52)}</div>
-      <div class="grow"><b style="font-size:17px">You and ${esc(r.name)}</b><div class="faint">${unseen ? 'Your result is in. Tap to break the seal.' : esc(r.name) + '\'s score is sealed until 8 AM'}</div></div>
-      ${wk.n && !unseen ? `<div style="text-align:right"><div class="lbl">Week</div><div class="d" style="font-size:22px;color:${diff >= 0 ? 'var(--gold)' : 'var(--dim)'}">${diff >= 0 ? '+' : '−'}${fmt(Math.abs(diff))}</div></div>` : ''}
-    </button>`;
-  }
-  return `<button class="card row ${dc.of && !unseen && dc.won * 2 > dc.of ? 'win' : ''}" style="text-align:left;font-weight:400;padding:16px" onclick="${tap}">
-    <div class="seals">${rs.slice(0, 4).map(() => seal(34)).join('')}</div>
-    <div class="grow"><b style="font-size:17px">${rs.length} rivals</b><div class="faint">${unseen ? 'Results are in. Tap to break the seal.' : 'All sealed until 8 AM'}</div></div>
-    ${dc.of && !unseen ? `<div style="text-align:right"><div class="lbl">Crowns held</div><div class="d gold" style="font-size:22px">${dc.won} of ${dc.of}</div></div>` : ''}
-  </button>`;
-}
-
 // ---------- full-screen pages and sheets ----------
 const PAGES = {invited: invitedView, matches: matchesView, rival: rivalView, chronicle: chronicleView, invites: invitesView, settings: settingsView, armory: armoryView};
 const pageState = {tab:'week', rival:null};
@@ -3817,8 +3811,9 @@ function advisorWeek(){
   return {mon, lastSun, days, day, army, avg:avgOf(days), prevAvg: hasPrev ? avgOf(prevDays) : null, caps, redCaps,
     red: days.reduce((a, d) => a + (day(d).red || 0), 0), orange: days.reduce((a, d) => a + (day(d).orange || 0), 0)};
 }
-// Handoff 96: the Today card, from Monday once the 8 AM results have been opened, until Sunday.
+// Handoff 96: the Today card, once Monday's 8 AM results have been opened.
 function advisorCard(){
+  if (new Date().getDay() !== 1) return '';   // handoff 160: Mondays only, from the results until midnight
   const wk = advisorWeek(); if (!wk) return '';
   const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0;
   if (unseen || (new Date().getDay() === 1 && new Date().getHours() < REVEAL_HOUR)) return '';
@@ -4148,12 +4143,17 @@ const MEDAL_WIN = {dawn:'Morning conquered', vigil:'Watch held', hold:'Walls hel
 const MEDAL_NAME = {dawn:'Dawn', vigil:'Vigil', hold:'Stronghold'}, MEDAL_SUB = {dawn:'Quiet mornings', vigil:'Hours held', hold:'Soldiers kept'};
 const hmm = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + 'h ' + m + 'm' : h ? h + 'h' : m + 'm'; };   // same look as the pills ("1h 15m")
 let stampShown = {};
+// True for a moment right after a side quest is won: the medal is stamped, once, with a light tap.
+function questStamp(m){
+  if (m.state !== 'done') return false;
+  const rec = (S.missions || {})[today()] || {}, key = today() + m.id;
+  if (!(rec.stamped || {})[m.id]) { (rec.stamped = rec.stamped || {})[m.id] = true; save(); stampShown[key] = Date.now(); fx('tap'); }
+  if (!stampShown[key] || Date.now() - stampShown[key] >= 1500 || msAnimOn()) return false;
+  setTimeout(() => { if ($('#page')) repaint(); else render(); }, 1600); return true;
+}
 function questCard(m, tap){
   const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', later = m.state === 'later', off = m.state === 'missed' || m.state === 'cant' || later;
-  const rec = (S.missions || {})[today()] || {}, key = today() + m.id;
-  let stamp = false;
-  if (won && !(rec.stamped || {})[m.id]) { (rec.stamped = rec.stamped || {})[m.id] = true; save(); stampShown[key] = Date.now(); fx('tap'); }
-  if (won && stampShown[key] && Date.now() - stampShown[key] < 1500 && !msAnimOn()) { stamp = true; setTimeout(() => { if ($('#page')) repaint(); else render(); }, 1600); }
+  const stamp = questStamp(m);
   const line = won ? (stamp ? 'Side quest won' : MEDAL_WIN[k] + ' · ' + MEDAL_NAME[k] + ' medal')
     : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : later ? m.pill : '';   // 101.2: later reads as a plain status line
   // On Today each side quest opens its own sheet (handoff 64); quests without a finished sheet still open My Side Quests.
@@ -5279,6 +5279,7 @@ function demoDays(n){
 // ---------- start ----------
 (async function start(){
   load(); await restore();
+  if (armyKnown()) { todayMin = S.army.m; armyCounting = false; }   // opened earlier today: the army is already standing
   await deviceId().catch(()=>{});
   if (!S.setup) await clipCheck();
   render();
@@ -5297,7 +5298,7 @@ function demoDays(n){
   }
   // Coming back to the app (also after "Break the seal" on the morning notification) refreshes, and the reveal shows by itself.
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !S.setup) { openLinked(); setTimeout(openLinked, 1500); clipCheck().then(() => { if (clipStep) render(); }); }
-    if (!document.hidden && S.setup) { if (!busy) { armyCounting = true; armyAnim = 0; render(); } refresh(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
+    if (!document.hidden && S.setup) { if (!busy) { if (!armyKnown()) armyCounting = true; render(); } refresh(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
 })();
 </script>
 </body>

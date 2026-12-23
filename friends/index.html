@@ -159,42 +159,8 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qkick{color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:600;text-transform:uppercase;text-align:center}
 .qs h2.qt{font-family:var(--display);font-size:25px;text-align:center;margin:6px 0 8px}
 .qwonpill{display:inline-block;padding:5px 16px;border-radius:999px;background:linear-gradient(90deg,#c9a54a,#e6c878);color:#1a1408;font-weight:600;font-size:15px}
-@keyframes faThud{0%,100%{transform:translate(0,0)}20%{transform:translate(0,3px)}45%{transform:translate(0,-1.5px)}70%{transform:translate(0,.8px)}}
-@keyframes faGlow{0%{opacity:0;transform:scale(.6)}30%{opacity:.9}100%{opacity:0;transform:scale(1.5)}}
-@keyframes faDust{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4)}}
 @keyframes faRise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}
-.fa-on .fa-emb{animation:faThud .35s ease-out .62s both}
-.fa-flag{transform-box:fill-box;transform-origin:0% 50%}.fa-on .fa-flag{animation:faFlag 1.2s ease-in-out .62s both}@keyframes faFlag{0%{transform:scaleX(1) skewY(0)}20%{transform:scaleX(.82) skewY(-8deg)}45%{transform:scaleX(1.06) skewY(5deg)}70%{transform:scaleX(.95) skewY(-2deg)}100%{transform:scaleX(1) skewY(0)}}
-.fa-glow{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.55),rgba(201,165,74,0) 65%);opacity:0;pointer-events:none}.fa-on .fa-glow{animation:faGlow .9s ease-out .58s both}
-.fa-d{position:absolute;left:50%;bottom:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle,rgba(220,205,175,.7),rgba(220,205,175,0) 70%);opacity:0;pointer-events:none}.fa-on .fa-d{animation:faDust .8s ease-out both}
-.fa-on .fa-t1{animation:faRise .45s ease-out 1s both}.fa-on .fa-t2{animation:faRise .45s ease-out 1.12s both}.fa-on .fa-t3{animation:faRise .45s ease-out 1.24s both}
-@keyframes bnDrop{0%{transform:translateY(-58px)}70%{transform:translateY(0)}80%{transform:translateY(-2px)}90%{transform:translateY(0)}95%{transform:translateY(-.5px)}100%{transform:translateY(0)}}
-@keyframes bnLock{0%{opacity:0;transform:scale(1.8)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
-@keyframes bnMoon{0%{opacity:0;transform:translateY(9px)}100%{opacity:1;transform:translateY(0)}}
-@keyframes bnTwinkle{0%{opacity:0}50%{opacity:1}75%{opacity:.5}100%{opacity:.9}}
-.bn-on .bn-emb{animation:faThud .35s ease-out .55s both}.bn-on .bn-bars{animation:bnDrop .55s cubic-bezier(.5,0,.9,.6) .1s both}
-.bn-lock{transform-box:fill-box;transform-origin:50% 50%}.bn-on .bn-lock{animation:bnLock .3s ease-out .72s both}
-.bn-on .bn-moon{animation:bnMoon .9s ease-out .8s both}.bn-on .bn-stars{animation:bnTwinkle 1s ease-out 1s both}
-.bn-glow{position:absolute;left:50%;top:44%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(233,198,106,.35),rgba(233,198,106,0) 65%);opacity:0;pointer-events:none}.bn-on .bn-glow{animation:faGlow 1.1s ease-out .9s both}
-.bn-on .fa-t1{animation:faRise .45s ease-out 1.25s both}.bn-on .fa-t2{animation:faRise .45s ease-out 1.37s both}.bn-on .fa-t3{animation:faRise .45s ease-out 1.49s both}
-.cf-glow{position:absolute;left:50%;top:55%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(239,231,210,.38),rgba(239,231,210,0) 65%);opacity:0;pointer-events:none}.cf-on .cf-glow{animation:faGlow 1s ease-out .45s both}
 .ms-on .fa-t1{animation:faRise .45s ease-out 1.25s both}.ms-on .fa-t2{animation:faRise .45s ease-out 1.37s both}.ms-on .fa-t3{animation:faRise .45s ease-out 1.49s both}.ms-rest{animation:faRise .45s ease-out 1.75s both}
-.aa-on .fa-t1{animation:faRise .45s ease-out 1.98s both}.aa-on .fa-t2{animation:faRise .45s ease-out 2.1s both}.aa-on .fa-t3{animation:faRise .45s ease-out 2.22s both}
-.ha-on .fa-t1{animation:faRise .45s ease-out 1.15s both}.ha-on .fa-t2{animation:faRise .45s ease-out 1.27s both}.ha-on .fa-t3{animation:faRise .45s ease-out 1.39s both}
-.tc-on .fa-t1{animation:faRise .45s ease-out 1.3s both}.tc-on .fa-t2{animation:faRise .45s ease-out 1.42s both}.tc-on .fa-t3{animation:faRise .45s ease-out 1.54s both}
-.cf-on .fa-t1{animation:faRise .45s ease-out 1.15s both}.cf-on .fa-t2{animation:faRise .45s ease-out 1.27s both}.cf-on .fa-t3{animation:faRise .45s ease-out 1.39s both}
-@keyframes snSlam{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-16px) scale(1.12)}60%{transform:translateY(0) scale(1)}72%{transform:translateY(2.5px) scale(.985)}86%{transform:translateY(-1px)}100%{transform:translateY(0) scale(1)}}
-@keyframes snLit{0%{opacity:0}100%{opacity:1}}
-@keyframes snSweep{0%{transform:translateX(-70px) skewX(-20deg)}100%{transform:translateX(70px) skewX(-20deg)}}
-@keyframes snEye{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
-@keyframes snRing{0%{opacity:0;transform:scale(.7)}10%{opacity:.7;transform:scale(.75)}100%{opacity:0;transform:scale(1.9)}}
-.sn-wrap{position:relative;display:inline-block;padding:10px 30px}.sn-slam{position:relative}.sn-lit{display:flex}.sn-sweep{opacity:0}.sn-eye{transform-box:fill-box;transform-origin:50% 50%}
-.sn-glow{position:absolute;left:50%;top:45%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.55),rgba(201,165,74,0) 65%);opacity:0;pointer-events:none}
-.sn-ring{position:absolute;left:50%;top:45%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:1.5px solid rgba(233,198,106,.6);opacity:0;pointer-events:none}
-.sn-go .sn-slam{animation:snSlam .7s cubic-bezier(.4,0,.6,1) .1s both}.sn-go .sn-lit{position:absolute;inset:0;animation:snLit .3s ease-out .48s both}
-.sn-go .sn-sweep{opacity:1;animation:snSweep .7s ease-in-out .75s both}.sn-go .sn-eye{animation:snEye .5s ease-out .95s both}
-.sn-go .sn-glow{animation:faGlow .9s ease-out .5s both}.sn-go .sn-ring{animation:snRing .8s ease-out .52s both}
-.sn-go .fa-t1{animation:faRise .45s ease-out 1.1s both}.sn-go .fa-t2{animation:faRise .45s ease-out 1.22s both}.sn-go .fa-t3{animation:faRise .45s ease-out 1.34s both}
 .card.quest.iron{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(160deg,#a9a398 0%,#5d5952 35%,#2c2a28 65%,#8b867d 100%) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}   /* handoff 101: forged iron edge until won */
 .qcard{border:1px solid rgba(201,165,74,.35)!important}.qcard .big{font-family:var(--display);font-size:24px;letter-spacing:0;font-weight:700;color:var(--gold);margin:8px 0 12px}
 .qdpill{display:inline-block;padding:5px 16px;border-radius:999px;background:#2a2830;color:var(--ink);font-weight:600;font-size:15px}
@@ -255,24 +221,42 @@ body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .newpill{flex:none;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:700;letter-spacing:1px;border-radius:99px;padding:3px 9px}
 .gold-btn{background:var(--gold)!important;color:var(--accent-ink)!important}
 a.ul{color:inherit;text-decoration:underline}
-.wrow{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;margin:8px 0;border-radius:16px;background:var(--grain-card),var(--card);background-size:180px 180px;border:1px solid rgba(236,228,208,.07);font-weight:400}
-.wrow.active{border-color:rgba(201,165,74,.7)}
-.wrow b{font-size:16px;font-weight:600} .wrow .faint{font-size:13px}
 .glab{display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--ink);min-width:0;overflow:hidden;white-space:nowrap}
 .gicon{width:36px;height:36px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px}
 .grow-g{display:flex;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--line)} .glist .grow-g:first-child{border-top:none}
 .advbars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px} .advbars div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--faint)} .advbars i{width:100%;height:28px;border-radius:6px;background:var(--card2)} .advbars i.on{background:var(--accent)}
-.gseg{margin:0 0 10px} .cpill{background:var(--accent);color:#141210;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:6px} .twobtn{display:grid;grid-template-columns:1fr 1fr;gap:8px} .twobtn button{font-size:15px;padding:12px 6px} .picklist p{margin:6px 0}
-.gcount{color:#d9d0b8;font-weight:600;font-size:13px;margin:0 0 8px}
-.wico{width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none}
-.rack{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rt{background:var(--card);border-radius:20px;padding:18px 10px 14px;text-align:center;border:1px solid rgba(255,255,255,.05);position:relative;overflow:hidden;width:100%;margin:0;color:var(--ink);font:inherit}
-.rt .ic{display:flex;justify-content:center;height:72px;align-items:flex-end;margin-bottom:10px;position:relative}
-.rt b{display:block;font-size:16px;position:relative}.rt .st{font-size:13px;color:var(--faint,#8d877c);margin-top:3px;position:relative}.rt .st.gold{color:var(--gold)}
-.rt .glo{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(201,165,74,.14),transparent 60%)}
-.feat{display:flex;align-items:center;gap:16px;padding:18px;border-radius:22px;background:radial-gradient(circle at 18% 50%,rgba(201,165,74,.16),rgba(201,165,74,0) 55%),var(--card);border:1px solid rgba(201,165,74,.55);width:100%;margin:0 0 12px;text-align:left;color:var(--ink);font:inherit}
-.feat .ic{flex:none;display:flex}
-.wide{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;background:var(--card);border:1px solid rgba(255,255,255,.05);width:100%;margin:0;text-align:left;color:var(--ink);font:inherit}
+.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:8px} .twobtn button{font-size:15px;padding:12px 6px} .picklist p{margin:6px 0}
+/* Handoff 161 (Matthew 2026-12-22): one-page Armory. A weapon on a lit stage, its controls, and all seven weapons in a row. */
+.wimg{display:block;flex:none;max-width:none}.wimg.off{filter:brightness(.52) saturate(.6)}.wimg.locked{filter:brightness(.36) saturate(.6)}
+.arm{--s:184px;--sh:182px;--hh:46px;--w:min(100vw,480px);position:relative;display:flex;flex-direction:column;margin-bottom:-28px;min-height:calc(100vh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.arm>*{position:relative}
+.arm .light{position:absolute;left:-20px;right:-20px;top:calc(-8px - env(safe-area-inset-top));bottom:0;background:url(weapons/stage.webp) no-repeat 50% calc(8px + env(safe-area-inset-top) + var(--hh) + var(--sh) - 1.0992*var(--w))/var(--w) auto;opacity:.55;filter:saturate(.35);pointer-events:none}
+.arm.lit .light{opacity:1;filter:brightness(1.12)}
+.arm h1{height:var(--hh);margin:0;line-height:40px;flex:none}.arm .gchip{position:absolute;right:0;top:6px}
+.arm .stage{height:var(--sh);flex:none;touch-action:pan-y}
+.arm .big3d{position:absolute;left:calc(50% - var(--s)/2);top:calc(var(--sh) - var(--s)*var(--b) - var(--up,0px));width:var(--s);height:var(--s);filter:brightness(.8) saturate(.9) drop-shadow(0 7px 8px rgba(0,0,0,.5))}
+.arm.lit .big3d{filter:drop-shadow(0 7px 8px rgba(0,0,0,.5))}
+.arm .shine{position:absolute;left:0;right:0;top:calc(100% + 1px);height:26px;overflow:hidden;-webkit-mask:linear-gradient(rgba(0,0,0,.3),transparent);mask:linear-gradient(rgba(0,0,0,.3),transparent)}
+.arm .shine img{position:absolute;left:calc(50% - var(--s)/2);top:calc(var(--s)*(var(--b) - 1) + var(--up,0px));width:var(--s);height:var(--s);transform:scaleY(-1)}
+.arm .ctrl{margin-top:18px;text-align:center;touch-action:pan-y}
+.arm .nm{font:700 32px/1.1 var(--display)}.arm .stt{color:#ecd283;font-weight:600;font-size:15px;margin-top:3px}.arm .sub{color:var(--dim);font-size:15px;line-height:1.35;margin-top:4px}
+.arm .body{margin:14px 4px 0}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:50px;border-radius:14px;margin:10px 0 0;padding:0 10px;font-size:17px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
+.arm .ghost{background:rgba(42,42,49,.75);color:var(--ink)}.arm .two{display:flex;gap:8px}.arm .two .ghost+.ghost{flex:0 0 32%}
+.arm .hours{font:700 46px/1 var(--display);font-variant-numeric:lining-nums;margin-top:-4px}.arm .under{color:var(--dim);font-size:15px;margin:7px 0 0}
+.arm .picks{margin:0;gap:8px}.picks.p3d button{height:54px;border-radius:14px;padding:0;gap:3px;justify-content:center;background:rgba(42,42,49,.75);border:1px solid rgba(236,228,208,.08);margin:0}
+.picks.p3d button b{font-size:20px;line-height:1}.picks.p3d button span{font-size:12px;line-height:1.1;color:var(--dim)}.picks.p3d button.on{border:1px solid var(--ink);background:#34332f}
+.arow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;margin:0;padding:8px 16px;border-radius:14px;background:rgba(42,42,49,.75);border:1px solid rgba(236,228,208,.08);text-align:left;color:var(--ink);font:400 17px/1.3 var(--text)}.arow+.arow{margin-top:8px}
+.arow b{font-weight:600;font-size:16px;display:block}.arow .faint{display:block}.arow .d{font-size:19px;white-space:nowrap}
+.arm .sw.ivory input:checked+i{background:#c9a54a}.arm .sw.ivory input:checked+i:after{background:#fbf7ec}
+.arm .note{color:var(--faint);font-size:13px;line-height:1.4;margin:9px 0 0}.arm .locks{display:block;width:auto;margin:4px auto 0;padding:8px 12px;background:none;border:0;color:var(--faint);font:400 13px/1.4 var(--text)}.arm .locks.gold{color:var(--gold)}
+.arm .all{margin:auto -6px 0;padding-top:12px}.arm .all>div{border-top:1px solid rgba(236,228,208,.1);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:center;row-gap:8px}
+.arm .all button{width:25%;max-width:96px;height:88px;margin:0;padding:5px 0 0;border:0;border-radius:14px;background:none;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--dim);font:400 13px/1.35 var(--text)}
+.arm .all button.on{background:radial-gradient(60px 60px at 50% 45%,rgba(236,210,131,.2),transparent);color:var(--ink);font-weight:600}
+.arm .all .wimg{width:56px;height:56px}.arm .all span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.arm .dot{width:6px;height:6px;border-radius:3px;background:#ecd283;box-shadow:0 0 6px rgba(236,210,131,.8)}
+@media (max-height:900px){.arm{--s:160px;--sh:160px}.arm .ctrl{margin-top:14px}.arm .body{margin-top:12px}.arm .all button{height:80px;gap:4px}.arm .all .wimg{width:50px;height:50px}.arm .all>div{padding-top:8px;row-gap:4px}}
+@media (max-height:830px){.arm{--s:146px;--sh:144px}.arm .all button{height:76px}.arm .ctrl{margin-top:12px}}
+@media (max-height:740px){.arm .sub{font-size:14px;white-space:nowrap}.arm{--s:132px;--sh:128px;--hh:44px}.arm .stt+.sub{display:none}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:46px}.arm .arow{min-height:50px;padding-top:5px;padding-bottom:5px}.arm .note{margin-top:6px}.arm .ctrl{margin-top:10px}.arm .nm{font-size:29px}.arm .body{margin-top:10px}.arm .all{padding-top:6px}.arm .all button{height:70px;gap:2px;padding-top:3px}.arm .all .wimg{width:44px;height:44px}.arm .all>div{padding-top:5px;row-gap:0}.arm .locks{margin-top:1px;padding:6px 12px}}
 /* Handoff 131 (Matthew 2026-12-14): Royal Advisor pages restyled. */
 .advc{background:linear-gradient(180deg,#211f24,#1a191d);border:1px solid rgba(236,228,208,.08);box-shadow:inset 0 1px 0 rgba(227,200,119,.10),0 8px 24px rgba(0,0,0,.35)}
 .advg{border:1px solid rgba(201,165,74,.45);background:linear-gradient(180deg,#25211c,#1a181a);box-shadow:inset 0 1px 0 rgba(227,200,119,.18),0 8px 24px rgba(0,0,0,.35)}
@@ -285,8 +269,6 @@ a.ul{color:inherit;text-decoration:underline}
 button.advout{background:transparent;border:1px solid rgba(201,165,74,.6);color:#ecd283}
 button.advred{background:#8a2433;color:#fff;border:0}
 .whalo{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.16),rgba(201,165,74,0) 62%);pointer-events:none}
-.wright{font-size:14px;font-weight:600;color:var(--dim);text-align:right;flex:none;max-width:40%;white-space:nowrap} .wright.gold{color:var(--gold)}
-.dyn{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--gold);display:flex;gap:4px;align-items:center;flex:none}
 .picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .picks button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;background:var(--card);border:1px solid rgba(255,255,255,.08);font-weight:400}
 .picks button b{font-size:30px} .picks button span{font-size:13px;color:var(--faint)}
@@ -310,15 +292,12 @@ button.advred{background:#8a2433;color:#fff;border:0}
 .daystrip{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--card2)} .daystrip i{flex:1}
 input.tm{font:inherit;color:inherit;background:none;border:0;padding:0;width:6.2em;-webkit-appearance:none;appearance:none}
 input.tm::-webkit-calendar-picker-indicator{display:none}
-select.selrow,select.selmini{font:600 17px var(--text);color:var(--ink);background:transparent;border:0;width:100%;height:52px;appearance:none;-webkit-appearance:none}
-select.selmini{width:auto;height:auto;color:var(--dim);font-size:15px;text-align:right}
 .herald{background:linear-gradient(#2a2a31,#3a3226);padding:20px 14px}
 .herald .note{display:flex;gap:10px;background:rgba(20,18,16,.85);border-radius:16px;padding:12px;margin-top:12px}
 .mission.done b{text-decoration:line-through;color:var(--faint)} .mission.missed,.mission.cant{opacity:.55}
 .mdot{width:22px;height:22px;border-radius:11px;border:1.5px solid rgba(236,228,208,.35);display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:12px;color:#141210}.mdot.done{background:var(--accent);border-color:var(--accent)}.mdot.done svg{width:14px;height:14px}.mdot.missed{opacity:.4}
 .rchips{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}.rchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.03)}.rchip.gold{color:var(--gold);border-color:rgba(201,165,74,.55)}
 .pbar{height:3px;border-radius:2px;background:rgba(236,228,208,.12);margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--ink);border-radius:2px}
-.wico.forge{background:none;width:40px;height:44px}
 .tabbar .badge{position:relative}.tabbar .badge::after{content:'';position:absolute;top:3px;left:calc(50% + 11px);width:10px;height:10px;border-radius:5px;background:radial-gradient(circle at 35% 30%,#b23a4d,#8a2433 55%,#5c1520);box-shadow:inset 0 0 0 1px rgba(227,200,119,.7),0 0 0 2px #141316}
 .mission .tick{width:26px;height:26px;border-radius:13px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
 .grow-row b{font-size:15px;font-weight:600} .grow-row .faint{font-size:13px}
@@ -1608,6 +1587,8 @@ async function closePasses(){
 }
 // Ticks the countdowns once a second. When a pass runs out, the weapons reload so the page shows the guard is back.
 setInterval(() => {
+  const left = $('[data-left]');   // the Fortress's time left on the Armory stage
+  if (left) { const t = fortLeft(+left.dataset.left); if (+left.dataset.left <= nowSec()) { left.removeAttribute('data-left'); loadWeapons().then(render); } else if (left.textContent !== t) left.textContent = t; }
   const els = document.querySelectorAll('[data-until]'); if (!els.length) return;
   let ended = false;
   // Only the text node's value changes, so the page doesn't redraw Apple's app labels every second (they flickered).
@@ -1660,7 +1641,7 @@ const TABN = {today:'Today', matches:'Rivals', armory:'Armory', settings:'Settin
 function cameFrom(){ const o = $('#page'), f = o && o.dataset.from; return f && TABN[f] && f !== curTab() ? f : null; }
 function backBtn(label, action){ const f = cameFrom(); return f ? `<button class="back" onclick="goBack('${f}')">‹ ${TABN[f]}</button>` : `<button class="back" onclick="${action}">‹ ${label}</button>`; }
 function goBack(f){
-  pageState.weapon = null; pageState.guardAll = false; pageState.logDay = null;
+  pageState.weapon = null; pageState.logDay = null;
   if (f === 'today') closePage(); else if (f === 'armory') openArmory(); else openPage(f);
   const o = $('#page'); if (o && o.dataset.from !== f) { o.dataset.from = f; repaint(); }
 }
@@ -1703,14 +1684,15 @@ function tabBar(){
   bar.innerHTML = `<div>${TABS.map(([id, name, ic]) => `<button class="${id === cur ? 'on' : ''}${id === 'matches' && unseen ? ' badge' : ''}" aria-label="${name}" onclick="goTab('${id}')">${ic()}<span>${name}</span></button>`).join('')}</div>`;
 }
 function goTab(id){
-  if (id === curTab() && !(id === 'armory' && pageState.weapon)) return;
+  if (id === curTab() && !(id === 'armory' && pageState.weapon === 'missions')) return;
   fx('tap');
   if (id === 'today') closePage();
   else if (id === 'armory') openArmory();
   else { if (id === 'matches') pageState.tab = pageState.tab || 'week'; openPage(id); }
   const o = $('#page'); if (o && o.dataset.from !== id) { o.dataset.from = id; repaint(); }
 }
-function repaint(){ const o = $('#page'); if (o && PAGES[o.dataset.view]) o.querySelector('.app').innerHTML = PAGES[o.dataset.view](); }
+function repaint(){ const o = $('#page'); if (o && PAGES[o.dataset.view]) o.querySelector('.app').innerHTML = PAGES[o.dataset.view]();
+  const a = $('#sheet [data-again]'); if (a) AGAIN[a.dataset.again](); }
 function backBar(title){ return `<h1>${title}</h1>`; }
 function sheet(html){ const cur = $('#sheet .sheet'); if (cur) { cur.innerHTML = html; return; } const o = document.createElement('div'); o.className = 'overlay'; o.id = 'sheet'; o.innerHTML = `<div class="sheet">${html}</div>`; o.addEventListener('click', e => { if (e.target === o) closeSheet(); }); document.body.appendChild(o); }
 function closeSheet(){ const o = $('#sheet'); if (o) o.remove(); }
@@ -2676,93 +2658,6 @@ function forgeDefs(on){const id='w'+(++FORGE_N);
  <linearGradient id="e${id}" x1="0" y1="0" x2="0" y2="1">${e}</linearGradient>
  <radialGradient id="s${id}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="${on?'#8a2433':'#4a2a2e'}"/><stop offset="1" stop-color="${on?'#3a0b12':'#241517'}"/></radialGradient></defs>`,
  M:`url(#m${id})`,V:`url(#v${id})`,F:`url(#f${id})`,E:`url(#e${id})`,S:`url(#s${id})`,hi:on?.55:.15,on};}
-const FORGE_OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"';
-// Handoff 118 (Matthew 2026-12-13): premium coins. Replaces FORGE_ART.treasury. Helpers are exported for the 118 animation.
-const TR_OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"';
-function trStackCoin(g,cx,y,rx,ry,h){let reeds='';for(let i=1;i<24;i++){const a=Math.PI*i/24, x=cx-rx*Math.cos(a), yy=y+ry*Math.sin(a);reeds+=`M${x.toFixed(2)} ${yy.toFixed(2)} v${h}`;}
- return `<path d="M${cx-rx} ${y} v${h} a${rx} ${ry} 0 0 0 ${2*rx} 0 v${-h}" fill="${g.V}" ${TR_OL}/>
- <path d="${reeds}" stroke="#000" stroke-opacity=".22" stroke-width=".45"/>
- <ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${g.M}" ${TR_OL}/>
- <ellipse cx="${cx}" cy="${y}" rx="${rx-2.2}" ry="${ry-.8}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".6"/>`;}
-const trCrownP=(cx,cy,s)=>`M${cx-7*s} ${cy+4*s} L${cx-8*s} ${cy-4*s} L${cx-3.6*s} ${cy-.6*s} L${cx} ${cy-6*s} L${cx+3.6*s} ${cy-.6*s} L${cx+8*s} ${cy-4*s} L${cx+7*s} ${cy+4*s} Z`;
-function trFaceCoin(g,cx,cy,r){let beads='';for(let i=0;i<28;i++){const a=i*Math.PI*2/28;beads+=`<circle cx="${(cx+(r-3.4)*Math.cos(a)).toFixed(2)}" cy="${(cy+(r-3.4)*Math.sin(a)).toFixed(2)}" r=".55" fill="#000" opacity=".28"/>`;}
- return `<circle cx="${cx+1.2}" cy="${cy+1.6}" r="${r}" fill="${g.V}" ${TR_OL}/>
- <circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.M}" ${TR_OL}/>
- <circle cx="${cx}" cy="${cy}" r="${r-2}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".7"/>
- <circle cx="${cx}" cy="${cy}" r="${r-2.6}" fill="none" stroke="#fff" stroke-opacity="${g.hi*.6}" stroke-width=".5"/>
- ${beads}
- <path d="${trCrownP(cx,cy+.6,.95)}" fill="${g.F}" stroke="${g.E}" stroke-width=".6"/>
- <path d="${trCrownP(cx-.35,cy+.2,.95)}" fill="none" stroke="#fff" stroke-opacity="${g.hi*.5}" stroke-width=".4"/>
- <rect x="${cx-6.6}" y="${cy+5.4}" width="13.2" height="1.8" rx=".6" fill="${g.F}" stroke="${g.E}" stroke-width=".5"/>
- ${[-8*.95,0,8*.95].map((dx,i)=>`<circle cx="${cx+dx}" cy="${cy+.6+(i==1?-6:-4)*.95-.9}" r=".9" fill="${g.F}" stroke="${g.E}" stroke-width=".4"/>`).join('')}
- <path d="M${cx-r+3.2} ${cy-3} A${r-3} ${r-3} 0 0 1 ${cx-3} ${cy-r+3.2}" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;}
-// Handoff 119: Herald forged trumpet. ang = tilt, sway = banner swing, rings = [[k, opacity]] pulses from the bell (turn-on animation).
-const HERALD2=(g,ang=-10,sway=0,rings=[])=>{const OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"';
- const crown=(cx,cy,s)=>`M${cx-7*s} ${cy+4*s} L${cx-8*s} ${cy-4*s} L${cx-3.6*s} ${cy-.6*s} L${cx} ${cy-6*s} L${cx+3.6*s} ${cy-.6*s} L${cx+8*s} ${cy-4*s} L${cx+7*s} ${cy+4*s} Z`;
- const ban='M16 22 H38 V52 L27 46 L16 52 Z';
- return `<g transform="rotate(${ang} 32 24)">
- <g transform="rotate(${sway} 27 21)">
- <path d="${ban}" fill="${g.S}" ${OL}/>
- <clipPath id="hb${g.id}"><path d="${ban}"/></clipPath>
- <g clip-path="url(#hb${g.id})"><path d="M21 20 C22 32 21 42 22 56 L24.5 56 C23.5 42 24.5 32 23.5 20 Z" fill="#000" opacity=".18"/><path d="M31 20 C32 32 31 42 32 56 L34 56 C33 42 34 32 33 20 Z" fill="#fff" opacity="${g.hi*.25}"/></g>
- <path d="M17.5 27 H36.5 M17.5 47.5 L27 42.4 L36.5 47.5" fill="none" stroke="${g.on?'#e3c877':'#6d6862'}" stroke-width=".7" opacity=".8"/>
- <path d="${crown(27,35.6,.72)}" fill="${g.on?'#e3c877':'#6d6862'}" stroke="#000" stroke-opacity=".35" stroke-width=".4"/>
- </g>
- <path d="M16.6 22.4 L15 19.6 M37.4 22.4 L39 19.6" stroke="${g.M}" stroke-width="1"/>
- <!-- tube -->
- <rect x="7" y="17.6" width="37" height="3.6" rx="1.6" fill="${g.V}" ${OL}/>
- <path d="M8 18.4 H43" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".7"/>
- ${[13,25,39].map(x=>`<rect x="${x}" y="16.4" width="2.6" height="6" rx="1" fill="${g.M}" ${OL}/>`).join('')}
- <!-- mouthpiece -->
- <path d="M2.5 16.6 C4.5 16.6 6 17.8 7.2 18.6 V20.2 C6 21 4.5 22.2 2.5 22.2 Z" fill="${g.M}" ${OL}/>
- <!-- bell -->
- <path d="M44 17.6 C50 17.2 54 13 59 7.6 V31.2 C54 25.8 50 21.6 44 21.2 Z" fill="${g.V}" ${OL}/>
- <path d="M45 18.2 C50 17.8 53.6 14.4 58 10" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".8" fill="none"/>
- <ellipse cx="59" cy="19.4" rx="3.2" ry="12" fill="${g.M}" ${OL}/>
- <ellipse cx="59.3" cy="19.4" rx="2" ry="9.6" fill="${g.F}" stroke="${g.E}" stroke-width=".5"/>
- ${rings.map(([k,o])=>`<ellipse cx="${61+k*13}" cy="19.4" rx="${3+k*4}" ry="${12+k*11}" fill="none" stroke="#e3c877" stroke-width="${1.2-k*.5}" opacity="${o}"/>`).join("")}
- </g>`;};
-// Handoff 120: Royal Advisor sealed scroll. u = how far unrolled, ink = report drawn in, seal = seal landed (turn-on animation).
-const ADV2=(g,u=1,ink=1,seal=1)=>{const OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"', inkC=g.on?'#3a332b':'#2a2725', gold=g.on?'#e3c877':'#6d6862';
- const crown=(cx,cy,s)=>`M${cx-7*s} ${cy+4*s} L${cx-8*s} ${cy-4*s} L${cx-3.6*s} ${cy-.6*s} L${cx} ${cy-6*s} L${cx+3.6*s} ${cy-.6*s} L${cx+8*s} ${cy-4*s} L${cx+7*s} ${cy+4*s} Z`;
- const top=9, bot=top+Math.max(44*u,7.4+3*(1-u)); // bottom roll centre
- const roll=(y,th=0,ph=0)=>{const R=3.6+th/2;const fin=(dir)=>{const e=dir<0?11.2:52.8, k=dir<0?4.4:59.6;
-   return `<rect x="${Math.min(e,k)}" y="${y-1.5}" width="${Math.abs(e-k)}" height="3" fill="${g.V}" ${OL}/>
-   <path d="M${Math.min(e,k)+1} ${y-.8} H${Math.max(e,k)-1}" stroke="#fff" stroke-opacity="${g.hi*.8}" stroke-width=".5"/>
-   <rect x="${dir<0?e-2.2:e+.4}" y="${y-2.6}" width="1.8" height="5.2" rx=".6" fill="${g.M}" ${OL}/>
-   <path d="M${k} ${y-2.8} C${k-dir*2.6} ${y-2.8} ${k-dir*3.2} ${y-1.6} ${k-dir*3.6} ${y-1.2} V${y+1.2} C${k-dir*3.2} ${y+1.6} ${k-dir*2.6} ${y+2.8} ${k} ${y+2.8} C${k+dir*1.6} ${y+2.8} ${k+dir*2.2} ${y+1.4} ${k+dir*2.2} ${y} C${k+dir*2.2} ${y-1.4} ${k+dir*1.6} ${y-2.8} ${k} ${y-2.8}Z" fill="${g.M}" ${OL}/>
-   <circle cx="${k+dir*.4}" cy="${y-1.2}" r=".75" fill="#fff" opacity="${g.hi*1.2}"/>`;};
-  let st='';if(th>0){for(let j=0;j<5;j++){const a=ph+j*Math.PI*2/5;if(Math.cos(a)>0.15){const yy=y+R*.86*Math.sin(a);st+=`<path d="M12.6 ${yy.toFixed(2)} H51.4" stroke="#000" stroke-opacity="${(.22*Math.cos(a)).toFixed(3)}" stroke-width=".45"/>`;}}}
-  let sp='';if(th>0){for(let j=1;j<=Math.round(th/1.4)+1;j++){const r=R*(j/(Math.round(th/1.4)+2));sp+=`<ellipse cx="CX" cy="${y}" rx="${(1.4*r/R).toFixed(2)}" ry="${r.toFixed(2)}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".35"/>`;}}
-  return `${fin(-1)}${fin(1)}
-  <rect x="11" y="${y-R}" width="42" height="${2*R}" rx="1.2" fill="${g.M}" ${OL}/>
-  <rect x="11" y="${y+R*.17}" width="42" height="${R*.83}" fill="#000" opacity=".12"/>
-  ${st}
-  <path d="M12.5 ${y-R*.67} H51.5" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".7"/>
-  <ellipse cx="11.2" cy="${y}" rx="1.4" ry="${R}" fill="${g.M}" ${OL}/>
-  ${th>0?sp.replace(/CX/g,'11.2'):`<path d="M11.2 ${y-2.4} a.9 2.4 0 0 1 0 4.8 a.5 1.4 0 0 1 0 -2.8" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".4"/>`}
-  <ellipse cx="52.8" cy="${y}" rx="1.4" ry="${R}" fill="${g.M}" ${OL}/>
-  ${th>0?sp.replace(/CX/g,'52.8'):`<path d="M52.8 ${y-2.4} a.9 2.4 0 0 1 0 4.8 a.5 1.4 0 0 1 0 -2.8" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".4"/>`}`;};
- const bars=[.45,.7,.55,.9,.62,.8,1];
- const ib=(i)=>{const k=Math.max(0,Math.min(1,ink*8-i-1)); const h=11*bars[i]*k; return `<rect x="${17+i*4.6}" y="${44-h}" width="3" height="${h}" rx=".6" fill="${i===6?g.S:inkC}" opacity="${i===6?1:.75}"/>`;};
- const ln=(y,w,i)=>{const k=Math.max(0,Math.min(1,ink*8-i)); return `<path d="M17 ${y} H${17+w*k}" stroke="${inkC}" stroke-width="1.2" stroke-linecap="round" opacity="${k>0?.75:0}"/>`;};
- return `<defs><clipPath id="ac${g.id}"><rect x="12" y="${top}" width="40" height="${Math.max(0,bot-top)}"/></clipPath></defs>
- <g clip-path="url(#ac${g.id})">
-  <rect x="12" y="${top}" width="40" height="52" fill="${g.M}" ${OL}/>
-  <rect x="12" y="${top}" width="40" height="52" fill="#000" opacity=".06"/>
-  <path d="M14.5 ${top+2} V${top+50}" stroke="#fff" stroke-opacity="${g.hi*.8}" stroke-width=".8"/>
-  ${ln(19,24,0)}${ln(24,30,0.5)}${ln(28.5,18,1)}
-  <path d="M16 44.6 H49" stroke="${inkC}" stroke-width=".6" opacity="${ink>0.2?.5:0}"/>
-  ${bars.map((_,i)=>ib(i)).join('')}
- </g>
- ${roll(top)}${roll(bot,6*(1-u),(bot-top)/3)}
- <g opacity="${seal>0?1:0}" transform="translate(0 ${(-14*(1-seal)).toFixed(2)}) translate(44 ${bot+5}) scale(${(1+.35*(1-seal)).toFixed(3)}) translate(-44 ${-(bot+5)})">
-  <path d="M41.5 ${bot+2} L39.6 ${bot+13} L42 ${bot+11.4} L43.4 ${bot+13.6} L44 ${bot+3}Z M46.5 ${bot+2} L48.4 ${bot+13} L46 ${bot+11.4} L44.6 ${bot+13.6} L44 ${bot+3}Z" fill="${g.S}" stroke="#000" stroke-opacity=".4" stroke-width=".4"/>
-  <path d="M44 ${bot-1} m-6.2 0 c.6-2.6 2.2-4.4 4.2-5 c1.4-.8 3.2-.6 4.4 .2 c2.2 .8 3.6 2.8 3.8 5 c.4 2.4-.6 4.8-2.6 6 c-1.6 1.2-3.8 1.4-5.6 .8 c-2.6-.8-4.4-3.4-4.2-7Z" fill="${g.S}" stroke="#000" stroke-opacity=".45" stroke-width=".6" transform="translate(0 3.4)"/>
-  <circle cx="44" cy="${bot+3.4}" r="4.2" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>
-  <path d="${crown(44,bot+3.8,.36)}" fill="${gold}" opacity=".9"/>
-  <ellipse cx="42" cy="${bot+1.2}" rx="1.6" ry=".8" fill="#fff" opacity="${g.hi*.6}"/>
- </g>`;};
 // Handoff 121: Side Quests weapon medal (version B is the one used). drop / ang / glint drive the medal-won animation.
 const MEDAL2=(g,v='A',drop=0,ang=0,glint=-1)=>{const OL='stroke="#000" stroke-opacity=".38" stroke-width=".9"', gold=g.stripe||(g.on?'#e3c877':'#6d6862');
  const crown=(cx,cy,s)=>`M${cx-7*s} ${cy+4*s} L${cx-8*s} ${cy-4*s} L${cx-3.6*s} ${cy-.6*s} L${cx} ${cy-6*s} L${cx+3.6*s} ${cy-.6*s} L${cx+8*s} ${cy-4*s} L${cx+7*s} ${cy+4*s} Z`;
@@ -2796,115 +2691,28 @@ const MEDAL2=(g,v='A',drop=0,ang=0,glint=-1)=>{const OL='stroke="#000" stroke-op
  <rect x="${cx-6.2}" y="${cy+5.3}" width="12.4" height="1.8" rx=".6" fill="${g.M}" stroke="#000" stroke-opacity=".38" stroke-width=".5"/>
  ${[-7,0,7].map((dx,i)=>`<circle cx="${cx+dx}" cy="${cy+.8+(i==1?-5.3:-3.5)-.9}" r=".95" fill="${g.M}" stroke="#000" stroke-opacity=".38" stroke-width=".4"/>`).join('')}`}
  <path d="M${cx-r+1.6} ${cy-3} A${r-1.6} ${r-1.6} 0 0 1 ${cx-3} ${cy-r+1.6}" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.1" fill="none" stroke-linecap="round"/>${gl}</g></g>`;};
-const FORGE_ART={
-sentry(g){const sh='M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', in_='M32 9.5 L52.5 16.2 V31.5 C52.5 45.5 43.5 54.8 32 60.5 C20.5 54.8 11.5 45.5 11.5 31.5 V16.2 Z',
-  mid='M32 6.2 L55.3 13.8 V31.2 C55.3 47 44.9 57.4 32 63.8 C19.1 57.4 8.7 47 8.7 31.2 V13.8 Z';  // 110: rim groove
- return `<path d="${sh}" fill="${g.M}" ${FORGE_OL}/><path d="${mid}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".8"/><path d="${mid}" fill="none" stroke="#fff" stroke-opacity="${g.hi*.45}" stroke-width=".5" transform="translate(.35 .45)"/><path d="${in_}" fill="${g.F}" stroke="${g.E}" stroke-width=".9" stroke-opacity=".8"/>
- <circle cx="32" cy="31" r="10" fill="${g.F}" stroke="${g.E}" stroke-width=".8" stroke-opacity=".6"/><circle cx="32" cy="31" r="7.6" fill="${g.M}" ${FORGE_OL}/>
- <ellipse cx="29.6" cy="28.4" rx="3.2" ry="1.8" fill="#fff" opacity="${g.hi}" transform="rotate(-35 29.6 28.4)"/>
- ${[[16,19.5],[48,19.5],[32,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${g.M}"/>`).join('')}
- <path d="M10 13.5 L32 6.4" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.2" stroke-linecap="round"/>`;},
-missions(g){ return MEDAL2(g, 'B'); },
-// Handoff 105/106 (Matthew 2026-12-13): gatehouse. One silhouette (towers + wall + merlons), gate holds a raised drawbridge (.fbrg) on chains (.fch); pennant on a solid-color pole.
-fortress(g){
- const pole=g.on?'#d9d0b8':'#6d6862';
- // silhouette: left tower 4-19 (top 13), wall 19-45 (top 25), right tower 45-60 (top 13); merlons 3 wide, 4 deep
- const tower=(x0,x1,top)=>{let d='';const w=(x1-x0)/5;for(let i=0;i<5;i++){const xa=x0+i*w,xb=xa+w;d+= i%2===0?`H${xb} `:`V${top+4} H${xb} V${top} `;}return d;};
- const wall=(x0,x1,top)=>{let d='';const n=7,w=(x1-x0)/n;for(let i=0;i<n;i++){const xb=x0+(i+1)*w;d+= i%2===0?`V${top+3.5} H${xb} `:`V${top} H${xb} `;}return d;};
- const sil=`M4 66 V13 ${tower(4,19,13)}V25 ${wall(19,45,25).replace(/^V[\d.]+ /,'V28.5 ')}V13 ${tower(45,60,13)}V66 Z`;
- return `<defs><linearGradient id="rt${g.id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></linearGradient>
-  <clipPath id="sc${g.id}"><path d="${sil}"/></clipPath></defs>
- <path d="M11.5 3 V13" stroke="${pole}" stroke-width="1.1" stroke-linecap="round"/>
- <path d="M12 3.4 L20.5 5.8 L12 8.6 Z" fill="${g.S}" stroke="#000" stroke-opacity=".3" stroke-width=".5"/>
- <path d="${sil}" fill="${g.V}" ${FORGE_OL}/>
- <g clip-path="url(#sc${g.id})">
-  <rect x="19" y="20" width="26" height="47" fill="#000" opacity=".13"/>
-  <rect x="4" y="10" width="15" height="57" fill="url(#rt${g.id})"/><rect x="45" y="10" width="15" height="57" fill="url(#rt${g.id})"/>
-  <path d="M19 20 V66 M45 20 V66" stroke="#000" stroke-opacity=".3" stroke-width=".8"/>
-  <path d="M4 32 H19 M45 32 H60 M4 44 H19 M45 44 H60 M4 56 H19 M45 56 H60 M19 36 H45" stroke="#000" stroke-opacity=".2" stroke-width=".7"/>
-  <path d="M6.2 15 V60" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1" stroke-linecap="round"/>
- </g>
- <rect x="10.3" y="22" width="2.4" height="7" rx="1.2" fill="${g.F}"/><rect x="51.3" y="22" width="2.4" height="7" rx="1.2" fill="${g.F}"/>
- <rect x="10.3" y="36" width="2.4" height="6" rx="1.2" fill="${g.F}"/><rect x="51.3" y="36" width="2.4" height="6" rx="1.2" fill="${g.F}"/>
- <path d="M22.5 66 V46 A9.5 9.5 0 0 1 41.5 46 V66" fill="none" stroke="${g.E}" stroke-width="1.4" stroke-opacity=".9"/>
- <path d="M24 66 V46 A8 8 0 0 1 40 46 V66 Z" fill="${g.F}"/>
- <defs><linearGradient id="db${g.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.on?"#bdb298":"#4c4843"}"/><stop offset="1" stop-color="${g.on?"#6a624f":"#2a2825"}"/></linearGradient></defs><g class="fbrg"><path d="M24 66 V46 A8 8 0 0 1 40 46 V66 Z" fill="url(#db${g.id})" stroke="#000" stroke-opacity=".55" stroke-width=".7"/>
- <path d="M28 66 V39.2 M32 66 V38 M36 66 V39.2" stroke="#000" stroke-opacity=".32" stroke-width=".6"/>
- <path d="M24.2 49 H39.8 M24.1 58.5 H39.9" stroke="${g.F}" stroke-width="1.6"/>
- <path d="M26 49 h0 M30 49 h0 M34 49 h0 M38 49 h0 M26 58.5 h0 M30 58.5 h0 M34 58.5 h0 M38 58.5 h0" stroke="${g.on?"#efe7d2":"#7a746c"}" stroke-width=".9" stroke-linecap="round"/></g>
- <path class="fch" d="M20.5 31 L24 46 M43.5 31 L40 46" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width="1.2" stroke-dasharray="1.3 .7" stroke-linecap="round"/>
- <circle cx="20.5" cy="31" r="1.1" fill="${g.F}" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width=".5"/><circle cx="43.5" cy="31" r="1.1" fill="${g.F}" stroke="${g.on?"#d9d0b8":"#6d6862"}" stroke-width=".5"/>
- <path d="M3 66.5 H61" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`;},
-// Handoff 109 (Matthew 2026-12-13): Ceasefire = white swallowtail pennant on a spear (spearhead at 70%). Replaces FORGE_ART.ceasefire.
-ceasefire(g){
- const OL=FORGE_OL, lt=g.on?'#fbf6e8':'#7a746c', dk=g.on?'#9a917b':'#46423d';
- const fold='M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12 L49 24 L58 37 C53 36 48 36 43 38 C33 42 26 34 16 38 Z';
- return `<g transform="translate(0 5)"><path d="${fold}" fill="${g.M}" ${OL}/>
- <clipPath id="pc${g.id}"><path d="${fold}"/></clipPath>
- <g clip-path="url(#pc${g.id})">
-  <path d="M24 0 C30 14 30 30 24 50 L33 50 C37 30 37 14 33 0 Z" fill="#000" opacity=".09"/>
-  <path d="M42 0 C46 14 46 30 42 50 L46 50 C49 30 49 14 46 0 Z" fill="#000" opacity=".07"/>
-  <path d="M18 0 C22 14 22 30 18 50 L21 50 C24 30 24 14 21 0 Z" fill="#fff" opacity="${g.hi*.3}"/>
-  <path d="M36 0 C39 14 39 30 36 50 L38.5 50 C41 30 41 14 38.5 0 Z" fill="#fff" opacity="${g.hi*.25}"/></g>
- <path d="M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.1" fill="none"/></g>
- <rect x="12.4" y="18" width="3.4" height="50" rx="1.6" fill="${g.V}" ${OL}/>
- ${[20,31,41].map(y=>`<rect x="11.4" y="${y}" width="5.4" height="2.4" rx="1" fill="${g.M}" ${OL}/>`).join('')}
- <g transform="translate(14.1 19.4) scale(.7) translate(-14.1 -19.4)">
- <path d="M14.1 0 L18.6 9 C18.8 11 17.2 13 15.4 15 H12.8 C11 13 9.4 11 9.6 9 Z" fill="${g.M}" ${OL}/>
- <path d="M14.1 0 L18.6 9 C18.8 11 17.2 13 15.4 15 H14.1 Z" fill="${dk}" opacity=".55"/>
- <path d="M14.1 1 V14.6" stroke="${lt}" stroke-width=".7" opacity=".9"/>
- <path d="M13.4 2.5 L10.8 8.8 C10.8 10.5 11.8 12 13 13.6" stroke="#fff" stroke-opacity="${g.hi}" stroke-width=".7" fill="none"/>
- <path d="M12.2 15 H16 L15.6 19 H12.6 Z" fill="${g.V}" ${OL}/>
- <rect x="11.3" y="17.2" width="5.6" height="2.2" rx="1" fill="${g.M}" ${OL}/></g>`;},
-// Handoff 107 (Matthew 2026-12-13): moonlit gate. Classes bn-* drive the "Banish them" animation (only under .bn-on).
-banish(g){
- const lt=g.on?'#efe7d2':'#7a746c', ir=g.on?'#2b2722':'#1d1b19', ie=g.on?'#d9d0b8':'#6d6862';
- const arch='M6 67 V30 A26 26 0 0 1 58 30 V67 Z', open='M14 67 V31 A18 18 0 0 1 50 31 V67 Z';
- const vous=[...Array(9)].map((_,i)=>{const a=Math.PI*(1-i/8);const c=Math.cos(a),s=Math.sin(a);return `M${32+c*18} ${31-s*18} L${32+c*26} ${30-s*26}`;}).join(' ');
- return `<defs><mask id="cm${g.id}"><rect x="0" y="0" width="64" height="70" fill="#000"/><circle cx="39" cy="28" r="7" fill="#fff"/><circle cx="42.5" cy="25.5" r="6.2" fill="#000"/></mask>
-  <radialGradient id="sk${g.id}" cx="62%" cy="35%" r="70%"><stop offset="0" stop-color="${g.on?'#2a2433':'#1d1c20'}"/><stop offset="1" stop-color="#0b0a0d"/></radialGradient>
-  <clipPath id="op${g.id}"><path d="${open}"/></clipPath><linearGradient id="ib${g.id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${ie}"/><stop offset=".45" stop-color="${g.on?'#8d8572':'#4a4641'}"/><stop offset="1" stop-color="${ir}"/></linearGradient></defs>
- <path d="${arch}" fill="${g.V}" ${FORGE_OL}/>
- <path d="${vous}" stroke="#000" stroke-opacity=".3" stroke-width=".8"/>
- <path d="M6 46 H14 M50 46 H58 M6 57 H14 M50 57 H58" stroke="#000" stroke-opacity=".25" stroke-width=".8"/>
- <path d="M8.2 30 V64" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1" stroke-linecap="round"/>
- <path d="${open}" fill="url(#sk${g.id})" stroke="${g.E}" stroke-width=".9"/>
- <g class="bn-moon"><rect x="30" y="18" width="16" height="16" fill="${lt}" mask="url(#cm${g.id})"/>
- <circle cx="39" cy="28" r="9" fill="${g.on?'#e9c66a':'#000'}" opacity="${g.on?.12:0}"/></g>
- <path class="bn-stars" d="M22 22.5 l.5 1.1 1.2.1-.9.8.3 1.2-1.1-.6-1.1.6.3-1.2-.9-.8 1.2-.1 Z M27.5 33 l.35.8.85.05-.65.55.2.85-.75-.45-.75.45.2-.85-.65-.55.85-.05 Z" fill="${lt}" opacity=".85"/>
- <g clip-path="url(#op${g.id})"><g class="bn-bars">${[19,25.5,32,38.5,45].map(x=>`<rect x="${x-1.1}" y="12" width="2.2" height="54" rx=".6" fill="url(#ib${g.id})" stroke="#000" stroke-opacity=".45" stroke-width=".35"/>`).join('')}
- ${[42,55].map(y=>`<rect x="14" y="${y-1.2}" width="36" height="2.4" rx=".6" fill="url(#ib${g.id})" stroke="#000" stroke-opacity=".45" stroke-width=".35"/>`).join('')}</g></g>
- <path d="${open}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".8"/>
- <g class="bn-lock"><rect x="28.4" y="45.5" width="7.2" height="7" rx="1.4" fill="${g.M}" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>
- <circle cx="32" cy="48.2" r=".9" fill="${ir}"/><path d="M31.6 48.6 L31.3 50.8 H32.7 L32.4 48.6 Z" fill="${ir}"/></g>
- <path d="M2.5 67.5 H61.5" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`;},
-// Handoff 118 (Matthew 2026-12-13): premium coins (helpers above FORGE_ART).
-treasury(g){ return trStackCoin(g,26,55,18,5.6,4.6)+trStackCoin(g,27.2,48.6,18,5.6,4.6)+trStackCoin(g,25.6,42.2,18,5.6,4.6)+trFaceCoin(g,40,26,16); },
-advisor(g){ return ADV2(g); },
-herald(g){ return HERALD2(g); }
-};
-// The lit forged art as a PNG (base64, no prefix) for the Lock Screen Live Activity. Empty if drawing fails.
-async function forgedPng(k, w){
+// Handoff 161 (Matthew 2026-12-22): the seven weapons are pictures of 3D metal (weapons/<id>-192.webp, and -576 for big ones).
+// The picture is a 72-unit square around the old 64x70 drawing, so it hangs a little over the box it is given and every layout
+// keeps its size. on: true = lit, false = off, 'locked' = needs Dynasty. Side quests keep their drawn medal.
+const WEAPON_ART = ['sentry', 'fortress', 'banish', 'ceasefire', 'treasury', 'herald', 'advisor'];
+const weaponSrc = (k, px) => `weapons/${k}-${px > 64 ? 576 : 192}.webp`;
+function forged(k, on, w){
+  if (!WEAPON_ART.includes(k)) { const g = forgeDefs(on); return `<svg width="${w}" height="${Math.round(w * 70 / 64)}" viewBox="0 0 64 70">${g.d}${MEDAL2(g, 'B')}</svg>`; }
+  const h = Math.round(w * 70 / 64), s = Math.round(w * 72 / 64);
+  return `<img class="wimg${on === 'locked' ? ' locked' : on ? '' : ' off'}" src="${weaponSrc(k, s)}" alt="" decoding="sync" width="${s}" height="${s}" style="margin:${(h - s) / 2}px ${(w - s) / 2}px">`;
+}
+// Loaded once at launch and kept, so no icon pops in.
+const weaponPics = WEAPON_ART.map(k => { const i = new Image(); i.src = weaponSrc(k, 1); return i; });
+// The same art as a PNG (base64, no prefix) for the phone's own screens: Live Activities and the targets picker. Empty if drawing fails.
+async function weaponPng(k, w, h, off){
   try {
-    const h = Math.round(w * 70 / 64), svg = forged(k, true, w).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    await img.decode();
-    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    const img = new Image(); img.src = weaponSrc(k, 192); await img.decode();
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, (w - h) / 2, 0, h, h);
+    if (off) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(0,0,0,.48)'; x.fillRect(0, 0, w, h); }
     return c.toDataURL('image/png').split(',')[1];
   } catch (e) { return ''; }
 }
-// Banish's morning card art (handoff 65): the gate with the portcullis raised, drawn at the closed gate's size.
-const BANISH_OPEN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="W" height="H" viewBox="0 0 112 130" preserveAspectRatio="xMidYMid meet"> <defs> <linearGradient id="iv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1ece0"/><stop offset=".5" stop-color="#d9d2c2"/><stop offset="1" stop-color="#a9a291"/></linearGradient> <radialGradient id="lt" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#f6e4a8"/><stop offset=".4" stop-color="#b8913a"/><stop offset="1" stop-color="#2a2010"/></radialGradient> <clipPath id="op"><path d="M24 128 V52 A32 32 0 0 1 88 52 V128 Z"/></clipPath> </defs> <path d="M24 128 V52 A32 32 0 0 1 88 52 V128 Z" fill="url(#lt)"/> <g clip-path="url(#op)" fill="url(#iv)"> <rect x="34" y="10" width="5" height="40"/><rect x="46" y="10" width="5" height="40"/><rect x="57" y="10" width="5" height="40"/><rect x="68" y="10" width="5" height="40"/><rect x="79" y="10" width="5" height="40"/> <rect x="20" y="26" width="72" height="4.5"/><rect x="20" y="42" width="72" height="4.5"/> </g> <g fill="url(#iv)"><path d="M33.5 50 h6 l-3 6z M45.5 50 h6 l-3 6z M56.5 50 h6 l-3 6z M67.5 50 h6 l-3 6z M78.5 50 h6 l-3 6z"/></g> <path d="M12 128 V52 A44 44 0 0 1 100 52 V128 H88 V52 A32 32 0 0 0 24 52 V128 Z" fill="url(#iv)"/> <path d="M17 60 A40 40 0 0 1 40 17" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/> </svg>`;
-async function openGatePng(w){
-  try {
-    const h = Math.round(w * 70 / 64), img = new Image();
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(BANISH_OPEN_SVG.replace('width="W" height="H"', `width="${w}" height="${h}"`));
-    await img.decode();
-    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
-    return c.toDataURL('image/png').split(',')[1];
-  } catch (e) { return ''; }
-}
-function forged(k,on,w){const g=forgeDefs(on);return `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70">${g.d}${FORGE_ART[k](g)}</svg>`;}
 const WEAPONS = [
   {id:'sentry', name:'The Sentry', icon:'shield', free:true},
   {id:'missions', name:'My Side Quests', icon:'medal', free:true},
@@ -2944,20 +2752,29 @@ async function loadWeapons(){
 async function openArmory(weapon){
   pageState.weapon = weapon || null;
   openPage('armory');
-  await loadWeapons(); repaint();
+  await loadWeapons();
+  if (!pageState.weapon) pageState.weapon = armoryFirst();
+  repaint();
 }
-function armoryBack(){ pageState.weapon = null; pageState.guardAll = false; repaint(); }
+// The Armory opens on the weapon that runs out soonest, otherwise on the Sentry.
+function armoryFirst(){
+  const s = W || {}, ends = [['sentry', (openPasses()[0] || {}).until], ['fortress', s.fortress], ['banish', s.banish], ['ceasefire', s.ceaseOn && s.ceaseEnds]].filter(x => x[1] > nowSec());
+  return ends.length ? ends.sort((a, b) => a[1] - b[1])[0][0] : 'sentry';
+}
+function armoryBack(){ pageState.weapon = pageState.stage || null; repaint(); }
 function openWeapon(id){
-  const w = WEAPONS.find(x => x.id === id);
-  if (!w.free && !dynasty()) { openGold('', id); return; }
-  pageState.guardAll = false;
-  if (id === 'ceasefire') cfSwitchDone = false;
-  // No list yet: a weapon that locks asks what to lock first, then opens (handoff 28e).
-  if (!hasList() && LIST_WEAPONS.some(x => x[0] === id)) { firstPick(id); return; }
-  // From Today (no Armory page open), open the Armory on this weapon.
+  closeSheet();
   if (curTab() !== 'armory') { openArmory(id); return; }
+  if (id === 'missions') pageState.stage = pageState.weapon;
   pageState.weapon = id; repaint();
 }
+// The Royal Advisor's full report, over his place in the Armory.
+async function openReport(){
+  if (curTab() !== 'armory') await openArmory('advisor'); else openWeapon('advisor');
+  reportSheet();
+}
+// A weapon that locks needs targets first: true if there are none, and the first-time card is up (handoff 28e).
+function needsList(id){ if (hasList()) return false; repaint(); firstPick(id); return true; }
 // The line under each name, and the note on the right.
 function weaponLine(id){
   const s = W || {}, sen = s.sentry || {}, dy = dynasty();
@@ -2991,80 +2808,151 @@ function nextCease(on){
 }
 // Handoff 111: time left as "15 min" under an hour, else "1h 45m" ("2h" on the hour). Never "0:15".
 function fortLeft(until){ const l = Math.max(0, Math.round((until - nowSec()) / 60)), h = Math.floor(l / 60), m = l % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : l + ' min'; }
-function wrow(w, opts){
-  const [sub, right, active] = weaponLine(w.id);
-  const locked = opts && opts.locked;
-  return `<button class="wrow ${!locked && active ? 'active' : ''}" onclick="openWeapon('${w.id}')"><div class="wico forge">${forged(w.id, !locked && weaponState(w.id).on, 34)}</div>
-    <div class="grow"><b>${locked && w.id === 'sentry' ? 'The Sentry, everywhere' : w.name}</b><div class="faint">${locked && w.id === 'sentry' ? 'Guard all your targets' : sub}</div></div>
-    ${locked ? `<span class="dyn">${crown(12)} DYNASTY</span>` : `<span class="wright ${active ? 'gold' : ''}">${right}</span>`}</button>`;
-}
-// Handoff 28e: under each weapon that locks, what it locks: the shared list (with its size) or its own custom list.
-function locksLine(id){
-  const pair = LIST_WEAPONS.find(x => x[0] === id);
-  if (!pair || !hasList()) return '';
-  if (id === 'sentry' && (W.sentry || {}).mode !== 'all') return (W.sentry || {}).mode === 'one' && (W.sentry || {}).apps ? '<div class="faint" style="margin-top:4px;font-size:13px">Guards 1 app</div>' : '';
-  const l = (W.lists || {})[pair[1]] || W.list, n = (l.apps || 0) + (l.cats || 0) + (l.webs || 0);
-  return `<div class="faint" style="margin-top:4px;font-size:13px">${l.own ? `<span class="cpill" style="margin-right:6px">Custom</span>Locks ${listCount(l)}` : 'Locks your targets'}</div>`;
-}
+// ---------- The one-page Armory (handoff 161) ----------
+// Where each picture meets the floor, as a share of its height. The Herald's trumpet floats a little above it.
+const FLOOR = {sentry:.945, fortress:.945, banish:.962, ceasefire:.985, treasury:.93, herald:.86, advisor:.955};
+const TITLE = {sentry:'The Sentry', advisor:'Royal Advisor'};
+const WEAPON_LINE = {sentry:'Five seconds to think before a target opens.', fortress:'Lock your targets until the gates open.',
+  ceasefire:'Your apps stand down at set times, every day.', banish:'One tap, and your targets are gone until morning.',
+  treasury:'A daily allowance for your targets.', herald:'A midday check-in on your army.', advisor:'Your week in review, every Monday.'};
+// Small print, under each weapon's targets.
+const WEAPON_FOOT = {sentry:'After the wait, you choose: hold the line, or enter for 15 minutes.', wall:'Lowering the drawbridge early takes a 10-second wait.',
+  banish:'Calling them back early takes a 10-second wait.', cease:'Ending a ceasefire early takes a 10-second wait.', treasury:'When it runs out, your targets lock until midnight.'};
+const unlocked = id => dynasty() || !!WEAPONS.find(w => w.id === id).free;
 function armoryView(){
-  if (pageState.weapon) return weaponPage(pageState.weapon);
-  let top = `${backBar('My Armory')}${grantChip()}<p class="dim s15" style="margin-top:${grantActive() && !subscribed() ? 10 : 0}px">Your weapons against screen time.</p>`;
-  if (!W) return top + '<p class="faint">Loading…</p>';
-  // Weapons first (handoff 28e); the shared list sits underneath them.
-  const bottom = `<div style="margin-top:26px">${hasList() ? sharedListCard() : pickCard()}</div>`;
-  // Handoff 115 (Matthew 2026-12-13): the weapon rack. Active weapons as wide gold tiles, the rest in a 2-column grid of big icons,
-  // Side Quests on its own row. Without Dynasty, locked weapons show in grey iron with a DYNASTY tag.
-  const dy = dynasty(), open = w => w.free || dy;
-  const act = WEAPONS.filter(w => w.id !== 'missions' && open(w) && weaponLine(w.id)[2]);
-  const rest = WEAPONS.filter(w => w.id !== 'missions' && !act.includes(w));
-  const mq = WEAPONS.find(w => w.id === 'missions'), mqLine = weaponLine('missions');
-  return top + (act.length ? `<p class="lbl" style="margin:22px 0 10px">Active now</p>${act.map(featTile).join('')}` : '')
-    + `<p class="lbl" style="margin:22px 0 10px">Your weapons</p><div class="rack">${rest.map(w => rackTile(w, !open(w))).join('')}</div>
-    <p class="lbl" style="margin:22px 0 10px">Side quests</p>
-    <button class="wide" onclick="openWeapon('missions')"><div style="display:flex">${forged('missions', false, 46)}</div><div class="grow"><b class="s15" style="display:block">${mq.name}</b><div class="faint" style="font-size:13px;margin-top:2px">Three a day, each earns a medal</div></div><span class="faint s15">${mqLine[1].replace(' today', '')}</span></button>` + bottom;
+  if (pageState.weapon === 'missions') return missionsPage();
+  const id = pageState.weapon || armoryFirst(), open = unlocked(id), st = W ? stageOf(id) : {body:'<p class="note">Loading…</p>'}, lit = !open || !!st.lit;
+  return `<div class="arm${lit ? ' lit' : ''}" style="--b:${FLOOR[id]}${id === 'herald' ? ';--up:14px' : ''}"><div class="light"></div>
+    <h1>My Armory</h1>${grantChip()}
+    <div class="stage" aria-hidden="true"><img class="big3d" src="${weaponSrc(id, 576)}" alt="" decoding="sync"><div class="shine"><img src="${weaponSrc(id, 576)}" alt="" decoding="sync"></div></div>
+    <div class="ctrl"><div class="nm" role="heading" aria-level="2">${TITLE[id] || SHORT[id]}</div>${st.status ? `<div class="stt">${st.status}</div>` : ''}${st.big ? '' : `<div class="sub">${WEAPON_LINE[id]}</div>`}
+      <div class="body">${st.big ? `<div class="hours">${st.big}</div><div class="under">${st.under}</div>` : ''}${st.body}</div>${st.foot || ''}</div>
+    <div class="all"><div>${WEAPON_ART.map(k => rowItem(k, k === id)).join('')}</div></div></div>`;
 }
-const RACK_NAME = {fortress:'Fortress'};
-function rackStatus(id){
-  const r = weaponLine(id)[1];
-  return {fortress:'Up to 8 hours', banish:'Until morning'}[id] || (id === 'sentry' || id === 'advisor' ? weaponState(id).text : r) || 'Off';
+// One weapon in the row: a gold dot when it is on, a small crown when it needs Dynasty.
+function rowItem(k, cur){
+  const open = unlocked(k), on = open && !!W && weaponState(k).on;
+  const says = !open ? 'comes with Dynasty' : !on ? 'off' : k === 'fortress' ? 'on, ' + hmLong(Math.max(1, Math.round((W.fortress - nowSec()) / 60))) + ' left' : 'on, ' + weaponState(k).text;
+  return `<button class="${cur ? 'on' : ''}" ${cur ? 'aria-current="true"' : ''} aria-label="${SHORT[k]}, ${esc(says)}" onclick="openWeapon('${k}')"><img class="wimg${cur || on ? '' : open ? ' off' : ' locked'}" src="${weaponSrc(k, 56)}" alt="" decoding="sync"><span>${on ? '<i class="dot"></i>' : open ? '' : crown(11)}${SHORT[k]}</span></button>`;
 }
-function rackTile(w, locked){
-  const on = !locked && weaponState(w.id).on, sz = w.id === 'advisor' || w.id === 'herald' ? 60 : 64;
-  return `<button class="rt" onclick="openWeapon('${w.id}')">${on ? '<div class="glo"></div>' : ''}<div class="ic">${forged(w.id, on, sz)}</div><b>${RACK_NAME[w.id] || w.name}</b>
-    ${locked ? `<div class="st" style="margin-top:5px;display:flex;justify-content:center"><span class="dyn">${crown(12)} DYNASTY</span></div>` : `<div class="st${on ? ' gold' : ''}">${rackStatus(w.id)}</div>`}</button>`;
+const arow = (title, line, right, tap) => `<${tap ? `button onclick="${tap}"` : 'div'} class="arow"><span class="grow" style="min-width:0"><b>${title}</b>${line ? `<span class="faint">${line}</span>` : ''}</span>${right}</${tap ? 'button' : 'div'}>`;
+const ghost = (t, fn) => `<button class="ghost" onclick="${fn}">${t}</button>`;
+const mainBtn = (t, fn) => `<button class="main" onclick="${fn}">${t}</button>`;
+// "Locks 4 apps, 1 category and 1 website ›" opens that weapon's targets.
+function locksLink(id){
+  if (!hasList()) return `<button class="locks" onclick="firstPick('${id}')">Pick what it locks ›</button>`;
+  const wn = WNAME[id], l = (W.lists && W.lists[wn]) || W.list;
+  return `<button class="locks" onclick="guardSheet('${wn}')">${l.own ? 'Custom targets: ' : id === 'sentry' ? 'Guards ' : 'Locks '}${listSummary(l)} ›</button>`;
 }
-function featTile(w){
-  const s = W || {}, [sub, right] = weaponLine(w.id);
-  const st = {sentry:() => weaponState('sentry').text, fortress:() => fortLeft(s.fortress) + ' left', banish:() => 'Until ' + hmClock(secMin(s.banish)),
-    ceasefire:() => s.ceaseEnds ? 'Until ' + hmClock(secMin(s.ceaseEnds)) : 'In force', treasury:() => right}[w.id];
-  const line = w.id === 'fortress' ? 'Gates open at ' + clock(s.fortress) : sub;
-  return `<button class="feat" onclick="openWeapon('${w.id}')"><div class="ic">${forged(w.id, true, 74)}</div><div class="grow"><b style="font-size:19px;display:block">${w.name}</b>
-    <div class="gold s15" style="margin-top:3px;font-weight:600">${st ? st() : right}</div><div class="faint" style="margin-top:3px;font-size:13px">${line}</div></div><span class="chev">›</span></button>`;
+// What the stage shows for a weapon: {lit, status (gold line), big + under (time left), body (its controls), foot}.
+function stageOf(id){
+  const s = W || {}, foot = LIST_WEAPONS.some(x => x[0] === id) ? locksLink(id) : '';
+  if (!unlocked(id)) return {body:`<div class="under" style="margin:0 0 16px">One of five more weapons with Dynasty</div><button class="oxbtn" onclick="openGold('', '${id}')">Get ${SHORT[id]} with Dynasty</button>`};
+  switch (id) {
+    case 'sentry': return sentryStage(s, foot);
+    case 'fortress':
+      if (s.fortress > nowSec()) return {lit:true, status:'The drawbridge is up', big:`<span data-left="${s.fortress}">${fortLeft(s.fortress)}</span>`, under:'Gates open at ' + clock(s.fortress), body:ghost('Lower the drawbridge', 'leaveWall()'), foot};
+      return {body:`<div class="picks four p3d">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>` + mainBtn('Raise the drawbridge', 'raiseWall()'), foot};
+    case 'banish':
+      if (s.banish > nowSec()) return {lit:true, status:'Your targets are banished', big:'until ' + hmClock(secMin(s.banish)), under:'Gone until morning.', body:ghost('Call them back', 'banishBack()'), foot};
+      return {body:arow('Morning starts at', '', `<span class="d">${hhmm2(s.morning || 420)} ›</span>`, 'morningSheet()') + mainBtn('Banish until ' + hhmm(s.morning || 420), 'banishNow()'), foot};
+    case 'ceasefire': return ceaseStage(s, foot);
+    case 'treasury': return treasuryStage(s, foot);
+    case 'herald': return {lit:s.herald, status:s.herald ? 'Calls at ' + hhmm(s.heraldAt || 720) : '', body:arow('Midday check-in', '', swt(s.herald, 'heraldSet(this.checked)')) + ghost('Change the time', 'heraldSheet()')};
+    case 'advisor': {
+      const wk = advisorWeek(), first = wk ? '' : advisorFirst().when;
+      return {lit:!!S.advisorPush, status:!S.advisorPush ? '' : wk ? 'Next report Monday' : 'First report ' + first,
+        body:mainBtn(wk ? "Read last week's report" : "See what you'll get", 'reportSheet()') + (S.advisorPush ? '' : ghost('Turn on the Monday report', 'advisorPushSet(true)'))};
+    }
+  }
 }
-// Handoff 104 (Matthew 2026-12-13): a centered big icon, the name and one short line. The tag shows only without Dynasty.
-// Longer notes live in each page's footer (WEAPON_FOOT).
-const WEAPON_LINE = {'The Sentry':'Five seconds to think before a guarded app opens.', 'Fortress mode':'Lock your targets until the gates open.',
-  'Ceasefire':'Your apps stand down at set times, every day.', 'Banish':'One tap, and your targets are gone until morning.',
-  'Treasury':'A daily allowance for your targets.', 'Herald':"A midday check-in, so the afternoon doesn't get away from you.",
-  'Royal Advisor':'Your week in review, every Monday.', 'My Side Quests':'Three side quests a day. Each one you win earns a medal.'};
-const WEAPON_FOOT = {sentry:'After the wait, you choose: hold the line, or enter for 15 minutes.', fortress:'Lowering the drawbridge early takes a 10-second wait.',
-  treasury:'When it runs out, your targets lock until midnight.'};
-// Handoff 113 (Matthew 2026-12-13) STANDING RULE: one icon per weapon page. While a weapon is active its hero replaces weaponHead;
-// the animation runs on that single icon, over a soft static halo. Then name, gold status, big time (if any), one dim line.
+// Dynasty (Matthew 2026-11-28): the Sentry guards every target, on or off. Free play: one app, picked from the targets.
+function sentryStage(s, foot){
+  const sen = s.sentry || {}, dy = dynasty(), ps = openPasses(), on = dy ? sen.mode === 'all' : sen.mode === 'one' && !!sen.apps, held = (s.holds || {})[today()];
+  const status = ps.length ? 'Pass open' : on ? 'On guard' + (held ? ' · Held ' + (held === 1 ? 'once' : held + ' times') : '') : '';
+  const pass = ps.length ? `<button class="arow" onclick="passSheet()"><span class="row grow" style="gap:12px;min-width:0">${guardBox('pass', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('pass', 0, 'title', 'height:20px;font-size:16px')}<span class="faint">Guarded again at ${clock(ps[0].until)}</span></span></span><span class="d">${passLeft(ps[0])} ›</span></button>` : '';
+  if (dy) return {lit:on, status, body:pass + arow('Guard all your targets', '', swt(on, "sentryMode(this.checked ? 'all' : 'off')")), foot};
+  const app = sen.apps ? `<div class="arow"><span class="row grow" style="gap:12px;min-width:0">${guardBox('sentry', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('sentry', 0, 'title', 'height:22px;font-size:16px')}</span></span>${swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')")}</div>` : '';
+  return {lit:on, status, body:pass + app + (sen.apps ? ghost('Change the app', 'sentryChoose()') : mainBtn('Choose one app to guard', 'sentryChoose()')),
+    foot:`<button class="locks gold" onclick="openGold('', 'sentry')">Guard all your targets with Dynasty ›</button>`};
+}
+function passSheet(){ sheet(`<i hidden data-again="pass"></i><h2 style="margin:0">The Sentry</h2>${passesCard()}<button class="link" style="width:100%" onclick="closeSheet()">Done</button>`); }
+// When a ceasefire next starts, by its days.
+function ceaseStart(c){
+  const now = new Date();
+  for (let i = 0; i < 9; i++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 0, c.start); if (d > now && ceaseDayList(c).includes(d.getDay() + 1)) return d; }
+  return null;
+}
+function ceaseStage(s, foot){
+  const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT, starts = list.map((c, i) => ({c, i, d:ceaseStart(c)}));
+  const next = starts.filter(x => x.c.on && x.d).sort((a, b) => a.d - b.d)[0], note = s.ceasePending ? '<p class="note">Your changes start tomorrow.</p>' : '';
+  if (s.ceaseOn) { const c = ceaseNow(list), end = s.ceaseEnds ? secMin(s.ceaseEnds) : c ? c.end : 0;
+    return {lit:true, status:'Ceasefire in force', big:'until ' + hmClock(end), under:`${c ? esc(c.name) + ' ceasefire. ' : ''}Your targets stand down.`, body:`<div class="two">${ghost('End it early', 'ceaseEndEarly()') + ghost("Edit ›", "ceaseAll()")}</div>` + note, foot}; }
+  const x = next || starts[0], more = list.length - 1, ds = next && dayStr(next.d);
+  const when = !next ? '' : (ds === today() ? '' : ds === addDays(today(), 1) ? 'tomorrow ' : weekday(ds) + ' ') + 'at ' + hhmm(next.c.start);
+  return {lit:!!next, status:next ? 'Next ' + when : '',
+    body:`<div class="arow" onclick="if(!event.target.closest('.sw'))ceaseOpen(${x.i})"><button class="plain grow" style="min-width:0;padding:0;text-align:left;color:inherit;font:inherit"><b>${esc(x.c.name)}</b><span class="faint">${hhmm(x.c.start)} to ${hhmm(x.c.end)}, ${ceaseDaysSay(x.c)}</span></button>${swt(x.c.on, `ceaseEdit(${x.i},'on',this.checked)`)}</div>
+      <div class="two">${list.length < 6 ? ghost('Add a ceasefire', 'ceaseOpen(null)') : ''}${more ? ghost(more + ' more ›', 'ceaseAll()') : ''}</div>` + (note || '<p class="note">Changes start the next day.</p>'), foot};
+}
+const ceaseDaysSay = c => { const t = ceaseDaysText(c); return t === 'Every day' ? 'every day' : t; };
+// All of them, with the day drawn as a strip.
+function ceaseAll(){
+  const s = W || {}, list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT;
+  const strip = Array.from({length:48}, (_, i) => { const t = i * 30; const c = list.find(c => c.on && (c.start < c.end ? t >= c.start && t < c.end : t >= c.start || t < c.end)); return `<i style="background:${c ? (CEASE_COLOR[list.indexOf(c) % 3]) : 'transparent'}"></i>`; }).join('');
+  sheet(`<i hidden data-again="cease"></i><h2>Your ceasefires</h2><div class="daystrip">${strip}</div>
+    <div class="spread faint" style="font-size:11px"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
+    <div class="card" style="padding:4px 16px;margin-top:14px">${list.map((c, i) => `<div class="setrow crow" onclick="if(!event.target.closest('.sw'))ceaseOpen(${i})"><i class="cdot" style="background:${CEASE_COLOR[i % 3]};opacity:${c.on ? 1 : .4}"></i><div class="grow"><b class="s15">${esc(c.name)}</b>
+      <div class="d" style="font-size:20px;${c.on ? '' : 'opacity:.5'}">${hhmm2(c.start)} – ${hhmm2(c.end)}</div>
+      <div class="faint">${ceaseDaysText(c)}</div></div>${swt(c.on, `ceaseEdit(${i},'on',this.checked)`)}<span class="chev">›</span></div>`).join('')}</div>
+    <p class="faint" style="margin:6px 0 10px">Tap a ceasefire to change it. ${s.ceasePending ? 'Your changes start tomorrow.' : 'Changes start the next day.'}</p>
+    ${list.length < 6 ? '<button onclick="ceaseOpen(null)">+ Add a ceasefire</button>' : ''}<button class="link" style="width:100%" onclick="closeSheet()">Done</button>`);
+}
+// Treasury counts the player's targets. The phone only says when the allowance runs out, not minutes so far.
+const TREASURY = [[30, '30', 'min', '30 minutes'], [60, '1', 'hour', '1 hour'], [120, '2', 'hours', '2 hours']];
+const treasuryPicks = fn => `<div class="picks p3d">${TREASURY.map(([v, n, u]) => `<button class="${v === (pageState.allow || (W && W.treasury) || 60) ? 'on' : ''}" onclick="pageState.allow=${v};${fn}"><b class="d">${n}</b><span>${u}</span></button>`).join('')}</div>`;
+const treasuryBtn = () => { const v = pageState.allow || W.treasury || 60; return mainBtn('Set ' + (TREASURY.find(x => x[0] === v) || [0, 0, 0, hmLong(v)])[3] + ' per day', `closeSheet();treasurySet(${v})`); };
+function treasuryStage(s, foot){
+  const tm = s.treasury || 0, now = s.treasuryNow || 0, note = tm !== now ? '<p class="note">Your change starts tomorrow.</p>' : '';
+  if (!tm && !now) return {body:treasuryPicks('repaint()') + treasuryBtn(), foot};
+  if (s.treasuryOut) return {lit:true, status:'The Treasury is closed', big:'Spent', under:'Your targets are locked until midnight.', body:ghost('Open the treasury for today', 'treasuryOpenEarly()') + note, foot};
+  return {lit:!!now, status:now ? 'The Treasury is guarded' : 'Starts tomorrow', big:hmShort2(now || tm), under:'per day, then your targets lock until midnight.', body:ghost('Change the allowance', 'treasurySheet()') + note, foot};
+}
+function treasurySheet(){
+  sheet(`<i hidden data-again="treasury"></i><div class="stack"><h2 style="margin:0">Your daily allowance</h2>${treasuryPicks('treasurySheet()')}<div>${treasuryBtn()}</div>
+    ${W.treasury ? '<button onclick="closeSheet();treasurySet(0)">Turn the Treasury off</button>' : ''}<p class="faint" style="text-align:center;margin:10px 0 0">Changes start the next day.</p><button class="link" style="width:100%" onclick="pageState.allow=0;closeSheet()">Cancel</button></div>`);
+}
+// A short list of times to pick from.
+const timeRows = (list, cur, fn) => `<div class="card glist" style="padding:2px 16px">${list.map(v => `<button class="grow-g rowbtn" onclick="closeSheet();${fn(v)}"><span class="grow s15" style="${v === cur ? 'font-weight:700' : ''}">${hhmm2(v)}</span>${v === cur ? '<span class="gold">✓</span>' : ''}</button>`).join('')}</div>`;
+function morningSheet(){
+  sheet(`<h2>Morning starts at</h2>${timeRows([300, 330, 360, 390, 420, 450, 480, 510, 540, 600], W.morning || 420, v => `banishMorning(${v})`)}<button class="link" style="width:100%" onclick="closeSheet()">Cancel</button>`);
+}
+function heraldSheet(){
+  const at = W.heraldAt || 720;
+  sheet(`<h2>When should the Herald call?</h2>
+    <div class="card herald"><div class="note" style="margin:0"><div class="ib" style="width:36px;height:36px;border-radius:9px;background:#141210">${crown(20)}</div><div class="grow"><div class="spread"><b class="s15">Conquer</b><span class="faint">${hhmm2(at)}</span></div>
+      <b class="s15">Midday report from your Herald</b><div class="s15">Your army stands ${fmt(todayMin.points)} strong. Hold the line until dinner.</div></div></div></div>
+    ${timeRows([600, 660, 720, 780, 840, 900, 960], at, v => `heraldSet(true, ${v})`)}
+    <p class="faint" style="text-align:center">The Herald only reports your own army. It never mentions a rival or a result.</p><button class="link" style="width:100%" onclick="closeSheet()">Cancel</button>`);
+}
+function reportSheet(){ sheet(`<i hidden data-again="report"></i><div class="spread"><span></span><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>${advisorPage()}`); }
+// Sheets that show live settings are drawn again whenever the page is.
+const AGAIN = {pass:() => openPasses().length ? passSheet() : closeSheet(), cease:ceaseAll, treasury:treasurySheet, report:reportSheet};
+// Swipe the stage to change weapon.
+let swipeAt = null;
+document.addEventListener('touchstart', e => { const t = e.touches[0]; swipeAt = e.touches.length === 1 && t.clientX > 24 && e.target.closest && e.target.closest('.arm .stage,.arm .ctrl') ? [t.clientX, t.clientY] : null; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if (!swipeAt) return; const t = e.changedTouches[0], dx = t.clientX - swipeAt[0], dy = t.clientY - swipeAt[1]; swipeAt = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+  const i = WEAPON_ART.indexOf(pageState.weapon) + (dx < 0 ? 1 : -1); if (WEAPON_ART[i]) { fx('tap'); openWeapon(WEAPON_ART[i]); }
+}, {passive:true});
+// Side quests page: one icon, then name, gold status, big line, one dim line (handoff 113).
 function weaponHero(cls, art, name, lbl, big, dim, bigPx){
   return `${backBtn('Armory', 'armoryBack()')}<div class="${cls}" style="text-align:center;margin:8px 0 26px"><div style="position:relative;display:inline-block"><div class="whalo"></div><div style="position:relative;display:flex;justify-content:center">${art}</div></div>
     <h1 class="fa-t1" style="margin:10px 0 0">${name}</h1><p class="lbl gold fa-t1" style="margin:12px 0 0">${lbl}</p>
-    ${big ? `<div class="big fa-t2" style="font-size:${bigPx || 56}px;line-height:${bigPx ? 1.15 : 1.1};margin:${bigPx ? '6px 24px 0' : '4px 0 0'}">${big}</div>` : ''}<p class="dim s15 fa-t3" style="margin:${big ? 4 : 8}px 24px 0">${dim}</p></div>`;
+    <div class="big fa-t2" style="font-size:${bigPx}px;line-height:1.15;margin:6px 24px 0">${big}</div><p class="dim s15 fa-t3" style="margin:4px 24px 0">${dim}</p></div>`;
 }
 const hmClock = min => (Math.floor(min / 60) % 12 || 12) + ':' + String(min % 60).padStart(2, '0');
 const secMin = sec => { const d = new Date(sec * 1000); return d.getHours() * 60 + d.getMinutes(); };
-function weaponHead(title, desc, tag, art){
-  const w = WEAPONS.find(x => x.name === title);
-  const pic = art ? `<div style="display:flex;justify-content:center">${art}</div>` : w ? `<div style="display:flex;justify-content:center">${forged(w.id, weaponState(w.id).on, 76)}</div>` : '';
-  return `${backBtn('Armory', 'armoryBack()')}<div style="text-align:center;margin:10px 0 18px">${pic}
-    <h1 style="margin:12px 0 6px">${title}</h1><p class="dim s15" style="margin:0 20px">${WEAPON_LINE[title] || desc}</p>
-    ${dynasty() ? '' : `<span class="lbl gold" style="display:inline-block;margin-top:10px">${tag || 'Dynasty'}</span>`}</div>`;
-}
 const foot = t => `<p class="faint" style="text-align:center;margin-top:28px">${t}</p>`;
 // Which apps a weapon guards. The page leaves empty boxes (data-guard="red:3"); on the phone Apple draws each app's icon
 // and name over them (ST.guardLabels), so the app itself never learns which apps they are. In a browser, stand-in names show.
@@ -3092,37 +2980,8 @@ function pickCard(then){
 </div>`;
 }
 const WLABEL = {wall:'Fortress', cease:'Ceasefire', banish:'Banish', treasury:'Treasury', sentry:'The Sentry'};
-// The rows of one list with Apps | Categories | Websites tabs; a tab with nothing in it is hidden. key: 'list' or 'list-<weapon>'.
-// The phone orders a list apps, then categories, then websites, so each tab's rows start after the ones before it.
-function guardRows(key, l, o){
-  o = o || {};
-  const a = l.apps || 0, c = l.cats || 0, w = l.webs || 0;
-  const kinds = [['apps', 'Apps', a, 0, 'apps'], ['cats', 'Categories', c, a, 'categories'], ['webs', 'Websites', w, a + c, 'websites']].filter(k => k[2] > 0);
-  if (!kinds.length) return '';
-  const cur = kinds.find(k => k[0] === pageState.gkind) || kinds[0], kind = cur[0], n = cur[2], base = cur[3];
-  const shown = pageState.guardAll && !o.max ? n : Math.min(n, o.max || 5);
-  if (o.max) {   // My Armory (28d): rows sit in the card, and "Show all" counts every kind and opens the whole list
-    const total = a + c + w;
-    return seg2(kinds, kind) + `<div class="glist">${Array.from({length:shown}, (_, i) => guardRow(key, base + i)).join('')}</div>
-      ${total > shown ? `<button class="link" style="padding:12px 0 0;background:none;border:0;border-top:1px solid var(--line);border-radius:0;width:100%;text-align:center;color:var(--ink)" onclick="sharedListAll()">Show all ${total}</button>` : ''}`;
-  }
-  const seg = `<div class="tabs gseg">${kinds.map(([k, t, m]) => [k, t + ' ' + m]).map(([k, t]) => `<button class="${k === kind ? 'on' : ''}" onclick="pageState.gkind='${k}';pageState.guardAll=false;repaint()">${t}</button>`).join('')}</div>`;
-  // A group's own exceptions can't be told apart (Apple's tokens are sealed), so a group says "Whole group" only when none are kept.
-  const note = kind === 'cats' && !(l.open > 0) ? '<span class="faint" style="white-space:nowrap">Whole group</span>' : '';
-  const row = i => `<div class="grow-g">${guardBox(key, base + i, 'icon')}<div class="grow" style="min-width:0">${guardBox(key, base + i, 'title', 'height:22px')}</div>${note}</div>`;
-  return seg + `<div class="card glist" style="padding:2px 14px">${Array.from({length:shown}, (_, i) => row(i)).join('')}
-    ${n > shown ? `<button class="link" style="padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:center;color:var(--ink)" onclick="pageState.guardAll=true;repaint()">Show all ${n} ${cur[4]}</button>` : ''}</div>`;
-}
 // A weapon's "What it locks" (handoff section 28b): the shared list it follows, or its own custom list.
 const guardRow = (key, i) => `<div class="grow-g">${guardBox(key, i, 'icon')}<div class="grow" style="min-width:0">${guardBox(key, i, 'title', 'height:22px')}</div></div>`;
-const seg2 = (kinds, kind) => `<div class="tabs gseg">${kinds.map(([k, t, m]) => `<button class="${k === kind ? 'on' : ''}" onclick="pageState.gkind='${k}';repaint()">${t} <b>${m}</b></button>`).join('')}</div>`;
-// The whole shared list, grouped by kind.
-function sharedListAll(){
-  const l = W.list, a = l.apps || 0, c = l.cats || 0, w = l.webs || 0;
-  const part = (t, n, base) => n ? `<p class="lbl" style="margin:14px 0 6px">${t}</p><div class="card glist" style="padding:2px 14px">${Array.from({length:n}, (_, i) => guardRow('list', base + i)).join('')}</div>` : '';
-  sheet(`<h2>Your targets</h2>${part('Apps', a, 0)}${part('Categories', c, a)}${part('Websites', w, a + c)}
-    <button class="link" style="width:100%;margin-top:8px" onclick="closeSheet()">Done</button>`);
-}
 // "Unlocked: N apps" (handoff 28f): apps kept open inside the list's whole groups; Edit reopens step 2.
 function openCard(wn, l){
   const n = l.open || 0; if (!n || !(l.cats > 0)) return '';
@@ -3131,7 +2990,7 @@ function openCard(wn, l){
   return `<div class="card row" style="gap:14px;margin-top:10px"><div class="row" style="gap:0">${icons}</div><div class="grow"><b class="s15">Unlocked: ${plural(n, 'app', 'apps')}</b><div class="faint">Kept open inside your groups</div></div>
     <button class="link" style="padding:0;color:var(--ink)" onclick="pickOpen('${wn || ''}')">Edit</button></div>`;
 }
-async function pickOpen(wn){ await ST.weaponOpenPick(wn ? {weapon:wn} : {}).catch(() => {}); await loadWeapons(); repaint(); }
+async function pickOpen(wn){ closeSheet(); await ST.weaponOpenPick(wn ? {weapon:wn} : {}).catch(() => {}); await loadWeapons(); repaint(); }
 // Handoff 104: with a list, one row ("Change ›") that opens a sheet with the shared and custom list options.
 // No list yet: the first-time pick card.
 const WTHE = {sentry:'the Sentry', wall:'the Fortress', cease:'Ceasefire', banish:'Banish', treasury:'the Treasury'};
@@ -3139,68 +2998,35 @@ function listSummary(l){
   const parts = [[l.apps, 'app', 'apps'], [l.cats, 'category', 'categories'], [l.webs, 'website', 'websites']].filter(x => x[0] > 0).map(x => plural(x[0], x[1], x[2]));
   return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0] || '';
 }
-function guardList(title, opts){
-  const wn = WNAME[(opts || {}).weapon];
-  if (!hasList()) return `<p class="lbl" style="margin:18px 0 8px">${title}</p>` + pickCard();
-  const l = (W.lists && W.lists[wn]) || W.list, n = (l.apps || 0) + (l.cats || 0) + (l.webs || 0);
-  const icons = Array.from({length:Math.min(n, 2)}, (_, i) => guardBox('list-' + wn, i, 'icon', 'width:30px;height:30px;border-radius:7px')).join('');
-  return `<p class="lbl" style="margin:22px 0 8px">${title}</p>
-    <button class="card" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;margin:0" onclick="guardSheet('${wn}', '${esc(title).replace(/'/g, '&#39;')}')">
-      <span style="display:flex;gap:6px">${icons}</span><span class="grow"><b class="s15" style="display:block">${listSummary(l)}</b><span class="faint" style="font-size:13px">${l.own ? 'Custom targets' : 'Your targets'}</span></span>
-      <span class="faint" style="font-size:15px">Change</span><span class="chev">›</span></button>`;
-}
-function guardSheet(wn, title){
+// A weapon's targets: what it locks, where to change them, which weapons share them, and the small print.
+function guardSheet(wn){
   const l = (W.lists && W.lists[wn]) || W.list, a = l.apps || 0, c = l.cats || 0, w = l.webs || 0, key = 'list-' + wn, the = WTHE[wn] || 'this weapon';
   const rows = [[a, 0], [c, a], [w, a + c]].map(([n, base]) => Array.from({length:n}, (_, i) => guardRow(key, base + i)).join('')).join('');
-  sheet(`<h2 style="margin:6px 0 4px">${title}</h2>
+  sheet(`<h2 style="margin:6px 0 4px">What ${the} ${wn === 'sentry' ? 'guards' : 'locks'}</h2>
     <p class="dim s15" style="margin:0 0 14px">${l.own ? 'These targets are just for ' + the + '.' : 'Right now it aims at your targets, like your other weapons.'}</p>
-    <div class="card glist" style="margin:0 0 14px;padding:2px 14px">${rows}</div>${l.own ? openCard(wn, l) : ''}
+    <div class="card glist" style="margin:0 0 14px;padding:2px 14px">${rows}</div>${openCard(l.own ? wn : '', l)}
     ${l.own ? `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList('${wn}')">Edit these targets</button>
       <button style="margin:0" onclick="closeSheet();weaponListReset('${wn}')">Use your targets again</button>`
     : `<button class="main" style="margin:0 0 10px" onclick="closeSheet();pickWeaponList()">Edit your targets</button>
-      <p class="faint" style="text-align:center;margin:0 0 14px;font-size:13px">Changes every weapon that uses it.</p>
+      <p class="lbl" style="text-align:center;margin:14px 0 8px">Aimed at by</p><div style="display:flex;gap:4px;margin:0 0 16px">${aimedBy()}</div>
       <button style="margin:0" onclick="closeSheet();pickWeaponList('${wn}')">Pick targets just for ${the}</button>`}
-    <div style="text-align:center;margin-top:10px"><button class="link" onclick="closeSheet()">Cancel</button></div>`);
+    <p class="faint" style="text-align:center;margin:14px 0 0">Anything you didn't pick stays open. Emergency calls always work. ${WEAPON_FOOT[wn]}</p>
+    <div style="text-align:center;margin-top:10px"><button class="link" onclick="closeSheet()">Done</button></div>`);
 }
-// My Armory (handoff sections 28d, 28e): the shared list, explained, under the weapons.
 const LIST_WEAPONS = [['sentry', 'sentry'], ['fortress', 'wall'], ['ceasefire', 'cease'], ['treasury', 'treasury'], ['banish', 'banish']];
-function listCount(l){
-  const parts = [[l.apps, 'app', 'apps'], [l.cats, 'category', 'categories'], [l.webs, 'website', 'websites']].filter(x => x[0] > 0);
-  if (parts.length === 1) return plural(parts[0][0], parts[0][1], parts[0][2]);
-  return plural(parts.reduce((t, x) => t + x[0], 0), 'item', 'items');
-}
-// Handoff 132 (Matthew 2026-12-15): one compact card. Icons + count (tap for the whole list), the weapons that aim here
-// (a weapon with its own targets, or still locked behind Dynasty, shows dimmed), and the apps kept open as one line.
 const LIST_WNAMES = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury'};
-function sharedListCard(){
-  const l = W.list, n = (l.apps || 0) + (l.cats || 0) + (l.webs || 0);
-  const icons = Array.from({length:Math.min(n, 5)}, (_, i) => guardBox('list', i, 'icon', `width:40px;height:40px;border-radius:10px;margin-left:${i ? -12 : 0}px;box-shadow:0 0 0 2.5px #1d1b20`)).join('');
-  const more = n > 5 ? `<span style="margin-left:-12px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#2a2a31;box-shadow:0 0 0 2.5px #1d1b20;color:#ecd283;font-weight:700;font-size:14px">+${n - 5}</span>` : '';
-  const aims = LIST_WEAPONS.map(([id, wn]) => {
-    const own = !!(W.lists && W.lists[wn] && W.lists[wn].own), locked = !dynasty() && !(WEAPONS.find(w => w.id === id) || {}).free, dim = own || locked;
-    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;${dim ? 'opacity:.45' : ''}">${forged(id, !dim, 34)}<span style="font-size:10px;line-height:1.2;text-align:center;color:${dim ? 'var(--faint)' : 'var(--dim)'}">${own ? 'Own targets' : locked ? 'Dynasty' : LIST_WNAMES[id]}</span></div>`;
+// The weapons that share "Your targets" (handoff 132). One with its own targets, or still locked behind Dynasty, shows dimmed.
+function aimedBy(){
+  return LIST_WEAPONS.map(([id, wn]) => {
+    const own = !!(W.lists && W.lists[wn] && W.lists[wn].own), locked = !unlocked(id), dim = own || locked;
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">${forged(id, locked ? 'locked' : !dim, 34)}<span style="font-size:10px;line-height:1.2;text-align:center;color:${dim ? 'var(--faint)' : 'var(--dim)'}">${own ? 'Own targets' : locked ? 'Dynasty' : LIST_WNAMES[id]}</span></div>`;
   }).join('');
-  const open = (l.open > 0 && l.cats > 0) ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(236,228,208,.06);margin-top:14px;padding:12px 0 6px"><span class="faint" style="font-size:14px">${plural(l.open, 'app', 'apps')} kept open inside your categories</span><button class="link" style="padding:0;color:#ecd283;font-weight:600;font-size:14px" onclick="pickOpen('')">Edit</button></div>` : '';
-  return `<p class="lbl gold advrule" style="margin-top:0">Your targets</p>
-    <div class="card advc" style="padding:16px 16px 6px">
-      <p class="dim s15" style="margin:0 0 12px">The apps and websites your weapons lock.</p>
-      <button class="plain" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;padding:0;margin:0;color:inherit" onclick="sharedListAll()" aria-label="See all your targets"><span style="display:flex;align-items:center">${icons}${more}</span><span class="grow"></span><span class="chev">›</span></button>
-      <b class="s15" style="display:block;margin-top:12px">${listSummary(l)}</b>
-      <button style="width:100%;margin:12px 0 0;background:transparent;border:1.5px solid rgba(201,165,74,.7);color:#ecd283;font-weight:600" onclick="pickWeaponList()">Choose your targets</button>
-      <p class="lbl" style="margin:14px 0 8px">Aimed at by</p>
-      <div style="display:flex;gap:4px">${aims}</div>${open}
-    </div>`;
 }
-// Handoff 140: the native picker's "Aimed at by" row. Same rules as the Armory card (132); the forged art goes over as PNGs.
-async function svgPng(svg, w, h){
-  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-  await img.decode(); const c = document.createElement('canvas'); c.width = w * 3; c.height = h * 3;
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/png').split(',')[1];
-}
+// Handoff 140: the native picker's "Aimed at by" row. The art goes over as PNGs.
 async function listAims(){
   return Promise.all(LIST_WEAPONS.map(async ([id, wn]) => {
     const own = !!(W && W.lists && W.lists[wn] && W.lists[wn].own), locked = !dynasty() && !(WEAPONS.find(w => w.id === id) || {}).free, dim = own || locked;
-    const png = await svgPng(forged(id, !dim, 34), 34, 37).catch(() => '');
+    const png = await weaponPng(id, 102, 111, dim);
     return {label: own ? 'Own targets' : locked ? 'Dynasty' : LIST_WNAMES[id], dim, png};
   })).catch(() => []);
 }
@@ -3213,11 +3039,11 @@ async function pickWeaponList(weapon, then){
 }
 async function weaponListReset(weapon){ await ST.weaponListReset({weapon}).catch(() => {}); await loadWeapons(); repaint(); }
 // The Sentry's one app (free play), chosen from the weapons list.
-function sentryChoose(){
-  if (!hasList()) { pickWeaponList(); return; }
+async function sentryChoose(){
+  if (!hasList()) { await pickWeaponList(); if (!hasList()) return; }
   const a = W.list.apps || 0;
   if (!a) { toast('Add an app to your targets first.'); return; }
-  sheet(`<h2>Guard which app?</h2><p class="faint" style="margin-top:0">Pick one of your targets.</p>
+  sheet(`<h2>Guard which app?</h2><p class="faint" style="margin-top:0">Pick one of your targets, the one you open without thinking. ${WEAPON_FOOT.sentry}</p>
     <div class="card glist" style="padding:2px 14px">${Array.from({length:a}, (_, i) => `<button class="grow-g rowbtn" onclick="sentryFromList(${i})">${guardBox('list', i, 'icon')}<div class="grow" style="min-width:0">${guardBox('list', i, 'title', 'height:22px')}</div></button>`).join('')}</div>
     <button class="link" style="width:100%" onclick="closeSheet()">Cancel</button>`);
 }
@@ -3266,100 +3092,6 @@ if (NATIVE_LABELS) {
   new MutationObserver(syncGuards).observe(document.body || document.documentElement, {childList:true, subtree:true});
 }
 function swt(on, fn, dis){ return `<label class="sw ivory"><input type="checkbox" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''} onchange="${fn}"><i></i></label>`; }
-function weaponPage(id){
-  const s = W || {};
-  switch (id) {
-    case 'sentry': {
-      const sen = s.sentry || {}, dy = dynasty();
-      const since = sen.since ? 'Guarded since ' + weekday(sen.since) : '';
-      const onGuard = dy ? sen.mode === 'all' : !!sen.apps && sen.mode !== 'off';
-      return (onGuard ? sentryHero() : weaponHead('The Sentry', 'Before a guarded app opens, you see your army and pause for 5 seconds. Then you choose: stay, or enter for 15 minutes.', dy ? 'Dynasty' : 'For everyone'))
-        // Dynasty (Matthew 2026-11-28): only "every app on your list", on or off. One app = a one-app custom list for the Sentry.
-        + (dy ? `<div class="card" style="padding:4px 16px">
-            <div class="setrow"><div class="grow"><b class="s15">All your targets</b><div class="faint">${sen.mode === 'all' ? 'The Sentry is on guard' : 'The Sentry is off'}</div></div>${swt(sen.mode === 'all', "sentryMode(this.checked ? 'all' : 'off')")}</div></div>`
-            + passesCard() + guardList('What the Sentry guards', {weapon:'sentry'}) : '')
-        + (!hasList() && !dy ? `<p class="lbl" style="margin:18px 0 8px">First, your targets</p>${pickCard()}` : '')
-        + (dy ? '' : `<p class="lbl" style="margin:18px 0 8px">Your guarded app · free play gets one</p>
-        <div class="card"><div class="row">${sen.apps ? guardBox('sentry', 0, 'icon', 'width:44px;height:44px;border-radius:11px') : `<div class="wico forge">${forged('sentry', false, 36)}</div>`}<div class="grow" style="min-width:0">${sen.apps ? guardBox('sentry', 0, 'title', 'height:24px;font-size:17px') : '<b>No app yet</b>'}<div class="faint">${sen.apps ? since : 'Pick the one you open without thinking'}</div></div>
-          ${sen.apps ? swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')", sen.mode === 'all') : ''}</div></div>
-        ${passesCard()}
-        <button onclick="sentryChoose()">${sen.apps ? 'Change' : 'Choose'} from your targets</button>
-        <p class="faint">Pick the one app you open without thinking.</p>
-        <button class="upsell" onclick="openGold('', 'sentry')"><div class="ib" style="background:none">${crown(24)}</div><div class="grow"><b class="s15">Guard all your targets</b><div class="faint">Dynasty posts the Sentry on all of them.</div></div><span class="gold s15" style="font-weight:600">See</span></button>`) + foot(WEAPON_FOOT.sentry);
-    }
-    case 'fortress': {
-      if (s.fortress > nowSec()) {
-        // Handoff 111/113: one Fortress icon only, "15 min" / "1h 45m", short footer.
-        return weaponHero(fortAnimOn() ? 'fa-on' : '', fortGate(), 'Fortress mode', 'The drawbridge is up', fortLeft(s.fortress), 'left · gates open at ' + clock(s.fortress))
-          + `${guardList('What the Fortress locks', {weapon:'fortress'})}
-          <button style="margin-top:18px" onclick="leaveWall()">Lower the drawbridge early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 10-second wait.</p>`;
-      }
-      return weaponHead('Fortress mode', 'Raise the drawbridge. All your targets stay locked until the gates open. Lowering it early takes a 10-second wait.')
-        + `<div class="picks four">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>
-        ${guardList('What the Fortress locks', {weapon:'fortress'})}
-        <button class="main" style="margin-top:18px" onclick="raiseWall()">Raise the drawbridge ${fortLabel()}</button>
-        ${foot('Anything you didn\'t pick stays open. Emergency calls always work. ' + WEAPON_FOOT.fortress)}`;
-    }
-    case 'ceasefire': {
-      const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT;
-      const strip = Array.from({length:48}, (_, i) => { const t = i * 30; const c = list.find(c => c.on && (c.start < c.end ? t >= c.start && t < c.end : t >= c.start || t < c.end)); return `<i style="background:${c ? (CEASE_COLOR[list.indexOf(c) % 3]) : 'transparent'}"></i>`; }).join('');
-      const cur = s.ceaseOn ? ceaseNow(list) : null;
-      return (s.ceaseOn ? ceaseHero(s, cur) + `<button style="margin-top:0" onclick="ceaseEndEarly()">End this ceasefire early</button><p class="faint" style="text-align:center;margin:10px 0 0;font-size:13px">Takes a 10-second wait. ${ceaseAgain(list)}</p>` : weaponHead('Ceasefire', 'Your apps stand down at set times, every day, without you lifting a finger.', undefined, cfAnimOn() ? cfSvg(76) : ''))
-        + `<p class="lbl" style="margin:14px 0 6px">Your day</p><div class="daystrip">${strip}</div>
-        <div class="spread faint" style="font-size:11px"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
-        <p class="lbl" style="margin:18px 0 8px">Your ceasefires</p>
-        <div class="card" style="padding:4px 16px">${list.map((c, i) => `<div class="setrow crow" onclick="if(!event.target.closest('.sw'))ceaseOpen(${i})"><i class="cdot" style="background:${CEASE_COLOR[i % 3]};opacity:${c.on ? 1 : .4}"></i><div class="grow"><b class="s15">${esc(c.name)}</b>
-          <div class="d" style="font-size:20px;${c.on ? '' : 'opacity:.5'}">${hhmm2(c.start)} – ${hhmm2(c.end)}</div>
-          <div class="faint">${ceaseDaysText(c)}</div></div>${swt(c.on, `ceaseEdit(${i},'on',this.checked)`)}<span class="chev">›</span></div>`).join('')}</div>
-        <p class="faint" style="margin:6px 0 10px">Tap a ceasefire to change it.</p>
-        ${list.length < 6 ? '<button onclick="ceaseOpen(null)">+ Add a ceasefire</button>' : ''}
-        ${s.ceasePending ? '<p class="faint">Your changes start tomorrow.</p>' : ''}
-        ${guardList('Which apps stand down', {weapon:'ceasefire'})}
-        ${foot('Anything you didn\'t pick stays open. Emergency calls always work. Changes start the next day.')}`;
-    }
-    case 'banish': {
-      if (s.banish > nowSec()) return weaponHero(banAnimOn() ? 'bn-on' : '', `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="bn-glow"></div><div class="bn-emb" style="position:relative;display:flex">${forged('banish', true, 132)}</div></div>`,
-          'Banish', 'Your targets are banished', 'until ' + hmClock(secMin(s.banish)), 'Gone until morning.')
-        + `${guardList('What it locks', {weapon:'banish'})}
-          <button style="margin-top:18px" onclick="banishBack()">Call them back early</button><p class="faint" style="text-align:center;margin:10px 0 30px;font-size:13px">Takes a 10-second wait.</p>`;
-      const mm = s.morning || 420;
-      return weaponHead('Banish', 'One tap, and all your targets are gone until morning.')
-        + `<div class="card" style="text-align:center;padding:28px 18px"><h2 style="margin-top:0">Banish until ${hhmm(mm)}?</h2>
-          <p class="dim s15" style="margin:0">All your targets lock now and stay locked until morning. You can call them back early with a 10-second wait.</p></div>
-        ${guardList('What it locks', {weapon:'banish'})}
-        <p class="lbl" style="margin:18px 0 8px">Morning starts at</p>
-        <div class="card" style="padding:0 16px"><select class="selrow" onchange="banishMorning(+this.value)">${[300, 330, 360, 390, 420, 450, 480, 510, 540, 600].map(v => `<option value="${v}" ${v === mm ? 'selected' : ''}>${hhmm2(v)}</option>`).join('')}</select></div>
-        <button class="main" style="margin-top:28px" onclick="banishNow()">Banish them</button>
-        <div style="text-align:center"><button class="link" onclick="armoryBack()">Not tonight</button></div>${foot('Anything you didn\'t pick stays open. Emergency calls always work.')}`;
-    }
-    case 'treasury': {
-      // Treasury counts the apps on the weapons list. The phone only says when the allowance runs out, not minutes so far.
-      const tm = s.treasury || 0, now = s.treasuryNow || 0;
-      // Handoff 113/118: while Treasury is on, one hero (the coins, animated once right after switching it on) replaces weaponHead.
-      return ((tm || now) ? weaponHero(trAnimOn() ? 'tc-on' : '', trHeroArt(), 'Treasury', s.treasuryOut ? 'The Treasury is closed' : 'The Treasury is guarded',
-          s.treasuryOut ? 'Spent' : hmShort2(now || tm), s.treasuryOut ? 'Your targets are locked until midnight.' : 'per day. When it runs out, your targets lock until midnight.')
-        : weaponHead('Treasury', 'A daily allowance for all your targets. When it runs out, they lock until midnight.'))
-        + (s.treasuryOut ? `<button onclick="treasuryOpenEarly()">Open the treasury for today</button><p class="faint" style="text-align:center;margin:6px 0 0">Takes a 10-second wait. Your allowance is back tomorrow.</p>` : '')
-        + `<p class="lbl" style="margin:18px 0 8px">Daily allowance</p>
-        <div class="picks">${[[30, '30', 'min'], [60, '1', 'hour'], [120, '2', 'hours']].map(([v, n, u]) => `<button class="${v === (tm || 60) ? 'on' : ''}" onclick="treasurySet(${v}, true)"><b class="d">${n}</b><span>${u}</span></button>`).join('')}</div>
-        <div class="card" style="padding:4px 16px"><div class="setrow"><div class="grow"><b class="s15">Treasury on</b><div class="faint">Counts only your targets</div></div>${swt(tm > 0, `treasurySet(this.checked ? ${tm || 60} : 0)`)}</div></div>
-        ${tm !== now ? '<p class="faint">Your change starts tomorrow.</p>' : ''}
-        ${guardList('What it locks', {weapon:'treasury'})}
-        ${foot('Anything you didn\'t pick stays open. Emergency calls always work. ' + WEAPON_FOOT.treasury + ' Changes start the next day.')}`;
-    }
-    case 'advisor': return advisorPage();
-    case 'herald': return (s.herald ? weaponHero(haAnimOn() ? 'ha-on' : '', haHeroArt(), 'Herald', 'The Herald calls at', hhmm2(s.heraldAt || 720), "A midday check-in, so the afternoon doesn't get away from you.")
-        : weaponHead('Herald', "A short check-in at midday, so the afternoon doesn't get away from you."))
-      + `<div class="card herald">${s.herald ? '' : `<div class="d" style="font-size:52px;text-align:center;color:var(--ink)">${hhmm2(s.heraldAt || 720).replace(/ [AP]M/, '')}</div>`}
-        <div class="note"><div class="ib" style="width:36px;height:36px;border-radius:9px;background:#141210">${crown(20)}</div><div class="grow"><div class="spread"><b class="s15">Conquer</b><span class="faint">${hhmm2(s.heraldAt || 720)}</span></div>
-        <b class="s15">Midday report from your Herald</b><div class="s15">Your army stands ${fmt(todayMin.points)} strong. Hold the line until dinner.</div></div></div></div>
-      <p class="lbl" style="margin:18px 0 8px">Settings</p>
-      <div class="card" style="padding:4px 16px"><div class="setrow"><b class="s15 grow">Midday check-in</b>${swt(s.herald, 'heraldSet(this.checked)')}</div>
-        <div class="setrow"><b class="s15 grow">Time</b><select class="selmini" onchange="heraldSet(true, +this.value)">${[600, 660, 720, 780, 840, 900, 960].map(v => `<option value="${v}" ${v === (s.heraldAt || 720) ? 'selected' : ''}>${hhmm2(v)}</option>`).join('')}</select></div></div>
-      ${foot('The Herald only reports your own army. It never mentions a rival or a result.')}`;
-    case 'missions': return missionsPage();
-  }
-}
 const CEASE_DEFAULT = [{name:'Night', start:1320, end:420, days:'all', on:false}, {name:'Work', start:480, end:960, days:'weekdays', on:false}, {name:'Dinner', start:1080, end:1140, days:'all', on:false}];
 const CEASE_COLOR = ['#6b1d27', '#4a3d1c', '#3d2a3a'];
 const hm24 = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -3368,12 +3100,10 @@ async function saveCease(list){
   catch(e) { toast('That didn\'t save. Try again.'); }
   await loadWeapons(); repaint();
 }
-// Matthew 2026-12-14: the spear plants the first time a ceasefire is switched on in each visit to the Ceasefire page.
-let cfSwitchDone = false;
 function ceaseEdit(i, key, val){
+  if (key === 'on' && val && needsList('ceasefire')) return;
   const list = ceaseList();
-  if (key === 'on' && val && !list[i].on && !cfSwitchDone) { cfSwitchDone = true;
-    if (!reduced()) { cfAnimAt = Date.now(); list[i][key] = val; W.cease = list; repaint(); setTimeout(() => fx('seal'), 420); cfRun(); } }
+  if (key === 'on' && val) fx('seal');
   list[i][key] = val; saveCease(list);
 }
 // ---------- Ceasefire editor (handoff 42). days: 'all', 'weekdays' or a list of weekdays, 1 = Sunday ... 7 = Saturday ----------
@@ -3391,9 +3121,10 @@ let ceaseDraft = null;
 // Improvement 10: the Advisor's "Set a Ceasefire" opens a new ceasefire with its suggested time filled in.
 function advisorCease(start, end){
   openWeapon('ceasefire');
-  setTimeout(() => { if (!W || pageState.weapon !== 'ceasefire') return; ceaseOpen(null); Object.assign(ceaseDraft, {start, end, name: start >= 1200 || start < 300 ? 'Night' : 'Evening'}); ceaseSheet(); }, 60);
+  setTimeout(() => { if (!W || pageState.weapon !== 'ceasefire' || !hasList()) return; ceaseOpen(null); Object.assign(ceaseDraft, {start, end, name: start >= 1200 || start < 300 ? 'Night' : 'Evening'}); ceaseSheet(); }, 60);
 }
 function ceaseOpen(i){
+  if (needsList('ceasefire')) return;
   const list = ceaseList();
   ceaseDraft = i == null ? {i:null, name:'Ceasefire ' + (list.length + 1), start:780, end:840, days:[1,2,3,4,5,6,7], on:true, sel:'start'}
     : {...list[i], i, days:ceaseDayList(list[i]), sel:'start'};
@@ -3444,54 +3175,6 @@ const ceaseEndEarly = () => { const l = W.cease && W.cease.length ? W.cease : CE
 const treasuryOpenEarly = () => waitSheet({q:'Open the treasury for today?', line:'The treasury opens in {t} and stays open until midnight.', btn:'Open the treasury', act:() => ST.treasuryOpen()});
 // The running ceasefire by the clock (for its name on the card).
 // P10: when the current ceasefire next starts, named ("Your Work ceasefire runs again tomorrow at 9 AM.").
-// Handoff 112 (Matthew 2026-12-13): Ceasefire in force hero. Plays ONCE per ceasefire period (S.ceaseAnimFor = period key):
-// the spear drops and plants (dust, fx('seal')), the pennant unfurls with a wave, glint, then the text rises. Reduce Motion skips it.
-let cfAnimAt = 0;
-const cfAnimOn = () => Date.now() - cfAnimAt < 2000;
-const CF = {FOLD:'M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12 L49 24 L58 37 C53 36 48 36 43 38 C33 42 26 34 16 38 Z', B1:'M24 0 C30 14 30 30 24 50 L33 50 C37 30 37 14 33 0 Z', B2:'M42 0 C46 14 46 30 42 50 L46 50 C49 30 49 14 46 0 Z', B3:'M18 0 C22 14 22 30 18 50 L21 50 C24 30 24 14 21 0 Z', B4:'M36 0 C39 14 39 30 36 50 L38.5 50 C41 30 41 14 38.5 0 Z', TOP:'M16 13 C26 9 33 17 43 13 C48 11 53 11 58 12'};
-function cfSvg(w = 132){
-  const g = forgeDefs(true), OL = FORGE_OL, lt = '#fbf6e8', dk = '#9a917b';
-  return `<svg width="${w}" height="${Math.round(w * 70 / 64)}" viewBox="0 0 64 70" style="overflow:visible">${g.d}
-  <g id="cfSpear" style="opacity:0" transform="translate(0 -70)">
-  <g transform="translate(0 5)"><g id="cfFlag" style="opacity:0"><path id="cfF" fill="${g.M}" ${OL}/>
-   <clipPath id="cfc"><path id="cfC"/></clipPath>
-   <g clip-path="url(#cfc)"><path id="cfB1" fill="#000" opacity=".09"/><path id="cfB2" fill="#000" opacity=".07"/><path id="cfB3" fill="#fff" opacity="${g.hi * .3}"/><path id="cfB4" fill="#fff" opacity="${g.hi * .25}"/></g>
-   <path id="cfT" stroke="#fff" stroke-opacity="${g.hi}" stroke-width="1.1" fill="none"/></g></g>
-  <rect x="12.4" y="18" width="3.4" height="50" rx="1.6" fill="${g.V}" ${OL}/>
-  ${[20, 31, 41].map(y => `<rect x="11.4" y="${y}" width="5.4" height="2.4" rx="1" fill="${g.M}" ${OL}/>`).join('')}
-  <g transform="translate(14.1 19.4) scale(.7) translate(-14.1 -19.4)">
-   <path d="M14.1 0 L18.6 9 C18.8 11 17.2 13 15.4 15 H12.8 C11 13 9.4 11 9.6 9 Z" fill="${g.M}" ${OL}/>
-   <path d="M14.1 0 L18.6 9 C18.8 11 17.2 13 15.4 15 H14.1 Z" fill="${dk}" opacity=".55"/>
-   <path d="M14.1 1 V14.6" stroke="${lt}" stroke-width=".7" opacity=".9"/>
-   <path id="cfGlint" d="M14.1 0 L18.6 9 C18.8 11 17.2 13 15.4 15 H12.8 C11 13 9.4 11 9.6 9 Z" fill="#fff" opacity="0"/>
-   <path d="M12.2 15 H16 L15.6 19 H12.6 Z" fill="${g.V}" ${OL}/>
-   <rect x="11.3" y="17.2" width="5.6" height="2.2" rx="1" fill="${g.M}" ${OL}/></g></g>
-  <ellipse id="cfD1" cx="14.1" cy="68.5" rx="0" ry="0" fill="#efe7d2" opacity="0"/></svg>`;
-}
-function cfFrame(t){
-  const sp = document.getElementById('cfSpear'); if (!sp) return false;
-  const ease = x => x < 0 ? 0 : x > 1 ? 1 : x, outBack = x => { const c = 1.7; x = x - 1; return 1 + (c + 1) * x * x * x + c * x * x; };
-  const tf = (d, sx, amp, ph) => d.replace(/(-?[\d.]+)[ ,](-?[\d.]+)/g, (m, X, Y) => { X = +X; Y = +Y; const u = X - 16; return (16 + u * sx).toFixed(2) + ' ' + (Y + amp * Math.sin(u * .16 - ph) * (u / 42)).toFixed(2); });
-  let y; if (t < .1) y = -70; else if (t < .42) { const k = (t - .1) / .32; y = -70 * (1 - k * k); } else { const k = (t - .42) / .3; y = k < 1 ? 2.2 * Math.sin(k * Math.PI) * (1 - k) : 0; }
-  sp.setAttribute('transform', `translate(0 ${y.toFixed(2)})`); sp.style.opacity = t < .1 ? 0 : Math.min(1, (t - .1) / .08);
-  const sx = t < .48 ? .04 : Math.max(.04, outBack(ease((t - .48) / .5)));
-  const amp = t < .48 ? 0 : 4.5 * Math.exp(-(t - .48) * 2.2) * (1 - ease((t - 1.5) / .4)), ph = (t - .48) * 11;
-  document.getElementById('cfFlag').style.opacity = t < .48 ? 0 : Math.min(1, (t - .48) / .08);
-  for (const [id, k] of [['cfF', 'FOLD'], ['cfC', 'FOLD'], ['cfB1', 'B1'], ['cfB2', 'B2'], ['cfB3', 'B3'], ['cfB4', 'B4'], ['cfT', 'TOP']]) document.getElementById(id).setAttribute('d', tf(CF[k], sx, amp, ph));
-  const dk = (t - .42) / .45, d1 = document.getElementById('cfD1');
-  if (dk > 0 && dk < 1) { d1.setAttribute('rx', (3 + 12 * dk).toFixed(2)); d1.setAttribute('ry', (.8 + 1.6 * dk).toFixed(2)); d1.setAttribute('opacity', (.45 * (1 - dk)).toFixed(3)); } else d1.setAttribute('opacity', 0);
-  const gk = (t - 1) / .4; document.getElementById('cfGlint').setAttribute('opacity', gk > 0 && gk < 1 ? (.6 * Math.sin(gk * Math.PI)).toFixed(3) : 0);
-  return true;
-}
-function cfRun(){ const step = () => { if (!cfAnimOn()) { cfFrame(2); return; } cfFrame((Date.now() - cfAnimAt) / 1000); requestAnimationFrame(step); }; requestAnimationFrame(step); }
-function ceaseHero(s, cur){
-  const key = String(s.ceaseEnds || (cur ? today() + '-' + cur.start : today()));
-  if (S.ceaseAnimFor !== key) { S.ceaseAnimFor = key; save(); if (!reduced() && !cfAnimOn()) { cfAnimAt = Date.now(); setTimeout(() => fx('seal'), 420); setTimeout(cfRun, 0); } }
-  const go = cfAnimOn(), endMin = s.ceaseEnds ? (d => d.getHours() * 60 + d.getMinutes())(new Date(s.ceaseEnds * 1000)) : (cur ? cur.end : 0);
-  const night = cur && cur.start >= 1080;
-  return weaponHero(go ? 'cf-on' : '', `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="cf-glow"></div><div style="position:relative;display:flex">${go ? cfSvg() : forged('ceasefire', true, 132)}</div></div>`,
-    'Ceasefire', 'Ceasefire in force', 'until ' + hmClock(endMin), `${cur ? esc(cur.name) + ' ceasefire. ' : ''}Your targets stand down ${night ? 'until morning' : 'for now'}.`);
-}
 function ceaseAgain(list){
   const c = ceaseNow(list); if (!c) return 'Your schedule runs again as set.';
   const now = new Date();
@@ -3513,7 +3196,7 @@ function ceaseNow(list){
 async function openLinked(){
   const r = await (ST.pendingLink ? ST.pendingLink() : Promise.resolve({})).catch(() => ({}));
   if (r && r.join) { await openInvite(cleanCode(r.join)); return; }
-  if (r && r.weapon && WEAPONS.some(w => w.id === r.weapon)) { await loadWeapons(); openArmory(r.weapon); }
+  if (r && r.weapon && WEAPONS.some(w => w.id === r.weapon)) { if (r.weapon === 'advisor') openReport(); else openArmory(r.weapon); }
 }
 async function sentryPick(){
   const r = await ST.sentryPick().catch(() => ({picked:false}));
@@ -3545,19 +3228,11 @@ async function copyLog(){
   const ok = document.execCommand && document.execCommand('copy'); t.remove();
   toast(ok ? 'Copied. Paste it into a message.' : 'Copying didn\'t work. Take screenshots instead.');
 }
-async function sentryMode(mode){ await ST.sentrySet({mode}).catch(()=>{}); await loadWeapons();
-  if (mode !== 'off' && !reduced()) { snAnimAt = Date.now(); setTimeout(() => fx('sealHeavy'), 500); }
-  repaint(); }
-// Handoff 108 (Matthew 2026-12-13): the Sentry stands guard. While it's on, the page shows the lit shield + "On guard";
-// right after switching it on, the grey shield lifts and slams down, lights up gold (glow, ring, sweep, boss swell), then the text rises.
-let snAnimAt = 0;
-const snAnimOn = () => Date.now() - snAnimAt < 2200;
-function sentryHero(){
-  const sh = 'M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z', go = snAnimOn();
-  let lit = forged('sentry', true, 132).replace(/(<circle cx="32" cy="31" r="7\.6"[^>]*\/>)/, '<g class="sn-eye">$1</g>');
-  lit = lit.replace(/<\/svg>$/, `<defs><clipPath id="snc"><path d="${sh}"/></clipPath><linearGradient id="sng" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#snc)"><rect class="sn-sweep" x="22" y="-5" width="14" height="80" fill="url(#sng)"/></g></svg>`);
-  return weaponHero(go ? 'sn-go' : '', `<div class="sn-wrap"><div class="sn-glow"></div><div class="sn-ring"></div><div class="sn-slam">${go ? `<div style="display:flex">${forged('sentry', false, 132)}</div>` : ''}<div class="sn-lit">${lit}</div></div></div>`,
-    'The Sentry', 'On guard', '', 'Five seconds to think before any of your targets opens.');
+async function sentryMode(mode){
+  if (mode === 'all' && needsList('sentry')) return;
+  await ST.sentrySet({mode}).catch(()=>{}); await loadWeapons();
+  if (mode !== 'off') fx('sealHeavy');
+  repaint();
 }
 // ---------- Fortress length (handoff 39): 1, 2 or 4 hours, or a custom "hold for" / "hold until" (15 min to 8 h) ----------
 const FORT_MIN = 15, FORT_MAX = 480;   // 15 = Apple's shortest DeviceActivity schedule (Matthew 2026-12-02)
@@ -3628,154 +3303,47 @@ function fortSet(){
 function fortHeld(){
   if (S.fortEnd && S.fortEnd <= nowSec()) { delete S.fortEnd; delete S.fortAt; save(); toast('Your fortress held. The gates are open.'); }
 }
-// Handoff 103 (Matthew 2026-12-13): the drawbridge goes up. The Fortress art with an iron portcullis in its arch; right after
-// raising it, the gate drops once (bounce, thud, dust, gold glow), then the label and timer rise in. No sound; Reduce Motion skips it.
-let fortAnimAt = 0;
-const fortAnimOn = () => Date.now() - fortAnimAt < 2000;
-// 106: the bridge rises on its base hinge (scaleY 0 -> 1 about y=66, ease-in pow 2.2, 0.10-0.62 s) while the chains shorten; the flat piece fades.
-// Driven by a transform attribute each frame (no CSS transform-origin on the group). End frame = the static icon.
-const fortK = () => { const u = Math.min(1, Math.max(0, ((Date.now() - fortAnimAt) / 1000 - .1) / .52)); return Math.pow(u, 2.2); };
-function fortBridge(k){
-  const b = document.querySelector('.fa-on .fbrg'), c = document.querySelector('.fa-on .fch'), f = document.querySelector('.fa-on .fa-flat');
-  if (!b) return false;
-  b.setAttribute('transform', `translate(0 ${(66 * (1 - k)).toFixed(2)}) scale(1 ${Math.max(.001, k).toFixed(4)})`);
-  const y = (66 - 20 * k).toFixed(2); c && c.setAttribute('d', `M20.5 31 L24 ${y} M43.5 31 L40 ${y}`);
-  f && f.setAttribute('opacity', (1 - k).toFixed(3));
-  return true;
-}
-function fortRise(){ const step = () => { if (!fortAnimOn()) return; const k = fortK(); if (fortBridge(k) && k >= 1) return; requestAnimationFrame(step); }; step(); }
-function fortGate(){
-  let svg = forged('fortress', true, 132);
-  if (fortAnimOn()) { const k = fortK(), y = (66 - 20 * k).toFixed(2);
-    svg = svg.replace('<g class="fbrg">', `<path class="fa-flat" d="M24 66 L40 66 L43 69.5 L21 69.5 Z" fill="#9a917c" stroke="#000" stroke-opacity=".4" stroke-width=".5" opacity="${(1 - k).toFixed(3)}"/><g class="fbrg" transform="translate(0 ${(66 * (1 - k)).toFixed(2)}) scale(1 ${Math.max(.001, k).toFixed(4)})">`)
-      .replace(/(<path class="fch" d=")[^"]*/, `$1M20.5 31 L24 ${y} M43.5 31 L40 ${y}`); }
-  svg = svg.replace('<path d="M12 3.4', '<path class="fa-flag" d="M12 3.4');
-  const dust = [[-46,-10],[-30,-22],[-14,-28],[14,-28],[30,-22],[46,-10],[-58,0],[58,0]].map(([dx, dy], i) => `<i class="fa-d" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${(.6 + i * .015).toFixed(3)}s"></i>`).join('');
-  return `<div style="position:relative;display:inline-block;padding:10px 30px"><div class="fa-glow"></div><div class="fa-emb" style="position:relative;display:flex">${svg}</div>${dust}</div>`;
-}
 async function raiseWall(){
-  if (!hasList()) { pickWeaponList(); return; }
+  if (needsList('fortress')) return;
   const minutes = fortMinutes();
   if (minutes < FORT_MIN || minutes > FORT_MAX) { fortSheet(); return; }
-  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await forgedPng('fortress', 126)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortAt = Math.round(nowSec()); S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); var anim = !reduced(); }
+  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await weaponPng('fortress', 126, 138)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortAt = Math.round(nowSec()); S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); fx('sealHeavy'); }
   catch(e) { toast('Pick what your weapons lock first.'); }
-  await loadWeapons();
-  if (anim) { fortAnimAt = Date.now(); setTimeout(() => fx('sealHeavy'), 600); }  // start the clock at paint so the bridge (JS) and thud/dust (CSS) land together
-  repaint(); if (anim) fortRise();
+  await loadWeapons(); repaint();
 }
 async function banishMorning(min){ await ST.banishMorning({minutes:min}).catch(()=>{}); await loadWeapons(); repaint(); }
 async function banishNow(){
-  if (!hasList()) { pickWeaponList(); return; }
-  let anim = false;
-  try { const r = await ST.banishStart({art: await forgedPng('banish', 126), artOpen: await openGatePng(126)}); toast('Banished until ' + clock(r.until) + '.'); S.banAt = Math.round(nowSec()); save(); anim = !reduced(); }
+  if (needsList('banish')) return;
+  try { const r = await ST.banishStart({art: await weaponPng('banish', 126, 138), artOpen: await weaponPng('banish-open', 126, 138)}); toast('Banished until ' + clock(r.until) + '.'); S.banAt = Math.round(nowSec()); save(); fx('sealHeavy'); }
   catch(e) { toast('Pick what your weapons lock first.'); }
-  await loadWeapons();
-  if (anim) { banAnimAt = Date.now(); setTimeout(() => fx('sealHeavy'), 550); setTimeout(() => fx('tap'), 720); }
-  repaint();
+  await loadWeapons(); repaint();
 }
-// Handoff 107: "Banish them" plays once (bars drop + thud, lock clicks in, moon rises, stars, glow, text). Reduce Motion skips it.
-let banAnimAt = 0;
-const banAnimOn = () => Date.now() - banAnimAt < 2500;
-async function treasurySet(min, pick){
-  if (pick && !(W.treasury > 0)) { W.treasury = min; repaint(); return; }  // choosing a size before switching it on
-  const wasOff = !(W.treasury > 0 || W.treasuryNow > 0);
-  try { const r = await ST.treasurySet({minutes:min}); if (r.tomorrow) toast('Saved. It changes from tomorrow.'); }
+async function treasurySet(min){
+  if (min && needsList('treasury')) return;
+  const was = W.treasury > 0 || W.treasuryNow > 0;
+  try { const r = await ST.treasurySet({minutes:min}); if (r.tomorrow) toast('Saved. It changes from tomorrow.'); else if (min && !was) fx('sealHeavy'); }
   catch(e) { toast('That didn\'t save. Try again.'); }
-  await loadWeapons();
-  const anim = wasOff && min > 0 && (W.treasury > 0 || W.treasuryNow > 0) && !reduced();
-  if (anim) { trAnimAt = Date.now(); [300, 460, 620].forEach(ms => setTimeout(() => fx('tap'), ms)); setTimeout(() => fx('sealHeavy'), 1000); }
-  repaint(); if (anim) trRun();
+  pageState.allow = 0;
+  await loadWeapons(); repaint();
 }
-// Handoff 118: Treasury turns on. Three stack coins drop in (tap each), the crown coin falls flipping face-on and lands (sealHeavy),
-// warm glow, glint across the crown coin, then the text rises. Driven per frame (tcFrame math). Reduce Motion skips it.
-let trAnimAt = 0;
-const trAnimOn = () => Date.now() - trAnimAt < 2200;
 const hmShort2 = min => { const h = Math.floor(min / 60), m = min % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + ' min'; };
-function trHeroArt(){
-  const g = forgeDefs(true), go = trAnimOn();
-  const svg = !go ? forged('treasury', true, 132) : `<svg width="132" height="144" viewBox="0 0 64 70" style="overflow:visible">${g.d}
-    <g id="tc1" style="opacity:0">${trStackCoin(g,26,55,18,5.6,4.6)}</g><g id="tc2" style="opacity:0">${trStackCoin(g,27.2,48.6,18,5.6,4.6)}</g><g id="tc3" style="opacity:0">${trStackCoin(g,25.6,42.2,18,5.6,4.6)}</g>
-    <g id="tcf" style="opacity:0">${trFaceCoin(g,40,26,16)}
-     <defs><clipPath id="tcc"><circle cx="40" cy="26" r="16"/></clipPath><linearGradient id="tcg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-     <g clip-path="url(#tcc)"><rect id="tcs" x="34" y="6" width="9" height="40" fill="url(#tcg)" transform="translate(-26 0) skewX(-18)"/></g></g></svg>`;
-  return `<div style="position:relative;display:inline-block;padding:6px 10px"><div id="tcglw" style="position:absolute;left:50%;top:40%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.5),rgba(201,165,74,0) 62%);opacity:0;pointer-events:none"></div><div style="position:relative;display:flex">${svg}</div></div>`;
-}
-function tcFrame(t){
-  const cf = document.getElementById('tcf'); if (!cf) return false;
-  const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, inQ = x => x * x;
-  const drop = (id, t0, t1, from) => { const el = document.getElementById(id); let y, o = 1;
-    if (t < t0) { y = from; o = 0; } else if (t < t1) { const k = (t - t0) / (t1 - t0); y = from * (1 - inQ(k)); o = cl(k * 4); } else { const k = (t - t1) / .22; y = k < 1 ? -1.2 * Math.sin(k * Math.PI) * (1 - k) : 0; }
-    el.setAttribute('transform', `translate(0 ${y.toFixed(2)})`); el.style.opacity = o; };
-  drop('tc1', .10, .30, -46); drop('tc2', .26, .46, -46); drop('tc3', .42, .62, -46);
-  let y, sy, o;
-  if (t < .68) { y = -50; sy = .15; o = 0; } else if (t < 1) { const k = (t - .68) / .32; y = -50 * (1 - inQ(k)); sy = .15 + .85 * (1 - Math.pow(1 - k, 2)); o = cl(k * 4); } else { const k = (t - 1) / .28; y = k < 1 ? -1.8 * Math.sin(k * Math.PI) * (1 - k) : 0; sy = 1; o = 1; }
-  cf.setAttribute('transform', `translate(0 ${y.toFixed(2)}) translate(40 26) scale(1 ${sy.toFixed(3)}) translate(-40 -26)`); cf.style.opacity = o;
-  const gk = (t - 1) / .9, gl = document.getElementById('tcglw'); if (gl) gl.style.opacity = gk > 0 && gk < 1 ? (Math.sin(gk * Math.PI) * .9).toFixed(3) : 0;
-  const sk = cl((t - 1.08) / .5); document.getElementById('tcs').setAttribute('transform', `translate(${(-26 + 40 * sk).toFixed(2)} 0) skewX(-18)`);
-  return true;
-}
-function trRun(){ const step = () => { const t = (Date.now() - trAnimAt) / 1000; if (!trAnimOn()) { tcFrame(3); return; } tcFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 async function heraldSet(on, at){
-  const wasOff = !(W && W.herald);
-  const r = await ST.heraldSet(at ? {on, at} : {on}).catch(() => ({on:false}));
+  const was = W && W.herald, r = await ST.heraldSet(at ? {on, at} : {on}).catch(() => ({on:false}));
   if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Herald.');
   await loadWeapons();
-  const anim = wasOff && r.on && !reduced();
-  if (anim) haAnimAt = Date.now();
+  if (r.on && !was) fx('tap');
   repaint();
-  if (anim) { setTimeout(() => fx('tap'), 550); haRun(); }
 }
-// Handoff 119: the Herald turns on. The trumpet is raised from lowered (+14 deg) to -10 deg with a slight overshoot, the banner swings
-// and settles, three gold rings pulse out of the bell, then the text rises. Played once; Reduce Motion skips it.
-let haAnimAt = 0;
-const haAnimOn = () => Date.now() - haAnimAt < 2000;
-let haG = null;
-function haHeroArt(){
-  haG = forgeDefs(true);
-  return `<div style="padding:6px 40px;display:flex;justify-content:center"><svg id="hasvg" width="140" height="153" viewBox="0 0 64 70" style="overflow:visible${haAnimOn() ? ';opacity:0' : ''}">${haG.d}${HERALD2(haG)}</svg></div>`;
-}
-function haFrame(t){
-  const el = document.getElementById('hasvg'); if (!el) return false;
-  const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, outBack = x => { const c = 1.8; x = x - 1; return 1 + (c + 1) * x * x * x + c * x * x; };
-  const k = cl((t - .1) / .45), ang = 14 - 24 * outBack(k);
-  const sw = t < .1 ? 0 : t < .55 ? -10 * k : 9 * Math.exp(-(t - .55) * 3.2) * Math.cos((t - .55) * 11);
-  const rings = []; [.55, .75, .95].forEach(t0 => { const r = (t - t0) / .7; if (r > 0 && r < 1) rings.push([r, (.85 * (1 - r)).toFixed(3)]); });
-  el.innerHTML = haG.d + HERALD2(haG, ang.toFixed(2), sw.toFixed(2), rings);
-  el.style.opacity = cl((t - .02) / .12);
-  return true;
-}
-function haRun(){ const step = () => { const t = (Date.now() - haAnimAt) / 1000; if (!haAnimOn()) { haFrame(4); return; } haFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 
 // Handoff 58.3 / 96: the Royal Advisor's Monday notification, a minute after the results alert (50.5) or 8 AM; a tap opens the report.
 // Free for everyone since handoff 96 (1.1); off until the player turns it on. A local notification on this phone; nothing is sent to our server.
 async function advisorPushSet(on){
   const r = await ST.advisorPush({on: !!on, hour:S.notifyHour || REVEAL_HOUR}).catch(() => ({on:false}));
-  const anim = on && !S.advisorPush && r.on && !reduced();
+  if (on && !S.advisorPush && r.on) fx('seal');
   S.advisorPush = !!r.on; save();
   if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Royal Advisor.');
-  if (anim) aaAnimAt = Date.now();
   repaint();
-  if (anim) { setTimeout(() => { if (document.getElementById('aasvg')) fx('sealHeavy'); }, 1860); aaRun(); }
 }
-// Handoff 120: the Monday report is switched on. The scroll unrolls (its fat bottom roll turning and thinning), the report inks in,
-// the seal drops (sealHeavy) with a soft oxblood glow, then the text rises. Played once; Reduce Motion skips it.
-let aaAnimAt = 0, aaG = null;
-const aaAnimOn = () => Date.now() - aaAnimAt < 2800;
-function aaArt(w){
-  aaG = forgeDefs(true); const go = aaAnimOn();
-  return `<div style="position:relative;display:flex;justify-content:center"><div id="aaglw" style="position:absolute;left:50%;top:70%;width:${w * 8 / 7}px;height:${w * 8 / 7}px;margin:${-w * 4 / 7}px 0 0 ${-w * 4 / 7}px;border-radius:50%;background:radial-gradient(circle,rgba(138,36,51,.5),rgba(138,36,51,0) 62%);opacity:0;pointer-events:none"></div>
-    <svg id="aasvg" width="${w}" height="${Math.round(w * 70 / 64)}" viewBox="0 0 64 70" style="position:relative;overflow:visible${go ? ';opacity:0' : ''}">${aaG.d}${go ? ADV2(aaG, 0, 0, 0) : ADV2(aaG)}</svg></div>`;
-}
-function aaFrame(t){
-  const el = document.getElementById('aasvg'); if (!el) return false;
-  const cl = x => x < 0 ? 0 : x > 1 ? 1 : x, io = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
-  const u = io(cl((t - .15) / .95)), ink = cl((t - 1) / .6), sk = cl((t - 1.66) / .2), seal = t < 1.66 ? 0 : sk * sk;
-  el.innerHTML = aaG.d + ADV2(aaG, u, ink, seal);
-  el.style.opacity = cl((t - .02) / .12);
-  const gk = (t - 1.86) / .7, gl = document.getElementById('aaglw'); if (gl) gl.style.opacity = gk > 0 && gk < 1 ? (Math.sin(gk * Math.PI) * .9).toFixed(3) : 0;
-  return true;
-}
-function aaRun(){ const step = () => { const t = (Date.now() - aaAnimAt) / 1000; if (!aaAnimOn()) { aaFrame(4); return; } aaFrame(t); requestAnimationFrame(step); }; requestAnimationFrame(step); }
 // Matthew 2026-12-14: the Monday report is ON by default. Once notifications are allowed, switch it on one time,
 // unless the player already chose (S.advisorPush set either way). Runs once (S.advDefaulted), no work on later opens.
 async function advisorDefaultOn(){
@@ -3817,7 +3385,7 @@ function advisorCard(){
   const wk = advisorWeek(); if (!wk) return '';
   const open = resultDay(), unseen = (S.seen || '') < open && dayCrowns(open).of > 0;
   if (unseen || (new Date().getDay() === 1 && new Date().getHours() < REVEAL_HOUR)) return '';
-  return `<button class="card" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;margin-top:14px;border-color:rgba(201,165,74,.45)" onclick="openWeapon('advisor')">
+  return `<button class="card" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;margin-top:14px;border-color:rgba(201,165,74,.45)" onclick="openReport()">
     <span style="flex:none;display:flex">${forged('advisor', true, 40)}</span>
     <span class="grow"><b class="d" style="font-size:18px;display:block;line-height:1.2">Your Royal Advisor's report is ready</b><span class="faint" style="display:block;margin-top:2px">Your week, ${shortDate(wk.mon)} to ${shortDate(wk.lastSun)}</span></span><span class="chev">›</span></button>`;
 }
@@ -3882,25 +3450,28 @@ const advRule = t => `<p class="lbl gold advrule">${t}</p>`;
 const advClock = w => (g => `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70" aria-hidden="true">${g.d}${VART.clock(g)}</svg>`)(forgeDefs(true));
 function advBarsIcon(w){ const g = forgeDefs(true), id = 'ab' + g.id;
   return `<svg width="${w}" height="${Math.round(w*70/64)}" viewBox="0 0 64 70" aria-hidden="true">${g.d}<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc94"/><stop offset="1" stop-color="#7d5f22"/></linearGradient></defs>${[[8,40],[22,30],[36,20],[50,8]].map(([x,t],i) => `<rect x="${x}" y="${t+10}" width="10" height="${56-t}" rx="2" fill="${i === 3 ? `url(#${id})` : g.V}" ${VOL}/>`).join('')}</svg>`; }
-// Hero (one icon per page, handoff 113 layout): the scroll with a halo, then label, title, big value, one line.
-const advHero = (lbl, title, big, dim) => `<div class="${S.advisorPush && aaAnimOn() ? 'aa-on' : ''}" style="text-align:center;margin:8px 0 22px"><div style="position:relative;display:inline-block"><div class="whalo"></div><div style="position:relative;display:flex;justify-content:center">${aaArt(120)}</div></div>
-    ${title[0] === 'h' ? `<h1 class="fa-t1" style="margin:10px 0 0">${title.slice(1)}</h1><p class="lbl gold fa-t1" style="margin:12px 0 0">${lbl}</p>` : `<p class="lbl gold fa-t1" style="margin:12px 0 0">${lbl}</p><h1 class="fa-t1" style="margin:8px 0 0;font-size:32px;line-height:1.1">${title.slice(1)}</h1>`}
-    <div class="big fa-t2" style="font-size:56px;line-height:1.1;margin:4px 0 0">${big}</div><p class="dim s15 fa-t3" style="margin:4px 24px 0">${dim}</p></div>`;
+// Hero (one icon per page, handoff 113 layout): the ledger with a halo, then label, title, big value, one line.
+const advHero = (lbl, title, big, dim) => `<div style="text-align:center;margin:-14px 0 22px"><div style="position:relative;display:inline-block"><div class="whalo"></div><div style="position:relative;display:flex;justify-content:center">${forged('advisor', true, 120)}</div></div>
+    ${title[0] === 'h' ? `<h1 style="margin:10px 0 0">${title.slice(1)}</h1><p class="lbl gold" style="margin:12px 0 0">${lbl}</p>` : `<p class="lbl gold" style="margin:12px 0 0">${lbl}</p><h1 style="margin:8px 0 0;font-size:32px;line-height:1.1">${title.slice(1)}</h1>`}
+    <div class="big" style="font-size:56px;line-height:1.1;margin:4px 0 0">${big}</div><p class="dim s15" style="margin:4px 24px 0">${dim}</p></div>`;
+// Before the first full Monday to Sunday week: which week it will be, and when its report arrives.
+function advisorFirst(){
+  const since = (tierInfo && tierInfo.since) || '', wk0 = weekStart(today()), late = !since || since > wk0, wk1 = late ? addDays(wk0, 7) : wk0;
+  return {since, late, wk1, when: late ? shortDate(addDays(wk1, 7)) : 'Monday'};
+}
 function advisorPage(){
-  const head = weaponHead('Royal Advisor', 'Your week in review. Your report arrives each Monday.', 'For everyone');
-  if (!WH) return head + '<p class="faint">Loading…</p>';
+  if (!WH) return '<p class="faint">Loading…</p>';
   const wk = advisorWeek();
   if (!wk) {
     // First week (handoff section 27): which days of this week are gathered, M to S, and what the report will hold.
     // A mid-week start can't fill this week, so the first full week is next week: name that Sunday's date, bars all empty.
-    const since = (tierInfo && tierInfo.since) || '';
-    const wk0 = weekStart(today()), late = !since || since > wk0, wk1 = late ? addDays(wk0, 7) : wk0;
+    const {since, late, wk1} = advisorFirst();
     const got = Array.from({length:7}, (_, k) => addDays(wk1, k)).map(d => !!since && d >= since && d <= today());
     const n = got.filter(Boolean).length;
     const sunTxt = late ? 'Monday, ' + toDate(addDays(wk1, 7)).toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'Monday';   // the report for a Mon-Sun week arrives the next Monday
     // Handoff 131: hero layout always; days gathered as gold bars; what you'll get with our own art; switch at the bottom.
     const item = (ic, t, sub, first) => `<div style="display:flex;align-items:center;gap:14px;padding:12px 0;${first ? '' : 'border-top:1px solid rgba(236,228,208,.06)'}"><span style="flex:none;width:40px;display:flex;justify-content:center">${ic}</span><div class="grow"><b class="s15">${t}</b><div class="faint">${sub}</div></div></div>`;
-    return backBtn('Armory', 'armoryBack()') + advHero('Your first report', 'hRoyal Advisor', late ? shortDate(addDays(wk1, 7)) : 'Monday', 'Your Advisor is watching this week. A full report needs a full week, Monday to Sunday.')
+    return advHero('Your first report', 'hRoyal Advisor', late ? shortDate(addDays(wk1, 7)) : 'Monday', 'Your Advisor is watching this week. A full report needs a full week, Monday to Sunday.')
       + advRule(late ? 'Your first full week' : 'This week') + `<div class="card advc" style="padding:16px 14px 14px"><div style="display:flex;gap:2px">${'MTWTFSS'.split('').map((l, k) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div class="advbar ${got[k] ? 'g' : 'e'}" style="width:62%;height:44px"></div><span class="advday ${got[k] ? 'g' : ''}">${l}</span></div>`).join('')}</div>
       <p class="faint" style="text-align:center;margin:12px 0 0">${late ? 'Your first full week starts Monday' : n + ' of 7 days gathered'}</p></div>
       ${advRule("What you'll get")}<div class="card advc" style="padding:2px 16px">${item(advBarsIcon(34), 'Your army each day', 'And how it compares with the week before', 1)}${item(crown(34), 'Best day and toughest hour', 'Where you won, and when the enemy struck')}${item(seal(38), 'Your orders', 'One plan for the week ahead')}</div>
@@ -3928,7 +3499,7 @@ function advisorPage(){
     : ['You gave the enemy almost nothing last week. Keep your Sentry posted and do it again.', "See today's side quests", 'missions'];
   const tile = (cls, ic, k, v, s) => `<div class="card ${cls}" style="margin:0;padding:14px"><div style="display:flex;align-items:center;gap:8px">${ic}<span class="lbl ${cls === 'advg' ? 'gold' : ''}" style="font-size:10px;line-height:1.3">${k}</span></div><b class="d" style="font-size:24px;display:block;margin:8px 0 2px">${v}</b><div class="faint" style="font-size:13px">${s}</div></div>`;
   const pitch = advisorPitch(wk), wkHolds = wk.days.reduce((a, d) => a + (((W && W.holds) || {})[d] || 0), 0);   // handoff 100
-  return backBtn('Armory', 'armoryBack()') + advHero(`Your week · ${shortDate(wk.mon)} to ${shortDate(wk.lastSun)}`, 'v' + verdict, fmt(wk.avg), line)
+  return advHero(`Your week · ${shortDate(wk.mon)} to ${shortDate(wk.lastSun)}`, 'v' + verdict, fmt(wk.avg), line)
     + advRule('Your army each day') + `<div class="card advc" style="padding:16px 14px 14px"><div style="display:flex;gap:2px">${bars}</div>
       <div class="faint" style="display:flex;justify-content:center;gap:18px;margin-top:12px"><span><i class="advdot" style="background:#8a2433"></i>Red ${hm(wk.red)}</span><span><i class="advdot" style="background:#c47a3d"></i>Orange ${hm(wk.orange)}</span></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
@@ -4091,7 +3662,8 @@ function missionsPage(){
     if (last && !reduced()) { msWon = {name: last.name, n: ids.length}; msAnimAt = Date.now(); setTimeout(msRun, 0); setTimeout(() => fx('tap'), 480); setTimeout(() => fx('win'), 950); } }
   const hero = msWon && Date.now() - msAnimAt < 600000;
   return (hero ? weaponHero(msAnimOn() ? 'ms-on' : '', msArt(), 'My Side Quests', 'Medal won', msWon.name, `${msWon.n} of 3 today. Your title climbs with each one.`, 30)
-      : weaponHead('My Side Quests', 'Three small side quests a day. Each side quest you finish earns a medal.', 'For everyone'))
+      : `${backBtn('Armory', 'armoryBack()')}<div style="text-align:center;margin:10px 0 18px"><div style="display:flex;justify-content:center">${forged('missions', weaponState('missions').on, 76)}</div>
+    <h1 style="margin:12px 0 6px">My Side Quests</h1><p class="dim s15" style="margin:0 20px">Three side quests a day. Each one you win earns a medal.</p></div>`)
     + `<div class="${msAnimOn() ? 'ms-rest' : ''}">` + titleCard() + medalCase()
     + `<div class="spread" style="margin:18px 0 8px;align-items:center"><span class="lbl">Today's side quests</span><span class="qpips">${questPips(list)}</span></div>
     ${list.map(questCard).join('')}
@@ -5154,6 +4726,7 @@ function settingsView(){
       <button class="setrow plain" onclick="changeTiers()">${vtile('palette')}<div class="grow"><b class="s15">Red and Orange apps</b><div class="faint">Fix a wrong setup</div></div><span class="chev">›</span></button>
     </div>
     <p class="lbl" style="margin-top:18px">Your title</p>
+    <div class="card vc" style="padding:4px 16px"><button class="setrow plain" onclick="openArmory('missions')">${vtile('medal')}<div class="grow"><b class="s15">My Side Quests</b><div class="faint">Three a day, each earns a medal</div></div><span class="chev">›</span></button></div>
     <div class="card vc" style="padding:14px 16px"><b class="s15">Ranks shown as</b><div class="faint">Your rivals see this under your crest.</div>
       <div class="seg" style="margin-top:12px"><button class="${titleForm() ? '' : 'on'}" onclick="setTitleForm('k')">King</button><button class="${titleForm() ? 'on' : ''}" onclick="setTitleForm('q')">Queen</button></div>
       <p class="faint" style="font-size:13px;margin:12px 0 0">Baron or Baroness, Duke or Duchess, King or Queen. Squire, Knight, Captain, Marshal and Conqueror are the same for everyone.</p></div>

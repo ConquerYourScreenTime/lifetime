@@ -130,7 +130,7 @@ async function crawl([size, tab]){   // breadth first, two taps from each tab
       if (!await goTo(path)) break;
       const e = PT.taps()[i]; if (!e) continue; const nm = PT.label(e), kind = nm.replace(/(Rival )?\d[\d,]*/g, '#') + e.className; if (did.has(kind) || (path.length > 1 && e.closest('#tabbar'))) continue; did.add(kind); const before = PT.state(), on = e.classList.contains('on'); let moved = 0;
       const mo = new MutationObserver(() => moved++); mo.observe(document.body, {childList:true, subtree:true, attributes:true, characterData:true});
-      try { e.click(); } catch(x) { PT.errs.push('tap: ' + x.message); } taps++; await wait(45); mo.disconnect();
+      try { e.click(); } catch(x) { PT.errs.push('tap: ' + x.message); } taps++; await wait(45); if (!moved && before === PT.state()) await wait(400); mo.disconnect();   // a slow answer is not a dead button
       const who = [...names, nm].join(' > ');
       for (const p of [...PT.check(), ...PT.errs]) found.push(who + ': ' + p);
       if (!moved && before === PT.state() && !on && e.tagName !== 'A' && !/^input|select/i.test(e.tagName)) found.push(who + ': nothing happened');

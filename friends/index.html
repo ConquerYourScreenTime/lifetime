@@ -234,12 +234,20 @@ a.ul{color:inherit;text-decoration:underline}
 .arm.lit .light{opacity:1;filter:brightness(1.12)}
 .arm h1{height:var(--hh);margin:0;line-height:40px;flex:none}.arm .gchip{position:absolute;right:0;top:6px}
 .arm .stage{height:var(--sh);flex:none;touch-action:pan-y}
-.arm .big3d{position:absolute;left:calc(50% - var(--s)/2);top:calc(var(--sh) - var(--s)*var(--b) - var(--up,0px));width:var(--s);height:var(--s);filter:brightness(.8) saturate(.9) drop-shadow(0 7px 8px rgba(0,0,0,.5))}
+.arm .big3d{position:absolute;left:calc(50% - var(--s)/2);left:round(calc(50% - var(--s)/2),1px);top:calc(var(--sh) - var(--s)*var(--b) - var(--up,0px));width:var(--s);height:var(--s);filter:brightness(.8) saturate(.9) drop-shadow(0 7px 8px rgba(0,0,0,.5))}
 .arm.lit .big3d{filter:drop-shadow(0 7px 8px rgba(0,0,0,.5))}
 .arm .shine{position:absolute;left:0;right:0;top:calc(100% + 1px);height:26px;overflow:hidden;-webkit-mask:linear-gradient(rgba(0,0,0,.3),transparent);mask:linear-gradient(rgba(0,0,0,.3),transparent)}
-.arm .shine img{position:absolute;left:calc(50% - var(--s)/2);top:calc(var(--s)*(var(--b) - 1) + var(--up,0px));width:var(--s);height:var(--s);transform:scaleY(-1)}
+.arm .shine img{position:absolute;left:calc(50% - var(--s)/2);left:round(calc(50% - var(--s)/2),1px);top:calc(var(--s)*(var(--b) - 1) + var(--up,0px));width:var(--s);height:var(--s);transform:scaleY(-1)}
+.arm .wide{transform:scale(1.5)}.arm .shine .wide{transform:scale(1.5,-1.5)} /* a picture with room around it: 108 units, not 72 */
+/* Handoff 162: a weapon turning on (weapons/turnon.js draws it on .show, over the still picture) or off (a fade). --hit: when the stage turns gold. --ago: how long since the tap, so a redraw doesn't start over. */
+.arm .show{position:absolute;pointer-events:none}.arm.film .big3d,.arm.film .shine{visibility:hidden}
+.arm .swap{position:relative;display:flow-root}.arm .was{position:absolute;left:0;right:0;top:0;pointer-events:none;animation:armOut .18s calc(var(--hit) - .1s - var(--ago)) both}
+.arm .was+.now{animation:armIn .34s calc(var(--hit) + .08s - var(--ago)) both}.arm.film .all .on .dot{animation:armDot .4s calc(var(--hit) - var(--ago)) both}
+.arm .big3d.gone{animation:armOut .3s calc(0s - var(--ago)) both}.arm.fade .light{animation:armDim .3s calc(0s - var(--ago)) backwards}.arm.fade.lit .light{animation-name:armGlow}
+@keyframes armOut{to{opacity:0;visibility:hidden}}@keyframes armIn{from{opacity:0;visibility:hidden;transform:translateY(8px)}}@keyframes armDot{from{opacity:0;transform:scale(.4)}60%{transform:scale(1.7)}}
+@keyframes armDim{from{opacity:1;filter:brightness(1.12)}}@keyframes armGlow{from{opacity:.55;filter:saturate(.35)}}
 .arm .ctrl{margin-top:18px;text-align:center;touch-action:pan-y}
-.arm .nm{font:700 32px/1.1 var(--display)}.arm .stt{color:#ecd283;font-weight:600;font-size:15px;margin-top:3px}.arm .sub{color:var(--dim);font-size:15px;line-height:1.35;margin-top:4px}
+.arm .nm{font:700 32px/1.1 var(--display)}.arm .stt{color:#ecd283;font-weight:600;font-size:15px;line-height:1.35;margin-top:4px}.arm .sub{color:var(--dim);font-size:15px;line-height:1.35;margin-top:4px}
 .arm .body{margin:14px 4px 0}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:50px;border-radius:14px;margin:10px 0 0;padding:2.5px 10px 0;font-size:17px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
 .arm .ghost{background:rgba(42,42,49,.75);color:var(--ink)}.arm .two{display:flex;gap:8px}.arm .two .ghost+.ghost{flex:0 0 32%}
 .arm .hours{font:700 46px/1 var(--display);font-variant-numeric:lining-nums;margin-top:-4px}.arm .under{color:var(--dim);font-size:15px;margin:7px 0 0}
@@ -256,7 +264,7 @@ a.ul{color:inherit;text-decoration:underline}
 .arm .dot{width:6px;height:6px;border-radius:3px;background:#ecd283;box-shadow:0 0 6px rgba(236,210,131,.8)}
 @media (max-height:900px){.arm{--s:160px;--sh:160px}.arm .ctrl{margin-top:14px}.arm .body{margin-top:12px}.arm .all button{height:80px;gap:4px}.arm .all .wimg{width:50px;height:50px}.arm .all>div{padding-top:8px;row-gap:4px}}
 @media (max-height:830px){.arm{--s:146px;--sh:144px}.arm .all button{height:76px}.arm .ctrl{margin-top:12px}}
-@media (max-height:740px){.arm .sub{font-size:14px;white-space:nowrap}.arm{--s:132px;--sh:128px;--hh:44px}.arm .stt+.sub{display:none}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:46px}.arm .arow{min-height:50px;padding-top:5px;padding-bottom:5px}.arm .note{margin-top:6px}.arm .ctrl{margin-top:10px}.arm .nm{font-size:29px}.arm .body{margin-top:10px}.arm .all{padding-top:6px}.arm .all button{height:70px;gap:2px;padding-top:3px}.arm .all .wimg{width:44px;height:44px}.arm .all>div{padding-top:5px;row-gap:0}.arm .locks{margin-top:1px;padding:6px 12px}}
+@media (max-height:740px){.arm .sub{font-size:14px;white-space:nowrap}.arm{--s:132px;--sh:128px;--hh:44px}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:46px}.arm .arow{min-height:50px;padding-top:5px;padding-bottom:5px}.arm .note{margin-top:6px}.arm .ctrl{margin-top:10px}.arm .nm{font-size:29px}.arm .body{margin-top:10px}.arm .all{padding-top:6px}.arm .all button{height:70px;gap:2px;padding-top:3px}.arm .all .wimg{width:44px;height:44px}.arm .all>div{padding-top:5px;row-gap:0}.arm .locks{margin-top:1px;padding:6px 12px}}
 /* Handoff 131 (Matthew 2026-12-14): Royal Advisor pages restyled. */
 .advc{background:linear-gradient(180deg,#211f24,#1a191d);border:1px solid rgba(236,228,208,.08);box-shadow:inset 0 1px 0 rgba(227,200,119,.10),0 8px 24px rgba(0,0,0,.35)}
 .advg{border:1px solid rgba(201,165,74,.45);background:linear-gradient(180deg,#25211c,#1a181a);box-shadow:inset 0 1px 0 rgba(227,200,119,.18),0 8px 24px rgba(0,0,0,.35)}
@@ -372,6 +380,7 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 <div class="app" id="app"></div>
 <script src="config.js"></script>
 <script src="today/army.js"></script>
+<script src="weapons/turnon.js"></script>
 <script>
 'use strict';
 // =====================================================================================
@@ -2706,7 +2715,7 @@ const weaponPics = WEAPON_ART.map(k => { const i = new Image(); i.src = weaponSr
 // The same art as a PNG (base64, no prefix) for the phone's own screens: Live Activities and the targets picker. Empty if drawing fails.
 async function weaponPng(k, w, h, off){
   try {
-    const img = new Image(); img.src = weaponSrc(k, 192); await img.decode();
+    const img = new Image(); img.src = `weapons/${k}-192.webp`; await img.decode();
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, (w - h) / 2, 0, h, h);
     if (off) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(0,0,0,.48)'; x.fillRect(0, 0, w, h); }
@@ -2752,6 +2761,7 @@ async function loadWeapons(){
 async function openArmory(weapon){
   pageState.weapon = weapon || null;
   openPage('armory');
+  WeaponStage.load(); turn = stood = null;
   await loadWeapons();
   if (!pageState.weapon) pageState.weapon = armoryFirst();
   repaint();
@@ -2822,12 +2832,61 @@ const unlocked = id => dynasty() || !!WEAPONS.find(w => w.id === id).free;
 function armoryView(){
   if (pageState.weapon === 'missions') return missionsPage();
   const id = pageState.weapon || armoryFirst(), open = unlocked(id), st = W ? stageOf(id) : {body:'<p class="note">Loading…</p>'}, lit = !open || !!st.lit;
-  return `<div class="arm${lit ? ' lit' : ''}" style="--b:${FLOOR[id]}${id === 'herald' ? ';--up:14px' : ''}"><div class="light"></div>
+  const line = st.status ? `<div class="stt">${st.status}</div>` : `<div class="sub">${WEAPON_LINE[id]}</div>`;
+  const body = `<div class="body">${st.big ? `<div class="hours">${st.big}</div><div class="under">${st.under}</div>` : ''}${st.body}</div>${st.foot || ''}`;
+  const t = turned(id, W && open ? lit : null, line, line + body), film = t && t.film, pic = open ? stagePic(id, lit) : [id + '-576'];
+  const img = (p, cls = '') => `<img class="${cls}${p[1] ? ' wide' : ''}" src="weapons/${p[0]}.webp" alt="" decoding="sync">`;
+  // While it turns on, the old words stay until the stage lights up. A weapon with a switch keeps its controls; only the line changes.
+  const swap = (now, was) => film ? `<div class="swap"><div class="was" inert aria-hidden="true">${was}</div><div class="now">${now}</div></div>` : now;
+  queueMicrotask(stageShow);
+  return `<div class="arm${lit ? ' lit' : ''}${film ? ' film' : t ? ' fade' : ''}" style="--b:${FLOOR[id]}${id === 'herald' ? ';--up:14px' : ''}${t ? `;--hit:${WeaponStage.SHOW[id].hit}s;--ago:${(performance.now() - t.at) / 1000}s` : ''}"><div class="light"></div>
     <h1>My Armory</h1>${grantChip()}
-    <div class="stage" aria-hidden="true"><img class="big3d" src="${weaponSrc(id, 576)}" alt="" decoding="sync"><div class="shine"><img src="${weaponSrc(id, 576)}" alt="" decoding="sync"></div></div>
-    <div class="ctrl"><div class="nm" role="heading" aria-level="2">${TITLE[id] || SHORT[id]}</div>${st.status ? `<div class="stt">${st.status}</div>` : ''}${st.big ? '' : `<div class="sub">${WEAPON_LINE[id]}</div>`}
-      <div class="body">${st.big ? `<div class="hours">${st.big}</div><div class="under">${st.under}</div>` : ''}${st.body}</div>${st.foot || ''}</div>
+    <div class="stage" aria-hidden="true">${img(pic, 'big3d')}${t && !film ? img(stagePic(id, !lit), 'big3d gone') : ''}<div class="shine">${img(pic)}</div></div>
+    <div class="ctrl"><div class="nm" role="heading" aria-level="2">${TITLE[id] || SHORT[id]}</div>${st.big ? swap(line + body, t && t.all) : swap(line, t && t.line) + body}</div>
     <div class="all"><div>${WEAPON_ART.map(k => rowItem(k, k === id)).join('')}</div></div></div>`;
+}
+// ---------- Turning on and off (handoff 162) ----------
+// The still picture on the stage, on or off: [file, true if it has room around it]. Small icons and cards never change.
+const stagePic = (id, on) => id === 'fortress' && !on ? ['turn/fortress-off', true] : id === 'advisor' && on ? ['turn/advisor-on', true]
+  : !on && (id === 'banish' || id === 'treasury') ? [`turn/${id}-body`] : [id + '-576'];
+// stood: the weapon last drawn, and whether it was on. turn: the change being shown, {id, at, film}. Coming back to a weapon shows it still.
+let stood = null, turn = null;
+function turned(id, on, line, all){
+  const was = stood; stood = {id, on, line, all};
+  if (turn && (turn.id !== id || performance.now() - turn.at > 1000 * (turn.film ? WeaponStage.SHOW[id].hit + .5 : .3))) turn = null;
+  if (was && was.id === id && on !== null && was.on !== null && was.on !== on) {
+    const film = on && !reduced() && !$('#sheet') && WeaponStage.ready(id), quiet = h => h.replace(/ (onclick|onchange|data-guard)="[^"]*"/g, '');
+    turn = {id, at:performance.now(), film, line:quiet(was.line), all:quiet(was.all)};
+    if (film) show = {id, at:turn.at, felt:0}; else if (on) fx(FEEL[id] || 'sealHeavy');
+  }
+  if (show && (show.id !== id || !on)) show = null;
+  if (!show && on && id === 'ceasefire' && !reduced() && WeaponStage.ready(id)) show = {id, at:performance.now() - 1e4, felt:9};   // the flag keeps waving
+  return turn;
+}
+const FEEL = {ceasefire:'seal', advisor:'seal', herald:'tap'};   // when there is no film
+// The film: a canvas over the still picture, the lights, and the haptics. One canvas, put back whenever the page is drawn again.
+let show = null, showRaf = 0; const showCv = document.createElement('canvas'); showCv.className = 'show';
+function stageShow(){
+  cancelAnimationFrame(showRaf);
+  const stage = $('.arm .stage'), arm = stage && stage.parentElement, light = arm && arm.querySelector('.light');
+  if (!show || !stage) { showCv.remove(); if (!stage) show = null; return; }
+  const {id, at} = show, how = WeaponStage.SHOW[id], pic = stage.querySelector('.big3d'), w = 2 * Math.ceil(Math.min(innerWidth, 480) / 2), s = pic.offsetWidth, k = s / 184, dpr = Math.min(devicePixelRatio || 1, 3);
+  const up = stage.getBoundingClientRect().top - light.getBoundingClientRect().top + stage.offsetHeight, h = up + 100 * k;   // up: from the top of the page to the floor
+  if (showCv.width !== Math.round(w * dpr) || showCv.height !== Math.round(h * dpr)) { showCv.width = Math.round(w * dpr); showCv.height = Math.round(h * dpr); }
+  showCv.style.cssText = `left:${pic.offsetLeft + (s - w) / 2}px;bottom:${-100 * k}px;width:${w}px;height:${h}px`;
+  stage.append(showCv); arm.classList.add('film');
+  const g = {px:dpr * k, dpr, floor:up / k, foot:FLOOR[id], rise:id === 'herald' ? 14 / k : 0}; let last = 0;
+  const draw = now => {
+    const u = Math.max(0, (now - at) / 1000);
+    if (u > how.end) { show = null; showCv.remove(); arm.classList.remove('film'); light.style.cssText = ''; return; }
+    showRaf = requestAnimationFrame(draw);
+    if (u > 3 && now - last < 30) return; last = now;   // the waving flag needs only 30 frames a second
+    const {lit, bump} = WeaponStage.frame(showCv, id, u, g);
+    showCv.style.filter = `brightness(${.8 + .2 * lit + .18 * bump}) saturate(${.9 + .1 * lit}) drop-shadow(0 7px 8px rgba(0,0,0,.5))`;
+    light.style.cssText = `opacity:${.55 + .45 * lit};filter:brightness(${1 + .12 * lit + .55 * bump}) saturate(${.35 + .65 * lit})`;
+    while (show.felt < how.feel.length && u >= how.feel[show.felt][0]) { if (u < how.feel[show.felt][0] + .3) fx(how.feel[show.felt][1]); show.felt++; }
+  };
+  draw(performance.now());
 }
 // One weapon in the row: a gold dot when it is on, a small crown when it needs Dynasty.
 function rowItem(k, cur){
@@ -2862,7 +2921,7 @@ function stageOf(id){
     case 'advisor': {
       const wk = advisorWeek(), first = wk ? '' : advisorFirst().when;
       return {lit:!!S.advisorPush, status:!S.advisorPush ? '' : wk ? 'Next report Monday' : 'First report ' + first,
-        body:mainBtn(wk ? "Read last week's report" : "See what you'll get", 'reportSheet()') + (S.advisorPush ? '' : ghost('Turn on the Monday report', 'advisorPushSet(true)'))};
+        body:arow('Monday report', '', swt(S.advisorPush, 'advisorPushSet(this.checked)')) + mainBtn(wk ? "Read last week's report" : "See what you'll get", 'reportSheet()')};
     }
   }
 }
@@ -3103,7 +3162,7 @@ async function saveCease(list){
 function ceaseEdit(i, key, val){
   if (key === 'on' && val && needsList('ceasefire')) return;
   const list = ceaseList();
-  if (key === 'on' && val) fx('seal');
+  if (key === 'on' && val && list.some(c => c.on)) fx('seal');   // the first one on is the stage's turn
   list[i][key] = val; saveCease(list);
 }
 // ---------- Ceasefire editor (handoff 42). days: 'all', 'weekdays' or a list of weekdays, 1 = Sunday ... 7 = Saturday ----------
@@ -3230,9 +3289,7 @@ async function copyLog(){
 }
 async function sentryMode(mode){
   if (mode === 'all' && needsList('sentry')) return;
-  await ST.sentrySet({mode}).catch(()=>{}); await loadWeapons();
-  if (mode !== 'off') fx('sealHeavy');
-  repaint();
+  await ST.sentrySet({mode}).catch(()=>{}); await loadWeapons(); repaint();
 }
 // ---------- Fortress length (handoff 39): 1, 2 or 4 hours, or a custom "hold for" / "hold until" (15 min to 8 h) ----------
 const FORT_MIN = 15, FORT_MAX = 480;   // 15 = Apple's shortest DeviceActivity schedule (Matthew 2026-12-02)
@@ -3307,39 +3364,36 @@ async function raiseWall(){
   if (needsList('fortress')) return;
   const minutes = fortMinutes();
   if (minutes < FORT_MIN || minutes > FORT_MAX) { fortSheet(); return; }
-  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await weaponPng('fortress', 126, 138)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortAt = Math.round(nowSec()); S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); fx('sealHeavy'); }
+  try { const r = await ST.wallStart({minutes, hours: Math.ceil(minutes / 60), art: await weaponPng('fortress', 126, 138)}); wallUntil = r.until || 0; S.fortEnd = wallUntil; S.fortAt = Math.round(nowSec()); S.fortLog = S.fortLog || {}; S.fortLog[today()] = (S.fortLog[today()] || 0) + minutes; save(); toast('The drawbridge is up. Gates open at ' + clock(wallUntil) + '.'); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons(); repaint();
 }
 async function banishMorning(min){ await ST.banishMorning({minutes:min}).catch(()=>{}); await loadWeapons(); repaint(); }
 async function banishNow(){
   if (needsList('banish')) return;
-  try { const r = await ST.banishStart({art: await weaponPng('banish', 126, 138), artOpen: await weaponPng('banish-open', 126, 138)}); toast('Banished until ' + clock(r.until) + '.'); S.banAt = Math.round(nowSec()); save(); fx('sealHeavy'); }
+  try { const r = await ST.banishStart({art: await weaponPng('banish', 126, 138), artOpen: await weaponPng('banish-open', 126, 138)}); toast('Banished until ' + clock(r.until) + '.'); S.banAt = Math.round(nowSec()); save(); }
   catch(e) { toast('Pick what your weapons lock first.'); }
   await loadWeapons(); repaint();
 }
 async function treasurySet(min){
   if (min && needsList('treasury')) return;
-  const was = W.treasury > 0 || W.treasuryNow > 0;
-  try { const r = await ST.treasurySet({minutes:min}); if (r.tomorrow) toast('Saved. It changes from tomorrow.'); else if (min && !was) fx('sealHeavy'); }
+  try { const r = await ST.treasurySet({minutes:min}); if (r.tomorrow) toast('Saved. It changes from tomorrow.'); }
   catch(e) { toast('That didn\'t save. Try again.'); }
   pageState.allow = 0;
   await loadWeapons(); repaint();
 }
 const hmShort2 = min => { const h = Math.floor(min / 60), m = min % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + ' min'; };
 async function heraldSet(on, at){
-  const was = W && W.herald, r = await ST.heraldSet(at ? {on, at} : {on}).catch(() => ({on:false}));
+  const r = await ST.heraldSet(at ? {on, at} : {on}).catch(() => ({on:false}));
   if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Herald.');
-  await loadWeapons();
-  if (r.on && !was) fx('tap');
-  repaint();
+  await loadWeapons(); repaint();
 }
 
 // Handoff 58.3 / 96: the Royal Advisor's Monday notification, a minute after the results alert (50.5) or 8 AM; a tap opens the report.
 // Free for everyone since handoff 96 (1.1); off until the player turns it on. A local notification on this phone; nothing is sent to our server.
 async function advisorPushSet(on){
   const r = await ST.advisorPush({on: !!on, hour:S.notifyHour || REVEAL_HOUR}).catch(() => ({on:false}));
-  if (on && !S.advisorPush && r.on) fx('seal');
+  if (on && !S.advisorPush && r.on && curTab() !== 'armory') fx('seal');   // in the Armory the stage does it
   S.advisorPush = !!r.on; save();
   if (on && !r.on) toast('Turn on notifications for Conquer in Settings to hear from your Royal Advisor.');
   repaint();

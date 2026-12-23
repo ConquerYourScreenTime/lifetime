@@ -1108,6 +1108,8 @@ extension ScreenTimePlugin {
             case "win": UINotificationFeedbackGenerator().notificationOccurred(.success); Conquer.chime()
             case "loss": UIImpactFeedbackGenerator(style: .soft).impactOccurred()
             case "medium": UIImpactFeedbackGenerator(style: .medium).impactOccurred()   // the 8 AM reveal: shields clash, swords lock
+            case "heavy": UIImpactFeedbackGenerator(style: .heavy).impactOccurred(intensity: 1)   // handoff 162: weapons turning on
+            case "light": UIImpactFeedbackGenerator(style: .light).impactOccurred()
             case "tap": UISelectionFeedbackGenerator().selectionChanged()
             default: break
             }

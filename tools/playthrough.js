@@ -33,6 +33,7 @@ add('Dynasty ended with nine rivals', {rivals:Array.from({length:9}, (_, i) => [
 add('free week running', {rivals:Array.from({length:5}, (_, i) => ['Rival ' + (i + 1), 12, [20 - i * 8]]), grant:true});
 add('very long names', {rivals:[['Bartholomewthegreat1', 9, wins], ['Wwwwwwwwwwwwwwwwwwww', 0, wins]]});
 add('one rival, all weapons on', {dynasty:true, rivals:[['Katie', 20, wins]], weapons:true});
+add('Lifetime, subscription still running', {dynasty:true, life:true, rivals:[['Katie', 20, wins]]});
 // The morning results, shown the moment the app opens.
 for (const [n, m] of [['win', [60]], ['loss', [-60]], ['tie', [0]], ['both unbroken', 'perfect']]) {
   add('8 AM results, one rival, ' + n, {seen:false, rivals:[['Katie', 9, m]]});
@@ -65,6 +66,7 @@ function seed(o){
   for (let i = 0; i < o.waiting; i++) { S.matches.push({code:'WAITS' + 'ABC'[i], name:'Lee', role:'a', active:false, startDay:'', made:addDays(today(), -1)}); DOCS['matches/WAITS' + 'ABC'[i]] = {fields:{a:{stringValue:'me'}, b:{stringValue:''}, startDay:{stringValue:''}, ended:{booleanValue:false}}}; }
   DOCS['matches/JOINME'] = {fields:{a:{stringValue:'friend'}, b:{stringValue:''}, startDay:{stringValue:''}, ended:{booleanValue:false}}};
   if (o.dynasty) { d.dyn = S.dyn = {active:true, plan:'year', expires:Date.now() + 3e10, since:Date.now() - 30 * 864e5}; S.dynastySince = addDays(today(), -30); S.everPaid = true; S.dynWas = true; }
+  if (o.life) d.dyn = S.dyn = {active:true, plan:'life', expires:0, since:Date.now() - 864e5, sub:{plan:'year', ends:Date.now() + 7e9, renews:true, price:'$19.99'}};
   if (o.paid) { S.everPaid = true; S.dynastySince = addDays(today(), -30); }
   if (o.grant) { S.grantClaimed = today(); S.grant = {start:Date.now() - 2 * 864e5, end:Date.now() + 5 * 864e5}; }
   if (o.weapons) { const w = fakeST._w(); d.wlist = {apps:4, cats:1, webs:1, open:2, max:50}; w.sentry = {mode:'all', apps:3, since:today()}; w.banish = nowSec() + 36e3; w.cease = [{name:'Evening', on:true, start:1200, end:1320, days:'all'}]; w.treasury = w.treasuryNow = 60; w.herald = true; d.wall = nowSec() + 5400; }

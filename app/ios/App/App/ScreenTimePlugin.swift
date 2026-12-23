@@ -45,7 +45,9 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "tierPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "tierStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "dynastyStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dynastyPlans", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "dynastyBuy", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dynastyManage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "dynastyRestore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "tierCommit", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "tierCancel", returnType: CAPPluginReturnPromise),
@@ -1929,10 +1931,11 @@ final class ComposeDelegate: NSObject, MFMessageComposeViewControllerDelegate {
     }
 }
 
-// ---------- Dynasty: Apple subscriptions (StoreKit 2). Whether someone has Dynasty stays on this phone. ----------
+// ---------- Dynasty: Apple subscriptions and Lifetime (StoreKit 2). Whether someone has Dynasty stays on this phone. ----------
 // No free trial or introductory offer (Matthew: nobody pays because they forgot to cancel). Apple's own sheet confirms every purchase.
 enum Dynasty {
-    static let ids = ["month": "io.github.gamesbyvidal.lifetime.dynasty.month", "year": "io.github.gamesbyvidal.lifetime.dynasty.yearly"]
+    static let ids = ["month": "io.github.gamesbyvidal.lifetime.dynasty.month", "year": "io.github.gamesbyvidal.lifetime.dynasty.yearly",
+                      "life": "io.github.gamesbyvidal.lifetime.dynasty.lifetime"]   // one payment, never renews; not in App Store Connect yet
     static var updates: Task<Void, Never>?
     // Renewals, refunds and purchases made elsewhere (Ask to Buy, another device) arrive here; finish them so Apple stops resending.
     static func listen() {
@@ -1941,18 +1944,36 @@ enum Dynasty {
             for await result in StoreKit.Transaction.updates { if case .verified(let t) = result { await t.finish() } }
         }
     }
-    static func plan(_ id: String) -> String { id == ids["year"] ? "year" : "month" }
-    // The current Dynasty entitlement, if any: plan, renewal/expiry time (ms) and the first purchase day.
+    static func plan(_ id: String) -> String { ids.first { $0.value == id }?.key ?? "month" }
+    // What the player has now: plan, renewal/expiry time (ms, 0 = never) and the first purchase day. Lifetime comes before a
+    // subscription. "sub" is the running subscription, also while they own Lifetime, so Conquer can say Apple still charges for it.
     static func status() async -> [String: Any] {
-        var best: StoreKit.Transaction?
+        var life: StoreKit.Transaction?, sub: StoreKit.Transaction?
         for await result in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let t) = result, ids.values.contains(t.productID), t.revocationDate == nil else { continue }
-            if let e = t.expirationDate, e < Date() { continue }
-            if best == nil || (t.expirationDate ?? .distantFuture) > (best!.expirationDate ?? .distantFuture) { best = t }
+            if t.productID == ids["life"] { life = t; continue }
+            guard let e = t.expirationDate, e > Date() else { continue }
+            if sub == nil || e > (sub!.expirationDate ?? .distantPast) { sub = t }
         }
-        guard let t = best else { return ["active": false] }
-        return ["active": true, "plan": plan(t.productID), "expires": (t.expirationDate?.timeIntervalSince1970 ?? 0) * 1000,
-                "since": t.originalPurchaseDate.timeIntervalSince1970 * 1000]
+        guard let t = life ?? sub else { return ["active": false] }
+        var out: [String: Any] = ["active": true, "plan": plan(t.productID), "expires": (t.expirationDate?.timeIntervalSince1970 ?? 0) * 1000,
+                                  "since": t.originalPurchaseDate.timeIntervalSince1970 * 1000]
+        if let s = sub { out["sub"] = await running(s) }
+        return out
+    }
+    // The subscription's end of period, whether it renews ("renews" is left out if Apple doesn't say) and the price of the next charge.
+    static func running(_ t: StoreKit.Transaction) async -> [String: Any] {
+        var out: [String: Any] = ["plan": plan(t.productID), "ends": (t.expirationDate?.timeIntervalSince1970 ?? 0) * 1000]
+        var price = t.price, code = t.currency?.identifier
+        if let group = t.subscriptionGroupID, let all = try? await Product.SubscriptionInfo.status(for: group) {
+            for s in all {
+                guard case .verified(let info) = s.renewalInfo, info.originalTransactionID == t.originalID else { continue }
+                out["renews"] = info.willAutoRenew
+                if info.willAutoRenew, let next = info.renewalPrice, let c = info.currency { price = next; code = c.identifier }
+            }
+        }
+        if let p = price, let c = code { out["price"] = p.formatted(.currency(code: c)) }
+        return out
     }
 }
 
@@ -1960,7 +1981,28 @@ extension ScreenTimePlugin {
     @objc func dynastyStatus(_ call: CAPPluginCall) {
         Task { call.resolve(await Dynasty.status()) }
     }
-    // plan: "month" | "year". Resolves {bought: true, ...status} after Apple confirms, {bought: false} if cancelled or pending.
+    // Apple's own prices for the Dynasty page: {plans: {year: {price, value, month}, month: {...}, life: {...}}}. "month" is a
+    // twelfth of the price, written the way Apple writes it. A product Apple doesn't sell (yet) is left out.
+    @objc func dynastyPlans(_ call: CAPPluginCall) {
+        Task {
+            do {
+                var out: [String: Any] = [:]
+                for p in try await Product.products(for: Array(Dynasty.ids.values)) {
+                    out[Dynasty.plan(p.id)] = ["price": p.displayPrice, "value": NSDecimalNumber(decimal: p.price).doubleValue,
+                                               "month": (p.price / 12).formatted(p.priceFormatStyle)]
+                }
+                call.resolve(["plans": out])
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+    // Apple's Manage Subscriptions screen over Conquer; answers when the player closes it.
+    @objc func dynastyManage(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let scene = self.bridge?.viewController?.view.window?.windowScene else { call.reject("No window"); return }
+            do { try await AppStore.showManageSubscriptions(in: scene); call.resolve() } catch { call.reject(error.localizedDescription) }
+        }
+    }
+    // plan: "month" | "year" | "life". Resolves {bought: true, ...status} after Apple confirms, {bought: false} if cancelled or pending.
     @objc func dynastyBuy(_ call: CAPPluginCall) {
         guard let id = Dynasty.ids[call.getString("plan") ?? ""] else { call.reject("Unknown plan"); return }
         Task {

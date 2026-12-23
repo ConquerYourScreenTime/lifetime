@@ -2037,7 +2037,7 @@ function goldArt(){
   if (goldFrom === 'record') return `<div class="cw">${crown(k < 1 ? 80 : 128, 'gold')}</div>`;
   if (goldFrom === 'rivals') return [['compass', 'slate', 86, -104, -14], ['eagle', 'sapphire', 98, 104, -10], ['lion', 'oxblood', 122, 0, 0]].map(([emblem, color, s, x, y]) =>
     `<div class="wp" style="left:calc(50% + ${x * k - s * k / 2}px);top:calc(var(--f) + ${(y - 10 - s * 1.125) * k}px)">${crest({color, emblem, rim: x ? 'iron' : 'gold'}, Math.round(s * k))}</div>`).join('');
-  if (WEAPON_ART.includes(goldWeapon)) return w(goldWeapon, k < 1 ? 128 : 176, 0, 4, 1);
+  if (WEAPON_ART.includes(goldWeapon) && goldWeapon !== 'advisor') return w(goldWeapon, k < 1 ? 128 : 176, 0, 4, 1);
   return w('ceasefire', 122 * k, -78 * k, -32 * k, 0) + w('herald', 112 * k, 76 * k, -46 * k, 0) + w('banish', 98 * k, -122 * k, -2 * k, 1) + w('treasury', 84 * k, 114 * k, 2 * k, 2) + w('fortress', 138 * k, 0, 4 * k, 1);
 }
 function goldWords(){
@@ -2046,7 +2046,7 @@ function goldWords(){
   const B = {lock:['Lock your targets', 'For hours, overnight, or on a schedule.'], five:['Five more weapons', 'Lock targets for hours, overnight and more.'], sentry:['The Sentry on every target', 'Free play guards one app.'], rivals:['Up to 12 rivals', 'Free play holds 6.'],
     book:[book, goldFrom === 'sub' ? 'Everything since your Dynasty began.' : had ? 'Free play shows the last 30 days.' : goldFrom === 'record' ? 'Counting from the day you start Dynasty.' : 'Counts from today. Free play shows 30 days.']};
   const [h, s, list] = goldFrom === 'sub' ? ['Make it Lifetime.', 'Everything you have now, with one payment.', ['lock', 'sentry', 'book']]
-    : goldFrom === 'keep' ? ['Keep your Dynasty.', grantActive() ? `Your free week ends ${new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'})}.` : 'Your free week is over.', ['lock', 'sentry', 'book', 'rivals']]
+    : goldFrom === 'keep' ? ['Keep your Dynasty.', grantActive() ? `Your free week ends ${new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'})}.` : 'Your free week has ended.', ['lock', 'sentry', 'book', 'rivals']]
     : goldFrom === 'record' ? ['Keep your crowns.', 'Free play shows the last 30 days. Dynasty keeps every crown from today on.', ['book', 'five', 'sentry']]
     : goldFrom === 'rivals' ? ['Take on 12 rivals.', 'Free play holds 6.<br>Your one army fights them all.', ['five', 'sentry', 'book']]
     : goldWeapon === 'fortress' ? ['Raise the Fortress.', 'Lock your targets until the gates open. Four more weapons come with it.', ['sentry', 'book', 'rivals']]
@@ -2067,7 +2067,7 @@ function goldBuy(){
   const above = (grantActive() && !subscribed() ? '<p class="ab g">Your Dynasty begins today, in place of your remaining free days.</p>' : '')
     + (sub ? (mine && mine.renews !== false ? '<p class="ab g">You still have a Dynasty subscription. Lifetime doesn\'t cancel it. Apple keeps charging you until you cancel.</p>' : '')
       : life ? '<p class="ab">One payment. Dynasty for as long as Conquer is available.</p>' : '');
-  return `${plans}${above}<button class="main ${keep ? 'oxbtn' : 'gold-btn'}" ${dynPlans ? '' : 'disabled'} onclick="buyDynasty(this)">${life ? 'Get Lifetime' : keep ? 'Keep your Dynasty' : 'Start my Dynasty'}</button>
+  return `${plans}${above}<button class="main ${keep && !life ? 'oxbtn' : 'gold-btn'}" ${dynPlans ? '' : 'disabled'} onclick="buyDynasty(this)">${life ? 'Get Lifetime' : keep ? 'Keep your Dynasty' : 'Start my Dynasty'}</button>
     ${goldLinks(life ? 'Lifetime is a license to use Dynasty while Conquer is available. It does not renew.' : `Renews every ${goldPlan} until you cancel in Settings.`)}`;
 }
 function goldLinks(line){ return `<p class="fn">${line ? line + '<br>' : ''}<a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="restoreDynasty();return false">Restore</a></p>`; }

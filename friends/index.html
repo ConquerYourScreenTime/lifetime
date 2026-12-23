@@ -1681,13 +1681,15 @@ const TAB_ART = {
 <g transform="translate(23 47.5) scale(1.35)"><circle r="8.5" fill="url(#tknob)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><circle r="5.6" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><path d="M-5.5 -3 A6.4 6.4 0 0 1 -1 -6.2" stroke="#fff7dc" stroke-width="1.2" fill="none" stroke-linecap="round"/></g></svg>` };
 const TABS = [['today', 'Today', TAB_ART.today], ['matches', 'Rivals', TAB_ART.matches], ['armory', 'Armory', TAB_ART.armory], ['settings', 'Settings', TAB_ART.settings]];
 function curTab(){ const o = $('#page'); return o ? (['invites', 'rival', 'chronicle'].includes(o.dataset.view) ? 'matches' : o.dataset.view) : 'today'; }
+// My Side Quests lights the tab its back button goes to (it is opened from Today or Settings, not only the Armory).
+function litTab(){ return curTab() === 'armory' && pageState.weapon === 'missions' && cameFrom() || curTab(); }
 function tabBar(){
   let bar = $('#tabbar');
   const show = !!S.setup;
   document.body.classList.toggle('hasbar', show);
   if (!show) { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; document.body.appendChild(bar); }
-  const cur = curTab();
+  const cur = litTab();
   const unseen = (S.seen || '') < resultDay() && dayCrowns(resultDay()).of > 0;
   bar.innerHTML = `<div>${TABS.map(([id, name, ic]) => `<button class="${id === cur ? 'on' : ''}${id === 'matches' && unseen ? ' badge' : ''}" aria-label="${name}" onclick="goTab('${id}')">${ic()}<span>${name}</span></button>`).join('')}</div>`;
 }
@@ -2717,12 +2719,12 @@ function armoryFirst(){
   const s = W || {}, ends = [['sentry', (openPasses()[0] || {}).until], ['fortress', s.fortress], ['banish', s.banish], ['ceasefire', s.ceaseOn && s.ceaseEnds]].filter(x => x[1] > nowSec());
   return ends.length ? ends.sort((a, b) => a[1] - b[1])[0][0] : 'sentry';
 }
-function armoryBack(){ pageState.weapon = pageState.stage || null; repaint(); }
+function armoryBack(){ pageState.weapon = pageState.stage || null; repaint(); tabBar(); }
 function openWeapon(id){
   closeSheet();
   if (curTab() !== 'armory') { openArmory(id); return; }
   if (id === 'missions') pageState.stage = pageState.weapon;
-  pageState.weapon = id; repaint();
+  pageState.weapon = id; repaint(); tabBar();
 }
 // The Royal Advisor's full report, over his place in the Armory.
 async function openReport(){

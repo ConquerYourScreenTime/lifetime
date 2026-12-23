@@ -7,7 +7,7 @@
 //   Army.empty()          the empty ridge, while soldiers are being counted
 //   Army.march(n, on)     marches n soldiers in; on.start(), on.count(n), on.halt(last), on.done()
 //   Army.stand(n)         n soldiers standing; a change in number fades quietly
-//   Army.crest(id, svg, cloth)   the crest picture and the cloth's two colors
+//   Army.crest(id, art, cloth)   art() makes the crest picture; the cloth's two colors
 window.Army = (() => {
   const W = 393, H = 470, S = 3, CW = 36, CH = 60, FRAMES = 60, TURN = Math.PI * 2, FADE = 900;
   const cl = x => Math.max(0, Math.min(1, x)), sm = x => (x = cl(x)) * x * (3 - 2 * x);
@@ -160,9 +160,9 @@ window.Army = (() => {
   }
   return {
     place(slot){ if (!slot) return; if (!el) begin(); slot.replaceWith(el); wake(); },
-    crest(id, svg, colors){
+    crest(id, art, colors){
       if (id === crestId || id === em) return; em = id;
-      load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)).then(i => { crestArt = canvas(160, 180); crestArt.getContext('2d').drawImage(i, 0, 0, 160, 180); }).catch(() => { crestArt = null; })
+      art().then(pic => { crestArt = pic; }).catch(() => { crestArt = null; })
         .then(() => { if (em !== id) return; crestId = id; cloth = colors; flat = []; waves = []; still = old = null; wake(); });
     },
     empty(){ if (mode === 'empty') return; mode = 'empty'; still = old = men = null; wake(); },

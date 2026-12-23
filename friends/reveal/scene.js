@@ -52,7 +52,7 @@ function target(w,h,ms){const f=gl.createFramebuffer(),t=gl.createTexture();gl.b
 const rot=(ax,ay,az)=>{const [a,b,c,d,e,f]=[Math.cos(ax),Math.sin(ax),Math.cos(ay),Math.sin(ay),Math.cos(az),Math.sin(az)];// Rz*Ry*Rx, column major
  return [e*c,f*c,-d, e*d*b-f*a,f*d*b+e*a,c*b, e*d*a+f*b,f*d*a-e*b,c*a];};
 // ---- art made on the phone from the app's own crests (JS port of the Designer's bake.py), so every crest and letter works
-const CW=384,CH=432,FIELD={oxblood:[[104,10,28],[30,2,8]],copper:[[158,78,26],[56,24,6]],sapphire:[[34,78,168],[8,22,60]],emerald:[[20,104,62],[4,34,20]],amethyst:[[92,44,132],[30,10,48]],slate:[[72,82,98],[20,24,32]],pink:[[170,54,100],[58,12,34]]},GOLD=[255,205,112],IRON=[176,172,168];
+const CW=384,CH=432,RIM={gold:[255,205,112],iron:[176,172,168]};
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},ctx2=c=>c.getContext('2d',{willReadFrequently:true});
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('image'));i.src=src;});
 const pixels=async(src,w,h)=>{const i=await loadImg(src),c=canvas(w,h),x=ctx2(c);x.drawImage(i,0,0,w,h);return x.getImageData(0,0,w,h).data;};
@@ -62,23 +62,19 @@ function blur(a,w,h,sg){const r=Math.max(1,Math.ceil(sg*2.6)),k=[];let t=0;for(l
 function inside(a,w,h){const d=new Float32Array(w*h);for(let i=0;i<d.length;i++)d[i]=a[i]>.5?999:0;const f=(i,j,c)=>{if(d[j]+c<d[i])d[i]=d[j]+c;};
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;f(i,i-1,1);f(i,i-w,1);f(i,i-w-1,1.41);f(i,i-w+1,1.41);}for(let y=h-2;y>0;y--)for(let x=w-2;x>0;x--){const i=y*w+x;f(i,i+1,1);f(i,i+w,1);f(i,i+w+1,1.41);f(i,i+w-1,1.41);}return d;}
 let blank=null;
-async function emblem(c,letter){const cv=canvas(CW,CH),x=ctx2(cv);x.scale(6,6);
- if(c.emblem){const g=c.emblem==='crown'?`<g transform="translate(32 34.5) scale(.42) translate(-50 -46.45)">${crownPolys(CROWN_GOLD)}</g>`:`<g transform="${CREST_XF[c.emblem]||''}"><g fill="#d8cdb2">${CREST_EMBLEMS[c.emblem]}</g><g fill="none" stroke="#3a352c" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round">${CREST_DETAIL[c.emblem]||''}</g></g>`;
-  x.drawImage(await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${CH}" viewBox="0 0 64 72">${g}</svg>`)),0,0,64,72);}
- else{x.font="700 26px 'Playfair Display',serif";x.textAlign='center';const g=x.createLinearGradient(0,0,64,0);g.addColorStop(0,'#fffaf0');g.addColorStop(.499,'#e3d9c0');g.addColorStop(.5,'#b3a98f');g.addColorStop(1,'#867d68');x.fillStyle=g;x.fillText(letter,32,43.6);}
- return x.getImageData(0,0,CW,CH).data;}
-// c = the crest, rim 'gold' | 'iron'; returns albedo per rim plus the shared normal and metal maps
-async function shieldArt(c,letter,rims){const B=blank||(blank=await Promise.all(['sb_c','sb_n','sb_k'].map(n=>pixels(D.base+n+'.webp',CW,CH)))),E=await emblem(c,letter),N=CW*CH,[bc,bn,bk]=B,al=new Float32Array(N),lum=new Float32Array(N),gold=c.emblem==='crown',ls=[];
- for(let i=0;i<N;i++){const j=i*4;al[i]=E[j+3]/255;lum[i]=(E[j]*.3+E[j+1]*.59+E[j+2]*.11)/255;if(al[i]>.9&&i%7===0)ls.push(lum[i]);}
+// c = the crest, rims 'gold' | 'iron'; returns the color picture per rim plus the shared normal and metal maps. The colors are the app's own
+// 3D crest art (crestCanvas in index.html); its light and dark facets also tell the firelight which way each one leans.
+// The rim is bare metal here, so the fire alone gilds it.
+async function shieldArt(c,letter,rims){const B=blank||(blank=await Promise.all(['sb_c','sb_n','sb_k'].map(n=>pixels(D.base+n+'.webp',CW,CH)))),px=async(rim,part)=>ctx2(await crestCanvas({...c,letter,rim},CW,part)).getImageData(0,0,CW,CH),E=(await px('gold','emblem')).data,N=CW*CH,[bc,bn,bk]=B,al=new Float32Array(N),lum=new Float32Array(N),gold=c.emblem==='crown',ls=[];
+ for(let i=0;i<N;i++){const j=i*4;al[i]=cl((E[j+3]/255-.86)/.12);lum[i]=(E[j]*.3+E[j+1]*.59+E[j+2]*.11)/255;if(al[i]>.9&&i%7===0)ls.push(lum[i]);}   // the art's own soft shadow is not metal
  ls.sort((a,b)=>a-b);const lo=ls[Math.floor(ls.length*.04)]||0,hi=Math.max(lo+.05,ls[Math.floor(ls.length*.97)]||1);
- const d=inside(al,CW,CH),soft=blur(al,CW,CH,1.5),fx=new Float32Array(N),fy=new Float32Array(N),occ=blur(al,CW,CH,6.5);
- for(let i=0;i<N;i++)if(al[i]>0){const j=i*4,l=cl((lum[i]-lo)/(hi-lo)),q=Math.round(E[j]*24/255)*73+Math.round(E[j+1]*24/255)*151+Math.round(E[j+2]*24/255)*283,hs=(q%97)/97*6.283,t=(l-.55)*1.1;fx[i]=-.72*t+.13*Math.cos(hs);fy[i]=-.62*t+.13*Math.sin(hs);}
- const bx=blur(fx,CW,CH,.6),by=blur(fy,CW,CH,.6),f=FIELD[c.color]||FIELD.oxblood,out={},n=new ImageData(CW,CH),m=new ImageData(CW,CH);for(const r of rims)out[r]=new ImageData(CW,CH);
- for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const i=y*CW+x,j=i*4,a=al[i],mi=bk[j+1]>127,mo=bk[j];let nx=bn[j]/127.5-1,ny=bn[j+1]/127.5-1;
+ const d=inside(al,CW,CH),soft=blur(al,CW,CH,1.5),fx=new Float32Array(N),fy=new Float32Array(N);
+ for(let i=0;i<N;i++)if(al[i]>0){const t=(cl((lum[i]-lo)/(hi-lo))-.55)*1.1;fx[i]=-.72*t;fy[i]=-.62*t;}
+ const bx=blur(fx,CW,CH,1),by=blur(fy,CW,CH,1),out={},n=new ImageData(CW,CH),m=new ImageData(CW,CH);for(const r of rims){out[r]=await px(r);const o=out[r].data,R=RIM[r];for(let i=0;i<N;i++){const j=i*4,a=al[i],g=bc[j+2]/510+.75;if(bk[j+1]<128)for(let q=0;q<3;q++)o[j+q]=o[j+q]*a+R[q]*g*(1-a);o[j+3]=bk[j];}}
+ for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const i=y*CW+x,j=i*4,a=al[i],mi=bk[j+1]>127;let nx=bn[j]/127.5-1,ny=bn[j+1]/127.5-1;
   if(a>.5){const gx=soft[i+1]-soft[i-1],gy=soft[i+CW]-soft[i-CW],g=Math.hypot(gx,gy)+1e-6,b=cl(1-d[i]/4.5)*.75;nx=bx[i]-gx/g*b;ny=by[i]-gy/g*b;}
   n.data[j]=(cl(nx,-.95,.95)*.5+.5)*255;n.data[j+1]=(cl(ny,-.95,.95)*.5+.5)*255;n.data[j+2]=128;n.data[j+3]=255;
-  const k=(y>4&&x>2)?occ[i-4*CW-2]:0,oc=1-.62*cl(k*1.5)*(1-a),rn=(bn[j+2]/255-.5)/2;m.data[j]=(mi?a*(gold?.55:.12):1)*255;m.data[j+1]=(mi?(a>.5?.30:.24):0)*255+(mi?0:255*(.31+rn));m.data[j+2]=oc*bk[j+2];m.data[j+3]=255;
-  const l=cl((lum[i]-lo)/(hi-lo)),v=bc[j]/255,fn=bc[j+1]/510+.75,gr=bc[j+2]/510+.75;for(const r of rims){const o=out[r].data,R=r==='gold'?GOLD:IRON;for(let q=0;q<3;q++){let z=mi?(f[1][q]+(f[0][q]-f[1][q])*v)*fn:R[q]*gr;if(a>0){let e=gold?E[j+q]:(E[j+q]*.35+lum[i]*255*.65)*[.96,.98,1][q];e=Math.min(255,e*(.86+.3*l));z=z*(1-a)+e*a;}o[j+q]=z;}o[j+3]=mo;}}
+  const rn=(bn[j+2]/255-.5)/2;m.data[j]=(mi?a*(gold?.55:.12):1)*255;m.data[j+1]=(mi?(a>.5?.30:.24):.31+rn)*255;m.data[j+2]=bk[j+2];m.data[j+3]=255;}
  return {a:out,n,m};}
 // The letter: a blank map, then the day, the names and pen-and-ink crests, exactly where the metal ones will be
 const INK=[26,11,5];

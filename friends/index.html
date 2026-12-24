@@ -129,7 +129,7 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 body.hasbar:has(.rpin) .toast{bottom:calc(158px + env(safe-area-inset-bottom))}
 @media (max-width:389px){.offer .d{font-size:17px}.beat{font-size:15px;gap:12px}}
 @media (max-height:880px){.beat{padding:5px 0}}
-@media (max-height:740px){.qtext{margin-top:14px}.qtext>.d{font-size:23px}.qtext>p.dim{margin-top:8px}.ttlcard{margin-top:14px;padding:12px 16px}.rhead>.d{font-size:27px}.armies b{font-size:38px}.wk{margin-top:12px}.offer{margin-top:12px}}
+@media (max-height:740px){.mtot b{font-size:62px}.mtot .none{font-size:29px;padding:20px 0 26px}.ttlcard{padding:12px 16px}.rhead>.d{font-size:27px}.armies b{font-size:38px}.wk{margin-top:12px}.offer{margin-top:12px}}
 .gweap{display:flex;justify-content:center;gap:12px;opacity:.45}
 /* Setup and the pages like it (handoff 171): one screen on the lit stage, the button at the bottom. */
 .su{display:flex;flex-direction:column;position:relative;z-index:0;min-height:calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin-bottom:-10px}.su .main,.su .oxbtn{flex:none;margin:0}.su .fill{flex:1}.su .ctr{text-align:center}
@@ -222,7 +222,7 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qcard .big .of{font-family:-apple-system,system-ui,sans-serif;font-size:16px;font-weight:400;color:var(--dim)}
 .qfill{height:6px;border-radius:3px;background:linear-gradient(90deg,#c9a54a,#e6c878)}
 .sheet{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
-.page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto}
+.page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:hidden auto}
 .page .app{padding-top:calc(8px + env(safe-area-inset-top))}
 body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:50;font-size:15px;width:max-content;max-width:90vw}
@@ -361,20 +361,23 @@ button.advred{background:#8a2433;color:#fff;border:0}
 .qstamp{animation:qstamp .45s ease-out}
 @keyframes qstamp{0%{transform:scale(1.2);filter:drop-shadow(0 0 22px rgba(242,220,151,.9)) brightness(1.4)}100%{transform:scale(1);filter:drop-shadow(0 0 10px rgba(201,165,74,.55))}}
 .qbar{flex:1;height:5px;border-radius:3px;background:var(--card2);overflow:hidden}.qbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
-.mcase>div{display:flex;flex-direction:column;align-items:center;padding:14px 4px;margin:0}.mcase b.d{font-size:26px;margin:6px 0 0}
 /* Handoff 169: My Side Quests. Three medals on the lit stage; --ago = how long since the win, so a redraw doesn't start it over. */
 .medal{display:block;flex:none;max-width:none}
 .qstage{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -10px}.qstage button{background:none;border:0;border-radius:0;margin:0;padding:0;min-width:0;text-align:center;font-weight:400;color:var(--dim)}
 .qpic{position:relative;display:flex;justify-content:center;align-items:flex-end;padding-bottom:8px;box-sizing:content-box;margin-bottom:2px}.qstage .on .qpic{padding-bottom:0;margin-bottom:10px}.qpic .medal{filter:brightness(.78) drop-shadow(0 6px 7px rgba(0,0,0,.6))}.qstage .on .medal{filter:drop-shadow(0 8px 9px rgba(0,0,0,.6))}.qstage .won .medal{filter:drop-shadow(0 0 16px rgba(227,185,90,.42)) drop-shadow(0 8px 9px rgba(0,0,0,.6))}
-.qstage b{display:block;font-size:15px;line-height:20px;font-weight:600}.qstage .on b{font-size:18px;color:var(--ink)}.qstage i{display:block;font-style:normal;font-size:13px;margin-top:1px}.qstage .won i{color:#ecd283}
-.qtext{position:relative;text-align:center;margin:20px 0 0}.qtext>.lbl{margin:0 0 4px}.qtext>.d{font-size:26px;line-height:1.15;text-wrap:balance}.qtext>p.dim{margin:12px 8px 0;text-wrap:balance}.qtext .spread{margin:0 6px;font-size:14px}.qtext .g{color:#ecd283}.qtext .qbar{height:8px;border-radius:4px;margin:14px 6px 8px}
+/* Handoff 182 (Matthew 2026-12-23): the total and a count under each medal; the card says what the picked one stands for. */
+.qstage b{display:block;font-size:15px;line-height:20px;font-weight:600}.qstage .on b{color:var(--ink)}.qstage .cnt{display:block;font:700 27px/1.1 var(--display);font-variant-numeric:lining-nums;color:#ecd283;margin-top:5px}.qstage .cnt s{text-decoration:none;font-size:.72em;margin-right:2px;color:#c9ab66}
+.mtot{position:relative;z-index:1;text-align:center}.mtot b{display:block;font:700 76px/1 var(--display);font-variant-numeric:lining-nums;background:linear-gradient(180deg,#fff0c4 0%,#ecd283 36%,#c39a45 70%,#e8cd84 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(0,0,0,.55))}.mtot .none{font-size:32px;padding:28px 0 34px}.mtot>span{display:block;color:#d9cdb0;font-size:16px;margin-top:3px}
+.qnow{margin:15px 0 0;padding:13px 16px;border-radius:20px;border:1.5px solid transparent;background:linear-gradient(180deg,#242127,#1b191d) padding-box,linear-gradient(160deg,#77726a 0%,#47433f 35%,#2a2826 65%,#625e57 100%) border-box}
+.qnow.won{background:radial-gradient(80% 130% at 50% 0%,rgba(201,165,74,.16),transparent 65%) padding-box,linear-gradient(180deg,#26221f,#1b191d) padding-box,linear-gradient(160deg,#f0d892 0%,#b8913f 38%,#7d5f22 68%,#e3c877 100%) border-box}
+.qnow .spread{font-size:14px;align-items:baseline}.qnow .spread b{color:#ecd283;font-weight:600}.qnow .mean{font:700 19px/1.25 var(--display);margin:4px 0 0;white-space:nowrap}.qnow.won .mean{color:#ecd283}.qnow hr{height:1px;border:0;background:rgba(236,228,208,.1);margin:10px 0 9px}.qnow .goal{display:block;font-size:16px;font-weight:600;line-height:1.2}.qnow .qbar{height:7px;margin:10px 0 8px}.qnow p.s15{margin:7px 0 0;text-wrap:balance}@media (max-width:380px){.qnow .spread{font-size:13px;letter-spacing:-.01em}}
 .qbar{height:6px;border-radius:3px;background:rgba(236,228,208,.12);overflow:hidden}.qbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8a6a2a,#ecd283)}
-.qweek{display:flex;margin:16px 0 0;padding:0 0 13px;border-bottom:1px solid rgba(236,228,208,.09)}.qweek>div{flex:1;text-align:center;font-size:12px;color:var(--faint)}.qweek .now{color:var(--ink);font-weight:600}.qweek p{display:flex;justify-content:center;gap:3px;margin:0 0 6px}.qweek i{width:7px;height:7px;border-radius:50%;background:rgba(236,228,208,.16)}.qweek i.on{background:#e3c877}
+.qweek{display:flex;margin:18px 0 0;padding:0 0 13px;border-bottom:1px solid rgba(236,228,208,.09)}.qweek>div{flex:1;text-align:center;font-size:12px;color:var(--faint)}.qweek .now{color:var(--ink);font-weight:600}.qweek p{display:flex;justify-content:center;gap:2.5px;margin:0 0 6px}.qweek i{width:12px;height:12px;border-radius:50%;background:rgba(236,228,208,.07);box-shadow:inset 0 0 0 1px rgba(236,228,208,.13)}.qweek i.on{box-shadow:inset 0 0 0 1.6px #e3c877,0 0 5px rgba(227,200,119,.3)}.qweek .dawn.on{background:#c9701f}.qweek .vigil.on{background:#2659a8}.qweek .hold.on{background:#a3202f}
 /* a medal just won: it drops in, swings to a stop from its bar, a glint crosses it, then the words rise */
 .qpic.play::before{content:'';position:absolute;left:50%;bottom:20px;width:200px;height:200px;margin-left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(227,200,119,.5),transparent 62%);opacity:0;animation:qglow .8s ease-in-out calc(.95s - var(--ago)) both}
 .qpic.play .medal{transform-origin:50% 6%;animation:qdrop .48s cubic-bezier(.5,0,.9,.6) calc(0s - var(--ago)) both,qswing 1.5s linear calc(.48s - var(--ago)) both}
 .qpic.play::after{content:'';position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:1;transform:translateX(-50%);-webkit-mask:var(--pic) center/100% 100%;mask:var(--pic) center/100% 100%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%) no-repeat 160% 0/250% 100%;animation:qglint .7s ease-in-out calc(1.05s - var(--ago)) both}
-.qtext.play>*{animation:faRise .45s ease-out calc(1.35s - var(--ago)) both}
+.qnow.play>*{animation:faRise .45s ease-out calc(1.35s - var(--ago)) both}
 @keyframes qdrop{from{opacity:0;translate:0 -110px}30%{opacity:1}to{translate:0 0}}@keyframes qswing{0%{rotate:0deg}10%{rotate:11deg}31%{rotate:-6.5deg}52%{rotate:3.6deg}73%{rotate:-1.6deg}90%{rotate:.5deg}to{rotate:0deg}}
 @keyframes qglow{0%,to{opacity:0}50%{opacity:1}}@keyframes qglint{from{background-position:160% 0}to{background-position:-60% 0}}
 .crow{cursor:pointer;gap:10px}.cdot{width:9px;height:9px;border-radius:50%;flex:none;align-self:center}
@@ -436,7 +439,7 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .reveal.gedge{box-shadow:inset 0 0 0 2px rgba(201,165,74,.75),inset 0 0 70px rgba(201,165,74,.2);background:radial-gradient(60% 34% at 50% 30%,rgba(201,165,74,.16),transparent 75%),var(--bg)}
 .reveal.gshare{box-shadow:inset 0 0 0 3px rgba(201,165,74,.9),inset 0 0 90px rgba(201,165,74,.3);background:radial-gradient(85% 60% at 50% 32%,#2a2312,var(--bg) 78%)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1a1a1f}.seg button{flex:1;margin:0;min-height:40px;border-radius:9px;background:transparent;color:var(--dim);font-family:var(--display);font-weight:700;font-size:16px}.seg button.on{background:#ece4d0;color:#141210}
-.ttlcard{position:relative;display:flex;align-items:center;gap:14px;padding:15px 16px;margin:20px 0 0;border-color:rgba(201,165,74,.4)}.ttlcard .ttltap{position:absolute;inset:0;margin:0;padding:0;background:none;border-radius:inherit}.ttlcard>:not(.ttltap){position:relative;pointer-events:none}.ttlcard .tc{flex:none;display:flex}.ttlcard b.d{font-size:22px;color:#ecd283}.ttlcard .link{pointer-events:auto;margin:-12px -12px -12px 0;padding:12px;font-size:14px;font-weight:400;white-space:nowrap}.ttlcard .qbar{margin:7px 0}
+.ttlcard{position:relative;display:flex;align-items:center;gap:14px;padding:15px 16px;margin:10px 0 0;border-color:rgba(201,165,74,.4)}.ttlcard .ttltap{position:absolute;inset:0;margin:0;padding:0;background:none;border-radius:inherit}.ttlcard>:not(.ttltap){position:relative;pointer-events:none}.ttlcard .tc{flex:none;display:flex}.ttlcard b.d{font-size:22px;color:#ecd283}.ttlcard .all{font-size:15px;white-space:nowrap}.ttlcard .qbar{margin:7px 0}
 .ttlnow{text-align:center;margin-top:-6px}.ttlnow>.d{font-size:42px;line-height:1.1;color:#ecd283}.ttlnow .qbar{height:8px;border-radius:4px;margin:14px 6px 8px}.ttlnow .spread{margin:0 6px;font-size:14px}.ttlnow .g{color:#ecd283}
 .ladder{list-style:none;margin:14px 0 0;padding:0}.ladder li{--r:5px;position:relative;display:flex;align-items:center;height:40px;padding:0 16px 0 46px;border-radius:14px}.ladder b{flex:1;font-size:19px;color:var(--dim)}.ladder span{font-size:14px;color:var(--faint)}
 .ladder li+li::before{content:'';position:absolute;left:23px;top:-20px;height:40px;width:2px;background:rgba(236,228,208,.16)}.ladder .got+.got::before,.ladder .cur+.got::before{background:#c9a54a}
@@ -3893,48 +3896,48 @@ function missionsPage(){
   if (S.medalsSeen == null) { S.medalsSeen = n; save(); }   // first run of this build: nothing to celebrate
   if (n > S.medalsSeen) { S.medalsSeen = n; save();
     const last = ids.length && list.find(m => m.id === ids[ids.length - 1]);
-    if (last && !reduced()) { msWon = {id:last.id, n:ids.length}; msAnimAt = Date.now(); pageState.quest = last.id; setTimeout(() => fx('tap'), 480); setTimeout(() => fx('win'), 950); } }
+    if (last && !reduced()) { msWon = last.id; msAnimAt = Date.now(); pageState.quest = last.id; setTimeout(missionsLand, MS_LAND); setTimeout(() => fx('win'), 950); } }
   list.forEach(questStamp);   // seen here, so Today doesn't stamp it again
-  const all = list.every(m => m.state === 'done');
   const sel = list.find(m => m.id === pageState.quest) || list.find(m => m.state === 'open' && m.bar != null) || list.find(m => m.state === 'open') || list[2];
-  const fresh = msWon && msWon.id === sel.id && Date.now() - msAnimAt < 600000, play = fresh && msAnimOn(), ago = `--ago:${((Date.now() - msAnimAt) / 1000).toFixed(2)}s`;
-  const B = sm ? 134 : 172, i = questInfo(sel), army = fmt(pointsBy(today(), 18));
-  const [h, d] = all ? ['All three won today', `Your army stood ${army} strong at 6 PM.<br>The next three begin tomorrow.`]
-    : [i.h, fresh ? `${msWon.n} of 3 today. Your title climbs with each one.` : i.d];
+  const play = msWon === sel.id && msAnimOn(), at = Date.now() - msAnimAt, ago = `--ago:${(at / 1000).toFixed(2)}s`, falling = play && at < MS_LAND, c = medalCounts();
+  // While the new medal is still falling, the total and its own count show one less; missionsLand() adds it.
+  const tick = (v, up) => up && falling ? `<span data-tick="${fmt(v)}">${fmt(v - 1)}</span>` : fmt(v);
+  const B = sm ? 112 : 150, k = QUEST_KIND[sel.id], won = sel.state === 'done', i = questInfo(sel);
   return `<div class="rv">${backBtn('Armory', 'armoryBack()')}${rtop('My Side Quests')}
-    ${rstage(B + (sm ? 14 : 26), '')}
-    <div class="qstage" style="margin-top:${-B - 14}px">${list.map(m => { const k = QUEST_KIND[m.id], on = m === sel, won = m.state === 'done', st = questLine(m, true);
-      return `<button class="${on ? 'on' : ''}${won ? ' won' : ''}" aria-pressed="${on}" aria-label="${questSay(m, st)}" onclick="pageState.quest='${m.id}';fx('tap');repaint()">
-        <span class="qpic${on && play ? ' play' : ''}" style="height:${B}px;${ago};--pic:url(medals/${k}-gold-576.webp)">${medal(k, won, on ? B : sm ? 98 : 122)}</span><b class="${on ? 'd' : ''}">${MEDAL_NAME[k]}</b><i>${st}</i></button>`; }).join('')}</div>
-    <div class="qtext${play ? ' play' : ''}" style="${ago}">${fresh ? '<p class="lbl gold">Medal won</p>' : ''}<div class="d">${h}</div>
-      ${!all && i.bar != null ? `<div class="qbar"><i style="width:${(Math.min(1, i.bar) * 100).toFixed(1)}%"></i></div><div class="spread"><span class="g">${i.l}</span><span class="dim">${i.r}</span></div>` : ''}
-      ${d ? `<p class="dim s15">${d}</p>` : ''}</div>
+    ${rstage(B + (sm ? 92 : 112), '')}
+    <div class="mtot" style="margin-top:${-B - (sm ? 92 : 106)}px">${n ? `<b>${tick(n, true)}</b><span>${n === 1 ? 'medal won' : 'medals won'}</span>` : '<b class="none">Win your first medal</b>'}</div>
+    <div class="qstage" style="margin-top:${sm ? 2 : 4}px">${list.map(m => { const q = QUEST_KIND[m.id], on = m === sel;
+      return `<button class="${on ? 'on' : ''}${c[q] ? ' won' : ''}" aria-pressed="${on}" aria-label="${MEDAL_NAME[q]}, ${c[q]} won" onclick="pageState.quest='${m.id}';fx('tap');repaint()">
+        <span class="qpic${on && play ? ' play' : ''}" style="height:${B}px;${ago};--pic:url(medals/${q}-gold-576.webp)">${medal(q, !!c[q], on ? B : sm ? 92 : 118)}</span><b>${MEDAL_NAME[q]}</b>${n ? `<span class="cnt"${c[q] ? '' : ' style="opacity:.45"'}><s>×</s>${tick(c[q], on)}</span>` : ''}</button>`; }).join('')}</div>
+    <div class="qnow${won ? ' won' : ''}${play ? ' play' : ''}" style="${ago}"><div class="spread"><span class="lbl gold">${MEDAL_NAME[k]} medal</span>${won ? '<b>✓ Won today</b>' : sel.state === 'missed' ? '<span class="dim">Not today</span>' : ''}</div>
+      <p class="mean">${MEDAL_MEANS[k]}</p><hr><span class="goal">${i.h}</span>
+      ${i.bar != null ? `<div class="qbar"><i style="width:${(Math.min(1, i.bar) * 100).toFixed(1)}%"></i></div><div class="spread"><span class="gold">${i.l}</span><span class="dim">${i.r}</span></div>` : `<p class="dim s15">${i.d}</p>`}</div>
     ${titleCard()}${questWeek()}
     <p class="faint" style="text-align:center;font-size:12.5px;margin:12px 0 0">Medals never change your army or who wins.</p></div>`;
 }
-// What the page says about the chosen quest: its goal, how far along it is (bar 0 to 1, left, right) and one line.
+const MEDAL_MEANS = {dawn:'For conquering the morning.', vigil:'For standing watch two hours.', hold:'For holding strong until dusk.'};
+const MS_LAND = 480;   // ms until the falling medal lands (qdrop)
+function missionsLand(){ document.querySelectorAll('[data-tick]').forEach(e => { e.textContent = e.dataset.tick; }); fx('tap'); }
+// What the page says about the chosen quest: its goal, then how far along it is (bar 0 to 1, left, right) or one line.
 function questInfo(m){
   const k = QUEST_KIND[m.id], now = nowSec(), h = m.name, by = hhmm((k === 'hold' ? m.by : m.until || 0) * 60);
-  if (m.state === 'done') return {h, d: MEDAL_WIN[k] + '. ' + (k === 'dawn' ? 'No soldiers captured.' : k === 'vigil' ? 'The enemy waited at the gates and found no way in.' : `Your army stood ${fmt(pointsBy(today(), m.by))} strong at ${by}.`)};
+  if (m.state === 'done') return {h, d: MEDAL_WIN[k] + '. ' + (k === 'dawn' ? 'No soldiers captured.' : k === 'vigil' ? 'The enemy found no way in.' : `Your army stood ${fmt(pointsBy(today(), m.by))} strong.`)};
   if (m.state === 'missed') return {h, d: (k === 'hold' ? 'The stronghold fell.' : 'The enemy broke through.') + '<br>Tomorrow brings new side quests.'};
   if (m.state === 'cant') return {h, d: 'No report from Screen Time. This happens sometimes.'};
   if (m.state === 'later') return {h, d: m.pill + '.'};
-  if (k === 'vigil' && m.note === 'From 10 AM') return {h, bar:0, l:'Begins at 10 AM', r:'Wins at 12 PM at the earliest', d:'If a Red app captures soldiers, your watch starts over.'};
-  if (k === 'vigil' && m.gstart && now >= m.gstart + m.gap * 60) return {h, bar:1, l:hmm(m.gap) + ' held', r:'Ended ' + clock(m.gstart + m.gap * 60), d:'Your watch is done. The medal lands as soon as Screen Time confirms it.'};
+  if (k === 'vigil' && m.note === 'From 10 AM') return {h, bar:0, l:'Begins at 10 AM', r:'Wins at 12 PM at the earliest'};
+  if (k === 'vigil' && m.gstart && now >= m.gstart + m.gap * 60) return {h, bar:1, l:hmm(m.gap) + ' held', r:'Ended ' + clock(m.gstart + m.gap * 60)};
   if (m.bar == null) return {h, d:'Waiting for Screen Time'};
-  if (k === 'vigil') return {h, bar:m.bar, l:hmm(Math.floor((now - m.gstart) / 60)) + ' held', r:'Wins at ' + clock(m.gstart + m.gap * 60), d:'If a Red app captures soldiers, your watch starts over.'};
-  if (k === 'dawn') return {h, bar:m.bar, l:'No soldiers captured yet', r:'Wins at ' + by, d:'A quiet start sets up the whole day\'s battle.'};
-  return {h, bar:m.bar, l:fmt(todayMin.points) + ' strong', r:'Wins at ' + by, d:`If your army falls below ${fmt(m.keep)} before ${by}, the stronghold falls.`};
+  if (k === 'vigil') return {h, bar:m.bar, l:hmm(Math.floor((now - m.gstart) / 60)) + ' held', r:'Wins at ' + clock(m.gstart + m.gap * 60)};
+  if (k === 'dawn') return {h, bar:m.bar, l:'No soldiers captured yet', r:'Wins at ' + by};
+  return {h, bar:m.bar, l:fmt(todayMin.points) + ' strong', r:'Wins at ' + by};
 }
-// Where a quest stands, in a few words. The page names a deadline ("Until 6 PM"); The medals and the first orders count down to it.
-function questLine(m, page){
+// Where a quest stands, in a few words, for the first orders.
+function questLine(m){
   const left = / in (\d.*)$/.exec(m.pill || '');
-  return m.state === 'done' ? 'Won' : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : m.state === 'later' ? 'Tomorrow'
-    : page && !m.gap && m.note ? m.note : left ? left[1] + ' to go' : m.pill || m.note || 'Checking…';
+  return m.state === 'done' ? 'Won' : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : m.state === 'later' ? 'Tomorrow' : left ? left[1] + ' to go' : m.pill || m.note || 'Checking…';
 }
 const sayTimes = line => line.replace(/\b0?(\d+)h\b/g, (_, v) => plural(+v, 'hour', 'hours')).replace(/\b0?(\d+)m\b/g, (_, v) => plural(+v, 'minute', 'minutes'));
-const questSay = (m, line) => { const n = MEDAL_NAME[QUEST_KIND[m.id]], say = sayTimes(line);
-  return m.state === 'done' ? n + ', won' : `${n}, ${m.state === 'missed' ? '' : 'not won yet, '}${say.charAt(0).toLowerCase() + say.slice(1)}`; };
 // The side quest medals (handoff 169): 3D metal on cloth, gold when won, iron until then. w = the picture's square; the medal
 // itself is about half as wide, so the empty sides hang over.
 const medalSrc = (k, won, px) => `medals/${k}-${won ? 'gold' : 'iron'}-${px > 64 ? 576 : 192}.webp`;
@@ -3944,7 +3947,7 @@ const medalPics = ['dawn', 'vigil', 'hold'].flatMap(k => [true, false].map(won =
 // ---------- Premium side quests (handoff 44): forged medals, one card per quest, the stamp, the medal case ----------
 const QUEST_KIND = {early9:'dawn', early10:'dawn', gap2:'vigil', gap3:'vigil', keep800:'hold', keep900:'hold'};
 const MEDAL_WIN = {dawn:'Morning conquered', vigil:'Watch held', hold:'Walls held'};   // handoff 64.5
-const MEDAL_NAME = {dawn:'Dawn', vigil:'Vigil', hold:'Stronghold'}, MEDAL_SUB = {dawn:'Quiet mornings', vigil:'Hours held', hold:'Soldiers kept'};
+const MEDAL_NAME = {dawn:'Dawn', vigil:'Vigil', hold:'Stronghold'};
 const hmm = min => { const h = Math.floor(min / 60), m = min % 60; return h && m ? h + 'h ' + m + 'm' : h ? h + 'h' : m + 'm'; };   // same look as the pills ("1h 15m")
 let stampShown = {};
 // True for a moment right after a side quest is won: the medal is stamped, once, with a light tap.
@@ -4054,9 +4057,9 @@ function titleNow(){
     line: nx ? `${fmt(nx.n - n)} more to become ${/^[AEIOU]/.test(next) ? 'an' : 'a'} ${next}` : 'The highest title in the land.'};
 }
 function titleCard(){
-  const {n, i, name, pct, line} = titleNow();
+  const {i, name, pct, line} = titleNow();
   return `<div class="card ttlcard"><button class="ttltap" aria-label="${i < 0 ? 'No title yet' : 'Your title: ' + rankName(i)}. ${line} See all titles" onclick="showTitles(true)"></button><span class="tc">${crestSvg(myCrest(), 'Y', 'gold', 50)}</span>
-    <div class="grow" style="min-width:0"><div class="spread" style="align-items:baseline"><b class="d">${name}</b><button class="link" onclick="medalSheet()">${fmt(n)} ${n === 1 ? 'medal' : 'medals'} ›</button></div>
+    <div class="grow" style="min-width:0"><div class="spread" style="align-items:baseline"><b class="d">${name}</b><span class="dim all">See all titles ›</span></div>
       <div class="qbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="dim" style="font-size:14px">${line}</div></div></div>`;
 }
 // Handoff 170 (Matthew 2026-12-23): every title on one page, King at the top, opened from the title card on My Side Quests.
@@ -4112,18 +4115,11 @@ function showPromotion(i){
   const ts = [setTimeout(() => fx('light'), 750), setTimeout(() => fx('heavy'), 3000), setTimeout(end, 4900)];
   o.addEventListener('click', skip, true);
 }
-// The medal case: every medal won, and how many of each.
-function medalSheet(){
-  const c = medalCounts(), n = medals();
-  sheet(`<div style="text-align:center"><p class="lbl gold" style="margin:6px 0 0">Medal case</p><div class="d gold" style="font-size:56px;line-height:1.1">${fmt(n)}</div><div class="dim s15">${n === 1 ? 'medal won' : 'medals won'}</div></div>
-    <div class="tiles mcase" style="margin:16px 0 8px">${['dawn', 'vigil', 'hold'].map(k => `<div class="card">${medal(k, !!c[k], 92)}<b class="d">×${c[k]}</b><div class="s15" style="color:var(--ink);font-weight:600">${MEDAL_NAME[k]}</div><div class="faint">${MEDAL_SUB[k]}</div></div>`).join('')}</div>
-    <button class="link" style="width:100%" onclick="closeSheet()">Done</button>`);
-}
-// This week: three dots a day, gold for each medal won.
+// This week: each day's medals in their own colors, always Dawn, Vigil, Stronghold.
 function questWeek(){
-  const ws = weekStart(today());
-  return `<div class="qweek">${Array.from({length:7}, (_, i) => { const d = addDays(ws, i), now = d === today(), done = Object.keys(((S.missions || {})[d] || {}).done || {}).length;
-    return `<div class="${now ? 'now' : ''}" role="img" aria-label="${weekday(d)}, ${plural(done, 'medal', 'medals')}"><p>${[0, 1, 2].map(j => `<i class="${j < done ? 'on' : ''}"></i>`).join('')}</p>${now ? 'Today' : weekday(d).slice(0, 3)}</div>`; }).join('')}</div>`;
+  const ws = weekStart(today()), kinds = Object.keys(MEDAL_NAME);
+  return `<div class="qweek">${Array.from({length:7}, (_, i) => { const d = addDays(ws, i), now = d === today(), won = Object.keys(((S.missions || {})[d] || {}).done || {}).map(id => QUEST_KIND[id]);
+    return `<div class="${now ? 'now' : ''}" role="img" aria-label="${weekday(d)}, ${listNames(kinds.filter(k => won.includes(k)).map(k => MEDAL_NAME[k])) || 'no medals'}"><p>${kinds.map(k => `<i class="${k}${won.includes(k) ? ' on' : ''}"></i>`).join('')}</p>${now ? 'Today' : weekday(d).slice(0, 3)}</div>`; }).join('')}</div>`;
 }
 
 // ---------- haptics and sound (handoff section 13): seal, win and loss only ----------

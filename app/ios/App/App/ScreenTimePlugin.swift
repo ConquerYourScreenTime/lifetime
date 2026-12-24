@@ -1968,11 +1968,10 @@ final class ComposeDelegate: NSObject, MFMessageComposeViewControllerDelegate {
     }
 }
 
-// ---------- Dynasty: Apple subscriptions and Lifetime (StoreKit 2). Whether someone has Dynasty stays on this phone. ----------
+// ---------- Dynasty: Apple subscriptions (StoreKit 2). Whether someone has Dynasty stays on this phone. ----------
 // No free trial or introductory offer (Matthew: nobody pays because they forgot to cancel). Apple's own sheet confirms every purchase.
 enum Dynasty {
-    static let ids = ["month": "io.github.gamesbyvidal.lifetime.dynasty.month", "year": "io.github.gamesbyvidal.lifetime.dynasty.yearly",
-                      "life": "io.github.gamesbyvidal.lifetime.dynasty.lifetime"]   // one payment, never renews; not in App Store Connect yet
+    static let ids = ["month": "io.github.gamesbyvidal.lifetime.dynasty.month", "year": "io.github.gamesbyvidal.lifetime.dynasty.yearly"]
     static var updates: Task<Void, Never>?
     // Renewals, refunds and purchases made elsewhere (Ask to Buy, another device) arrive here; finish them so Apple stops resending.
     static func listen() {
@@ -1982,35 +1981,25 @@ enum Dynasty {
         }
     }
     static func plan(_ id: String) -> String { ids.first { $0.value == id }?.key ?? "month" }
-    // What the player has now: plan, renewal/expiry time (ms, 0 = never) and the first purchase day. Lifetime comes before a
-    // subscription. "sub" is the running subscription, also while they own Lifetime, so Conquer can say Apple still charges for it.
+    // What the player has now: plan, end of the period (ms), the first purchase day, and in "sub" whether it renews ("renews" is
+    // left out if Apple doesn't say).
     static func status() async -> [String: Any] {
-        var life: StoreKit.Transaction?, sub: StoreKit.Transaction?
+        var sub: StoreKit.Transaction?
         for await result in StoreKit.Transaction.currentEntitlements {
-            guard case .verified(let t) = result, ids.values.contains(t.productID), t.revocationDate == nil else { continue }
-            if t.productID == ids["life"] { life = t; continue }
-            guard let e = t.expirationDate, e > Date() else { continue }
+            guard case .verified(let t) = result, ids.values.contains(t.productID), t.revocationDate == nil,
+                  let e = t.expirationDate, e > Date() else { continue }
             if sub == nil || e > (sub!.expirationDate ?? .distantPast) { sub = t }
         }
-        guard let t = life ?? sub else { return ["active": false] }
-        var out: [String: Any] = ["active": true, "plan": plan(t.productID), "expires": (t.expirationDate?.timeIntervalSince1970 ?? 0) * 1000,
-                                  "since": t.originalPurchaseDate.timeIntervalSince1970 * 1000]
-        if let s = sub { out["sub"] = await running(s) }
-        return out
+        guard let t = sub else { return ["active": false] }
+        return ["active": true, "plan": plan(t.productID), "expires": (t.expirationDate?.timeIntervalSince1970 ?? 0) * 1000,
+                "since": t.originalPurchaseDate.timeIntervalSince1970 * 1000, "sub": await renewal(t)]
     }
-    // The subscription's end of period, whether it renews ("renews" is left out if Apple doesn't say) and the price of the next charge.
-    static func running(_ t: StoreKit.Transaction) async -> [String: Any] {
-        var out: [String: Any] = ["plan": plan(t.productID), "ends": (t.expirationDate?.timeIntervalSince1970 ?? 0) * 1000]
-        var price = t.price, code = t.currency?.identifier
-        if let group = t.subscriptionGroupID, let all = try? await Product.SubscriptionInfo.status(for: group) {
-            for s in all {
-                guard case .verified(let info) = s.renewalInfo, info.originalTransactionID == t.originalID else { continue }
-                out["renews"] = info.willAutoRenew
-                if info.willAutoRenew, let next = info.renewalPrice, let c = info.currency { price = next; code = c.identifier }
-            }
+    static func renewal(_ t: StoreKit.Transaction) async -> [String: Any] {
+        guard let group = t.subscriptionGroupID, let all = try? await Product.SubscriptionInfo.status(for: group) else { return [:] }
+        for s in all {
+            if case .verified(let info) = s.renewalInfo, info.originalTransactionID == t.originalID { return ["renews": info.willAutoRenew] }
         }
-        if let p = price, let c = code { out["price"] = p.formatted(.currency(code: c)) }
-        return out
+        return [:]
     }
 }
 
@@ -2018,7 +2007,7 @@ extension ScreenTimePlugin {
     @objc func dynastyStatus(_ call: CAPPluginCall) {
         Task { call.resolve(await Dynasty.status()) }
     }
-    // Apple's own prices for the Dynasty page: {plans: {year: {price, value, month}, month: {...}, life: {...}}}. "month" is a
+    // Apple's own prices for the Dynasty page: {plans: {year: {price, value, month}, month: {...}}}. "month" is a
     // twelfth of the price, written the way Apple writes it. A product Apple doesn't sell (yet) is left out.
     @objc func dynastyPlans(_ call: CAPPluginCall) {
         Task {
@@ -2039,7 +2028,7 @@ extension ScreenTimePlugin {
             do { try await AppStore.showManageSubscriptions(in: scene); call.resolve() } catch { call.reject(error.localizedDescription) }
         }
     }
-    // plan: "month" | "year" | "life". Resolves {bought: true, ...status} after Apple confirms, {bought: false} if cancelled or pending.
+    // plan: "month" | "year". Resolves {bought: true, ...status} after Apple confirms, {bought: false} if cancelled or pending.
     @objc func dynastyBuy(_ call: CAPPluginCall) {
         guard let id = Dynasty.ids[call.getString("plan") ?? ""] else { call.reject("Unknown plan"); return }
         Task {

@@ -298,11 +298,10 @@ body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .dtx .sb{text-align:center;color:var(--dim);font-size:15.5px;line-height:1.35;margin:0 auto 14px;max-width:352px;text-wrap:balance}.dtx .bnf{display:flex;gap:12px;padding:7px 0}.dtx .bnf svg{flex:none;margin-top:1px}.dtx .bnf b{display:block;font-size:16px;line-height:1.25}.dtx .bnf span{display:block;color:var(--dim);font-size:14px;line-height:1.3}
 .dy .fn{font-size:12px;line-height:1.45;color:var(--faint);text-align:center;margin:8px 0 0}.dtx .fn+.fn{margin-top:4px}
 .dbuy{position:relative;flex:none;background:var(--bg);padding:12px 20px max(12px,env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08)}.dbuy .main{margin:2px 0 0}.dbuy .ab{font-size:13px;letter-spacing:-.1px;line-height:1.35;text-align:center;margin:2px 4px 8px;text-wrap:balance}.dbuy .ab.g{color:#ecd283}
-.step{border:1px solid rgba(201,165,74,.55);background:rgba(201,165,74,.08);border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}.step b{font-size:18px}.step p{margin:6px 0 0}
-.pl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:0;text-align:left;color:var(--ink);font-weight:400;border:1px solid rgba(255,255,255,.14);background:var(--card);border-radius:16px;padding:10px 15px;margin:0 0 8px;box-sizing:border-box}.pl.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:linear-gradient(180deg,rgba(201,165,74,.13),rgba(201,165,74,.05))}.pl.now{opacity:.85}
+.pl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:0;text-align:left;color:var(--ink);font-weight:400;border:1px solid rgba(255,255,255,.14);background:var(--card);border-radius:16px;padding:10px 15px;margin:0 0 8px;box-sizing:border-box}.pl.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:linear-gradient(180deg,rgba(201,165,74,.13),rgba(201,165,74,.05))}
 .pl .t{font-size:17px;display:block}.pl .u{font-size:13px;color:var(--dim);display:block}.pl .r{text-align:right}.pl .d{font-size:25px;line-height:1.05;display:block}.pl em{font:700 12px var(--text);color:var(--accent-ink);background:var(--gold);border-radius:99px;padding:4px 10px;margin-left:auto;margin-right:6px;white-space:nowrap}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .pl{padding:9px 13px}.two .t{font-size:15px}.two .d{font-size:19px}.two .u{font-size:12px;white-space:nowrap}
-@media (max-height:740px){.dy{--f:132px}.dhero .cw{top:calc(var(--f) - 80px)}.dtx{padding-top:0}.dtx h1{font-size:28px}.dtx .sb{font-size:15px;margin-bottom:6px}.dtx .bnf{padding:5px 0}.dbuy{padding-top:10px}.pl{padding:7px 15px}.two .pl{padding:6px 13px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-height:740px){.dy{--f:132px}.dhero .cw{top:calc(var(--f) - 80px)}.dtx{padding-top:0}.dtx h1{font-size:28px}.dtx .sb{font-size:15px;margin-bottom:6px}.dtx .bnf{padding:5px 0}.dbuy{padding-top:10px}.pl{padding:7px 15px}}
 .plan{position:relative;border:1px solid rgba(255,255,255,.14);background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
 .plan.on{border:2px solid var(--gold);padding:13px}
 .plan .save{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--accent-ink);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border-radius:99px;padding:2px 9px;white-space:nowrap}
@@ -650,10 +649,10 @@ const fakeST = {
   async tierCommit(){ const d = this._d(); Object.assign(d.tiers, d.try || {}); const ok = !!d.try; delete d.try; save(); return {saved:ok, day:today()}; },
   async tierCancel(){ delete this._d().try; save(); return {}; },
   async dynastyStatus(){ return this._d().dyn || {active:false}; },
-  async dynastyPlans(){ return this._d().prices || {plans:{year:{price:'$24.99', value:24.99, month:'$2.08'}, month:{price:'$2.99', value:2.99}, life:{price:'$99.99', value:99.99}}}; },
+  async dynastyPlans(){ return this._d().prices || {plans:{year:{price:'$19.99', value:19.99, month:'$1.67'}, month:{price:'$2.99', value:2.99}}}; },
   async dynastyBuy({plan}){
-    const d = this._d(), now = Date.now(), old = d.dyn && d.dyn.active && d.dyn.sub, ends = now + (plan === 'year' ? 365 : 30) * 864e5;
-    d.dyn = plan === 'life' ? {active:true, plan, expires:0, since:now, ...(old ? {sub:old} : {})} : {active:true, plan, expires:ends, since:now, sub:{plan, ends, renews:true, price: plan === 'year' ? '$24.99' : '$2.99'}};
+    const d = this._d(), now = Date.now(), ends = now + (plan === 'year' ? 365 : 30) * 864e5;
+    d.dyn = {active:true, plan, expires:ends, since:now, sub:{renews:true}};
     save(); return {bought:true, ...d.dyn}; },
   async dynastyRestore(){ return this._d().dyn || {active:false}; },
   async dynastyManage(){ const s = (this._d().dyn || {}).sub; if (s) { s.renews = false; save(); } return {}; },
@@ -2408,7 +2407,8 @@ function dynPill(){
   return `<button onclick="openGold('today')" aria-label="Dynasty" style="width:auto;margin:0;min-height:0;display:inline-flex;align-items:center;gap:7px;border-radius:999px;border:1px solid rgba(227,200,119,.7);background:linear-gradient(180deg,#9a2a3b,#6e1b28);box-shadow:0 2px 8px rgba(138,36,51,.4),inset 0 1px 0 rgba(255,255,255,.15);padding:7px 14px 7px 11px"><svg width="16" height="18" viewBox="0 0 64 70" aria-hidden="true"><defs><linearGradient id="dynsg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e4a8"/><stop offset=".45" stop-color="#d9b866"/><stop offset="1" stop-color="#a8822f"/></linearGradient></defs><path d="M32 3 L58 11.5 V31 C58 48.5 46.5 60 32 67 C17.5 60 6 48.5 6 31 V11.5 Z" fill="url(#dynsg)"/><path d="M32 11 L51 17.2 V31.5 C51 44.5 42.8 53 32 58.5 C21.2 53 13 44.5 13 31.5 V17.2 Z" fill="url(#dynsg)" stroke="#8a6d2c" stroke-width="2.2"/><circle cx="32" cy="31" r="8" fill="#b8913a" stroke="#8a6d2c" stroke-width="1.6"/><ellipse cx="29.6" cy="28.4" rx="3" ry="1.7" fill="#fff8dc" opacity=".7" transform="rotate(-35 29.6 28.4)"/></svg><span style="font:700 13px Inter,sans-serif;letter-spacing:.2em;background:${g};-webkit-background-clip:text;background-clip:text;color:transparent">DYNASTY</span></button>`;
 }
 // ---------- the Dynasty page (handoff 167, Matthew 2026-12-23) ----------
-// from: '' (with or without a weapon), 'record', 'rivals', 'keep' (a free week ending) or 'sub' (a subscriber looking at Lifetime).
+// from: '' (with or without a weapon), 'record', 'rivals' or 'keep' (a free week ending). Monthly and yearly only: Lifetime was
+// built and dropped before it was ever sold (Matthew 2026-12-24).
 // Every price on it is Apple's own answer, so a price changes in App Store Connect alone. A plan Apple doesn't sell isn't shown.
 let goldPlan = 'year', goldFrom = '', goldWeapon = '', dynPlans = null, dynPlansFailed = false;
 async function loadPlans(){
@@ -2416,12 +2416,9 @@ async function loadPlans(){
   dynPlansFailed = !(p && p.year && p.month); if (!dynPlansFailed) dynPlans = p;
   return !dynPlansFailed;
 }
-const isMinor = () => !!(S.age && S.age.status === 'minor');   // Lawyer 2026-12-22: Lifetime is never offered under 18
-const lifeOnSale = () => !!(dynPlans && dynPlans.life) && !isMinor();
-const paidSub = () => S.dyn && S.dyn.active && S.dyn.sub || null;   // Apple's subscription, also while someone owns Lifetime
 const fullDate = t => new Date(t).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
 function openGold(from, weapon){
-  goldFrom = from || ''; goldWeapon = weapon || ''; goldPlan = goldFrom === 'sub' ? 'life' : 'year';
+  goldFrom = from || ''; goldWeapon = weapon || ''; goldPlan = 'year';
   closeSheet();
   const o = document.createElement('div'); o.className = 'dy'; o.id = 'sheet';
   o.innerHTML = `<div class="dhero"><img class="lamp" src="weapons/stage.webp" alt="">${goldArt(goldFrom, goldWeapon)}<button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>${goldWords()}<div class="dbuy">${goldBuy()}</div>`;
@@ -2449,9 +2446,8 @@ function goldWords(){
   // A free week's record carries over when the player subscribes, so "from today" is only for a first Dynasty.
   const had = !!S.dynastySince, book = 'All-time crown and record book';
   const B = {lock:['Lock your targets', 'For hours, overnight, or on a schedule.'], five:['Five more weapons', 'Lock targets for hours, overnight and more.'], sentry:['The Sentry on every target', 'Free play guards one app.'], rivals:['Up to 12 rivals', 'Free play holds 6.'],
-    book:[book, goldFrom === 'sub' ? 'Everything since your Dynasty began.' : had ? 'Free play shows the last 30 days.' : goldFrom === 'record' ? 'Counting from the day you start Dynasty.' : 'Counts from today. Free play shows 30 days.']};
-  const [h, s, list] = goldFrom === 'sub' ? ['Make it Lifetime.', 'Everything you have now, with one payment.', ['lock', 'sentry', 'book']]
-    : goldFrom === 'keep' ? ['Keep your Dynasty.', grantActive() ? `Your free week ends ${new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'})}.` : 'Your free week has ended.', ['lock', 'sentry', 'book', 'rivals']]
+    book:[book, had ? 'Free play shows the last 30 days.' : goldFrom === 'record' ? 'Counting from the day you start Dynasty.' : 'Counts from today. Free play shows 30 days.']};
+  const [h, s, list] = goldFrom === 'keep' ? ['Keep your Dynasty.', grantActive() ? `Your free week ends ${new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'})}.` : 'Your free week has ended.', ['lock', 'sentry', 'book', 'rivals']]
     : goldFrom === 'record' ? ['Keep your crowns.', 'Free play shows the last 30 days. Dynasty keeps every crown from today on.', ['book', 'five', 'sentry']]
     : goldFrom === 'rivals' ? ['Take on 12 rivals.', 'Free play holds 6.<br>Your one army fights them all.', ['five', 'sentry', 'book']]
     : GOLD_WEAPON[goldWeapon] ? [GOLD_WEAPON[goldWeapon][0], `${GOLD_WEAPON[goldWeapon][1]}<br>${goldWeapon === 'sentry' ? 'Five' : 'Four'} more weapons come with it.`, [goldWeapon === 'sentry' ? 'lock' : 'sentry', 'book', 'rivals']]
@@ -2462,38 +2458,28 @@ function goldWords(){
 }
 function goldBuy(){
   if (dynPlansFailed) return `<p class="dim s15" style="text-align:center;margin:14px 0">Couldn't reach Apple.</p><button class="main" onclick="goldPrices()">Try again</button>${goldLinks('')}`;
-  const sub = goldFrom === 'sub', mine = paidSub(), keep = goldFrom === 'keep', P = dynPlans || {year:{}, month:{}, life:{}}, life = goldPlan === 'life';
+  const keep = goldFrom === 'keep', P = dynPlans || {year:{}, month:{}};
   const card = (id, name, under, unit, tag) => `<button class="pl ${goldPlan === id ? 'on' : ''}" aria-pressed="${goldPlan === id}" onclick="goldPick('${id}')"><span><b class="t">${name}</b>${under ? `<span class="u">${under}</span>` : ''}</span>${tag ? `<em>${tag}</em>` : ''}<span class="r"><b class="d">${P[id].price || '&nbsp;'}</b><span class="u">${unit}</span></span></button>`;
   const save = P.year.value && P.month.value ? Math.floor(100 - 100 * P.year.value / (12 * P.month.value)) : 0;
-  const plans = sub ? `<div class="pl now"><span><b class="t">${mine && mine.plan === 'month' ? 'Monthly' : 'Yearly'}</b><span class="u">Your plan now</span></span>${mine && mine.price ? `<span class="r"><b class="d">${mine.price}</b><span class="u">per ${mine.plan}</span></span>` : ''}</div>${card('life', 'Lifetime', 'Never renews', 'one payment')}`
-    : card('year', 'Yearly', P.year.month ? P.year.month + ' a month' : '&nbsp;', 'per year', save > 0 ? `Save ${save}%` : '')
-      + (P.life && !isMinor() ? `<div class="two">${card('month', 'Monthly', '', 'per month')}${card('life', 'Lifetime', '', 'one payment')}</div>` : card('month', 'Monthly', '', 'per month'));
-  // The Lawyer's lines, word for word (2026-12-22). The free days line goes with every plan.
-  const above = (grantActive() && !subscribed() ? '<p class="ab g">Your Dynasty begins today, in place of your remaining free days.</p>' : '')
-    + (sub ? (mine && mine.renews !== false ? '<p class="ab g">You still have a Dynasty subscription. Lifetime doesn\'t cancel it. Apple keeps charging you until you cancel.</p>' : '')
-      : life ? '<p class="ab">One payment. Dynasty for as long as Conquer is available.</p>' : '');
-  return `${plans}${above}<button class="main ${keep && !life ? 'oxbtn' : 'gold-btn'}" ${dynPlans ? '' : 'disabled'} onclick="buyDynasty(this)">${life ? 'Get Lifetime' : keep ? 'Keep your Dynasty' : 'Start my Dynasty'}</button>
-    ${goldLinks(life ? 'Lifetime is a license to use Dynasty while Conquer is available. It does not renew.' : `Renews every ${goldPlan} until you cancel in Settings.`)}`;
+  // The Lawyer's line, word for word (2026-12-22).
+  const above = grantActive() && !subscribed() ? '<p class="ab g">Your Dynasty begins today, in place of your remaining free days.</p>' : '';
+  return `${card('year', 'Yearly', P.year.month ? P.year.month + ' a month' : '&nbsp;', 'per year', save > 0 ? `Save ${save}%` : '')}${card('month', 'Monthly', '', 'per month')}${above}<button class="main ${keep ? 'oxbtn' : 'gold-btn'}" ${dynPlans ? '' : 'disabled'} onclick="buyDynasty(this)">${keep ? 'Keep your Dynasty' : 'Start my Dynasty'}</button>
+    ${goldLinks(`Renews every ${goldPlan} until you cancel in Settings.`)}`;
 }
 function goldLinks(line){ return `<p class="fn">${line ? line + '<br>' : ''}<a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="restoreDynasty();return false">Restore</a></p>`; }
-// Settings: the player's own plan. A subscriber can go Lifetime from here; if it isn't on sale to them, the row opens Apple's page.
+// Settings: the player's own plan. The row opens Apple's Manage Subscriptions screen.
 function dynastyCard(){
   const card = (title, line, tap) => `<${tap ? `button onclick="${tap}"` : 'div'} class="dcard"><span style="flex:none;display:flex">${crown(40)}</span><span class="grow"><b class="d">${title}</b><span class="faint">${line}</span></span>${tap ? '<span class="chev gold">›</span>' : ''}</${tap ? 'button' : 'div'}>`;
   if (!dynasty()) return card('Get every weapon', 'See what Dynasty adds', "openGold('settings')");
   if (!S.dyn || !S.dyn.active || !subscribed()) return '';
-  const sub = paidSub(), ends = S.dyn.expires;
-  if (S.dyn.plan !== 'life') return card(S.dyn.plan === 'month' ? 'Dynasty, monthly' : 'Dynasty, yearly', ends ? `${sub && sub.renews === false ? 'Ends' : 'Renews'} ${fullDate(ends)}` : '', 'openSub(this)');
-  return card('Lifetime Dynasty', `Since ${fullDate(S.dyn.since || Date.now())}. Never renews.`) + (stillPaying() ? `<div class="grp" style="margin-top:12px;padding:14px 16px 16px"><b class="s15">Your subscription is still running</b><div class="faint">Apple will charge you${sub.price ? ' ' + sub.price : ''} on ${fullDate(sub.ends)} unless you cancel.</div><button class="main" style="margin:12px 0 0" onclick="manageSub(this)">Manage subscription</button></div>` : '');
+  const sub = S.dyn.sub, ends = S.dyn.expires;
+  return card(S.dyn.plan === 'month' ? 'Dynasty, monthly' : 'Dynasty, yearly', ends ? `${sub && sub.renews === false ? 'Ends' : 'Renews'} ${fullDate(ends)}` : '', 'manageSub(this)');
 }
-// Owns Lifetime and Apple still renews a subscription. If Apple doesn't say, assume it does: nobody pays by accident.
-function stillPaying(){ const s = paidSub(); return !!(s && S.dyn.plan === 'life' && s.renews !== false && s.ends > Date.now()); }
-async function openSub(btn){ btn.disabled = true; await loadPlans(); btn.disabled = false; if (lifeOnSale()) openGold('sub'); else manageSub(btn); }
 // Apple's own Manage Subscriptions screen, over Conquer. When it closes, Apple is asked again.
 async function manageSub(btn){
   btn.disabled = true; const ok = await ST.dynastyManage().then(() => true, () => false); btn.disabled = false;
   if (!ok) { toast('Couldn\'t reach Apple. Try again.'); return; }
   await dynastyRefresh();
-  const o = $('#reveal.dy .dbuy'); if (o) o.innerHTML = lifetimeFoot();
 }
 // After Apple confirms: the same lit stage (handoff 167.1). foot = the note and the button.
 function dynastyOwned(title, line, foot){
@@ -2503,14 +2489,6 @@ function dynastyOwned(title, line, foot){
   document.body.appendChild(o); fx('win');
 }
 const ownedFoot = note => `<p class="fn" style="font-size:13px;margin:0 0 14px;text-wrap:balance">${note}</p><button class="main" onclick="closeReveal()">Back to battle</button>`;
-// With a subscription still set to renew, cancelling it is the one thing left to do.
-function lifetimeFoot(){
-  const s = paidSub();
-  return stillPaying() ? `<div class="step"><b>One more step</b><p class="dim s15">Cancel your subscription so Apple stops charging you. The next charge is${s.price ? ' ' + s.price : ''} on ${fullDate(s.ends)}.</p></div>
-    <button class="main" onclick="manageSub(this)">Manage subscription</button><button class="link" style="display:block;margin:10px auto 0" onclick="closeReveal()">I'll do it later</button>`
-    : ownedFoot('One payment, never renews. If you change iPhones, tap Restore purchases in Settings.');
-}
-function lifetimeOwned(){ dynastyOwned('Lifetime Dynasty', 'Every weapon is in your hands, and your all-time crowns keep counting.', lifetimeFoot()); }
 
 // ---------- Challenge friends (free invites; up to 6 rivalries at once, 12 with Dynasty; design handoff 16 and 66) ----------
 // Handoff 66 (Matthew + Game Mechanics 2026-12-03): 6 free, 12 with Dynasty (the free week counts). If Dynasty ends,
@@ -2813,7 +2791,6 @@ function buyBlocked(){ return !!(S.age && S.age.status === 'minor' && S.age.by !
 async function buyDynasty(btn){
   if (btn) btn.disabled = true;
   await ageCheck(true);
-  if (isMinor() && goldPlan === 'life') { goldPlan = 'year'; if (goldFrom === 'sub') closeSheet(); else goldRedraw(); toast(buyBlocked() ? AGE_BLOCK_LINE : 'Lifetime is not offered to players under 18.'); return; }
   if (buyBlocked()) { if (btn) btn.disabled = false; toast(AGE_BLOCK_LINE); return; }
   const keep = goldFrom === 'keep', plan = goldPlan;
   let r = null;
@@ -2825,7 +2802,6 @@ async function buyDynasty(btn){
   if (!S.dynastySince) S.dynastySince = today();
   save(); paidCheck(); fx('win');
   await loadWeapons().catch(()=>{});
-  if (S.dyn.plan === 'life') { lifetimeOwned(); render(); return; }
   if (keep) { dynastyContinues(S.dyn.plan, S.dyn.expires || Date.now()); render(); return; }
   closeSheet(); pageState.tab = 'all'; openPage('matches'); render();
 }

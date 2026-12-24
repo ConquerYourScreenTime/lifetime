@@ -371,6 +371,16 @@ a.ul{color:inherit;text-decoration:underline}
 .arm.busy .body>.main,.arm.busy .ghost{height:48px}.arm.busy .picks.p3d button{height:52px}.arm.busy .arow{min-height:52px;padding-top:6px;padding-bottom:6px}
 .arm.busy .hours{font-size:40px;margin-top:-8px}.arm.busy .under{margin-top:3px}.arm.busy .body:has(.hours){margin-top:8px}
 @media (max-height:740px){.arm.busy .body>.main,.arm.busy .ghost{height:46px}.arm.busy .picks.p3d button{height:50px}.arm.busy .arow{min-height:50px}.arm.busy .hours{font-size:36px;margin-top:-5px}.arm.busy .under{margin-top:2px}.arm.busy .body:has(.hours){margin-top:5px}}
+/* Handoff 190: the Chronicle, a page of parchment under the lit stage. */
+.chr .rstage .on{bottom:22px}.chr .war{text-align:center;margin-top:-6px}.chr .war b.d{font-size:44px;line-height:1;display:block;overflow-wrap:anywhere}.chr .war i{font-style:normal;color:var(--faint);padding:0 8px}.chr .war p{margin:4px 0 0}.chr .st3{margin:16px 0 0}
+.leaf{position:relative;margin:48px -6px 0;padding:46px 26px 26px;color:#2b2018;overflow-wrap:anywhere;font-variant-numeric:lining-nums;background:#eadcb8 url(chronicle/paper.webp) center top/402px auto;border-radius:5px;box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 0 46px rgba(122,84,30,.38),inset 0 0 5px rgba(90,58,18,.5)}
+.leaf:before{content:'';position:absolute;inset:9px;border:1px solid rgba(138,100,34,.6);box-shadow:inset 0 0 0 4px rgba(138,100,34,.28);border-radius:2px;pointer-events:none}
+.leaf .wax{position:absolute;left:50%;top:-34px;margin-left:-36px;line-height:0;filter:drop-shadow(0 4px 5px rgba(50,20,0,.5))}
+.leaf .wx{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#80601a;margin:0}.leaf h3{font:700 23px/1.18 var(--display);font-variant-numeric:lining-nums;color:#2b2018;margin:3px 0 0}.leaf .tx{font-size:16px;line-height:1.42;color:#4a3a29;margin:5px 0 0}.leaf .tx.s15{font-size:15px}
+.leaf .now{text-align:center;padding-bottom:20px}.leaf .now h3{font-size:25px}.leaf .ch{display:flex;gap:14px;padding:18px 0 17px;border-top:1px solid rgba(138,100,34,.38)}.leaf .ch>span{flex:0 0 44px;display:flex;justify-content:center;align-self:flex-start;padding-top:15px;line-height:0;filter:drop-shadow(0 2px 2px rgba(60,35,5,.45))}.leaf .ch>div{flex:1;min-width:0}
+.leaf .note{font-size:15px;line-height:1.4;color:#4a3a29;margin:9px 0 0;padding-left:11px;border-left:2px solid #b58a34}.leaf .end{text-align:center;color:#6d5a40;font-size:14px;margin:0;padding-top:16px;border-top:1px solid rgba(138,100,34,.38)}
+.chr .keep{text-align:center;margin-top:26px}.chr .keep h2{margin:0}.chr .keep p{margin:6px 0 14px}.chr .keep .main{margin:0}
+@media (max-width:380px){.leaf{padding-left:22px;padding-right:22px}.leaf h3{font-size:21px}}
 /* Handoff 165 (Matthew 2026-12-22): the "Your targets" sheet. */
 .sheet.tsheet{background:#141417;border-top:1px solid rgba(201,165,74,.35);border-radius:28px 28px 0 0;position:relative;text-align:center;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.tsheet .x{position:absolute;right:16px;top:16px;width:34px;height:34px}
 .tsheet>img{display:block;margin:0 auto 4px}.tsheet h2{font-size:28px;line-height:1.15;margin:0}.tsheet>.dim{margin:4px 0 16px}.tsheet .lbl{margin:18px 0 9px}.tsheet>.link{position:relative;z-index:2;display:block;margin:4px auto 0;font-weight:500}
@@ -2208,59 +2218,70 @@ function rivalView(){
     <p class="faint" style="text-align:center;margin:0;text-wrap:balance">${m.startDay ? `Rivals since ${longDate(m.startDay)}. ` : ''}To end this rivalry, go to Settings.</p>
     ${rs.length === 1 ? ranksEnd() : ''}${rpin()}</div>`;
 }
-// ---------- The Chronicle (Designer handoff 98, Matthew 2026-12-12): one per rivalry, a record and a saga ----------
+// ---------- The Chronicle (handoffs 98 and 190): one per rivalry, a page of parchment with a chapter for every week ----------
 // Written from the daily results the phone already has, each time it opens; nothing new is stored or sent.
-// Free: the last 30 days. Dynasty: from the reign's first day (never earlier, Lawyer). Fixed entry types only, always
-// respectful to the friend.
-const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
-const ORDW = ['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
-const numW = n => NUMW[n] || fmt(n), ordW = n => ORDW[n] || n + 'th';
+// Free: the last 30 days. Dynasty: from the reign's first day (never earlier, Lawyer). Fixed titles only, always respectful to
+// the friend.
 function chronicle(m){
   const open = resultDay(), dyn = dynasty(), from = [dyn ? reignFrom(m) : addDays(open, -29), m.startDay].sort().pop(), nm = esc(m.name);
-  const rec = {won:0, lost:0, crowns:0, reign:0, comeback:0, cbWeek:'', best:0, unbroken:0}, saga = [];
-  const dayN = d => diffDays(m.startDay, d) + 1, weekN = w => Math.floor(diffDays(weekStart(m.startDay), w) / 7) + 1;
-  if (m.startDay >= from && m.startDay <= open) saga.push({d:m.startDay, tag:'Day 1', t:m.role === 'b' ? `You answered ${nm}'s challenge. The war began.` : `${nm} answered your challenge. The war began.`});
-  for (let d = from; d <= open; d = addDays(d, 1)) { const p = pair(m, d); if (!p) continue;
-    if (dayWon(p)) rec.won++; else if (dayLost(p)) rec.lost++;
-    rec.best = Math.max(rec.best, p[0]);
-    if (p[0] === BANK) { rec.unbroken++;
-      saga.push({d, tag:'Day ' + dayN(d), gold:true, t:p[1] === BANK ? 'Both armies stood unbroken. Victory to you both.' : `Your army stood unbroken. ${nm} could not follow.`}); } }
-  // Finished weeks (Monday to Sunday). Dynasty counts from the reign's first day; free play judges whole weeks, as the crowns do.
-  let run = 0;
-  for (let w = weekStart(from); addDays(w, 6) <= open; w = addDays(w, 7)) {
-    const end = addDays(w, 6), wf = dyn && w < from ? from : w, t = totals(m, wf, end); if (!t.n) continue;
-    const tag = 'Week ' + weekN(w);
-    if (!weekWon(m, t, wf, end)) { run = 0; if (t.b > t.a) saga.push({d:end, tag, t:`${nm} held the line all week and took the weekly crown.`}); continue; }
-    rec.crowns++; run++; rec.reign = Math.max(rec.reign, run);
-    let a = 0, b = 0, low = 0; for (let d = wf; d <= end; d = addDays(d, 1)) { const p = pair(m, d); if (p) { a += p[0]; b += p[1]; low = Math.min(low, a - b); } }
-    if (-low > rec.comeback) { rec.comeback = -low; rec.cbWeek = end; }
-    const t2 = weekShared(m, wf, end) ? 'Both armies stood unbroken all week. You shared the weekly crown.'
-      : run >= 2 ? `You took your ${ordW(rec.crowns)} weekly crown. Your reign reached ${numW(run)} weeks.`
-      : low < 0 ? `Down by ${fmt(-low)}, you took the weekly crown.` : 'You held the line all week and took the weekly crown.';
-    saga.push({d:end, tag, gold:true, t:t2});
+  const whole = from === m.startDay, weeks = [];   // whole: the page reaches back to day 1
+  const rec = {mine:0, theirs:0, reign:0, comeback:0, close:0};
+  let near = null, n = 0;
+  for (let d = from; d <= open; d = addDays(d, 1)) { const p = pair(m, d); if (!p) continue; n++; const gap = Math.abs(p[0] - p[1]); if (gap && (!near || gap < near.gap)) near = {d, gap, won:p[0] > p[1]}; }
+  if (n < 7) near = null;   // "the closest battle yet" needs a few to compare
+  if (near) rec.close = near.gap;
+  let run = 0, theirRun = 0, last = '';
+  for (let w = weekStart(from); w <= open; w = addDays(w, 7)) {
+    const start = w < from ? from : w, end = addDays(w, 6), done = end <= open, t = totals(m, start, done ? end : open), no = chapterNo(m, w), notes = [];
+    let a = 0, b = 0, low = 0;   // low: how far you trailed at the worst point of the week
+    for (let d = start; d <= end && d <= open; d = addDays(d, 1)) { const p = pair(m, d); if (!p) continue;
+      a += p[0]; b += p[1]; low = Math.min(low, a - b);
+      if (perfect(p)) notes.push(`${weekday(d)}: both armies stood unbroken.`);
+      else if (p[0] === BANK) notes.push(`${weekday(d)}: your army stood unbroken.`);
+      else if (p[1] === BANK) notes.push(`${weekday(d)}: ${nm}'s army stood unbroken.`);
+      if (near && near.d === d) notes.push(`${weekday(d)}: the closest battle yet. ${near.won ? 'You' : nm} won it by ${fmt(near.gap)}.`); }
+    if (!done) { weeks.unshift({now:true, no, t, notes}); continue; }
+    if (!t.n || (!dyn && !whole && w < from)) continue;   // a week only partly inside the free 30 days isn't judged
+    const gap = fmt(Math.abs(t.a - t.b)), close = Math.abs(t.a - t.b) < 100;
+    let title, line, mark = 'gold';
+    if (weekShared(m, start, end)) { rec.mine++; rec.theirs++; run++; theirRun = 0;
+      title = 'Unbroken together'; line = 'Both armies stood unbroken all week. You shared the crown.'; notes.length = 0; }
+    else if (t.a > t.b) { rec.mine++; run++; theirRun = 0; rec.comeback = Math.max(rec.comeback, -low);
+      title = whole && rec.mine === 1 ? 'Your first crown' : run >= 2 ? capWord(run) + ' crowns in a row' : low <= -50 ? 'The comeback' : close ? 'Down to the wire' : last === 'them' ? 'The crown returns' : 'The crown is yours';
+      line = low <= -50 ? `You trailed by ${fmt(-low)}, then won the week by ${gap}.` : `You won the week by ${gap}.`; last = 'me'; }
+    else if (t.b > t.a) { rec.theirs++; theirRun++; mark = 'pewter';
+      title = run >= 2 ? nm + ' ends your reign' : theirRun >= 2 ? nm + ' holds the crown' : close ? 'Down to the wire' : nm + ' takes the crown';
+      line = `${nm} won the week by ${gap}.`; run = 0; last = 'them'; }
+    else { title = 'Dead even'; line = 'Neither army gave ground. No crown this week.'; mark = 'steel'; run = theirRun = 0; }
+    rec.reign = Math.max(rec.reign, run);
+    weeks.unshift({no, title, line, mark, notes, dates: shortDate(start) + (start === end ? '' : ' to ' + (start.slice(0, 7) === end.slice(0, 7) ? toDate(end).getDate() : shortDate(end)))});
   }
-  saga.sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : (y.tag.startsWith('Week') ? 1 : 0) - (x.tag.startsWith('Week') ? 1 : 0));
-  return {rec, saga, dyn};
+  return {rec, weeks, dyn, whole};
 }
+const chapterNo = (m, day) => Math.floor(diffDays(weekStart(m.startDay), weekStart(day)) / 7) + 1;
 function chronicleView(){
   const rs = rivals(), m = rs.find(x => x.code === pageState.rival) || rs[0]; if (!m) return matchesView();
-  const nm = esc(m.name), {rec, saga, dyn} = chronicle(m);
-  const st = (k, v, sub) => `<div style="padding:10px 4px"><div class="faint" style="font-size:12px">${k}</div><b class="d" style="font-size:20px;display:block">${v}</b>${sub ? `<div class="faint" style="font-size:12px">${sub}</div>` : ''}</div>`;
-  const en = x => `<div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><i style="width:11px;height:11px;border-radius:6px;background:${x.gold ? 'var(--gold)' : '#55555c'};margin-top:5px;flex:none"></i><i style="flex:1;width:1px;background:rgba(255,255,255,.12);margin:4px 0"></i></div>
-    <div style="padding-bottom:18px"><p class="lbl" style="margin:0 0 3px;${x.gold ? 'color:var(--gold)' : ''}">${shortDate(x.d)} · ${x.tag}</p><div class="d" style="font-size:18px;line-height:1.3">${x.t}</div></div></div>`;
-  return `${backBtn(m.name, "openPage('rival')")}
-    <div style="text-align:center;margin-top:8px"><div style="display:flex;justify-content:center;gap:10px;align-items:center">${crestSvg(myCrest(), 'Y', 'gold', 40)}<span class="d gold">&amp;</span>${crestSvg(crestOf(m), initial(m.name), 'iron', 40)}</div>
-      <p class="lbl gold" style="margin:12px 0 2px">The Chronicle</p><h1 style="margin:0">You and ${nm}</h1><p class="faint" style="margin:4px 0 0">At war since ${shortDate(m.startDay)}</p></div>
-    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;padding:6px 14px;margin-top:16px">
-      ${st('Battles', rec.won + ' won · ' + rec.lost + ' lost')}${st('Weekly crowns', rec.crowns + ' held')}
-      ${st('Longest reign', rec.reign ? plural(rec.reign, 'week', 'weeks') : '–')}${st('Greatest comeback', rec.comeback ? fmt(rec.comeback) + ' behind' : '–', rec.comeback ? 'won the week' : 'None yet')}
-      ${st('Best army', rec.best ? fmt(rec.best) + ' strong' : '–')}${st('Unbroken days', rec.unbroken)}</div>
-    <p class="lbl" style="margin:20px 0 12px">The saga</p>
-    ${saga.length ? saga.map(en).join('') : '<p class="dim s15" style="margin:0 0 18px">The first entry is written after your first battle.</p>'}
-    ${dyn ? '' : `<p class="faint" style="text-align:center;margin:0 0 12px">Your Chronicle keeps the last 30 days.</p>
-    ${buyBlocked() ? '' : `<div class="card" style="text-align:center;padding:16px;border-color:rgba(201,165,74,.35)"><p class="s15" style="margin:0 0 4px"><b>Keep the whole saga with Dynasty.</b></p>
-      <p class="faint" style="margin:0 0 12px">Every battle from today on stays in your Chronicle.</p><button style="margin:0" onclick="openGold('record')">See Dynasty</button></div>`}`}
-    <div style="height:30px"></div>`;
+  const nm = esc(m.name), {rec, weeks, dyn, whole} = chronicle(m), w = smallScreen() ? 84 : 104, open = resultDay(), crowns = rec.mine + rec.theirs;
+  const now = weeks[0] && weeks[0].now ? weeks.shift() : null, fought = !!now && now.t.n > 0, d = fought ? now.t.a - now.t.b : 0;
+  // Before 8 AM on a Monday, last week is still open and its crown is decided today.
+  const lead = !fought ? 'A new page' : d ? `${d > 0 ? 'You lead' : nm + ' leads'} by ${fmt(Math.abs(d))}` : 'All level';
+  const next = fought ? `The crown is decided ${weekStart(open) < weekStart(today()) ? 'today' : 'Monday'} at 8 AM.`
+    : `The first result arrives ${m.startDay >= today() ? weekday(addDays(m.startDay, 1)) : open === addDays(today(), -1) ? 'tomorrow' : 'today'} at 8 AM.`;
+  const tile = (v, k) => `<div><b class="d">${v ? fmt(v) : '–'}</b>${k}</div>`;
+  const chapter = (mark, when, title, line, notes = []) => `<div class="ch"><span>${mark}</span><div><p class="wx">${when}</p><h3>${title}</h3><p class="tx">${line}</p>${notes.map(t => `<p class="note">${t}</p>`).join('')}</div></div>`;
+  return `<div class="rv chr">${backBtn(m.name, "openPage('rival')")}
+    <div class="rtop"><h1>The Chronicle</h1></div>
+    ${rstage(Math.round(w * 1.125) + 46, `<div class="on two"><span>${worn(myCrest(), 'Y', w, rec.mine > rec.theirs)}</span><b class="d gold" style="font-size:24px">&amp;</b><span>${worn(crestOf(m), initial(m.name), w, rec.theirs > rec.mine)}</span></div>`)}
+    <div class="war">${crowns ? `<b class="d">${rec.mine}<i>–</i>${rec.theirs}</b><p class="s15">Weekly crowns, you and ${nm}</p>` : `<b class="d" style="font-size:28px">You and ${nm}</b>`}
+      <p class="faint">At war since ${shortDate(m.startDay)}${crowns && !dyn && !whole ? ' · last 30 days' : ''}</p></div>
+    ${crowns ? `<div class="st3">${tile(rec.reign, 'Crowns in a row')}${tile(rec.comeback, 'Best comeback')}${tile(rec.close, 'Closest battle')}</div>` : ''}
+    <div class="leaf"><span class="wax">${seal(72)}</span>
+      <div class="now"><p class="wx">Week ${now ? now.no : chapterNo(m, today())} · Still being written</p><h3>${lead}</h3><p class="tx">${next}</p>${now && now.notes.length ? `<p class="tx s15">${now.notes.join('<br>')}</p>` : ''}</div>
+      ${weeks.map(c => chapter(c.mark === 'steel' ? steel(40) : crown(44, c.mark), `Week ${c.no} · ${c.dates}`, c.title, c.line, c.notes)).join('')}
+      ${whole ? chapter(steel(42), 'Day 1 · ' + shortDate(m.startDay), 'The war begins', m.role === 'b' ? `You answered ${nm}'s challenge.` : `${nm} answered your challenge.`) : ''}
+      ${dyn ? '' : '<p class="end">Your Chronicle keeps the last 30 days.</p>'}</div>
+    ${dyn || buyBlocked() ? '' : `<div class="keep"><h2>Keep the whole saga</h2><p class="dim s15">With Dynasty, every battle from today on stays in your Chronicle.</p><button class="main" onclick="openGold('record')">See Dynasty</button></div>`}
+    <div style="height:30px"></div></div>`;
 }
 // Day 30 note: shown once, the first time a rival page opens after 30 days of play.
 function maybeDay30(){

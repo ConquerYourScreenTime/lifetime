@@ -2634,8 +2634,9 @@ async function applyNotify(){
 }
 
 // ---------- widgets: what the Home and Lock Screen widgets show besides points (on this phone only) ----------
-// Handoffs 175 + 176 (Matthew 2026-12-23). Everything about a rival comes from the days already opened: nothing about today's
-// battle or an unopened result is ever handed over. The widget itself knows the date, so it adds the day's words and the 8 AM seal.
+// Handoffs 175 + 176 (Matthew 2026-12-23) and 192 (2026-12-24: no army, both crests on the wide one).
+// Everything about a rival comes from the days already opened: nothing about today's battle or an unopened
+// result is ever handed over. The widget itself knows the date, so it adds the day's words and the 8 AM seal.
 let widgetPics = {}, widgetDrawing = false;
 const widgetPic = (name, draw) => { widgetPics[name] = draw; return name; };
 const crestPicName = (o, w) => widgetPic(['crest', o.color, o.emblem || 'x' + (o.letter.codePointAt(0) || 0).toString(16), o.rim, w].join('-'), async () => (await crestCanvas(o, w)).toDataURL('image/png'));
@@ -2643,8 +2644,8 @@ const shieldName = (o, on) => widgetPic(['shield', o.emblem || 'x' + (o.letter.c
 function widgetInfo(){
   widgetPics = {};
   const open = resultDay(), rs = rivals(), seen = S.seen || '', day = seen > open ? open : seen, dc = dayCrowns(open), letter = m => (m.name || '?').trim().charAt(0).toUpperCase();
-  const art = m => { const {color, emblem} = crestOf(m); return {color, emblem, letter:letter(m)}; }, small = m => crestPicName({...art(m), rim:'iron'}, 102), big = m => crestPicName({...art(m), rim:'gold'}, 264);
-  const {color, emblem} = myCrest(), me = crestPicName({color, emblem, letter:'Y', rim:'gold'}, 264);
+  const art = m => { const {color, emblem} = crestOf(m); return {color, emblem, letter:letter(m)}; }, small = m => crestPicName({...art(m), rim:'iron'}, 102), big = m => crestPicName({...art(m), rim:'gold'}, 264), mid = (m, lead) => crestPicName({...art(m), rim:lead ? 'gold' : 'iron'}, 150);
+  const {color, emblem} = myCrest(), me = crestPicName({color, emblem, letter:'Y', rim:'gold'}, 264), mine = lead => crestPicName({color, emblem, letter:'Y', rim:lead ? 'gold' : 'iron'}, 150);
   const week = day ? rs.map(m => { const t = totals(m, weekStart(day), day); return {m, n:t.n, d:t.a - t.b}; }).filter(x => x.n) : [];
   const near = l => l.slice().sort((a, b) => Math.abs(a.d) - Math.abs(b.d) || (a.m.startDay < b.m.startDay ? -1 : 1)), shields = (l, on) => [...l.filter(on), ...l.filter(x => !on(x))].map(x => ({p:shieldName(art(x.m), on(x)), on:on(x)}));
   const close = near(week), lead = close[0], up = week.filter(x => x.d > 0).length;
@@ -2656,14 +2657,14 @@ function widgetInfo(){
     else if (dc.won) result = {kind:'many', n:won, d:0, p:'', rows, lock, sub:week.length > 1 && weekStart(open) === weekStart(today()) ? `Leading ${up} of ${week.length} this week` : ''};
     else { const x = close.find(x => dayLost(pair(x.m, open))); if (x) result = {kind:'lost', n:x.m.name, d:x.d, p:big(x.m), rows}; }
   }
-  return {day, week:day ? weekStart(day) : '', opened:Math.round((S.seenAt || 0) / 1000), empty: seen < open && !dc.of && scoresHere(open) ? open : '', army:`army-${color}-${emblem || 'x'}`,
+  return {day, week:day ? weekStart(day) : '', opened:Math.round((S.seenAt || 0) / 1000), empty: seen < open && !dc.of && scoresHere(open) ? open : '',
     foes:rs.map(m => ({s:m.startDay || '9999', p:small(m), k:shieldName(art(m), false)})),
-    lead:lead ? {n:lead.m.name, d:lead.d, p:small(lead.m)} : null,
+    lead:lead ? {n:lead.m.name, d:lead.d, p:mid(lead.m, lead.d < 0), y:mine(lead.d > 0)} : null,
+    even:{y:mine(false), p:rs.length ? mid(lead ? lead.m : rs[0], false) : ''},
     lock:{t:week.length === 1 ? (lead.d > 0 ? 'You lead' : lead.d < 0 ? 'Rival leads' : 'Even score') : up && up === week.length ? `Leading all ${up}` : up ? `Leading ${up} of ${week.length}` : `${week.length || rs.length} to conquer`, s:shields(close, x => x.d > 0)}, result};
 }
 async function pushWidget(){
-  const info = widgetInfo(), c = myCrest(), id = JSON.stringify([c.color, c.emblem]);
-  for (let i = 0; i <= 10; i++) for (const size of ['small', 'wide']) widgetPic(`${info.army}-${size}-${i}`, () => armyPic(id, i, size));
+  const info = widgetInfo();
   const r = await ST.conquerWidget({info:JSON.stringify(info), pics:Object.keys(widgetPics)}).catch(() => null);
   if (r && r.missing && r.missing.length) drawWidgetPics();
 }
@@ -2679,15 +2680,6 @@ async function drawWidgetPics(){
     }
     if (missing.length) await ST.widgetPic({});
   } catch (e) {} finally { widgetDrawing = false; }
-}
-// The army at 0 to 10 banners, cut to the widget's shape (points of the 393 wide army picture), darker behind the words.
-const ARMY_CUT = {small:[89.7, 143.2, 213.5, 213.5, 158, 158], wide:[0, 170.9, 393, 183.7, 338, 158]};
-async function armyPic(id, banners, size){
-  await Army.ready; const pic = Army.shot(id, banners * 100); if (!pic) return null;
-  const [x, y, w, h, W, H] = ARMY_CUT[size], k = Math.min(3, window.devicePixelRatio || 2), z = pic.width / 393, c = document.createElement('canvas'), g = c.getContext('2d');
-  c.width = W * k; c.height = H * k; g.imageSmoothingQuality = 'high'; g.drawImage(pic, x * z, y * z, w * z, h * z, 0, 0, c.width, c.height);
-  const s = g.createLinearGradient(0, 0, 0, c.height * .52); s.addColorStop(0, 'rgba(9,8,8,.5)'); s.addColorStop(1, 'rgba(9,8,8,0)'); g.fillStyle = s; g.fillRect(0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', .88);
 }
 // A rival's shield for the Lock Screen, in the solid grays Apple turns into its one color: bright with a dark emblem, or dim with a light one.
 async function shieldCanvas(o, on){

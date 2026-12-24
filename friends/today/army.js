@@ -22,7 +22,7 @@ window.Army = (() => {
     t0:.22 + o.rank * .2 + Math.abs(o.x - 196.5) / 76 * .05, d:1.5 - o.rank * .12})).filter(o => o.n > 0);
   const byDepth = l => l.slice().sort((a, b) => a.y - b.y || a.x - b.x);
 
-  let el = null, cv = null, c = null, bg = null, em = null, cloth = ['#8f2434', '#561019'], crestId = '', crestArt = null, ready = null;
+  let el = null, cv = null, c = null, bg = null, em = null, cloth = ['#8f2434', '#561019'], crestId = '', crestArt = null;
   let mode = '', count = 0, still = null, old = null, fadeAt = 0, men = null;   // men: the companies on the march, with their rows drawn
   let t = 0, last = 0, on = {}, begun = false, halted = 0, timer = 0, dead = false, flat = [], waves = [], shade = null;
 
@@ -163,7 +163,7 @@ window.Army = (() => {
     place(slot){ if (!slot) return; if (!el) begin(); slot.replaceWith(el); wake(); },
     crest(id, art, colors){
       if (id === crestId || id === em) return; em = id;
-      ready = art().then(pic => { crestArt = pic; }).catch(() => { crestArt = null; })
+      art().then(pic => { crestArt = pic; }).catch(() => { crestArt = null; })
         .then(() => { if (em !== id) return; crestId = id; cloth = colors; flat = []; waves = []; still = old = null; wake(); });
     },
     empty(){ if (mode === 'empty') return; mode = 'empty'; still = old = men = null; wake(); },
@@ -171,9 +171,6 @@ window.Army = (() => {
     stand(n){ if (mode === 'march') return; mode = 'stand'; count = n; wake(); },
     // For the salute (today/salute.js): the same soldiers and the same cloth, in anyone's colors and crest.
     draw:{canvas, load, paintCloth, bend, soldiers(c, cloth, seed, list){ sd = seed; for (const v of list) man(c, v.x, v.y, v.r, v.wx, cloth); }},
-    get ready(){ return ready; },   // settles when the crest asked for last is on the banners
-    // The army with n soldiers as one still picture, for the widgets; null until this crest is ready.
-    shot(id, n){ if (!bg || crestId !== id) return null; const b = bake(n), x = b.pic.getContext('2d'); for (const o of b.list) flag(x, o, 0, 1); return b.pic; },
     // Seconds into the march, for the page's own entrance; null when nothing is marching.
     time(){ return mode !== 'march' ? null : begun ? t : -.15; },
     get state(){ return {mode, count, t, dead, moving: !!(timer || sleep)}; }

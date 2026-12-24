@@ -52,6 +52,8 @@ for (const [n, m] of [['win', [60]], ['loss', [-60]], ['tie', [0]], ['both unbro
 add('8 AM Monday results', {seen:false, at:'2026-12-21T08:05', rivals:[['Katie', 20, wins], ['Sam', 20, [-40]]], dynasty:true});
 add('first of the month results', {seen:false, at:'2026-12-01T08:05', rivals:[['Katie', 35, wins]], dynasty:true});
 add('January 1 results', {seen:false, at:'2027-01-01T08:05', rivals:[['Katie', 35, wins]], dynasty:true});
+for (const [n, o] of [['one rival', {rivals:[['Katie', 9, wins]]}], ['one rival, unbroken', {rivals:[['Katie', 9, 'perfect']]}], ['twelve rivals', {rivals:Array.from({length:12}, (_, i) => ['Rival ' + (i + 1), 12, [20 - i * 8]]), dynasty:true}],
+  ['Monday', {at:'2026-12-21T08:05', rivals:[['Katie', 20, wins], ['Sam', 20, [-40]]]}], ['first of the month', {at:'2026-12-01T08:05', rivals:[['Katie', 35, wins]], dynasty:true}]]) add('8 AM results without 3D, ' + n, {seen:false, flat:true, ...o});
 add('several days missed', {seen:4, rivals:[['Katie', 20, wins], ['Sam', 20, [-40, 20]]]});
 // Setup, each step.
 add('setup welcome without 3D', {step:'welcome', flat:true}); add('setup welcome, code box', {step:'welcome', typed:true}); add('setup ready, invite not sent', {step:'ready', waiting:1, unsent:true});
@@ -166,7 +168,7 @@ async function crawl([size, tab]){   // breadth first, two taps from each tab
     await p.addInitScript(at => { const D = Date, off = new D(at + ':00').getTime() - D.now(); window.Date = class extends D { constructor(...a){ a.length ? super(...a) : super(D.now() + off); } static now(){ return D.now() + off; } }; }, o.at);
     await p.goto(FILE); await p.waitForTimeout(150); await p.evaluate(seed, o);
     // Opened again as this player, the way a phone would, then checked as it stands (the results, a page or setup).
-    await p.reload(); await p.evaluate(tools); if (o.flat) await p.evaluate(() => { sceneBad = true; render(); }); await p.waitForTimeout(600);
+    await p.reload(); await p.evaluate(tools); if (o.flat) await p.evaluate(() => { if (sceneOn) sceneOn.fail(Error('no 3D')); else { sceneBad = true; render(); } }); await p.waitForTimeout(600);
     const settled = () => p.waitForFunction(() => !sceneOn || sceneOn.built && !sceneOn.busy, null, {timeout:15000}).catch(() => {});   // the next picture is drawn
     await settled();
     const file = path.join(out, String(k).padStart(2, '0') + ' ' + o.name.replace(/[^\w, ]/g, ''));

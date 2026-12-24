@@ -5,7 +5,7 @@ import UIKit
 import CoreText
 import AppIntents
 
-// Conquer Your Screen Time widgets (design handoffs 175 + 176, Matthew 2026-12-23; the Home Screen's look is 192, 2026-12-24).
+// Conquer Your Screen Time widgets (design handoffs 175 + 176, Matthew 2026-12-23; the Home Screen's look is 192 + 200, 2026-12-24).
 //  - Home Screen, on plain black: today's count over one bar, and the week with the closest rival.
 //    At 8 AM a wax seal, once it is broken the result for one hour, then the count again.
 //  - Lock Screen: a line above the clock, a ring with today's count, and the rivalries as shields. No names there.
@@ -317,38 +317,75 @@ private struct ArmyBar: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .background(ink.opacity(0.13)).frame(height: 5).clipShape(Capsule())
+        .background(ink.opacity(0.16)).frame(height: 2).clipShape(Capsule())
     }
 }
+// The count in metal (handoff 200). The light runs over the figures themselves: Playfair's line is taller, above and below them.
+private let metal = LinearGradient(stops: [.init(color: Color(hex: "#fffaf0"), location: 0.30), .init(color: Color(hex: "#f3e3b8"), location: 0.61), .init(color: Color(hex: "#cfae66"), location: 0.93)],
+                                   startPoint: .top, endPoint: .bottom)
 private struct Count: View {
     let n: Int
     let size: CGFloat, k: CGFloat
+    var row: CGFloat = 58
     var body: some View {
-        Text(fmt(n)).font(Display.lining(size * k)).kerning(-0.5).foregroundColor(paper).lineLimit(1).minimumScaleFactor(0.7)
-            .fixedSize(horizontal: false, vertical: true).frame(height: 58 * k)
+        Text(fmt(n)).font(Display.lining(size * k)).kerning(-0.4).foregroundStyle(metal).lineLimit(1).minimumScaleFactor(0.7)
+            .fixedSize(horizontal: false, vertical: true).frame(height: row * k)
+    }
+}
+// The small widget's bar: the army as a share of its 1,000.
+private struct HairBar: View {
+    let n: Int
+    let width: CGFloat
+    let full: Bool
+    var body: some View {
+        ZStack(alignment: .leading) {
+            Capsule().fill(ink.opacity(0.16)).frame(width: width, height: 2)
+            Capsule().fill(LinearGradient(colors: [Color(hex: "#a97f35"), Color(hex: "#f8e8b8")], startPoint: .leading, endPoint: .trailing))
+                .frame(width: width * CGFloat(min(1000, max(0, n))) / 1000, height: 2)
+                .shadow(color: Color(hex: "#f0cd82").opacity(full ? 0.55 : 0), radius: 2.5)
+        }
+        .frame(width: width, height: 2)
     }
 }
 
 // During the day: the army's count, and the week with the closest rival up to the last opened day.
 private struct DaySmall: View {
     let e: ConquerEntry
+    @Environment(\.widgetRenderingMode) private var mode
+    private var behind: Bool { (e.lead?.d ?? 0) < 0 }   // that rival leads the week: a silver crown
     var body: some View {
         GeometryReader { g in
             let k = min(1, g.size.height / 158)
-            VStack(alignment: .leading, spacing: 0) {
-                Count(n: e.left, size: e.left == 1000 ? 47 : 58, k: k)
-                ArmyBar(left: e.left).padding(.top, 11 * k)
+            VStack(spacing: 0) {
+                Crown(pewter: behind).frame(width: 54 * k).shadow(color: .black.opacity(mode == .fullColor ? 0.65 : 0), radius: 3, y: 4)
+                Count(n: e.left, size: 41, k: k, row: 38).padding(.top, 3 * k)
+                HairBar(n: e.left, width: 104 * k, full: mode == .fullColor).padding(.top, 6 * k)
                 Spacer(minLength: 0)
-                VStack(alignment: .leading, spacing: 2) {
-                    if let l = e.lead { leadLine(l, 12, ink) { .system(size: $0, weight: .semibold) }; line(e.through) }
-                    else { Text(e.pending.title).font(.system(size: 12, weight: .semibold)).foregroundColor(ink).lineLimit(1); if !e.pending.line.isEmpty { line(e.pending.line) } }
+                VStack(spacing: 2) {
+                    if let l = e.lead { leadLine(l, 11.5, words) { .system(size: $0, weight: .medium) }; line(e.through) }
+                    else {
+                        Text(e.pending.title).font(.system(size: 11.5, weight: .medium)).foregroundColor(words).lineLimit(1).minimumScaleFactor(0.8)
+                        if !e.pending.line.isEmpty { line(e.pending.line) }
+                    }
                 }
             }
-            .padding(.top, 15 * k).padding(.bottom, 14 * k).padding(.horizontal, 16 * k)
-            .frame(width: g.size.width, height: g.size.height, alignment: .leading)
+            .padding(.vertical, 11 * k).padding(.horizontal, 12 * k)
+            .frame(width: g.size.width, height: g.size.height)
+            .background(alignment: .top) { if mode == .fullColor { light.frame(width: 150 * k, height: 150 * k).offset(y: -41 * k) } }
         }
     }
-    private func line(_ t: String) -> some View { Text(t).font(.system(size: 12)).foregroundColor(dim).lineLimit(1).minimumScaleFactor(0.8) }
+    private let words = Color(hex: "#efe8d6")
+    // A soft light behind the crown. Not on tinted or clear Home Screens, where it would be a gray disc.
+    private var light: some View {
+        let c = behind ? Color(hex: "#bebaae") : Color(hex: "#deaa54"), far = behind ? Color(hex: "#827e74") : Color(hex: "#aa742c")
+        return GeometryReader { g in
+            RadialGradient(stops: [.init(color: c.opacity(behind ? 0.24 : 0.34), location: 0), .init(color: far.opacity(behind ? 0.09 : 0.14), location: 0.55), .init(color: far.opacity(0), location: 1)],
+                           center: .center, startRadius: 0, endRadius: g.size.width / 2)
+        }
+    }
+    private func line(_ t: String) -> some View {
+        Text(t.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(1).foregroundColor(gold).lineLimit(1).minimumScaleFactor(0.7)
+    }
 }
 private struct DayWide: View {
     let e: ConquerEntry

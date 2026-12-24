@@ -30,7 +30,7 @@ h2{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.2;mar
 p{margin:6px 0}
 .lbl{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--faint)}
 .dim{color:var(--dim)} .faint{color:var(--faint);font-size:13px;line-height:1.45} .s15{font-size:15px} .gold{color:var(--gold)}
-.card,.slot,.tiles>div,.rlist,.vs>div{background:var(--grain-card),var(--card);background-size:180px 180px;border:1px solid rgba(236,228,208,.07)}
+.card,.slot,.tiles>div{background:var(--grain-card),var(--card);background-size:180px 180px;border:1px solid rgba(236,228,208,.07)}
 .card{border-radius:20px;padding:16px;margin:12px 0}
 .win{position:relative}
 .win:after{content:'';position:absolute;inset:4px;border:1px solid rgba(201,165,74,.45);border-radius:16px;pointer-events:none}
@@ -178,7 +178,6 @@ input.wk::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;bo
 .nbar{display:flex;align-items:center;gap:6px;background:var(--redfill);border-radius:14px;padding:0 8px 0 0;margin-top:10px}.nbar>button.grow{display:flex;align-items:center;gap:10px;background:none;color:#fff;font-size:15px;font-weight:600;padding:12px 4px 12px 12px;text-align:left}.nbar .chev{color:#fff;margin-left:auto}
 .scorebar{margin-top:10px;padding:14px 16px}
 .gchip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border:1px solid rgba(201,165,74,.55);border-radius:999px;color:var(--gold);font-size:15px;font-weight:600;background:rgba(201,165,74,.08)}
-.awaygrid .agrow{display:flex;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08));background:none;color:inherit;text-align:left}.awaygrid .agrow:last-child{border-bottom:0}.awaygrid .ahead{padding:4px 0}.awaygrid .agc{width:40px;flex:none;display:flex;justify-content:center;font-size:13px}.awaygrid .agrow>svg,.awaygrid .agrow>.crestav{flex:none}.awaygrid .agn{min-width:0;margin-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbar .nx{width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:16px;flex:none}
 .sealedc{border:1px solid rgba(138,36,51,.55);background:radial-gradient(60% 120% at 0 50%,rgba(138,36,51,.28),transparent 70%),var(--card)}
 button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
@@ -188,11 +187,6 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .cswatch{display:flex;justify-content:space-between}.cswatch button{width:36px;height:36px;border-radius:50%;padding:0;margin:0;border:2px solid transparent;flex:none}.cswatch button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;margin:0;color:var(--dim);font-size:12px;width:auto}
 .cgrid i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid transparent;box-sizing:border-box}.cgrid button.on i{border-color:var(--ink)}.cgrid button.on span{color:var(--ink)}
-.crestvs{display:flex;align-items:flex-start;justify-content:center;gap:18px;margin:14px 0 10px}.crestvs>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}.crestvs em{font-family:var(--display);font-style:italic;font-size:26px;color:var(--dim);margin-top:34px}
-.sealwrap.sm70{width:154px;height:154px}.sealwrap.sm70 .bf-l,.sealwrap.sm70 .bf-r{left:7px;top:7px}
-.crestvs.multi{flex-direction:column;align-items:center;gap:6px}.crestvs.multi em{margin:0}.crow6{display:flex;flex-wrap:wrap;max-width:350px;justify-content:center;gap:12px 10px;flex-direction:row!important}.crow6>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:400;font-size:14px;width:50px}.crow6 .faint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:54px}
-.rlist .qrow{display:flex;align-items:center;gap:14px}
-.sealwrap.sm{width:176px;height:176px}.sealwrap.sm .bf-l,.sealwrap.sm .bf-r{left:8px;top:8px}
 .av{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#fff;flex:none}
 .mrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
@@ -466,28 +460,6 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .rfoot button:disabled{opacity:.7}.rfoot .rlinks{display:flex;justify-content:center;gap:4px;margin-top:12px}.rfoot button.link{width:auto;min-height:44px;padding:0 13px;font-size:15px;white-space:nowrap;color:#b9ab8c;background:none;box-shadow:none}.rfoot button.link.g{color:#e0c47e}.rfoot button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rfoot button.link.g{max-width:230px}
 .rscene .rchips{margin:0 0 8px}
 .reveal .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:400px}
-.sealwrap{position:relative;width:220px;height:220px;cursor:pointer;background:none;padding:0;border-radius:50%;flex:none}
-.sealwrap .bf-l,.sealwrap .bf-r{position:absolute;left:10px;top:10px;transition:transform .65s cubic-bezier(.5,0,.7,.4),opacity .65s}
-.bf-l{clip-path:polygon(0 0,53% 0,45% 30%,56% 55%,46% 78%,51% 100%,0 100%)}
-.bf-r{clip-path:polygon(52% 0,100% 0,100% 100%,50% 100%,45% 78%,55% 55%,44% 30%)}
-.bf-open .bf-l{transform:translate(-70px,40px) rotate(-28deg);opacity:0}
-.bf-open .bf-r{transform:translate(70px,40px) rotate(28deg);opacity:0}
-.bf-bob{animation:bf-bob 3s ease-in-out infinite}
-@keyframes bf-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.bf-cf{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:bf-fall 2.8s cubic-bezier(.3,.6,.6,1) both;pointer-events:none}
-@keyframes bf-fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}80%{opacity:1}100%{transform:translate3d(var(--dx,0px),var(--fy,110vh),0) rotate(720deg);opacity:0}}
-.bf-pop{animation:bf-pop .7s cubic-bezier(.2,1.7,.4,1) both}
-@keyframes bf-pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
-.bf-up{animation:bf-up .6s ease-out both}
-@keyframes bf-up{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
-.vs{display:flex;gap:12px;width:100%;margin:22px 0 14px}
-.vs>div{flex:1;border-radius:20px;padding:14px 8px 16px}
-.vs .score{font-family:var(--display);font-weight:700;font-size:34px;font-variant-numeric:lining-nums tabular-nums}
-.vs .won{box-shadow:inset 0 0 0 2px var(--gold)}
-.vs .lost{box-shadow:inset 0 0 0 2px var(--pewter)}
-.vs .won.gl{box-shadow:inset 0 0 0 2px var(--gold),0 0 26px rgba(201,165,74,.32)}
-.reveal.gedge{box-shadow:inset 0 0 0 2px rgba(201,165,74,.75),inset 0 0 70px rgba(201,165,74,.2);background:radial-gradient(60% 34% at 50% 30%,rgba(201,165,74,.16),transparent 75%),var(--bg)}
-.reveal.gshare{box-shadow:inset 0 0 0 3px rgba(201,165,74,.9),inset 0 0 90px rgba(201,165,74,.3);background:radial-gradient(85% 60% at 50% 32%,#2a2312,var(--bg) 78%)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1a1a1f}.seg button{flex:1;margin:0;min-height:40px;border-radius:9px;background:transparent;color:var(--dim);font-family:var(--display);font-weight:700;font-size:16px}.seg button.on{background:#ece4d0;color:#141210}
 .ttlcard{position:relative;display:flex;align-items:center;gap:14px;padding:15px 16px;margin:10px 0 0;border-color:rgba(201,165,74,.4)}.ttlcard .ttltap{position:absolute;inset:0;margin:0;padding:0;background:none;border-radius:inherit}.ttlcard>:not(.ttltap){position:relative;pointer-events:none}.ttlcard .tc{flex:none;display:flex}.ttlcard b.d{font-size:22px;color:#ecd283}.ttlcard .all{font-size:15px;white-space:nowrap}.ttlcard .qbar{margin:7px 0}
 .ttlnow{text-align:center;margin-top:-6px}.ttlnow>.d{font-size:42px;line-height:1.1;color:#ecd283}.ttlnow .qbar{height:8px;border-radius:4px;margin:14px 6px 8px}.ttlnow .spread{margin:0 6px;font-size:14px}.ttlnow .g{color:#ecd283}
@@ -513,6 +485,16 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .wkeep{text-align:center}.wkeep.log{margin-top:16px}.wkeep p{margin:0 0 2px;font-size:14px;color:var(--faint)}.wkeep button{all:unset;cursor:pointer;color:#e3c877;font-size:min(15px,3.68vw);white-space:nowrap;font-weight:600;padding:10px 0}.wkeep.mile button{padding:14px 6px 4px}
 .accd{background:#0d0d0f;overflow:hidden}.accd .rv{width:100%;max-width:480px;flex:1;display:flex;flex-direction:column}.accd .rstage{margin:22px -24px 0}.accd .lamp{filter:brightness(1.4);-webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}.accd .duel{top:14px}.accd .at{font-size:38px;line-height:1.12;color:#ecd283;margin-top:18px;text-wrap:balance}.accd .as{font-size:17px;line-height:1.45;color:var(--dim);margin:12px 0 0}
 @media (max-height:740px){.accd .rstage{margin-top:12px}.accd .at{font-size:32px;margin-top:10px}.accd .as{font-size:16px;margin-top:8px}}
+.still{background:#0d0d0f;padding:0}.still .rv{box-sizing:border-box;padding:calc(40px + env(safe-area-inset-top)) 24px 0;width:100%;max-width:480px;flex:1 0 auto;display:flex;flex-direction:column;overflow-y:clip;animation:fade .3s}.still .rfoot{position:sticky;bottom:0;margin:0 -24px;padding:14px 24px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0d0d0f 16px)}.still .rstage{margin:0 -24px;flex:none}.still .lamp{filter:brightness(1.4);-webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}.still .rv>.lbl{margin:0}
+.sart{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;line-height:0;filter:drop-shadow(0 9px 10px rgba(0,0,0,.6))}.still .grow{min-height:14px}
+.srow{display:flex;justify-content:center;align-items:flex-end;gap:10px;flex-wrap:wrap}.srow.two{gap:26px;align-items:center}.srow.two b{font-size:24px;line-height:1}.srow.res{width:100%;padding:0 14px;gap:0}.srow.unb{align-items:center}.srow.res>span{flex:1;display:flex;justify-content:center}.still .dn svg{filter:brightness(.62) saturate(.8)}
+.sled{position:relative;display:inline-block;line-height:0}.sled i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e2a24,#141210);box-shadow:inset 0 0 0 1.5px #c9a54a,0 0 0 1.5px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}.sseal{display:flex;flex-direction:column;align-items:center;gap:30px}.slw{position:relative;display:flex;align-items:center;justify-content:center}.slw .lau{position:absolute;inset:0}.slw>svg,.slw>div,.spair{position:relative}.spair{display:flex;gap:10px;margin-top:6%}.slw .shc{position:absolute;top:9%;left:0;right:0;display:flex;justify-content:center}.scol{display:flex;flex-direction:column;align-items:center;gap:14px}
+.snum{display:flex;margin:2px -10px 0}.snum>div{flex:1;min-width:0}.snum span{display:block;font-size:15px;color:var(--dim)}.snum b{display:block;font:700 48px/1.1 var(--display);font-variant-numeric:lining-nums;color:#ecd283}.snum.snb b{font-size:38px}.snum b.low{color:#c9c0ab}
+.sttl{font-size:38px;line-height:1.14;color:#ecd283;margin-top:16px;text-wrap:balance;overflow-wrap:anywhere}.sttl.lng{font-size:30px}.ssub{font-size:16.5px;line-height:1.45;margin-top:8px;text-wrap:balance}.ssub>div+div{margin-top:4px}.still .rchips{margin:0 0 8px}
+.sme{font:700 40px/1.05 var(--display);font-variant-numeric:lining-nums;color:#f5f1e6}.sme+.sttl{margin-top:4px}.smany{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:10px 4px;margin:16px -8px 6px;line-height:1.25}.smany>div{min-width:0}.smany div>div{line-height:0}.smany span{display:block;font-size:14px;color:var(--dim);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.smany b{font:700 20px/1.1 var(--display);font-variant-numeric:lining-nums;color:#ecd283}.smany .dn b{color:#a89f8a}
+.sdays{display:flex;justify-content:space-between;margin:16px 4px 0}.sdays>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-height:42px}.sdays>div>span:last-child{font-size:12.5px;color:var(--faint)}.sdays em{width:5px;height:5px;border-radius:50%;background:#4a463c;margin-bottom:9px}
+.saway{margin-top:16px;border-top:1px solid rgba(236,228,208,.1)}.saway .ar{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;min-height:56px;border-bottom:1px solid rgba(236,228,208,.1);text-align:left}.saway .hd{min-height:30px;font-size:12.5px;color:var(--faint)}.saway i{font-style:normal;flex:1;min-width:0;display:flex;align-items:center;gap:11px;line-height:0}.saway i>svg{flex:none}.saway i b{font-size:16px;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saway .ar>span{width:calc((66% - var(--wk)) / max(var(--n),5));display:flex;justify-content:center;flex:none}.saway .ar>.awk{width:37px;border-left:1px solid rgba(201,165,74,.4);margin-left:7px;min-height:36px;align-items:center}.saway .hd>.awk{color:#c9a54a;min-height:0}
+@media (max-height:740px){.still .rv{padding-top:calc(18px + env(safe-area-inset-top))}.still .rfoot{padding-bottom:calc(8px + env(safe-area-inset-bottom))}.sttl{font-size:30px;margin-top:9px}.sttl.lng{font-size:28px}.ssub{font-size:15.5px;margin-top:4px}.snum b{font-size:38px}.sme{font-size:28px}.smany{gap:8px 4px;margin-top:9px}.smany b{font-size:17px}.sseal{gap:18px}.sdays{margin-top:9px}.still .rfoot button:not(.link){min-height:50px}.still .rfoot .rlinks{margin-top:4px}}
 .qwin{background:#0d0d0f;overflow:hidden}.qwin .rv{width:100%;max-width:480px;flex:1;display:flex;flex-direction:column;position:relative}.qwin .rstage{margin:0 -24px;overflow:visible}.qwin .lamp{filter:brightness(1.35);-webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
 .qwin .qwlit{position:absolute;left:50%;top:56%;width:640px;height:640px;margin:-320px;border-radius:50%;pointer-events:none}
 .qwin.qwdawn .qwlit{background:radial-gradient(closest-side,rgba(255,176,84,.62),rgba(214,112,34,.3) 42%,transparent)}.qwin.qwvigil .qwlit{background:radial-gradient(closest-side,rgba(120,170,255,.5),rgba(38,89,168,.34) 42%,transparent)}.qwin.qwhold .qwlit{background:radial-gradient(closest-side,rgba(236,92,92,.46),rgba(163,32,47,.32) 42%,transparent)}
@@ -543,25 +525,9 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 @keyframes pland{from{opacity:0;transform:scale(1.22);animation-timing-function:cubic-bezier(.55,.06,.68,.19)}16%{opacity:1}40%{transform:scale(.97);animation-timing-function:ease-out}68%{transform:scale(1.008)}to{transform:none}}@keyframes pname{from{opacity:0;transform:translateY(22px) scale(.94)}}
 .kqsw{display:flex;width:208px;margin:18px auto 4px;padding:3px;border-radius:999px;background:#17161a;box-shadow:inset 0 0 0 1px rgba(236,228,208,.14)}.kqsw button{all:unset;flex:1;text-align:center;font:700 17px/38px var(--display);color:#9a937f;border-radius:999px;cursor:pointer}.kqsw .on{color:#ecd283;background:rgba(201,165,74,.16);box-shadow:inset 0 0 0 1px rgba(201,165,74,.55)}
 @media (max-height:740px){.kqsw{margin:9px auto 12px}.ttlnow>.d{font-size:32px}.ttlnow .qbar{margin-top:8px}.ladder{margin-top:8px}.ladder li{height:38px}.ladder li+li::before{top:-19px;height:38px}}
-.rtitle{font-variant-numeric:lining-nums;font-family:var(--display);font-weight:700;font-size:13.5px;color:#b5ad99;margin-left:6px}.stitle{font-family:var(--display);font-weight:700;font-size:12.5px;color:#b5ad99;margin-top:-4px}.stitle.me{color:var(--gold)}
-.spill{flex:none;border:1px solid rgba(201,165,74,.7);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;width:auto;min-height:0;margin:0}.spill:disabled{border-color:var(--line);color:var(--dim)}
-.upill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(201,165,74,.7);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;margin-top:12px}
-.lwrap{position:relative;width:200px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:6px 0 8px}.lwrap>svg{position:absolute;inset:0}
-.shrow{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:300px;height:230px;margin:4px 0 6px}.shrow>.lw{position:absolute;left:20px;top:-10px;line-height:0;opacity:.95}
-.shrow .sc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;filter:drop-shadow(0 0 14px rgba(232,205,126,.45))}
-.swords{width:96px;height:96px;filter:drop-shadow(0 0 10px rgba(232,205,126,.55));position:relative;top:-16px}
-.swords .sl,.swords .sr{transform-box:view-box;transform-origin:32px 30.5px;animation:sw-l 2.2s cubic-bezier(.3,.7,.3,1) .5s both}
-.swords .sr{animation-name:sw-r}
-@keyframes sw-l{0%{transform:rotate(-95deg);opacity:0}40%{transform:rotate(-40deg);opacity:1}62%{transform:rotate(-40deg)}100%{transform:translateY(7px) rotate(-62deg)}}
-@keyframes sw-r{0%{transform:rotate(95deg);opacity:0}40%{transform:rotate(40deg);opacity:1}62%{transform:rotate(40deg)}100%{transform:translateY(7px) rotate(62deg)}}
-.vs .cr{height:24px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:6px}
-.rlist{width:100%;border-radius:20px;padding:4px 16px;margin:18px 0 8px;text-align:left}
-.rlist .mrow{padding:11px 0}
+.rtitle{font-variant-numeric:lining-nums;font-family:var(--display);font-weight:700;font-size:13.5px;color:#b5ad99;margin-left:6px}
 @media (prefers-reduced-motion: reduce){
   .tload i{width:100%;background:#c9a54a;animation:fade 1.2s ease-in-out infinite alternate}
-  .bf-cf{display:none}.bf-bob{animation:none}.bf-pop,.bf-up{animation:none}
-  .swords .sl{animation:none;transform:rotate(-40deg)}.swords .sr{animation:none;transform:rotate(40deg)}
-  .sealwrap .bf-l,.sealwrap .bf-r{transition:none}.bf-open .bf-l,.bf-open .bf-r{transform:none}
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
 </style>
@@ -1513,7 +1479,7 @@ function samplePlace(){
   const at = (y, h) => `<div style="top:${y}px">${h}</div>`;
   sceneShow({hook:true, label:'SAMPLE BATTLE', a:820, b:640, me:sCrest(SAMPLE.me, 'Y'), name:'Pat', nameT:'Pat', op:sCrest(SAMPLE.pat, 'P'), win:true, title:'You defeated Pat',
     sub:sLine('g', SAMPLE.won) + sLine('', SAMPLE.next), foot:`<div class="rfoot ox">${sBtn('Start playing', "go('wake')", true)}</div>`,
-    onTap(){ sampleWon = true; const k = $('.hook'); if (k) k.classList.add('gone'); }}, render);
+    onTap(){ sampleWon = true; const k = $('.hook'); if (k) k.classList.add('gone'); }}, () => { const r = $('#reveal'); if (r) r.remove(); render(); });
   // Its words are here at once, while the picture is still being drawn.
   const box = $('#reveal .rbox'), k = Math.min(innerWidth / 402, innerHeight / 874);
   box.insertAdjacentHTML('beforeend', `<div class="hook">${at(54, brandRow())}<h1 style="top:88px">Beat your friends.<br>Claim the crown.</h1>
@@ -1611,8 +1577,10 @@ async function welcomeJoin(){
   if (!Net.on()) { $('#err').textContent = 'Playing with friends isn\'t switched on in this build.'; return; }
   const b = $('#go'); b.disabled = true;
   try { await checkCode(code); S.pendingCode = code; go('invited'); }
-  catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
+  catch(e) { failed(b, e); }
 }
+// The page can be gone by the time the server answers.
+function failed(b, e){ b.disabled = false; const p = $('#err'); if (p) p.textContent = netErr(e); }
 function netErr(e){ return /^net|sign-in|token|Failed|Load failed|NetworkError/.test(e.message) ? 'Couldn\'t reach the server. Check your connection.' : e.message; }
 // Handoff 99: the name box is on the screen itself (no pop-up); an empty name becomes "Your friend", as the sheet did.
 async function claimSeat(){
@@ -1624,7 +1592,7 @@ async function claimSeat(){
     if (S.setup) { closePage(); joined(code); }
     else { S.accept = code; save(); const to = joinBack || 'wake'; joinBack = ''; go(to); }
   }
-  catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
+  catch(e) { failed(b, e); }
 }
 // ---------- Handoff 197 (Matthew 2026-12-24): "Challenge accepted", for the player who joined, once per battle ----------
 // Someone already set up sees it right after joining, and the notification ask waits behind it. A new player sees it after "To battle",
@@ -2091,7 +2059,7 @@ function nameSheet(title, action, fn, need){
     if (need && !nm()) return;
     const b = $('#go'); b.disabled = true;
     try { await fn(nm() || 'Your friend'); closeSheet(); }
-    catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
+    catch(e) { failed(b, e); }
   };
 }
 
@@ -2655,7 +2623,7 @@ async function doJoin(){
   if (code.length !== 6) { $('#err').textContent = 'Codes have 6 letters and numbers.'; return; }
   const b = $('#go'); b.disabled = true;
   try { await joinMatch(code, ($('#fname').value || '').trim() || 'Your friend'); closeSheet(); closePage(); joined(code); }
-  catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
+  catch(e) { failed(b, e); }
 }
 function addPractice(){
   if (!roomForOne()) return;
@@ -2690,15 +2658,14 @@ async function notifyMoment(kind, m){
 function firstResult(day, won){ if (S.firstResult) return; S.firstResult = day; save(); notifyMoment(won ? 'firstwin' : 'firstresult'); }
 function notifyPending(){ const p = S.nPending; if (!p || $('#reveal')) return; S.nPending = null; save(); notifyMoment(p.kind, S.matches.find(x => x.code === p.code)); }
 // Apple HIG (pre-alert screens): one button, worded "Continue", that always opens Apple's alert; no Not now / close.
-// 'sent' and 'order' (the first order, tapped) show what the morning notification says (handoff 171); the others keep their words.
+// 'sent', 'joined' (199) and 'order' (the first order, tapped) show what the morning notification says (handoff 171); the others keep their words.
 function notifyPrimer(kind, m){
-  const sm = smallScreen(), vs = (kind === 'accepted' || kind === 'joined') && m, tell = kind === 'sent' || kind === 'order', w = sm ? 100 : 130, k = sm ? 170 : 216;
+  const sm = smallScreen(), vs = kind === 'accepted' && m, tell = kind === 'sent' || kind === 'order' || kind === 'joined', w = sm ? 100 : 130, k = sm ? 170 : 216;
   const stage = vs ? setStage(w * 1.125 + (sm ? 40 : 70), `<span class="cr">${crest({...myCrest(), rim:'gold'}, w)}</span><b class="d gold" style="font-size:24px;align-self:center;margin:0 18px">vs</b><span class="cr">${crest({...crestOf(m), letter:initial(m.name), rim:'iron'}, w)}</span>`)
     : setStage(sm ? 180 : 250, `<img src="setup/seal.webp" alt="" width="${k}" style="margin-bottom:-14px">`);
-  const kick = kind === 'sent' ? 'Challenge sent' : kind === 'order' ? 'First orders' : kind === 'firstwin' ? 'Your first crown' : kind === 'firstresult' ? 'Your first battle' : kind === 'accepted' ? esc(m.name) + ' accepted your challenge' : 'Challenge accepted';
-  // Handoff 97 (Matthew 2026-12-11): an invited player is asked right after joining.
-  const h = tell ? 'Hear who won at 8&nbsp;AM' : kind === 'joined' && vs ? `You've joined ${esc(m.name)}'s battle.` : 'Want to know who wins each morning?';
-  const sub = tell ? 'Every morning, one notification tells you the results are in. Open it to find out who won.' : kind === 'joined' && vs ? 'Know the moment the seal breaks.' : 'Your battle results are ready at 8 AM.';
+  const kick = kind === 'sent' ? 'Challenge sent' : kind === 'order' ? 'First orders' : kind === 'firstwin' ? 'Your first crown' : kind === 'firstresult' || kind === 'joined' ? 'Your first battle' : kind === 'accepted' ? esc(m.name) + ' accepted your challenge' : 'Challenge accepted';
+  const h = tell ? 'Hear who won at 8&nbsp;AM' : 'Want to know who wins each morning?';
+  const sub = tell ? 'Every morning, one notification tells you the results are in. Open it to find out who won.' : 'Your battle results are ready at 8 AM.';
   fullPage(kick, stage, h, sub, tell
     ? `<div class="pnote"><span>${crown(28)}</span><span class="grow"><span class="spread"><b>Conquer</b><span class="faint">8:00 AM</span></span><span style="display:block;margin-top:1px">Your battle with ${m ? esc(m.name) : 'your friend'} is sealed. Break the seal to see who won.</span></span></div>`
     : '<p class="faint ctr" style="margin:6px 0 0">Choose when you\'re alerted in Settings.</p>', '<button class="main" onclick="notifyYes()">Continue</button>');
@@ -4479,168 +4446,47 @@ function unseenDays(){
 function maybeReveal(){
   if ($('#reveal')) return;
   const ds = unseenDays();
-  if (ds.length >= 2) showCatchup(ds); else if (ds.length) showReveal(ds[0]);
+  if (ds.length >= 2) stillAway(ds); else if (ds.length) showReveal(ds[0]);
 }
-// Handoff 54: two or more missed seals open as one "While you were away" screen: a rival-by-day crown grid, and
-// last week's crowns when a week ended in those days.
-function showCatchup(ds){
-  closePage(); closeSheet();
-  const old = $('#reveal'); if (old) old.remove();
-  const rs = rivals().filter(m => ds.some(d => pair(m, d)));
-  let won = 0, of = 0;
-  for (const d of ds) { const c = dayCrowns(d); won += c.won; of += c.of; }
-  const short = d => toDate(d).toLocaleDateString('en-US', {weekday:'short'});
-  const span = weekday(ds[0]) + ' to ' + weekday(ds[ds.length - 1]) + '\u2019s battles, all at once.';
-  const cz = ds.length > 4 ? 18 : 22, cw = ds.length > 5 ? 30 : ds.length > 4 ? 34 : 40;
-  const cell = (m, d) => dayMark(pair(m, d), cz);
-  const grid = `<div class="card awaygrid" style="width:100%;max-width:400px;padding:8px 16px;text-align:left">
-    <div class="agrow ahead"><span class="grow"></span>${ds.map(d => `<span class="agc faint" style="width:${cw}px">${short(d)}</span>`).join('')}</div>
-    ${rs.map(m => `<button class="agrow plain" onclick="closeCatchup();pageState.rival='${m.code}';openPage('rival')">${rivalCrest(m, 34)}<b class="grow agn">${esc(m.name)}</b>${ds.map(d => `<span class="agc" style="width:${cw}px">${cell(m, d)}</span>`).join('')}</button>`).join('')}</div>`;
-  const sun = ds.filter(d => toDate(d).getDay() === 0).pop();
-  let week = '';
-  if (sun) {
-    const rows = rivals().map(m => ({m, t:totals(m, weekStart(sun), sun)})).filter(x => x.t.n);
-    rows.forEach(x => x.sh = weekShared(x.m, weekStart(sun), sun));
-    if (rows.length) week = `<p class="lbl" style="width:100%;max-width:400px;text-align:left;margin:20px 0 8px">LAST WEEK\u2019S CROWNS</p>
-      <div class="card" style="width:100%;max-width:400px;padding:4px 16px;text-align:left">${rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b;
-        if (x.sh) return `<div class="mrow qrow"><span class="crestav glow">${crestSvg(crestOf(x.m), initial(x.m.name), 'gold', 38)}</span><div class="grow"><b>You shared the week with ${esc(x.m.name)}</b><div class="faint">Both unbroken all week</div></div>${jointCrown(26)}</div>`;
-        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You took the week from ' + esc(x.m.name) : t ? 'Level week with ' + esc(x.m.name) : esc(x.m.name) + ' took the week'}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>`;
-  }
-  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal'; o.style.overflowY = 'auto';
-  o.innerHTML = `<div class="stage" style="justify-content:flex-start;padding-top:20px;flex:none"><div style="width:100%;max-width:400px;text-align:left"><p class="lbl">WHILE YOU WERE AWAY · ${plural(ds.length, 'DAY', 'DAYS')}</p>
-      <div class="d" style="font-size:34px;line-height:1.1">You held <span class="${won ? 'gold' : ''}">${won} of ${of}</span> crowns</div><p class="dim s15" style="margin:6px 0 16px">${span}</p></div>
-    ${grid}${week}<p class="faint" style="width:100%;max-width:400px;text-align:left">Tap a rival to see each battle.</p></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="closeCatchup()">Done</button></div>`;
-  document.body.appendChild(o);
-  S.seen = [S.seen || '', ds[ds.length - 1]].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar();
-  fx('seal');
+// Handoffs 54 and 198: two or more missed seals open as one screen, 3D or not: every battle at once, and the week's crown when a week ended.
+function stillAway(ds){
+  const sm = smallScreen(), rs = rivals().filter(m => ds.some(d => pair(m, d))), long = ds.length > 5, cz = long ? 22 : 28;
+  let won = 0, of = 0; for (const d of ds) { const c = dayCrowns(d); won += c.won; of += c.of; }
+  const sun = ds.filter(d => toDate(d).getDay() === 0).pop(), wk = !sun ? [] : rs.map(m => ({m, t:totals(m, weekStart(sun), sun), sh:weekShared(m, weekStart(sun), sun)})).filter(r => r.t.n);
+  const took = wk.filter(r => r.sh || r.t.a > r.t.b).length;
+  const mark = m => { const r = wk.find(q => q.m === m); return !r ? '' : r.sh ? jointCrown(24) : r.t.a === r.t.b ? steel(26) : crown(32, r.t.a > r.t.b ? 'gold' : 'pewter'); };
+  const cells = (day, week) => ds.map(d => `<span>${day(d)}</span>`).join('') + (wk.length ? `<span class="awk">${week}</span>` : '');
+  stillFrame({label:'While you were away', foot:sBtn('Done', 'closeCatchup()')}, sm ? 128 : 206, stillCrest(sCrest(myCrest(), 'Y'), sm ? 78 : 122, won ? 'gold' : 'iron'),
+    `<div class="d sttl">${won ? `You won ${won} of ${of}` : 'Your rivals prevailed'}</div>
+    <div class="ssub">${sLine('', `${weekday(ds[0])} to ${weekday(ds[ds.length - 1])}\u2019s battles`)}${took ? sLine('g', `You took ${took} of ${plural(wk.length, 'weekly crown', 'weekly crowns')}.`) : ''}</div>
+    <div class="saway" style="--n:${ds.length};--wk:${wk.length ? 44 : 0}px"><div class="ar hd"><i></i>${cells(d => toDate(d).toLocaleDateString('en-US', {weekday:long ? 'narrow' : 'short'}), 'Week')}</div>
+      ${rs.map(m => `<button class="ar" onclick="closeCatchup();pageState.rival='${m.code}';openPage('rival')"><i>${crest({...crestOf(m), letter:initial(m.name), rim:'iron'}, 36)}<b>${esc(m.name)}</b></i>${cells(d => dayMark(pair(m, d), cz), mark(m))}</button>`).join('')}</div>`);
+  markSeen(ds[ds.length - 1]); fx('seal');
 }
-function closeCatchup(){   // a 30-Day title taken while you were away plays right after this screen (handoff 158)
-  revealQ = []; const day = resultDay(), take = champTake(day, rivals().filter(m => pair(m, day)));
-  if (!take.length || $('#page')) { closeReveal(); return; }
-  revealDay = day; sceneQ = [{kind:'champ', take}]; sceneNext();
+function closeCatchup(){   // a 30-Day title taken while you were away plays right after this screen (handoff 158), and a year's crowns
+  const day = resultDay(), rs = rivals().filter(m => pair(m, day)), take = champTake(day, rs);
+  sceneQ = [...(take.length ? [{kind:'champ', take}] : []), ...yearQueue(day, rs)];
+  if (!sceneQ.length || $('#page')) { closeReveal(); return; }
+  revealDay = day; sceneNext();
 }
 function reduced(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
-// Handoffs 155 to 158: the 8 AM reveal is the 3D scene in reveal/scene.js. The screens below it stay for phones that can't run it.
+// Handoffs 155 to 158: the 8 AM reveal is the 3D scene in reveal/scene.js. Handoff 198: a phone that can't run it gets the still screens.
+const noScene = () => sceneBad || !window.WebGL2RenderingContext;
 function showReveal(day){
   day = day || resultDay();
-  const rs = rivals().filter(m => pair(m, day)); if (!rs.length) return;
-  if (sceneBad || !window.WebGL2RenderingContext) plainReveal(day, rs); else sceneReveal(day, rs);
-}
-function plainReveal(day, rs){
-  sceneStop();
-  closePage(); closeSheet();
-  const old = $('#reveal'); if (old) old.remove();
-  const o = document.createElement('div'); o.className = 'reveal'; o.id = 'reveal';
-  const head = esc(weekday(day)).toUpperCase() + (rs.length === 1 ? '\'S BATTLE · ' + esc(rs[0].name).toUpperCase() : '\'S BATTLES · ' + rs.length + ' RIVALS');
-  const st = (t, me) => t ? `<span class="stitle${me ? ' me' : ''}">${t}</span>` : '';   // handoff 75
-  const mine = `<div><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 72)}</span>You${st(myTitle(), true)}</div>`;
-  const vs = rs.length === 1 ? `<div class="crestvs">${mine}<em>vs</em><div>${rivalCrest(rs[0], 72)}${esc(rs[0].name)}${st(rivalTitle(rs[0]))}</div></div>`
-    : `<div class="crestvs multi">${mine}<em>vs</em><div class="crow6">${rs.map(m => `<div><span class="crestav">${crestSvg(crestOf(m), initial(m.name), 'iron', 44)}</span><span class="faint">${esc(m.name)}</span>${st(rivalTitle(m))}</div>`).join('')}</div></div>`;
-  o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>${vs}
-    <button class="sealwrap ${rs.length === 1 ? 'sm' : 'sm70'} bf-bob" id="sealbtn" aria-label="Break the seal"><div class="bf-l">${seal(rs.length === 1 ? 160 : 140)}</div><div class="bf-r">${seal(rs.length === 1 ? 160 : 140)}</div></button>
-    <h2 style="margin-top:28px">Tap to break the seal</h2><p class="dim s15" style="margin:0">${rs.length === 1 ? 'Both scores are in.' : 'All ' + rs.length + ' results are in.'}</p></div>`;
-  document.body.appendChild(o);
-  $('#sealbtn').onclick = () => breakSeal(day, rs, head);
+  const rs = rivals().filter(m => pair(m, day)); if (!rs.length || sceneOn && sceneOn.busy) return;
+  const x = sceneDay(day, rs);
+  if (noScene()) { stillSeal(x); return; }
+  closePage(); closeSheet(); sceneShow(x, () => x.broken ? stillShow(x) : stillSeal(x));
 }
 function markSeen(day){ S.seen = [S.seen || '', day].sort().pop(); S.seenAt = Date.now(); save(); pushWidget(); tabBar(); }
-function breakSeal(day, rs, head){
-  const b = $('#sealbtn'); b.onclick = null; b.classList.remove('bf-bob'); b.classList.add('bf-open');
-  fx(rs.length === 1 && S.mine[day] === BANK ? 'sealHeavy' : 'seal');   // handoff 70: an unbroken army breaks the seal harder
-  markSeen(day);
-  setTimeout(() => showResult(day, rs, head), reduced() ? 0 : 650);
-}
-function confetti(o){
-  if (reduced()) return;
-  const cols = ['#c9a54a','#f2dc97','#e8cd7e','#fff7dc','#b8913a'];
-  // Playtest 2 improvement 7: the confetti fades out above the buttons, so they stay clear.
-  const st = o.querySelector('.stack'), fy = st ? Math.max(120, st.getBoundingClientRect().top - o.getBoundingClientRect().top - 12) + 'px' : '110vh';
-  for (let i = 0; i < 36; i++) { const c = document.createElement('i'); c.className = 'bf-cf';
-    c.style.cssText = `left:${Math.random()*100}%;background:${cols[i % cols.length]};animation-delay:${Math.random()*.6}s;--dx:${Math.round(Math.random()*120-60)}px;--fy:${fy}`; o.appendChild(c); }
-}
 // Handoff 58.4: on a won battle, a gold streak chip (3+ days in a row) and a comeback chip when you trailed earlier in the week.
 function revealChips(m, day){
   let run = 0; for (let d = day; run < 400; d = addDays(d, -1)) { const p = pair(m, d); if (!dayWon(p)) break; run++; }
   let a = 0, b = 0, behind = '';
   for (let d = weekStart(day); d <= day; d = addDays(d, 1)) { const p = pair(m, d); if (!p) continue; a += p[0]; b += p[1]; if (d < day && a < b) behind = d; }
   const chips = [run >= 3 ? `<span class="rchip gold">${crown(16)}${run} days in a row</span>` : '', behind && a > b ? `<span class="rchip">Comeback: you were behind on ${weekday(behind)}</span>` : ''].filter(Boolean);
-  return chips.length ? `<div class="rchips bf-up">${chips.join('')}</div>` : '';
-}
-function showResult(day, rs, head){
-  const o = $('#reveal'), me = S.mine[day];
-  if (!o) return;
-  revealQ = crownQueue(day, rs).concat((t => t.length ? [{kind:'champ', take:t}] : [])(champTake(day, rs))); revealDay = day; revealSalutes = [];
-  if (rs.length === 1) {
-    const m = rs[0], b = them(m, day), diff = Math.abs(me - b), won = me > b, tie = me === b;
-    const wk = totals(m, weekStart(day), day), wd = wk.a - wk.b;
-    if (me === BANK && b === BANK) {   // handoff 70 B: shared victory
-      o.classList.add('gshare'); o.style.background = '';
-      o.innerHTML = sharedStage({label:head, kicker:'Shared victory', m, title:'Victory to you both', line:'Both armies stood unbroken.',
-        extra:`<div class="vs bf-up"><div class="won gl"><div class="cr">${crown(28)}</div><div class="dim s15">Your army</div><div class="score">${fmt(me)}</div></div>
-          <div class="won gl"><div class="cr">${crown(28)}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
-          <p class="gold s15 bf-up" style="margin:0">You each take today's crown.</p>`,
-        buttons: sharedSalute(m, day) + `<button class="link" onclick="showReveal('${day}')">Watch again</button><button class="link" onclick="revealDone()">Done</button>`});
-      fx('win'); if (!S.firstWin) { S.firstWin = day; save(); } firstResult(day, true);
-      return;
-    }
-    const unb = won && me === BANK;   // handoff 70 A: you kept all 1,000
-    if (unb) o.classList.add('gedge');
-    o.innerHTML = `<div class="stage"><p class="lbl">${head}</p>
-      ${unb ? `<p class="lbl gold" style="margin:2px 0 0">Unbroken</p><div class="lwrap bf-pop">${laurel(200)}<div class="d" style="font-size:48px;line-height:1;color:#e8cd7e;position:relative">${fmt(BANK)}</div><div class="faint" style="position:relative">soldiers</div></div>`
-        : `<div class="bf-pop" style="margin:10px 0 4px">${crown(72, won ? 'gold' : 'pewter')}</div>`}
-      <div class="d bf-pop" style="font-size:50px;line-height:1.05;color:${won ? 'var(--gold)' : 'var(--ink)'}">${won ? 'You defeated ' + esc(m.name) : tie ? 'Stalemate' : esc(m.name) + ' won this battle'}</div>
-      <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">${unb ? 'Not one soldier fell.' : tie ? 'Both armies stood ' + fmt(me) + ' strong.' : (won ? 'in battle. ' : '') + fmt(me) + ' to ' + fmt(b) + '.'}</p>
-      ${!won && !tie && b === BANK ? `<div class="upill bf-up">${crown(18)}${esc(m.name)}'s army stood unbroken.</div>` : ''}
-      ${won ? revealChips(m, day) : ''}
-      <div class="vs bf-up"><div class="${won ? 'won' : ''}${unb ? ' gl' : ''}"><div class="cr">${won ? crown(28) : ''}</div><div class="dim s15">Your army</div><div class="score">${fmt(me)}</div></div>
-        <div class="${!won && !tie ? 'lost' : ''}"><div class="cr">${!won && !tie ? crown(28, 'pewter') : ''}</div><div class="dim s15">${esc(m.name)}'s army</div><div class="score">${fmt(b)}</div></div></div>
-      ${wk.n > 1 ? `<p class="s15 bf-up" style="color:${wd >= 0 ? 'var(--gold)' : 'var(--dim)'}">${(wl => wd > 0 ? 'Rivalry ' + wl + ': you lead by ' + fmt(wd) + ' soldiers' : wd < 0 ? 'Rivalry ' + wl + ': ' + esc(m.name) + ' leads by ' + fmt(-wd) + ' soldiers' : 'Rivalry ' + wl + ': all square')(weekStart(day) < weekStart(today()) ? 'last week' : 'this week')}</p>` : ''}
-      <p class="faint bf-up">New day, a fresh 1,000 soldiers for both of you.</p></div>
-      <div style="width:100%;max-width:400px" class="stack">${won ? `<button class="main" onclick="revealDone()">Done</button><button class="link" onclick="showReveal('${day}')">Watch again</button>`
-        : tie ? `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`
-        : (sal => sal ? sal + `<button onclick="showReveal('${day}')">Watch again</button><button class="link" onclick="revealDone()">Done</button>`
-          : `<button onclick="showReveal('${day}')">Watch again</button><button class="main" onclick="revealDone()">Done</button>`)(saluteBlock(m, day))}</div>`;
-    if (won) { confetti(o); fx('win'); if (!S.firstWin) { S.firstWin = day; save(); } } else fx('loss');
-    firstResult(day, won);
-    return;
-  }
-  const res = rs.map(m => ({m, b:them(m, day)})), wins = res.filter(r => me > r.b || (me === BANK && r.b === BANK)).length, lost = res.filter(r => me < r.b);
-  const delay = i => reduced() ? 0 : .35 + i * .45;
-  // T2-P11 (handoff 70 A with several rivals): kept all 1,000 = "Unbroken", the laurel around your crest, "Not one soldier fell."
-  const unb = me === BANK;   // handoff 73
-  if (unb) o.classList.add('gedge');
-  o.innerHTML = `<div class="stage" style="justify-content:safe center;text-align:left;align-items:stretch;overflow:auto"><p class="lbl">${head}</p>${unb ? '<p class="lbl gold" style="margin:2px 0 0;letter-spacing:3px">Unbroken</p>' : ''}
-    <div class="spread bf-pop" style="align-items:center"><div class="d" style="font-size:64px;line-height:1.05;color:${wins ? 'var(--gold)' : 'var(--ink)'}">${wins} of ${res.length}</div>${unb
-      ? `<span class="crestav glow" style="margin-right:18px">${(c => laurelWrap(crest({color:c.color, emblem:c.emblem, letter:'Y', rim:'gold'}, 52), 52))(myCrest())}</span>`
-      : `<span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 56)}</span>`}</div>
-    ${unb ? `<div class="d gold bf-up" style="font-size:26px;margin:14px 0 4px">Not one soldier fell.</div><p class="dim s15" style="margin-top:0">Your army stood 1,000 strong in every battle. You hold ${wins} of ${res.length} crowns today.</p>`
-      : `<p class="dim s15">${wins ? `You hold ${wins} of ${res.length} crowns today.` : 'No crowns today. Tomorrow is a new battle.'} Your army of ${fmt(me)} marched into every battle.</p>`}
-    <div class="rlist">${res.map((r, i) => { const w = me > r.b, t = me === r.b;
-      if (t && me === BANK) return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s;background:linear-gradient(90deg,rgba(201,165,74,.14),transparent);margin:0 -16px;padding-left:16px;padding-right:16px"><span class="crestav glow">${crestSvg(crestOf(r.m), initial(r.m.name), 'gold', 38)}</span><div class="grow"><b>Shared victory with ${esc(r.m.name)}</b><div class="faint">Both armies stood unbroken.</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">${jointCrown(22)}${salutePill(r.m, day)}</div></div>`;
-      return `<div class="mrow qrow bf-up" style="animation-delay:${delay(i)}s"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(r.m), initial(r.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b>${w ? 'You defeated ' + esc(r.m.name) : t ? 'Stalemate with ' + esc(r.m.name) : esc(r.m.name) + ' won this battle'}</b><div class="num faint">${fmt(me)} to ${fmt(r.b)}</div>${!w && !t && r.b === BANK ? `<div class="gold s15">${esc(r.m.name)}'s army stood unbroken.</div>` : ''}</div>${t ? `${steel(26)}` : !w ? `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">${crown(26, 'pewter')}${salutePill(r.m, day)}</div>` : crown(26, 'gold')}</div>`; }).join('')}</div>
-    <p class="faint bf-up" style="animation-delay:${delay(res.length)}s">${lost.length ? esc(listNames(lost.map(r => r.m.name))) + ' got you this time. New day, a fresh 1,000 soldiers.' : 'A clean sweep. New day, a fresh 1,000 soldiers.'}</p></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="revealDone()">Done</button><button class="link" onclick="showReveal('${day}')">Watch again</button></div>`;
-  if (wins && wins >= lost.length) { confetti(o); fx('win'); } else fx('loss');
-  if (wins && !S.firstWin) { S.firstWin = day; save(); }
-  firstResult(day, wins > 0);
-}
-// Handoff 70 B / 70.1 / 70.2: the shared-victory stage. Both crests under one laurel, the swords cross, then lower into a salute.
-function swordsSvg(){ const one = CREST_SWORD; return `<svg class="swords" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="swg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc8e"/><stop offset=".55" stop-color="#c9a54a"/><stop offset="1" stop-color="#8a6d2c"/></linearGradient></defs>
-  <g fill="url(#swg)" transform="translate(32 33) scale(0.8) translate(-32 -30.5)"><g class="sl">${one}</g><g class="sr"><g transform="translate(64 0) scale(-1 1)">${one}</g></g></g></svg>`; }
-const CREST_SWORD = '<path d="M30.6 10 L32 6.5 L33.4 10 V43 H30.6 Z"/><path d="M24.5 43 H39.5 L38.5 46 H25.5 Z"/><path d="M30.9 46 H33.1 V53 H30.9 Z"/><circle cx="32" cy="55" r="2.2"/>';
-function sharedStage(x){
-  const m = x.m;
-  return `<div class="stage"><p class="lbl gold">${x.label}</p><p class="lbl gold" style="margin:2px 0 0;letter-spacing:3px">${x.kicker}</p>
-    <div class="shrow bf-pop"><span class="lw">${laurel(260)}</span>
-      <div class="sc"><span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 62)}</span>You</div>${swordsSvg()}<div class="sc"><span class="crestav glow">${crestSvg(crestOf(m), initial(m.name), 'gold', 62)}</span>${esc(m.name)}</div></div>
-    <div class="d bf-pop" style="font-size:44px;line-height:1.05;color:#e8cd7e">${x.title}</div>
-    <p class="dim bf-up" style="font-size:20px;margin:6px 0 0;text-wrap:balance">${x.line}</p>${x.extra || ''}</div>
-    <div style="width:100%;max-width:400px" class="stack">${x.buttons}</div>`;
-}
-// "Salute <name>" on a shared crown: one salute per battle day (a week or month uses its last day).
-function sharedSalute(m, day){
-  return (S.saluted || {})[salKey(m, day)] ? `<button disabled>Salute sent 🫡</button>`
-    : `<button class="main" id="salbtn-${m.code}" onclick="saluteSend('${m.code}','${day}',true)">Salute ${esc(m.name)}</button>`;
+  return chips.length ? `<div class="rchips">${chips.join('')}</div>` : '';
 }
 // Apple's own rating box (Matthew 2026-12-21): from the third battle won, the morning you win, once you are back on Today.
 // Never on the reveal, no question of our own first (Apple rule 5.6.1), at most every 120 days. Apple decides if it shows.
@@ -4657,7 +4503,7 @@ function closeReveal(){
   sceneStop(); sceneQ = [];
   const r = $('#reveal'); if (r) r.remove();
   if (revealSalutes.length) { S.salOffered = S.salOffered || {}; revealSalutes.forEach(k => S.salOffered[k] = true); revealSalutes = []; save(); }
-  revealQ = []; render();
+  render();
   if (unseenDays().length) { maybeReveal(); return; }   // another missed day waits behind this one
   setTimeout(() => { medalCheck(); showSalutes(); }, 400);
   setTimeout(rateAsk, 1500);
@@ -4738,129 +4584,41 @@ async function conquestSheet(){
   const b = $('#sendcq'); b.disabled = false;
   b.onclick = async () => { b.disabled = true; await ST.messageCompose({png: png.split(',')[1], sheet: true}).catch(()=>{}); closeSheet(); };
 }
-// Week and month crown screens: on the morning after the last day of a week (or month) you won against that rival.
-function crownQueue(day, rs){
-  const next = addDays(day, 1), q = [];
-  if (weekStart(next) === next) {
-    const all = rs.map(m => ({m, t:totals(m, weekStart(day), day), sh:weekShared(m, weekStart(day), day)})).filter(x => x.t.n);
-    const wins = all.filter(x => x.t.a > x.t.b || x.sh);
-    // Handoff 58.1: 2+ weekly crowns = one combined screen (the 53/55 summary).
-    // One crown keeps its own screen, then the summary of every rivalry's week (53), so Monday never reveals nothing.
-    if (wins.length >= 2) q.push({kind:'weeksum', per:'week', rows:all, combined:true});
-    else { wins.forEach(x => q.push(x.sh ? {kind:'shared', per:'week', m:x.m} : {kind:'week', m:x.m, t:x.t})); if (all.length > wins.length) q.push({kind:'weeksum', per:'week', rows:all}); }
-  }
-  if (toDate(next).getDate() === 1) {
-    const ms = day.slice(0, 8) + '01', all = rs.map(m => ({m, t:totals(m, ms, day), sh:weekShared(m, ms, day)})).filter(x => x.t.n);
-    const wins = all.filter(x => x.t.a > x.t.b || x.sh), mon = toDate(day).toLocaleDateString('en-US', {month:'long'});
-    // Handoff 55.2: the month's summary is Dynasty only (free players never see named months), after the week's summary.
-    // Handoff 58.1: 2+ monthly crowns = that one summary. Free players get no month screens at all:
-    // free never names a calendar month (they have the 30-Day Champion instead).
-    if (!dynasty()) {}
-    else if (wins.length >= 2) q.push({kind:'weeksum', per:'month', rows:all, mon, combined:true});
-    else { wins.forEach(x => q.push(x.sh ? {kind:'shared', per:'month', m:x.m, mon} : {kind:'month', m:x.m, t:x.t})); if (all.length > wins.length) q.push({kind:'weeksum', per:'month', rows:all, mon}); }
-  }
-  // Handoff 56: Crown of the Year, Dynasty only, revealed January 1. Nothing for 2026 (the game launched that December): the first is 2027's.
+// Handoff 56: Crown of the Year, Dynasty only, revealed January 1. Nothing for 2026 (the game launched that December): the first is 2027's.
+// One screen for each rivalry whose year you won, then the summary of all of them.
+function yearQueue(day, rs){
   const yr = day.slice(0, 4);
-  if (next.slice(5) === '01-01' && +yr >= 2027 && dynasty()) {
-    dynTick();
-    const y1 = yr + '-01-01', HALF = 181, held = (S.dynDays || {})[yr] || 0, qual = [], fresh = [];
-    for (const m of rs) {
-      const st = m.startDay && m.startDay > y1 ? m.startDay : y1, active = m.startDay ? diffDays(st, day) + 1 : 0;
-      const t = totals(m, [y1, reignFrom(m)].sort().pop(), day);
-      if (active >= HALF && held >= HALF && t.n) qual.push({m, t}); else fresh.push(m);
-    }
-    const wins = qual.filter(x => x.t.a > x.t.b);
-    wins.forEach((x, i) => q.push({kind:'year', m:x.m, t:x.t, i:i + 1, of:wins.length, yr}));
-    if (qual.length) q.push({kind:'weeksum', per:'year', rows:qual, yr, fresh});
+  if (day.slice(5) !== '12-31' || +yr < 2027 || !dynasty()) return [];
+  dynTick();
+  const y1 = yr + '-01-01', HALF = 181, held = (S.dynDays || {})[yr] || 0, qual = [], fresh = [];
+  for (const m of rs) {
+    const st = m.startDay && m.startDay > y1 ? m.startDay : y1, active = m.startDay ? diffDays(st, day) + 1 : 0;
+    const t = totals(m, [y1, reignFrom(m)].sort().pop(), day);
+    if (active >= HALF && held >= HALF && t.n) qual.push({m, t}); else fresh.push(m);
   }
-  return q;
+  const wins = qual.filter(r => r.t.a > r.t.b);
+  return [...wins.map((r, i) => ({kind:'year', yr, ...r, last:i === wins.length - 1})), ...(qual.length ? [{kind:'yearsum', yr, rows:qual, fresh}] : [])];
 }
-let revealQ = [], revealDay = '';
-function revealDone(){
-  const nx = revealQ.shift();
-  if (!nx) { closeReveal(); return; }
-  const o = $('#reveal'); if (!o) return;
-  o.style.background = ''; o.classList.remove('gedge', 'gshare');
-  if (nx.kind === 'shared') {   // handoff 70.1 / 70.2: the only rival's shared week or month
-    const n = esc(nx.m.name), wk = nx.per === 'week';
-    o.classList.add('gshare');
-    o.innerHTML = sharedStage({label: (wk ? 'LAST WEEK' : nx.mon.toUpperCase()) + ' · ' + n.toUpperCase(), kicker: wk ? 'Shared week' : 'Shared month', m:nx.m,
-      title: wk ? 'You shared the week with ' + n : 'You shared ' + nx.mon + ' with ' + n,
-      line: wk ? 'Seven days, not one soldier lost. The weekly crown goes to you both.' : 'Every day this month, not one soldier lost. The monthly crown goes to you both.',
-      buttons: sharedSalute(nx.m, revealDay) + '<button class="link" onclick="revealDone()">Done</button>'});
-    fx('win');
-    return;
-  }
-  if (nx.kind === 'champ') {   // handoff 158, for phones that can't run the scene
-    champHold(nx.take); const c = champWords(nx.take);
-    o.innerHTML = `<div class="stage"><p class="lbl">YOUR LAST 30 DAYS</p><div class="bf-pop" style="margin:10px 0 4px">${crown(96)}</div>
-      <div class="d gold bf-pop" style="font-size:42px;line-height:1.05">30-Day Champion</div><p class="dim bf-up" style="font-size:20px;margin:8px 0 0">${c}</p><p class="faint bf-up">You took the title. Now defend it.</p></div>
-      <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="revealDone()">Done</button></div>`;
-    confetti(o); fx('win');
-    return;
-  }
-  if (nx.kind === 'weeksum') {
-    // Handoff 53 (last weeks battles v1): won any = gold "2 of 5" with your crest; none = centered iron crest, no gold.
-    // Handoff 55: every one won (2+ rivals) = the clean sweep; the month's summary uses the same three states with month wording.
-    const P = nx.per, won = nx.rows.filter(x => x.t.a > x.t.b || x.sh).length, of = nx.rows.length, sweep = won === of;
-    const lbl = `${P === 'year' ? nx.yr : P === 'month' ? nx.mon.toUpperCase() : 'LAST WEEK'}'S BATTLES · ${plural(of, 'RIVAL', 'RIVALS')}`;
-    const adj = P === 'year' ? 'year' : P === 'month' ? 'monthly' : 'weekly', since = P === 'year' ? sinceLine(nx.yr) : '';
-    const rowT = (w, t, n) => P === 'year' ? (w ? `You took ${nx.yr} from ${n}` : t ? `Level year with ${n}` : `${n} took ${nx.yr}`) : w ? `You took the ${P} from ${n}` : t ? `Level ${P} with ${n}` : `${n} took the ${P}`;
-    if (P === 'year') S.laurel = S.laurel || won > 0;
-    const top = sweep ? `<p class="lbl">${lbl}</p><span class="crestav glow bf-pop" style="margin:6px 0 10px;filter:drop-shadow(0 0 22px rgba(232,205,126,.5))">${crestSvg(myCrest(), 'Y', 'gold', 96)}</span>
-        <div class="d gold bf-pop" style="font-size:56px;line-height:1">${won} of ${of}</div>
-        <div class="d bf-up" style="font-size:26px;margin-top:6px">Clean sweep</div><p class="dim bf-up s15" style="margin:6px 0 0">You took every ${adj} crown.</p>`
-      : won ? `<div style="width:100%;max-width:400px;text-align:left"><p class="lbl">${lbl}</p>
-        <div class="spread" style="align-items:center"><div class="d gold bf-pop" style="font-size:64px;line-height:1">${won} of ${of}</div><span class="crestav glow bf-pop">${crestSvg(myCrest(), 'Y', 'gold', 64)}</span></div>
-        <div class="d bf-up" style="font-size:26px;margin-top:8px">You took ${plural(won, adj + ' crown', adj + ' crowns')}</div></div>`
-      : `<p class="lbl">${lbl}</p><span class="crestav bf-pop" style="margin:6px 0 10px">${crestSvg(myCrest(), 'Y', 'iron', 80)}</span>
-        <div class="d bf-up" style="font-size:36px;line-height:1.1">The ${P} went<br>to your rivals</div>`;
-    if (sweep) o.style.background = 'radial-gradient(90% 45% at 50% 0,rgba(201,165,74,.2),transparent 72%),var(--bg)';
-    const bs = P !== 'week' ? ' style="font-size:15.5px;font-weight:600"' : '';
-    o.innerHTML = `<div class="stage">${top}
-      <div class="card bf-up" style="width:100%;max-width:400px;padding:4px 16px;margin-top:16px;text-align:left">${nx.rows.map(x => { const w = x.t.a > x.t.b, t = x.t.a === x.t.b, n = esc(x.m.name);
-        if (x.sh) return `<div class="mrow qrow" style="background:linear-gradient(90deg,rgba(201,165,74,.16),transparent);margin:0 -16px;padding-left:16px;padding-right:16px"><span class="crestav glow">${crestSvg(crestOf(x.m), initial(x.m.name), 'gold', 38)}</span><div class="grow"><b${bs}>${P === 'week' ? 'You shared the week with ' + n : 'You shared ' + nx.mon + ' with ' + n}</b><div class="faint">Both unbroken all ${P}</div></div>${jointCrown(26)}</div>`;
-        return `<div class="mrow qrow"><span class="crestav ${w ? 'glow' : ''}">${crestSvg(crestOf(x.m), initial(x.m.name), w ? 'gold' : 'iron', 38)}</span><div class="grow"><b${bs}>${sweep ? n : rowT(w, t, n)}</b><div class="num faint">${fmt(x.t.a)} to ${fmt(x.t.b)}</div></div>${t ? '' : crown(26, w ? 'gold' : 'pewter')}</div>`; }).join('')}</div>
-      ${(nx.fresh || []).map(m => `<p class="faint bf-up" style="width:100%;max-width:400px;margin:10px 0 0;text-align:${won && !sweep ? 'left' : 'center'}">Your first full year with ${esc(m.name)} begins now.</p>`).join('')}
-      <p class="faint bf-up" style="width:100%;max-width:400px;text-align:${won && !sweep ? 'left' : 'center'}">${since ? since + ' ' : ''}A new ${P} of battles starts today.</p></div>
-      <div style="width:100%;max-width:400px" class="stack">${(shs => nx.combined && shs.length ? shs.map(x => sharedSalute(x.m, revealDay)).join('') + '<button class="link" onclick="revealDone()">Done</button>' : '<button class="main" onclick="revealDone()">Done</button>')(nx.rows.filter(x => x.sh))}</div>`;
-    if (nx.combined) confetti(o);
-    fx(won ? 'win' : 'loss');
-    return;
-  }
-  if (nx.kind === 'year') {
-    // Handoff 56.1: one screen per rivalry whose year you won. The laurel is earned here and stays (S.laurel).
-    S.laurel = true; save();
-    const n = esc(nx.m.name), since = sinceLine(nx.yr);
-    o.style.background = 'radial-gradient(90% 50% at 50% 22%,rgba(201,165,74,.22),transparent 72%),var(--bg)';
-    o.innerHTML = `<div class="stage"><p class="lbl gold">JANUARY 1 · YOUR RIVALRY WITH ${n.toUpperCase()}</p>
-      <span class="crestav bf-pop" style="margin:18px 0 22px;filter:drop-shadow(0 0 22px rgba(232,205,126,.45))">${crestSvg(myCrest(), 'Y', 'gold', 130)}</span>
-      <div class="d gold bf-pop" style="font-size:40px;line-height:1.1">Crown of ${nx.yr}</div>
-      <div class="d bf-up" style="font-size:22px;margin-top:4px">You won the year against ${n}</div>
-      <div class="row bf-up" style="gap:12px;justify-content:center;margin-top:18px"><span class="crestav">${crestSvg(crestOf(nx.m), initial(nx.m.name), 'iron', 36)}</span>
-        <span class="d" style="font-size:26px"><span class="gold">${fmt(nx.t.a)}</span> <span class="dim s15">to</span> ${fmt(nx.t.b)}</span></div>
-      ${since ? `<p class="faint bf-up" style="margin:10px 0 0">${since}</p>` : ''}
-      <p class="dim bf-up s15" style="margin-top:18px">A laurel now crowns your crest, wherever it flies.</p></div>
-      <div style="width:100%;max-width:400px" class="stack"><p class="faint" style="text-align:center;margin:0">${nx.i} of ${plural(nx.of, 'rivalry', 'rivalries')}</p><button class="main" onclick="revealDone()">Next</button></div>`;
-    confetti(o); fx('win');
-    return;
-  }
-  const k = nx.kind, n = esc(nx.m.name), W = k === 'week' ? 'week' : 'month';
-  o.innerHTML = `<div class="stage"><p class="lbl">LAST ${W.toUpperCase()}'S RIVALRY · ${n.toUpperCase()}</p>
-    <div class="bf-pop" style="margin:10px 0 4px">${crown(72)}</div>
-    <div class="d bf-pop" style="font-size:46px;line-height:1.05;color:var(--gold)">You conquered the ${W}</div>
-    <p class="dim bf-up" style="font-size:22px;margin:4px 0 0">against ${n}. ${fmt(nx.t.a)} to ${fmt(nx.t.b)}.</p>
-    <div class="vs bf-up"><div class="won"><div class="cr">${crown(28)}</div><div class="dim s15">Your ${W}</div><div class="score">${fmt(nx.t.a)}</div></div>
-      <div><div class="cr"></div><div class="dim s15">${n}'s ${W}</div><div class="score">${fmt(nx.t.b)}</div></div></div>
-    <p class="faint bf-up">A new ${W} of battles starts today.</p></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="revealDone()">Done</button></div>`;
-  confetti(o); fx('win');
+// Handoff 56.1: the laurel is earned here and stays (S.laurel).
+function yearCrown({m, t, yr, last}){
+  S.laurel = true; save();
+  const n = esc(m.name), since = sinceLine(yr);
+  return {hero:'laurel', label:`YOUR ${yr} WITH ${n.toUpperCase()}`, me:sCrest(myCrest(), 'Y'), a:t.a, b:t.b, name:n, win:true, title:'Crown of ' + yr, foot:sBtn(last ? 'Done' : 'Next crown', 'sceneNext()'),
+    sub:sLine('g', `You won the year against ${n}.`) + sLine('', 'A laurel now crowns your crest, wherever it flies.') + (since ? sLine('', since) : '')};
 }
+function yearSum({rows, yr, fresh}){
+  const won = rows.filter(r => r.t.a > r.t.b).length, of = rows.length, lost = rows.some(r => r.t.a < r.t.b), since = sinceLine(yr);
+  return {per:'year', label:`${yr}'S BATTLES`, me:sCrest(myCrest(), 'Y'), a:Math.max(...rows.map(r => r.t.a)), win:won > 0, foot:sDone(), multi:periodRivals(rows),
+    title:won === of ? 'Clean sweep' : won ? `You took ${won} of ${of}` : lost ? 'The year went to your rivals' : 'Level year',
+    sub:(won === of ? sLine('g', 'You took every year crown.') : won ? sLine('g', `You took ${plural(won, 'year crown', 'year crowns')}.`) : '')
+      + fresh.map(m => sLine('', `Your first full year with ${esc(m.name)} begins now.`)).join('') + sLine('', `${since ? since + ' ' : ''}A new year of battles starts today.`)};
+}
+let revealDay = '';
 // "Counted since you joined Dynasty on June 3." only when the reign began after January 1 of that year.
 function sinceLine(yr){ const s0 = S.dynastySince; return s0 && s0 > yr + '-01-01' && s0.slice(0, 4) === yr ? `Counted since you joined Dynasty on ${longDate(s0)}.` : ''; }
 // ---------- the 3D reveal (handoffs 155 to 158, Matthew 2026-12-21) ----------
-// reveal/scene.js draws; everything it shows is decided here, from the same results and rules as the plain screens above.
-// If it can't start, is too slow or loses the graphics, sceneBad is set and the plain screens carry on from the same point.
+// reveal/scene.js draws; everything it shows is decided here, from the results and rules.
+// If it can't start, is too slow or loses the graphics, sceneBad is set and the still screens carry on from the same point.
 let sceneBad = false, sceneOn = null, sceneQ = [];
 const sLine = (c, t) => `<div style="color:${c === 'g' ? '#e6cb86' : '#9f947c;font-size:14px'}">${t}</div>`;
 const sCrest = (c, letter) => ({c:{color:c.color, emblem:c.emblem}, l:letter});
@@ -4878,7 +4636,7 @@ function sceneScript(){
 // Opens the scene, or moves an open one to its next screen. plain() takes over when that isn't possible.
 async function sceneShow(data, plain){
   let o = $('#reveal'), sc = sceneOn;
-  const fail = e => { console.log('reveal scene: ' + (e && e.message || e)); if (sceneOn !== sc) return; sceneBad = true; sceneStop(); const r = $('#reveal'); if (r) r.remove(); plain(); };
+  const fail = e => { console.log('reveal scene: ' + (e && e.message || e)); if (sceneOn !== sc) return; sceneBad = true; sceneStop(); plain(); };
   if (!sc) {
     if (o) o.remove();
     o = document.createElement('div'); o.className = 'reveal scene'; o.id = 'reveal'; o.innerHTML = '<div class="rbox rscene"></div>'; document.body.appendChild(o);
@@ -4927,7 +4685,7 @@ function scenePlay(sc, data, box){
     if (start && s > B.len) finish();
     if (still || (done && (n++ % 2 || $('#sheet')))) { last = 0; return; }   // calm once it has ended, and stopped under a sheet
     paint(now);
-    // Too slow on this phone: first a lighter picture, then the plain screens (only while the seal is still whole).
+    // Too slow on this phone: first a lighter picture, then the still screens (only while the seal is still whole).
     if (last && now - last < 1000) slow.push(now - last);
     last = now;
     if (slow.length >= 24) { const mid = slow.sort((a, b) => a - b)[12]; slow = [];
@@ -4942,17 +4700,60 @@ const sBtn = (t, go) => `<button onclick="${go}">${t}</button>`;
 const sLinks = l => `<div class="rlinks">${l.filter(Boolean).map(([t, go, g]) => `<button class="link${g ? ' g' : ''}" onclick="${go}">${t}</button>`).join('')}</div>`;
 const S_DONE = ['Done', 'sceneNext()'], sDone = () => sBtn('Done', 'sceneNext()');
 
-// ---- the day ----
-function sceneReveal(day, rs){
-  if (sceneOn && sceneOn.busy) return;
-  closePage(); closeSheet();
-  sceneShow(sceneDay(day, rs), () => { if ((S.seen || '') >= day && revealDay === day) { plainReveal(day, rs); showResult(day, rs, $('#reveal .lbl').innerHTML); } else plainReveal(day, rs); });
+// ---- the still screens (handoff 198): one drawing for every result, for phones that can't run the scene, fed by the same data. No motion but the fade ----
+function stillCrest(q, w, rim, lead){
+  const c = crest({...q.c, letter:q.l, rim}, w), d = Math.round(w * .44);
+  return lead ? `<div class="sled">${c}<i style="width:${d}px;height:${d}px;top:${-Math.round(d * .3)}px;right:${-Math.round(d * .36)}px">${crown(Math.round(d * .66))}</i></div>` : c;
 }
+const stillLaurel = (w, inner) => `<div class="slw" style="width:${w}px;height:${w}px"><img class="lau" src="crowns/laurel-760.webp" alt="" style="width:${w}px;height:${w}px">${inner}</div>`;
+// Takes over the open screen (the scene's too), so Today never shows between two of them.
+function stillFrame(x, stageH, art, body){
+  sceneStop(); closePage(); closeSheet();
+  let o = $('#reveal'); if (!o) { o = document.createElement('div'); o.id = 'reveal'; document.body.appendChild(o); }
+  o.className = 'reveal still'; o.scrollTop = 0;
+  o.innerHTML = `<div class="rv"><p class="lbl gold">${x.label}</p><div class="rstage" style="height:${stageH}px"><img class="lamp" src="weapons/stage.webp" alt=""><div class="sart">${art}</div></div>${body}<span class="grow"></span>${x.foot ? `<div class="rfoot">${x.foot}</div>` : ''}</div>`;
+  return o;
+}
+// The sealed letter: the whole screen is the button.
+function stillSeal(x){
+  const sm = smallScreen(), n = x.multi ? x.multi.length : 1, w = x.multi ? (n <= 4 ? 70 : n <= 6 ? 50 : 42) : sm ? 92 : 122;
+  const o = stillFrame({...x, foot:''}, sm ? 346 : 470, `<div class="sseal">${x.multi ? `<div class="srow">${x.multi.map(q => stillCrest(q, sm ? w * .8 : w, 'iron')).join('')}</div>`
+    : `<div class="srow two">${stillCrest(x.me, w, 'iron')}<b class="d gold">vs</b>${stillCrest(x.op, w, 'iron')}</div>`}<img src="setup/seal.webp" alt="" width="${sm ? 188 : 252}"></div>`,
+    `<div class="d sttl">Tap to break the seal</div><div class="ssub">${sLine('', x.inLine)}</div>`);
+  const t = document.createElement('button'); t.className = 'rtap'; t.id = 'sealbtn'; t.setAttribute('aria-label', 'Break the seal'); o.appendChild(t);
+  t.onclick = () => { fx(!x.multi && x.a === BANK ? 'sealHeavy' : 'seal'); x.onTap(); stillShow(x); setTimeout(() => fx(x.win ? 'win' : 'loss'), 450); };   // handoff 70: an unbroken army breaks the seal harder
+}
+function stillShow(data){
+  const x = {...data, ...data.still, foot:data.footer ? data.footer() : data.foot}, sm = smallScreen(), won = x.a > x.b, lost = x.a < x.b, big = Math.max(x.a || 0, x.b || 0) > 99999;
+  const two = () => `<div class="snum${big ? ' snb' : ''}"><div><span>You</span><b class="${lost ? 'low' : ''}">${fmt(x.a)}</b></div><div><span class="clip">${x.name}</span><b class="${won ? 'low' : ''}">${fmt(x.b)}</b></div></div>`;
+  let art, H, nums = '';
+  if (x.hero) {   // one crest: the 30-Day Champion, the Crown of the Year
+    H = sm ? 250 : 400; const w = sm ? 118 : 176;
+    art = x.hero === 'laurel' ? stillLaurel(w * 1.95, stillCrest(x.me, w, 'gold')) : `<div class="scol">${crown(sm ? 92 : 136)}${stillCrest(x.me, sm ? 112 : 166, 'gold')}</div>`;
+    if (!x.nototals) nums = two();
+  } else if (x.multi) {
+    const n = x.multi.length, unb = x.kind === 'unb', M = n > 8 ? (sm ? unb ? 42 : 49 : 66) : n > 4 || unb ? (sm ? 74 : 128) : x.per ? (sm ? 104 : 166) : sm ? 88 : 150;
+    const w = (n <= 3 ? 84 : n === 4 ? 66 : n <= 6 ? 70 : n <= 8 ? 50 : 42) * (sm ? .74 : 1);
+    H = unb ? (n > 8 ? M * 1.75 + 26 : sm ? 140 : 240) : Math.round(M * 1.125) + (sm ? 34 : n > 8 ? 40 : x.per ? 100 : 64);
+    art = unb ? stillLaurel(M * 1.75, stillCrest(x.me, M * .9, 'gold')) : stillCrest(x.me, M, x.win ? 'gold' : 'iron');
+    nums = `${x.per ? '' : `<div class="sme">${fmt(x.a)}</div>`}<div class="d sttl">${x.title}</div><div class="smany" style="--c:${n <= 4 ? n : n <= 6 ? 3 : 4}">${x.multi.map(q => { const up = q.s === 'lost' || q.s === 'shared';
+      return `<div class="${up ? '' : 'dn'}">${stillCrest(q, w, up ? 'gold' : 'iron', up)}<span>${q.n}</span><b>${fmt(q.v)}</b></div>`; }).join('')}</div>`;
+  } else {
+    const shared = x.kind === 'shared', unb = x.kind === 'unb', w = sm ? 104 : 146, L = (sm ? 236 : 344) - (x.per === 'week' ? 26 : 0); H = shared ? L + (sm ? 26 : 22) : sm ? 210 : 330;
+    art = shared ? stillLaurel(L, `<i class="shc">${crown(sm ? 42 : 62)}</i><div class="spair">${stillCrest(x.me, sm ? 70 : 108, 'gold')}${stillCrest(x.op, sm ? 70 : 108, 'gold')}</div>`)
+      : `<div class="srow res${unb ? ' unb' : ''}"><span>${unb ? stillLaurel(w * 1.42, stillCrest(x.me, w * .74, 'gold')) : stillCrest(x.me, w, won ? 'gold' : 'iron', won)}</span><span class="${won ? 'dn' : ''}">${stillCrest(x.op, unb ? w * .74 : w, lost ? 'gold' : 'iron', lost)}</span></div>`;
+    nums = two() + (x.per === 'week' ? `<div class="sdays">${x.sa.map((v, i) => `<div>${!v && !x.sb[i] ? '<em></em>' : v === x.sb[i] ? (v === BANK ? jointCrown(22) : steel(24)) : crown(28, v > x.sb[i] ? 'gold' : 'pewter')}<span>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]}</span></div>`).join('')}</div>` : '');
+  }
+  stillFrame(x, H, art, `${nums}${x.multi ? '' : `<div class="d sttl${/\S{16}/.test(x.title) ? ' lng' : ''}">${x.title}</div>`}<div class="ssub">${x.sub}</div>`);
+}
+
+// ---- the day ----
 function sceneDay(day, rs){
   const me = S.mine[day], one = rs.length === 1, W = esc(weekday(day)), mc = myCrest(), again = `showReveal('${day}')`;
   const x = {label:`${W.toUpperCase()}'S BATTLE${one ? '' : 'S'}`, a:me, me:sCrest(mc, 'Y'), win:false};
-  x.onTap = () => {
-    markSeen(day); revealDay = day; revealQ = []; revealSalutes = []; sceneQ = sceneQueue(day, rs);
+  x.onTap = () => {   // once, whether the scene or the still screens run
+    if (x.broken) return; x.broken = true;
+    markSeen(day); revealDay = day; revealSalutes = []; sceneQ = sceneQueue(day, rs);
     if (x.salOffer) revealSalutes.push(x.salOffer);
     if (x.win && !S.firstWin) { S.firstWin = day; save(); }
     firstResult(day, x.win);
@@ -4988,7 +4789,7 @@ function sceneDay(day, rs){
   return x;
 }
 let sceneNow = null;
-// One tap salutes everyone it names. Each salute is its own small write, as on the plain screens.
+// One tap salutes everyone it names. Each salute is its own small write.
 async function sceneSalute(day, codes){
   const b = document.activeElement, x = sceneNow; if (!x || x.busy) return; x.busy = true;
   let bad = false;
@@ -5001,32 +4802,23 @@ async function sceneSalute(day, codes){
   if (sceneNow === x) sceneFoot(x.footer());
 }
 
-// ---- after the day: week, month (Dynasty), 30-Day Champion, then the Crown of the Year on its own screens ----
+// ---- after the day: week, month (Dynasty), 30-Day Champion, then the Crown of the Year, always on the still screens ----
 function sceneQueue(day, rs){
   const next = addDays(day, 1), q = [], per = (kind, from) => { const rows = rs.map(m => ({m, t:totals(m, from, day), sh:weekShared(m, from, day)})).filter(r => r.t.n); if (rows.length) q.push({kind, from, rows}); };
   if (weekStart(next) === next) per('week', weekStart(day));
   if (toDate(next).getDate() === 1 && dynasty()) per('month', day.slice(0, 8) + '01');
   const take = champTake(day, rs); if (take.length) q.push({kind:'champ', take});
-  return q;
+  return [...q, ...yearQueue(day, rs)];
 }
 function sceneNext(){
   if (sceneOn && sceneOn.busy) return;   // the next screen is already on its way
   const day = revealDay, nx = sceneQ.shift();
-  if (!nx) {   // January 1: the Crown of the Year keeps its own screens
-    const rest = crownQueue(day, rivals().filter(m => pair(m, day))).filter(x => x.kind === 'year' || x.per === 'year');
-    if (!rest.length || !sceneOn) { closeReveal(); return; }
-    sceneStop(); const r = $('#reveal'); r.className = 'reveal'; r.innerHTML = ''; revealQ = rest; revealDone(); return;
-  }
-  const plain = () => {   // the plain screens for this one and whatever follows
-    const left = [nx, ...sceneQ].map(x => x.kind); sceneQ = [];
-    revealQ = crownQueue(day, rivals().filter(m => pair(m, day))).filter(x => { const k = x.per || x.kind; return k === 'year' || left.includes(k); });
-    const c = nx.kind === 'champ' ? nx.take : champTake(day, rivals().filter(m => pair(m, day))); if (c.length) revealQ.push({kind:'champ', take:c});
-    const r = document.createElement('div'); r.className = 'reveal'; r.id = 'reveal'; document.body.appendChild(r); revealDone();
-  };
-  if (sceneBad || !window.WebGL2RenderingContext) { const r = $('#reveal'); if (r) r.remove(); plain(); return; }
-  sceneShow(nx.kind === 'champ' ? sceneChamp(nx.take, day) : scenePeriod(nx, day), plain);
+  if (!nx) { closeReveal(); return; }
+  const x = nx.kind === 'champ' ? sceneChamp(nx.take, day) : nx.kind === 'year' ? yearCrown(nx) : nx.kind === 'yearsum' ? yearSum(nx) : scenePeriod(nx, day);
+  if (nx.yr || noScene()) { stillShow(x); fx(x.win ? 'win' : 'loss'); } else sceneShow(x, () => stillShow(x));
 }
 function sceneDays(m, from, to){ const sa = [], sb = [], days = []; for (let d = from; d <= to; d = addDays(d, 1)) { const p = pair(m, d); sa.push(p ? p[0] : 0); sb.push(p ? p[1] : 0); days.push(dayWon(p) ? 1 : 0); } return {sa, sb, days}; }
+const periodRivals = rows => rows.map(({m, t, sh}) => ({m, n:esc(m.name), t:m.name, v:t.b, my:t.a, ...sCrest(crestOf(m), initial(m.name)), s:sh ? 'shared' : t.a > t.b ? 'won' : t.a < t.b ? 'lost' : 'tie'}));
 function scenePeriod(q, day){
   const wk = q.kind === 'week', mon = toDate(day).toLocaleDateString('en-US', {month:'long'}), T = wk ? 'the week' : mon, adj = wk ? 'weekly' : 'monthly', rows = q.rows, one = rows.length === 1;
   const fresh = sLine('', `A new ${q.kind} of battles starts today.`);
@@ -5041,7 +4833,7 @@ function scenePeriod(q, day){
     else Object.assign(x, {title:`${n} took ${T}`, sub:(w ? sLine('g', `You won ${w} of ${plural(t.n, 'battle', 'battles')}.`) : '') + fresh, footer:sDone});
   } else {
     // Rivals can have played a different number of days, so each battle's own totals decide it; your number is your whole period.
-    const mu = rows.map(({m, t, sh}) => ({m, n:esc(m.name), t:m.name, v:t.b, my:t.a, ...sCrest(crestOf(m), initial(m.name)), s:sh ? 'shared' : t.a > t.b ? 'won' : t.a < t.b ? 'lost' : 'tie'}));
+    const mu = periodRivals(rows);
     const of = mu.length, wins = mu.filter(r => r.s === 'won' || r.s === 'shared').length, lost = mu.some(r => r.s === 'lost'), crowns = `${capWord(wins)} ${adj} ${wins === 1 ? 'crown is' : 'crowns are'} yours.`;
     Object.assign(x, {multi:mu, a:Math.max(...mu.map(r => r.my)), win:wins > 0, days:mu.map((r, i) => i < wins ? 1 : 0),
       title:!wins ? (lost ? 'Your rivals prevailed' : wk ? 'Level week' : 'Level month') : !wk && wins * 2 >= of ? 'You conquered ' + mon : `You took ${wins} of ${of}`,
@@ -5073,7 +4865,7 @@ const champWords = take => take.length === 1 ? `You kept ${fmt(take[0].t.a - tak
 function sceneChamp(take, day){
   champHold(take);
   const {m, t} = take[0], D = sceneDays(m, addDays(day, -29), day), x = {per:'month', look:'ring', ...D, days:D.days.map(() => 1), a:t.a, b:t.b, win:true, nototals:take.length > 1, name:esc(m.name), op:sCrest(crestOf(m), initial(m.name)),
-    label:'YOUR LAST 30 DAYS', title:'30-Day Champion', sub:sLine('g', champWords(take)) + sLine('', take.length > 1 ? 'Now defend it.' : 'You took the title. Now defend it.')};
+    label:'YOUR LAST 30 DAYS', title:'30-Day Champion', sub:sLine('g', champWords(take)) + sLine('', take.length > 1 ? 'Now defend it.' : 'You took the title. Now defend it.'), still:{me:sCrest(myCrest(), 'Y'), hero:'crown'}};
   x.footer = sDone;
   x.foot = x.footer(); sceneNow = x;
   return x;
@@ -5081,28 +4873,7 @@ function sceneChamp(take, day){
 // The salute: the loser may salute the winner once per battle, offered only on that battle's reveal. Never for stalemates.
 const salKey = (m, day) => m.code + '_' + day;
 function saluteOffer(m, day){ const k = salKey(m, day); return (S.saluted || {})[k] ? 'sent' : (S.salOffered || {})[k] ? '' : 'offer'; }
-function saluteBlock(m, day){
-  const st = saluteOffer(m, day), n = esc(m.name);
-  if (st === 'sent') return '<button disabled>Salute sent 🫡</button>';
-  if (!st) return '';
-  revealSalutes.push(salKey(m, day));
-  return `<p class="faint" style="margin:0;text-align:center">${n} will see it in Conquer.</p><button class="main" id="salbtn-${m.code}" onclick="saluteSend('${m.code}','${day}')">Salute the victor</button>`;
-}
 let revealSalutes = [];
-// Handoff 73: a small Salute pill on a multi-rival row (shared or lost), one salute per battle.
-function salutePill(m, day){ return (S.saluted || {})[salKey(m, day)] ? '<button class="spill" disabled>Saluted</button>'
-  : `<button class="spill" id="salbtn-${m.code}" onclick="event.stopPropagation();saluteSend('${m.code}','${day}','pill')">Salute</button>`; }
-async function saluteSend(code, day, shared){
-  const m = S.matches.find(x => x.code === code), b = $('#salbtn-' + code); if (!m || !b) return;
-  b.disabled = true;
-  try {
-    if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + code + '/salutes/' + day + '_' + S.me.uid, Net.enc({uid:S.me.uid, day, at:new Date()}));
-  } catch (e) { if (e.status !== 403) { b.disabled = false; toast('The salute did not go through. Try again.'); return; } }
-  (S.saluted = S.saluted || {})[salKey(m, day)] = true; save(); fx('tap');
-  if (shared === 'pill') { b.outerHTML = '<button class="spill" disabled>Saluted</button>'; return; }
-  const box = b.parentNode; const p = box.querySelector('p.faint'); if (p) p.remove();
-  b.outerHTML = '<button disabled>Salute sent 🫡</button>';
-}
 // The winner's side: salutes from rivals show when Conquer opens (no push yet). One read per rival, only after a recent win.
 let saluteNews = [];
 async function fetchSalutes(){

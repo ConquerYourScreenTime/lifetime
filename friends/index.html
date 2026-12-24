@@ -48,8 +48,12 @@ p{margin:6px 0}
 .tcaps .dot{width:9px;height:9px;margin-top:7px;flex:none}.tcaps b{display:block;font:700 min(19px,5vw)/1.15 var(--display);font-variant-numeric:lining-nums;white-space:nowrap}.tcaps b i{font:400 15px var(--text);color:var(--faint)}.tcaps .faint{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
 .tfirst{margin-top:0;padding:20px 18px 12px;text-align:center;border-color:rgba(201,165,74,.4)}.tfirst>b{font-size:24px;display:block;line-height:1.2}.tfirst p{margin:6px 0 16px}.tfirst .oxbtn{margin:0}.tfirst .link{color:#ecd283;margin-top:4px}.tvs{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px}.tvs span{font-size:18px}
 button.link.tmore{padding:0;margin:0;color:#cdb67c;font-size:14px;font-weight:400}
-.tquests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tquest{margin:0;width:auto;min-width:0;padding:12px 4px 11px;display:block;text-align:center;font-weight:400}.tquest.won{border-color:rgba(201,165,74,.55)}
-.tmedal{display:flex;justify-content:center;filter:brightness(.85)}.tquest.won .tmedal{filter:drop-shadow(0 0 9px rgba(201,165,74,.4))}.tquest b{display:block;font-size:14px;margin-top:6px}.tquest>span:last-child{font-size:12px;color:var(--faint)}.tquest.won>span:last-child{color:#d6b566}
+/* Handoff 180 (Matthew 2026-12-23): one full card per side quest on Today. */
+.quest{display:flex;gap:14px;align-items:center;width:100%;margin:0 0 8px;padding:8px 14px 8px 10px;min-height:82px;position:relative;overflow:hidden;text-align:left;font-weight:400;color:var(--ink);border:1.5px solid transparent;background:linear-gradient(180deg,#242127,#1b191d) padding-box,linear-gradient(160deg,#77726a 0%,#47433f 35%,#2a2826 65%,#625e57 100%) border-box}
+.quest.won{background:radial-gradient(90% 160% at 0% 50%,rgba(201,165,74,.17),transparent 62%) padding-box,linear-gradient(180deg,#26221f,#1b191d) padding-box,linear-gradient(160deg,#f0d892 0%,#b8913f 38%,#7d5f22 68%,#e3c877 100%) border-box}
+.quest .qmedal{flex:none;width:52px;display:flex;justify-content:center;filter:brightness(.9)}.quest.won .qmedal{filter:drop-shadow(0 0 10px rgba(201,165,74,.5))}.quest .grow{min-width:0}.quest.off .qname,.quest.off .qmedal{opacity:.5}
+.quest .qname{display:block;font-size:18px;line-height:1.2}.quest.won .qname{color:#ecd283}.quest .ql{display:block;font-size:min(15px,3.72vw);white-space:nowrap;margin-top:4px;color:var(--faint)}.quest.won .ql{color:#d6b566}
+.quest .qpill{display:inline-block;margin-top:7px;background:rgba(255,255,255,.09);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}.quest .qedge{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}.quest .qedge i{display:block;height:100%;background:linear-gradient(90deg,#cfc6b0,#f5f1e6)}
 .tweapons{width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;margin:12px 0 0;text-align:left;font-weight:400}.ticons{display:flex;gap:9px;flex:none}.tweapons b{font-size:15px}.tweapons .grow{min-width:0}.tweapons .faint{font-size:13px;margin-left:7px}
 .tcaps{margin-bottom:14px}.tcome{animation:tcome .4s cubic-bezier(.2,.7,.3,1) both}@keyframes tcome{from{opacity:0;transform:translateY(14px)}}
 .rule{display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--faint)}
@@ -1707,12 +1711,14 @@ function todayMissions(){
   const list = missionsToday(), at = setupAt(), won = list.filter(m => m.state === 'done').length;
   return `<div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl">Today's side quests</span><button class="link tmore" onclick="openArmory('missions')">${won} of ${list.length} won ›</button></div>
     ${dayOne() && at ? `<p class="faint" style="margin:-2px 0 10px">Day one: counting started when you joined at ${clock(at)}.</p>` : ''}
-    <div class="tquests">${list.map(questTile).join('')}</div>`;
+    ${list.map(questCard).join('')}`;
 }
-// A side quest on Today: its medal, its name and where it stands ("Won", "35m to go", "From 10 AM").
-function questTile(m){
-  const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', stamp = questStamp(m), line = questLine(m);
-  return `<button class="card tquest${won ? ' won' : ''}" onclick="openQuest('${m.id}')" aria-label="${questSay(m, line)}"><span class="tmedal${stamp && !reduced() ? ' qstamp' : ''}">${medal(k, won, 58)}</span><b>${MEDAL_NAME[k]}</b><span>${line}</span></button>`;
+// A side quest on Today: its medal, its goal and where it stands. The words are 1.3's.
+function questCard(m){
+  const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', later = m.state === 'later', off = m.state === 'missed' || m.state === 'cant' || later, stamp = questStamp(m), wait = !m.pill && (!m.note || m.note === 'Checking…');
+  const line = won ? (stamp ? 'Side quest won' : `${MEDAL_WIN[k]} · ${MEDAL_NAME[k]} medal`) : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : later ? m.pill : wait ? 'Waiting for Screen Time' : '';
+  return `<button class="card quest${won ? ' won' : ''}${off ? ' off' : ''}" onclick="openQuest('${m.id}')" aria-label="${m.name}, ${won ? 'won' : sayTimes(line || m.pill || m.note)}"><span class="qmedal${stamp && !reduced() ? ' qstamp' : ''}">${medal(k, won, 64)}</span>
+    <span class="grow"><b class="d qname">${m.name}</b>${line ? `<span class="ql">${line}</span>` : `<span class="qpill">${m.pill || m.note}</span>`}</span>${!won && !off && m.bar != null ? `<span class="qedge"><i style="width:${Math.round(m.bar * 100)}%"></i></span>` : ''}</button>`;
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
 function quickWeapon(id){ const w = WEAPONS.find(x => x.id === id); if (!w.free && !dynasty()) { openGold('', id); return; } openArmory(id); }
@@ -3906,13 +3912,14 @@ function questInfo(m){
   if (k === 'dawn') return {h, bar:m.bar, l:'No soldiers captured yet', r:'Wins at ' + by, d:'A quiet start sets up the whole day\'s battle.'};
   return {h, bar:m.bar, l:fmt(todayMin.points) + ' strong', r:'Wins at ' + by, d:`If your army falls below ${fmt(m.keep)} before ${by}, the stronghold falls.`};
 }
-// Where a quest stands, in a few words. The page names a deadline ("Until 6 PM"); Today's tiles count down to it.
+// Where a quest stands, in a few words. The page names a deadline ("Until 6 PM"); The medals and the first orders count down to it.
 function questLine(m, page){
   const left = / in (\d.*)$/.exec(m.pill || '');
   return m.state === 'done' ? 'Won' : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : m.state === 'later' ? 'Tomorrow'
     : page && !m.gap && m.note ? m.note : left ? left[1] + ' to go' : m.pill || m.note || 'Checking…';
 }
-const questSay = (m, line) => { const n = MEDAL_NAME[QUEST_KIND[m.id]], say = line.replace(/\b0?(\d+)h\b/g, (_, v) => plural(+v, 'hour', 'hours')).replace(/\b0?(\d+)m\b/g, (_, v) => plural(+v, 'minute', 'minutes'));
+const sayTimes = line => line.replace(/\b0?(\d+)h\b/g, (_, v) => plural(+v, 'hour', 'hours')).replace(/\b0?(\d+)m\b/g, (_, v) => plural(+v, 'minute', 'minutes'));
+const questSay = (m, line) => { const n = MEDAL_NAME[QUEST_KIND[m.id]], say = sayTimes(line);
   return m.state === 'done' ? n + ', won' : `${n}, ${m.state === 'missed' ? '' : 'not won yet, '}${say.charAt(0).toLowerCase() + say.slice(1)}`; };
 // The side quest medals (handoff 169): 3D metal on cloth, gold when won, iron until then. w = the picture's square; the medal
 // itself is about half as wide, so the empty sides hang over.

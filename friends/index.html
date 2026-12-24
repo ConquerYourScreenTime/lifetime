@@ -3517,13 +3517,10 @@ function ceaseDaysText(c){
 }
 const ceaseList = () => JSON.parse(JSON.stringify(W.cease && W.cease.length ? W.cease : CEASE_DEFAULT));
 let ceaseDraft = null;
-const ceaseCovers = (c, h) => c.start < c.end ? h * 60 >= c.start && h * 60 < c.end : h * 60 >= c.start || h * 60 < c.end;
-// The Royal Advisor's order: a new ceasefire over the toughest hour, filled in for the player to save. No targets yet: those first.
-async function advisorCease(h){
+// Improvement 10: the Advisor's "Set a Ceasefire" opens a new ceasefire with its suggested time filled in.
+function advisorCease(start, end){
   openWeapon('ceasefire');
-  if (!hasList()) { await pickWeaponList(); if (!hasList()) return; }
-  ceaseOpen(null);
-  Object.assign(ceaseDraft, {start:h * 60, end:(h + 1) % 24 * 60, name: h >= 20 || h < 5 ? 'Night' : h >= 17 ? 'Evening' : h >= 12 ? 'Afternoon' : 'Morning'}); ceaseSheet();
+  setTimeout(() => { if (!W || pageState.weapon !== 'ceasefire' || !hasList()) return; ceaseOpen(null); Object.assign(ceaseDraft, {start, end, name: start >= 1200 || start < 300 ? 'Night' : 'Evening'}); ceaseSheet(); }, 60);
 }
 function ceaseOpen(i){
   if (needsList('ceasefire')) return;
@@ -3817,14 +3814,14 @@ function advisorPitch(wk){
 }
 function advisorSee(w){ if (S.advPitch) { S.advPitch.tapped = true; save(); } openGold('', w); }
 // For Dynasty players: what their weapons did this week, and one weapon they haven't tried.
-// ordered: "Your orders" above already asks for a Ceasefire, so this card suggests the next weapon.
-function advisorPayoff(wk, ordered){
+function advisorPayoff(wk){
   if (!dynasty() || !W) return '';
   const wins = [], cease = (W.cease || []).filter(c => c.on);
+  const inWin = (c, h) => c.start < c.end ? h * 60 >= c.start && h * 60 < c.end : h * 60 >= c.start || h * 60 < c.end;
   if (cease.length) {
     // A night held: a ceasefire covered that day and no Red minutes were booked in its hours.
     const n = wk.days.filter(d => { const dow = toDate(d).getDay() + 1, on = cease.filter(c => ceaseDayList(c).includes(dow));
-      return on.length && !Object.entries(wk.day(d).hours || {}).some(([h, m]) => m > 0 && on.some(c => ceaseCovers(c, +h))); }).length;
+      return on.length && !Object.entries(wk.day(d).hours || {}).some(([h, m]) => m > 0 && on.some(c => inWin(c, +h))); }).length;
     if (n) wins.push(['ceasefire', `Ceasefire held ${plural(n, 'day', 'days')} with no Red time in its hours.`]);
   }
   const fort = Math.round(wk.days.reduce((a, d) => a + ((S.fortLog || {})[d] || 0), 0) / 60);
@@ -3833,7 +3830,7 @@ function advisorPayoff(wk, ordered){
   // The Sentry's holds have their own card in the report (handoff 100).
   const under = wk.days.filter(d => (S.treasuryDays || {})[d]).length;
   if (under) wins.push(['treasury', `You stayed under your Treasury allowance ${plural(under, 'day', 'days')}.`]);
-  const untried = [['ceasefire', !cease.length && !ordered, 'Put your apps to rest on a schedule, like every night from 10 PM.'],
+  const untried = [['ceasefire', !cease.length, 'Put your apps to rest on a schedule, like every night from 10 PM.'],
     ['fortress', !fort && !Object.keys(S.fortLog || {}).length, 'When an afternoon gets away from you, raise the drawbridge for an hour.'],
     ['treasury', !(W.treasury || W.treasuryNow), 'Give your targets a daily allowance. When it runs out, they lock until midnight.']].find(x => x[1]);
   if (!wins.length && !untried) return '';
@@ -3893,12 +3890,9 @@ function advisorPage(){
     : near.t.a > near.t.b ? `You took ${esc(near.m.name)}'s weekly crown by ${fmt(near.t.a - near.t.b)} soldiers.` : `You and ${esc(near.m.name)} finished the week level.`;
   // Your orders: always free, always above any Dynasty pitch.
   const sen = (W && W.sentry) || {}, posted = sen.mode === 'all' || (sen.mode === 'one' && sen.apps);
-  // A button only when it carries out the order it sits under (Matthew 2026-12-24).
-  const cease = posted && any && dynasty() && ceaseList().length < 6 && !ceaseList().some(c => c.on && ceaseCovers(c, top)), at = hhmm(top * 60);
-  const orders = !posted ? ['Post your Sentry at your top Red app. Five seconds to think before it opens, free every day.', 'Post the Sentry', "openWeapon('sentry')"]
-    : cease ? [`The enemy struck hardest around ${at}. Set a Ceasefire then, and your targets lock on their own.`, 'Set a Ceasefire for ' + at, `advisorCease(${top})`]
-    : any ? [`The enemy struck hardest around ${at}. This week, finish what you're doing before then and keep your army strong.`]
-    : ['You gave the enemy almost nothing last week. Keep your Sentry posted and do it again.'];
+  const orders = !posted ? ['Post your Sentry at your top Red app. Five seconds to think before it opens, free every day.', 'Post the Sentry', 'sentry']
+    : any ? [`The enemy struck hardest around ${hhmm(top * 60)}. This week, finish what you're doing before then and keep your army strong.`, "See today's side quests", 'missions']
+    : ['You gave the enemy almost nothing last week. Keep your Sentry posted and do it again.', "See today's side quests", 'missions'];
   const tile = (cls, ic, k, v, s) => `<div class="card ${cls}" style="margin:0;padding:14px"><div style="display:flex;align-items:center;gap:8px">${ic}<span class="lbl ${cls === 'advg' ? 'gold' : ''}" style="font-size:10px;line-height:1.3">${k}</span></div><b class="d" style="font-size:24px;display:block;margin:8px 0 2px">${v}</b><div class="faint" style="font-size:13px">${s}</div></div>`;
   const pitch = advisorPitch(wk), wkHolds = wk.days.reduce((a, d) => a + (((W && W.holds) || {})[d] || 0), 0);   // handoff 100
   return advHero(`Your week · ${shortDate(wk.mon)} to ${shortDate(wk.lastSun)}`, 'v' + verdict, fmt(wk.avg), line)
@@ -3911,13 +3905,13 @@ function advisorPage(){
       <div class="grow"><div class="lbl gold" style="font-size:10px">The Sentry</div><b class="d" style="font-size:20px;line-height:1.25;display:block;margin-top:2px">You held the line ${wkHolds === 1 ? 'once' : wkHolds + ' times'} this week.</b></div></div>` : ''}
     ${near ? `<div class="card advc" style="margin-top:10px;display:flex;align-items:center;gap:14px"><span style="flex:none;display:flex">${rivalCrest(near.m, 44)}</span>
       <div class="grow"><div class="lbl" style="font-size:10px">Closest rival</div><b class="s15" style="display:block;margin-top:2px">${rivalTxt}</b></div></div>` : ''}
-    ${advRule('Your orders')}<div class="card advc" style="display:flex;gap:14px;align-items:flex-start"><span style="flex:none;margin-top:2px;display:flex">${seal(48)}</span><div class="grow"><p class="s15" style="margin:0;font-size:16px;line-height:1.45">${orders[0]}</p>
-      ${orders[1] ? `<button class="advred" style="margin:12px 0 0;width:100%" onclick="${orders[2]}">${orders[1]}</button>` : ''}</div></div>
+    ${advRule('Your orders')}<div class="card advc" style="display:flex;gap:14px;align-items:flex-start"><span style="flex:none;margin-top:2px;display:flex">${seal(48)}</span><div class="grow"><p class="s15" style="margin:0 0 12px;font-size:16px;line-height:1.45">${orders[0]}</p>
+      <button class="advred" style="margin:0;width:100%" onclick="openWeapon('${orders[2]}')">${orders[1]}</button></div></div>
     ${pitch ? `${advRule('A Dynasty weapon for your week')}<div class="card advg">
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><span style="flex:none;display:flex">${forged(pitch.w, true, 48)}</span><b class="d" style="font-size:24px">${pitch.name}</b></div>
       <p class="s15" style="margin:0 0 ${pitch.est ? 4 : 12}px">${pitch.t}</p>
       ${pitch.est ? '<p class="faint" style="margin:0 0 12px;font-size:12px">Estimate based on your week.</p>' : ''}
-      <button class="advout" style="margin:0;width:100%" onclick="advisorSee('${pitch.w}')">See ${pitch.w === 'sentry' ? 'the Sentry' : pitch.name}</button></div>` : advisorPayoff(wk, cease)}
+      <button class="advout" style="margin:0;width:100%" onclick="advisorSee('${pitch.w}')">See ${pitch.w === 'sentry' ? 'the Sentry' : pitch.name}</button></div>` : advisorPayoff(wk)}
     ${advisorSwitch(22)}${foot('Made on your phone. Nothing in this report leaves it.')}`;
 }
 function shortDate(d){ return toDate(d).toLocaleDateString('en-US', {month:'short', day:'numeric'}); }

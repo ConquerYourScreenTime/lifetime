@@ -128,7 +128,7 @@ class MonitorExtension: DeviceActivityMonitor {
             if defaults?.string(forKey: "fclock-ran") == day { return }
             defaults?.set(day, forKey: "fclock-ran"); friendsMidnight(); return
         }
-        if activity == DeviceActivityName("fretry") { sendYesterday(); return }
+        if activity == DeviceActivityName("fretry") { sendYesterday(); fetchResults(); return }
         if activity == DeviceActivityName("wall") { return }
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseStarted(activity.rawValue); return }
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay(); return }
@@ -451,6 +451,47 @@ extension MonitorExtension {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // At 7:45 AM, brings yesterday's totals to this phone (each rival's, and mine as the server has it), so the 8 AM seal opens
+    // without waiting for the network (Matthew 2026-12-24). The app reads them from "friends-mornings", kept for 7 days.
+    func fetchResults() {
+        guard let y = Calendar.current.date(byAdding: .day, value: -1, to: Date()),
+              let s = defaults?.dictionary(forKey: "friends-sync") as? [String: String], let key = s["apiKey"], let project = s["projectId"],
+              let refresh = s["refreshToken"], let uid = s["uid"], let match = s["match"], let others = s["rivals"] else { return }
+        let day = Friends.dayString(y), codes = match.components(separatedBy: ","), ids = others.components(separatedBy: ",")
+        guard codes.count == ids.count, let id = signIn(apiKey: key, refresh: refresh) else { log("friends: morning results not read"); return }
+        let group = DispatchGroup(), lock = NSLock()
+        var res: [String: [String: Any]] = [:]
+        for (code, rival) in zip(codes, ids).prefix(12) where !code.isEmpty && !rival.isEmpty {
+            for who in [rival, uid] {
+                guard let url = URL(string: "https://firestore.googleapis.com/v1/projects/\(project)/databases/(default)/documents/matches/\(code)/days/\(day)_\(who)") else { continue }
+                var r = URLRequest(url: url); r.timeoutInterval = 10
+                r.setValue("Bearer " + id, forHTTPHeaderField: "Authorization")
+                group.enter()
+                URLSession.shared.dataTask(with: r) { data, resp, _ in
+                    defer { group.leave() }
+                    guard let http = resp as? HTTPURLResponse, http.statusCode == 200, let data = data,
+                          let doc = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any], let f = doc["fields"] as? [String: [String: Any]],
+                          let text = f["points"]?["integerValue"] as? String, let points = Int(text) else { return }
+                    lock.lock(); defer { lock.unlock() }
+                    var one = res[code] ?? [:]
+                    if who == uid { one["me"] = points } else {
+                        one["p"] = points
+                        if let ti = f["ti"]?["stringValue"] as? String { one["ti"] = ti }
+                        if f["cc"]?["booleanValue"] as? Bool == true { one["cc"] = true }
+                    }
+                    res[code] = one
+                }.resume()
+            }
+        }
+        _ = group.wait(timeout: .now() + 11)
+        lock.lock(); let got = res; lock.unlock()
+        var all = defaults?.dictionary(forKey: "friends-mornings") ?? [:]
+        all[day] = got
+        for old in all.keys.sorted().dropLast(7) { all[old] = nil }
+        defaults?.set(all, forKey: "friends-mornings")
+        log("friends: \(got.values.filter { $0["p"] != nil }.count) of \(codes.count) results ready for 8 AM")
+    }
+
     // Blocking (the extension may be ended as soon as this callback returns), at most about 25 seconds in all.
     private func request(_ req: URLRequest) -> [String: Any]? {
         let sem = DispatchSemaphore(value: 0)
@@ -465,13 +506,16 @@ extension MonitorExtension {
         _ = sem.wait(timeout: .now() + 13)
         return out
     }
-    func sendPoints(apiKey: String, project: String, refresh: String, uid: String, matches: [String], day: String, points: Int, device: String = "") -> Bool {
-        guard let tokenURL = URL(string: "https://securetoken.googleapis.com/v1/token?key=" + apiKey) else { return false }
+    private func signIn(apiKey: String, refresh: String) -> String? {
+        guard let tokenURL = URL(string: "https://securetoken.googleapis.com/v1/token?key=" + apiKey) else { return nil }
         var t = URLRequest(url: tokenURL); t.httpMethod = "POST"
         t.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         let enc = refresh.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? refresh
         t.httpBody = ("grant_type=refresh_token&refresh_token=" + enc).data(using: .utf8)
-        guard let tok = request(t), let id = tok["id_token"] as? String else { return false }
+        return request(t)?["id_token"] as? String
+    }
+    func sendPoints(apiKey: String, project: String, refresh: String, uid: String, matches: [String], day: String, points: Int, device: String = "") -> Bool {
+        guard let id = signIn(apiKey: apiKey, refresh: refresh) else { return false }
         var ok = true
         for match in matches.prefix(12) { ok = sendOne(id: id, project: project, uid: uid, match: match, day: day, points: points, device: device) && ok }
         return ok

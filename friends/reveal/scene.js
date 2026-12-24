@@ -110,9 +110,14 @@ async function build(root,data,wide){free();run++;D=data;W=Math.min(500,Math.max
   return {m:mesh(v),cx,cy,tx,ty,vz:560+rnd()*520,rx:(rnd()<.5?-1:1)*(1+(rnd()*2|0)),ry:(rnd()<.5?-1:1)*(rnd()*2|0),rz:(rnd()-.5)*3,r:Math.sqrt(q.length)*5+14,k:rnd()};});
  await next(data);}
 const need=async(l,r)=>{const got=await Promise.all(l.filter(n=>!T[n]).map(async n=>[n,await bitmap(n)]));still(r);for(const [n,b] of got)await tex(n,b);still(r);};
+// A day shows its seal as soon as the table and the wax are ready; the shields and the letter inside it are made while the player
+// looks at it (ready), and the tap waits for them. A period plays at once, so it has everything first.
+let ready=null;
 async function next(data){const r=++run;D=data;
  await need(['crack',...['stone','coin','crownb','leaf','sword'].flatMap(three),'shield_s','coin_s','crownb_s','leaf_s','sword_s',...(D.per?[]:[...['disp','dispf','wax'].flatMap(three),'disp_s','dispf_s','wax_s','sheetm_n','sheetm_m','sheetm_s'])],r);
- await shields(r);if(!D.per&&!T.sheetm_a){const l=await letterArt();still(r);await tex('sheetm_a',l);}still(r);if(gl.isContextLost())throw Error('context');
+ const rest=async()=>{await shields(r);if(!D.per&&!T.sheetm_a){const l=await letterArt();still(r);await tex('sheetm_a',l);}still(r);if(gl.isContextLost())throw Error('context');};
+ if(D.per)await rest();else if(gl.isContextLost())throw Error('context');
+ ready=D.per?Promise.resolve():new Promise(ok=>setTimeout(ok,60)).then(rest);ready.catch(()=>{});
  for(const k in E)[E[k]].flat(3).forEach(e=>e&&e.remove());E={};words();}
 function words(){
  const el=(h,z)=>{const d=document.createElement('div');d.style.cssText='position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity;z-index:'+(z||2);d.innerHTML=h;box.appendChild(d);return d;};
@@ -281,4 +286,4 @@ function beats(){const o=[],end=D.win||D.kind==='shared'?'win':'loss',taps=l=>{l
  if(D.per){if(!pair())taps((D.multi&&(court()||D.multi.length>3)?[]:D.days).map((v,i)=>v?coinAt(i)-S0:-1).filter(t=>t>=0));if(pair())o.push([LW,D.kind==='tie'?'medium':'win']);else{if(D.win)o.push([LW,'sealHeavy']);o.push([LW+(D.win?.15:0),end]);}len=3.6;}
  else{o.push([0,'tap'],[.80,'sealHeavy'],[2.87,'medium']);if(D.multi){taps(order().map(i=>when(D.multi[i].v)-1));o.push([ENDm()-.9,end]);len=6;}else{o.push([D.kind==='tie'||D.kind==='shared'?3.68:3.52,'tap'],[4.72,D.kind==='tie'?'medium':end]);len=5.5;}}
  return {list:o.sort((a,b)=>a[0]-b[0]),len};}
-return {build,next,lite,free,beats,lost:()=>!gl||gl.isContextLost(),draw:t=>D.per?draw(TAP+S0+t):draw(TAP+warp(t-TAP)),TAP};})();
+return {build,next,lite,free,beats,ready:()=>ready,lost:()=>!gl||gl.isContextLost(),draw:t=>D.per?draw(TAP+S0+t):draw(TAP+warp(t-TAP)),TAP};})();

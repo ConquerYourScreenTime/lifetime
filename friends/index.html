@@ -616,7 +616,7 @@ const fakeST = {
   async friendsStart(){ const d = this._d(); d.ready = true; d.since = d.since || today(); save(); return {started:true}; },
   async friendsResync(){ return {resynced:false}; },
   async friendsMinutes({day}){ const m = this._d().min[day]; if (!m && day !== today()) return {red:0, orange:0, points:BANK, none:true}; const o = {red:(m||{}).red||0, orange:(m||{}).orange||0}; o.points = points(o); return o; },
-  async friendsSync(){ return {}; }, async friendsWipe(){ delete S.demo; return {}; },
+  async friendsSync(){ return {}; }, async friendsMorning(){ return {days:S.demoMorning || {}}; }, async friendsWipe(){ delete S.demo; return {}; },
   // Keychain stand-in: kept apart from the game's save, so "reinstalling" (clearing the save) still finds it.
   _kc(){ try { return JSON.parse(localStorage.getItem('conquer-fake-keychain') || '{}'); } catch(e){ return {}; } },
   async keychainGet({key, sync}){ const v = this._kc()[(sync ? 's:' : 'd:') + key]; return v == null ? {} : {value:v}; },
@@ -979,7 +979,7 @@ function syncNative(){
   const codes = rivals().filter(m => m.role !== 'p').map(m => m.code);
   const sc = scoreDays();
   if (!Net.on() || !codes.length || !S.me || !sc) return ST.friendsSync({}).catch(()=>{});
-  return ST.friendsSync({apiKey:CFG.apiKey, projectId:CFG.projectId, refreshToken:S.me.refresh, uid:S.me.uid, match:codes.join(','), device:devId, scoreFrom:sc.from, scoreUntil:sc.until, title:myTitleKey()}).catch(()=>{});
+  return ST.friendsSync({apiKey:CFG.apiKey, projectId:CFG.projectId, refreshToken:S.me.refresh, uid:S.me.uid, match:codes.join(','), rivals:rivals().filter(m => m.role !== 'p').map(m => m.other || '').join(','), device:devId, scoreFrom:sc.from, scoreUntil:sc.until, title:myTitleKey()}).catch(()=>{});
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1050,11 +1050,23 @@ async function sendDay(m, day, pts){
     if (!Net.dec(await Net.call('GET', path))) throw e; }   // already sent (by midnight upload or the other iPhone): the first total stands
 }
 function practiceDay(m, day){ let h = 0; for (const c of day + m.code) h = (h*31 + c.charCodeAt(0)) >>> 0; return 600 + (h % 31) * 10; }
+// A rival's total for one day, with their title and whether they changed their app colors.
+function rivalDay(m, d){
+  (S.res[m.code] = S.res[m.code] || {})[d.day] = d.points;
+  if (d.ti && (!(S.rtitle = S.rtitle || {})[m.code] || S.rtitle[m.code].day <= d.day)) S.rtitle[m.code] = {day:d.day, ti:d.ti};
+  if (d.cc) ((S.rcc = S.rcc || {})[m.code] = S.rcc[m.code] || {})[d.day] = true;
+}
+// The results the phone fetched by itself at 7:45 AM (BlipMonitor, fetchResults), for the last few mornings.
+async function readMornings(){
+  const {days} = await ST.friendsMorning();
+  for (const day in days) for (const m of rivals()) { const x = days[day][m.code]; if (!x) continue;
+    if (x.p != null && them(m, day) == null) rivalDay(m, {day, points:x.p, ti:x.ti, cc:x.cc});
+    if (x.me != null && S.mine[day] == null) S.mine[day] = x.me; }
+}
 // One read per match fetches every total the rival has sent (the server keeps 40 days).
 async function fetchRival(m){
   const list = await Net.call('GET', 'matches/' + m.code + '/days', null, 'pageSize=300');
-  const r = S.res[m.code] = S.res[m.code] || {};
-  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) { r[d.day] = d.points; if (d.ti && (!(S.rtitle = S.rtitle || {})[m.code] || S.rtitle[m.code].day <= d.day)) S.rtitle[m.code] = {day:d.day, ti:d.ti}; if (d.cc) ((S.rcc = S.rcc || {})[m.code] = S.rcc[m.code] || {})[d.day] = true; } else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
+  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) rivalDay(m, d); else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
 }
 async function endMatch(m){
   if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + m.code, Net.enc({ended:true}), Net.mask(['ended']));
@@ -1176,27 +1188,37 @@ async function readMine(){
     if (mm && !mm.none) S.mine[d] = mm.points;
   }
 }
-// From 8 AM the app opens straight to the seal (Matthew 2026-12-24). While yesterday's battles are unseen, the launch picture's
-// crown stays up, only the results are read (all at once), and the seal comes before anything else. If they can't all be read
-// within 5 seconds, or no rival's score is in yet, Today opens and the refresh after this reveals them as it always did.
+// From 8 AM the app opens straight to the seal (Matthew 2026-12-24). The results are normally on the phone already (7:45 AM), so
+// nothing is waited for. If some are missing they are asked for, all at once, for at most 2 seconds. The launch picture's crown
+// stays up meanwhile. After that Today opens, and the refresh that follows reveals the results as it always did.
 let dawnOn = false;
 function dawnDue(){ const d = resultDay(); return S.setup && (S.seen || '') < d && S.dawn !== d && rivals().some(m => m.role !== 'p' && m.startDay && m.startDay <= d); }
+// The rivals with a total still missing on a day whose seal is unbroken.
+function dawnMissing(){
+  const open = resultDay(), days = [];
+  for (let d = [S.seen ? addDays(S.seen, 1) : open, addDays(open, -6)].sort().pop(); d <= open; d = addDays(d, 1)) days.push(d);
+  return rivals().filter(m => m.role !== 'p' && m.startDay && days.some(d => d >= m.startDay && (them(m, d) == null || S.mine[d] == null)));
+}
 async function dawn(){
   if (dawnOn || $('#reveal') || !dawnDue()) return;
   dawnOn = true;
-  const day = resultDay(), pause = ms => new Promise(ok => setTimeout(ok, ms)), o = document.createElement('div');
+  const born = Date.now(), pause = ms => new Promise(ok => setTimeout(ok, ms)), o = document.createElement('div');
   o.className = 'dawn'; o.id = 'dawn'; o.innerHTML = `<img src="${crownSrc('gold', 65)}" alt="">`; document.body.appendChild(o);
   sceneScript().catch(() => {});
   try {
-    const read = (async () => {
+    await readMornings().catch(() => {});
+    const here = !dawnMissing().length;
+    const read = here || (async () => {
       await Net.token();   // once, before everything asks for it
-      const waits = rivals().filter(m => m.role !== 'p' && m.startDay && them(m, day) == null);
-      await Promise.all([ST.tierStatus().then(t => { tierInfo = t; }), checkMatches(), checkScorer(), ...waits.map(fetchRival)]);
-      await readMine(); save(); return true;
+      await Promise.all([ST.tierStatus().then(t => { tierInfo = t; }), checkMatches(), checkScorer(), ...dawnMissing().map(fetchRival)]);
+      await readMine(); return true;
     })().catch(() => false);
-    if (await Promise.race([read, pause(5000)]) && S.setup) {
-      if (unseenDays().length) { maybeReveal(); while ($('#reveal.scene') && !(sceneOn && sceneOn.built)) await pause(30); }
-      else { S.dawn = day; save(); }   // nobody's score is in yet: the next openings today don't wait again
+    if (await Promise.race([read, pause(2000)]) && S.setup) {
+      save();
+      if (unseenDays().length) {
+        maybeReveal(); while ($('#reveal.scene') && !(sceneOn && sceneOn.built)) await pause(30);
+        S.dawnLog = {day:resultDay(), ms:Date.now() - born, here}; save();   // shown in test builds only
+      } else { S.dawn = resultDay(); save(); }   // nobody's score is in yet: the next openings today don't wait again
     }
   } finally { o.remove(); dawnOn = false; }
 }
@@ -4667,6 +4689,8 @@ async function sceneShow(data, plain){
   } catch (e) { fail(e); return; }
   if (sceneOn !== sc) return;   // closed while it was loading
   sc.built = true; sc.busy = false; box.style.visibility = '';
+  sc.ready = false;
+  Promise.race([PR.ready(), new Promise((ok, no) => setTimeout(() => no(Error('slow start')), 9000))]).then(() => { if (sceneOn === sc) { sc.ready = true; if (sc.tapped) sc.tapped(); } }, e => sc.fail(e));
   scenePlay(sc, data, box);
 }
 function scenePlay(sc, data, box){
@@ -4677,7 +4701,10 @@ function scenePlay(sc, data, box){
   let start = per ? born : 0, done = false, fired = 0, last = 0, slow = [], lite = 0, n = 0;
   const finish = () => { if (done) return; done = true; tap.remove(); };
   const jump = () => { start = performance.now() - (B.len + .1) * 1000; if (fired < B.list.length) fx(B.list[B.list.length - 1][1]); fired = B.list.length; finish(); };
+  sc.tapped = null;
   tap.onclick = () => {
+    if (!start && !sc.ready) { sc.tapped = tap.onclick; return; }   // the letter behind the seal is a moment from done
+    sc.tapped = null;
     if (!start) { start = performance.now(); tap.removeAttribute('id'); tap.setAttribute('aria-label', 'Skip to the result'); data.onTap(); if (still) { jump(); paint(performance.now()); } }
     else jump();
   };
@@ -4687,7 +4714,7 @@ function scenePlay(sc, data, box){
     if (sceneOn !== sc) return;
     if (PR.lost()) { sc.fail('graphics lost'); return; }
     sc.raf = requestAnimationFrame(frame);
-    if (document.hidden) { last = 0; return; }
+    if (document.hidden || !sc.ready) { last = 0; return; }   // the seal holds still until everything behind it is made, so that goes faster
     const s = start ? (now - start) / 1000 : -1;
     while (start && fired < B.list.length && s >= B.list[fired][0]) fx(B.list[fired++][1]);
     if (start && s > B.len) finish();
@@ -4974,6 +5001,7 @@ function settingsView(){
     ${testMode() ? `<p class="lbl">Test builds</p><div class="grp">
       ${setRow('', 'Dynasty (test builds)', setSwitch('Dynasty, test builds', dynasty(), 'S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(()=>{render();if($(\'#page\'))repaint();})'))}
       ${setRow('', 'Sentry check (test builds)', CHEV, 'sentryCheck()')}
+      ${S.dawnLog ? setRow('', `Last seal: ${(S.dawnLog.ms / 1000).toFixed(1)}s, ${S.dawnLog.here ? 'results ready' : 'results fetched'}`, '') : ''}
       ${sentryTimingRow('ready', 'Banner after')}
       ${sentryTimingRow('enter', 'Enter unlocks after')}</div>` : ''}
     <p class="faint" style="text-align:center;margin:22px 0 4px">Conquer ${S.version || ''}</p></div>`;

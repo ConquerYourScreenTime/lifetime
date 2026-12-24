@@ -55,6 +55,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "friendsResync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsMinutes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsSync", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "friendsMorning", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "friendsWipe", returnType: CAPPluginReturnPromise),
         // History protection, part 1: iCloud Keychain sign-in and this iPhone's own ID
         CAPPluginMethod(name: "keychainGet", returnType: CAPPluginReturnPromise),
@@ -851,6 +852,12 @@ extension ScreenTimePlugin {
         Friends.purge(d)
         call.resolve(out)
     }
+    // The results BlipMonitor brought to this phone at 7:45 AM: day, then match code, then p (rival), me, ti, cc.
+    @objc func friendsMorning(_ call: CAPPluginCall) {
+        let d = UserDefaults(suiteName: Self.group)
+        d?.synchronize()
+        call.resolve(["days": d?.dictionary(forKey: "friends-mornings") ?? [:]])
+    }
     // What BlipMonitor needs to send the points total at midnight: the online service's public key and project,
     // this player's anonymous sign-in token and the match code. Pass nothing to clear it.
     @objc func friendsSync(_ call: CAPPluginCall) {
@@ -859,7 +866,7 @@ extension ScreenTimePlugin {
         var info: [String: String] = [:]
         let need = ["apiKey", "projectId", "refreshToken", "uid", "match"]
         // device, scoreFrom, scoreUntil (optional): this iPhone's ID and the days it scores (history protection, part 1).
-        for k in need + ["device", "scoreFrom", "scoreUntil", "title"] { if let v = call.getString(k), !v.isEmpty { info[k] = v } }
+        for k in need + ["rivals", "device", "scoreFrom", "scoreUntil", "title"] { if let v = call.getString(k), !v.isEmpty { info[k] = v } }
         if need.allSatisfy({ info[$0] != nil }) { d?.set(info, forKey: "friends-sync") } else { d?.removeObject(forKey: "friends-sync") }
         call.resolve()
     }

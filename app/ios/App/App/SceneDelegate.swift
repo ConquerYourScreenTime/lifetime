@@ -28,6 +28,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             if code.range(of: "^[A-Z0-9]{6}$", options: .regularExpression) != nil { UserDefaults.standard.set(code, forKey: "conquer-open-join") }
             return
         }
+        // conquer://today and conquer://challenge: the widgets' taps (handoffs 175 + 176).
+        if let page = url.host, ["today", "challenge"].contains(page) { UserDefaults.standard.set(page, forKey: "conquer-open-page"); return }
         guard url.host == "weapon" else { return }
         UserDefaults.standard.set(url.lastPathComponent, forKey: "conquer-open-weapon")
     }

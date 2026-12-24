@@ -168,6 +168,8 @@ window.Army = (() => {
     empty(){ if (mode === 'empty') return; mode = 'empty'; still = old = men = null; wake(); },
     march(n, h){ if (mode === 'march') return; if (dead) { h.done && h.done(); return; } mode = 'march'; count = n; on = h || {}; begun = false; men = still = old = null; wake(); },
     stand(n){ if (mode === 'march') return; mode = 'stand'; count = n; wake(); },
+    // The army with n soldiers as one still picture, for the widgets; null until this crest is ready.
+    shot(id, n){ if (!bg || crestId !== id) return null; const b = bake(n), x = b.pic.getContext('2d'); for (const o of b.list) flag(x, o, 0, 1); return b.pic; },
     // Seconds into the march, for the page's own entrance; null when nothing is marching.
     time(){ return mode !== 'march' ? null : begun ? t : -.15; },
     get state(){ return {mode, count, t, dead, moving: !!(timer || sleep)}; }

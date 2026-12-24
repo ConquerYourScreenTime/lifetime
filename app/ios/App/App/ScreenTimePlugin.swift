@@ -70,6 +70,7 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "notifyStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openAppSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "conquerWidget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widgetPic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         // Dynasty tools (build 5)
         CAPPluginMethod(name: "wallStart", returnType: CAPPluginReturnPromise),
@@ -923,7 +924,7 @@ extension ScreenTimePlugin {
         DeviceActivityCenter().stopMonitoring((Friends.tiers.map { "tier-" + $0 } + ["fclock", "fretry"]).map { DeviceActivityName($0) })
         for key in (d?.dictionaryRepresentation() ?? [:]).keys where key.hasPrefix("fmin-") || key.hasPrefix("fsent-") || key.hasPrefix("at-tier-")
             || key.hasPrefix("tier-") || key.hasPrefix("friends-") { d?.removeObject(forKey: key) }
-        d?.removeObject(forKey: Conquer.widgetKey)
+        Conquer.forgetWidget()
         Conquer.lowerWall(d)
         WidgetCenter.shared.reloadAllTimelines()
         Conquer.clearMornings { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.reminderID]); call.resolve() }
@@ -1000,21 +1001,37 @@ extension ScreenTimePlugin {
         }
     }
 
-    // What the widgets show besides today's points: how many rivals, crowns held, week leads, and whether the
-    // seal is broken (a result is never shown before that). On this phone only.
+    // What the widgets show besides today's points (handoffs 175 + 176): widgetInfo() in index.html, stored as it comes and read
+    // by BlipWidget. Only days whose seal is broken. On this phone only.
+    //  - info + pics: store it, remove pictures no longer named, answer which ones are missing.  - pics alone: which are missing.
+    //  - neither: forget everything.
     @objc func conquerWidget(_ call: CAPPluginCall) {
-        let d = UserDefaults(suiteName: Self.group)
-        var info: [String: Any] = [:]
-        for k in ["rivals", "held", "of", "weekLead", "weekOf", "revealedAt", "me"] { if let v = call.getInt(k) { info[k] = v } }
-        info["rows"] = (call.getArray("rows", JSObject.self) ?? []).prefix(6).compactMap { o -> [String: Any]? in
-            guard let n = o["n"] as? String, let dv = o["d"] as? Int else { return nil }
-            return ["n": n, "d": dv, "w": (o["w"] as? Bool) ?? (dv > 0)]   // w: a crown won (a shared day too, 70.3)
+        let d = UserDefaults(suiteName: Self.group), info = call.getString("info")
+        guard let pics = call.getArray("pics", String.self) else {
+            Conquer.forgetWidget()
+            WidgetCenter.shared.reloadAllTimelines()
+            call.resolve(["missing": [String]()])
+            return
         }
-        info["revealed"] = call.getBool("revealed") ?? false
-        info["resultDay"] = call.getString("resultDay") ?? ""
-        if call.getInt("rivals") == nil { d?.removeObject(forKey: Conquer.widgetKey) } else { d?.set(info, forKey: Conquer.widgetKey) }
-        Conquer.shareFont()
-        WidgetCenter.shared.reloadAllTimelines()
+        let here = Set((try? FileManager.default.contentsOfDirectory(atPath: Conquer.widgetPics?.path ?? "")) ?? [])
+        if let info {
+            d?.set(Data(info.utf8), forKey: Conquer.widgetKey)
+            for old in here.subtracting(pics) { if let f = Conquer.widgetPics?.appendingPathComponent(old) { try? FileManager.default.removeItem(at: f) } }
+            Conquer.shareFont()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        call.resolve(["missing": pics.filter { !here.contains($0) }])
+    }
+    // One picture for the widgets, drawn by the page. Without a name: all are there, redraw the widgets.
+    @objc func widgetPic(_ call: CAPPluginCall) {
+        if let name = call.getString("name"), name.range(of: "^[A-Za-z0-9#-]+$", options: .regularExpression) != nil,
+           let data = Data(base64Encoded: call.getString("data") ?? ""), let dir = Conquer.widgetPics {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            // Readable while the phone is locked, or the Lock Screen's shields would stay empty.
+            try? data.write(to: dir.appendingPathComponent(name), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        } else {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
         call.resolve()
     }
 
@@ -1123,6 +1140,11 @@ extension ScreenTimePlugin {
 enum Conquer {
     static let group = "group.io.github.gamesbyvidal.lifetime"
     static let widgetKey = "conquer-widget"
+    static var widgetPics: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: ScreenTimePlugin.group)?.appendingPathComponent("widget-pics") }
+    static func forgetWidget() {
+        UserDefaults(suiteName: ScreenTimePlugin.group)?.removeObject(forKey: widgetKey)
+        if let dir = widgetPics { try? FileManager.default.removeItem(at: dir) }
+    }
     static let morningPrefix = "conquer-morning-"
     static let category = "conquer-seal"
     static let actionBreak = "break-seal"
@@ -1461,7 +1483,9 @@ extension ScreenTimePlugin {
         UserDefaults.standard.removeObject(forKey: "conquer-open-weapon")
         let j = UserDefaults.standard.string(forKey: "conquer-open-join") ?? ""
         UserDefaults.standard.removeObject(forKey: "conquer-open-join")
-        call.resolve(["weapon": w, "join": j])
+        let p = UserDefaults.standard.string(forKey: "conquer-open-page") ?? ""
+        UserDefaults.standard.removeObject(forKey: "conquer-open-page")
+        call.resolve(["weapon": w, "join": j, "page": p])
     }
 
     // Handoff 154. Does the clipboard probably hold a web link? Only asks iOS for a yes or no: nothing is read, so no alert.

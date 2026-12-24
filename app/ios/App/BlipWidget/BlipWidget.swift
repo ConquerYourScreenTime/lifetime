@@ -5,24 +5,21 @@ import UIKit
 import CoreText
 import AppIntents
 
-// Conquer Your Screen Time widgets (design handoff 2026-11-25, Widgets board; build 4).
-//  - Lock Screen: a line above the clock ("Leading 4 of 6 this week"), a ring with points left, and a wide widget
-//    showing where points went (Red, Orange, and what the next 15 minutes of Red would cost).
-//  - Home small: points left with the Red/Orange bar. Home medium: adds the breakdown and the seals.
-//  - After the seal is broken in the app, the widgets turn gold with the crown and "4 of 6" for a few hours.
-//    They never show a result before the seal is broken.
+// Conquer Your Screen Time widgets (design handoffs 175 + 176, Matthew 2026-12-23).
+//  - Home Screen: the player's army, thinner with every 100 soldiers captured, the count, and the week with the closest rival.
+//    At 8 AM a wax seal, once it is broken the result for one hour, then the army again.
+//  - Lock Screen: a line above the clock, a ring with today's count, and the rivalries as shields. No names there.
+//  - A result is never shown before the seal is broken in the app.
 //  - Reads only what the app and the Screen Time monitor already save on this phone (App Group). Nothing leaves the phone.
 
 private let group = "group.io.github.gamesbyvidal.lifetime"
 private let bg = Color(red: 0.051, green: 0.051, blue: 0.059)      // #0d0d0f
 private let ink = Color(red: 0.961, green: 0.945, blue: 0.902)     // #f5f1e6
-private let ivory = Color(red: 0.925, green: 0.894, blue: 0.816)   // #ece4d0
 private let dim = Color(red: 0.710, green: 0.678, blue: 0.600)     // #b5ad99
 private let faint = Color(red: 0.604, green: 0.576, blue: 0.498)   // #9a937f
 private let gold = Color(red: 0.788, green: 0.647, blue: 0.290)    // #c9a54a
-private let red = Color(red: 0.769, green: 0.314, blue: 0.369)     // #c4505e (handoff 30; readable on dark)
-private let orange = Color(red: 0.769, green: 0.478, blue: 0.239)  // #c47a3d copper (handoff 30)
-private let card = Color(red: 0.110, green: 0.110, blue: 0.129)    // #1c1c21
+private let red = Color(hex: "#d4566a")
+private let orange = Color(hex: "#d98a48")
 
 // Playfair Display Bold (SIL OFL), bundled in this extension and listed under UIAppFonts. Fonts registered at
 // run time from the App Group don't reach the Home Screen renderer, which left the Home widgets blank in build 4.
@@ -41,85 +38,102 @@ private func fmt(_ n: Int) -> String {
     let f = NumberFormatter(); f.numberStyle = .decimal; f.locale = Locale(identifier: "en_US")
     return f.string(from: NSNumber(value: n)) ?? "\(n)"
 }
-private func hm(_ m: Int) -> String {
-    let h = m / 60, mm = m % 60
-    if h == 0 { return "\(mm) min" }
-    return mm == 0 ? "\(h) hr" : "\(h) hr \(mm)"
-}
 private func dayString(_ d: Date) -> String {
     let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX")
     f.dateFormat = "yyyy-MM-dd"; return f.string(from: d)
 }
 
-struct Row: Hashable { let name: String; let diff: Int; var won: Bool = false }
+// What the app hands over (widgetInfo in index.html): only days already opened, never today's battle or an unopened result.
+private struct Info: Codable {
+    struct Foe: Codable { let s: String; let p: String; let k: String }              // first battle day, crest, dim Lock Screen shield
+    struct Lead: Codable { let n: String; let d: Int; let p: String }                // the closest rival this week
+    struct Row: Codable { let n: String; let d: Int; let w: Bool; let p: String }
+    struct Shield: Codable { let p: String; let on: Bool }
+    struct Lock: Codable { let t: String; let s: [Shield] }
+    struct Result: Codable { let kind: String; let n: String; let d: Int; let p: String; let rows: [Row]; var sub: String?; var lock: Lock? }
+    let day: String        // the last opened day
+    let week: String       // the Monday of its week
+    let opened: Int        // when its seal was broken
+    let empty: String      // a day whose results haven't arrived, so there is no seal to break
+    let army: String
+    let foes: [Foe]
+    var lead: Lead?
+    let lock: Lock
+    var result: Result?
+
+    static func load() -> Info? {
+        guard let data = UserDefaults(suiteName: group)?.data(forKey: "conquer-widget") else { return nil }
+        return try? JSONDecoder().decode(Info.self, from: data)
+    }
+}
 
 struct ConquerEntry: TimelineEntry {
     let date: Date
-    let ready: Bool
-    let red: Int        // minutes today, 15-minute steps
-    let orange: Int
-    let rivals: Int
-    let weekLead: Int
-    let weekOf: Int
-    let gold: Bool      // seal broken in the app: show the result for a few hours
-    let held: Int
-    let of: Int
-    let me: Int
-    let rows: [Row]
+    var ready = true
+    var red = 0            // minutes today, 15-minute steps
+    var orange = 0
+    fileprivate var info: Info? = nil
 
     var redCost: Int { (red / 15) * 40 }
     var orangeCost: Int { (orange / 15) * 20 }
     var left: Int { max(0, 1000 - redCost - orangeCost) }
-    var won: Bool { held * 2 > of }
 
-    static let sample = ConquerEntry(date: Date(), ready: true, red: 75, orange: 30, rivals: 6, weekLead: 4, weekOf: 6,
-                                     gold: false, held: 4, of: 6, me: 812, rows: [])
+    // The open result day: yesterday from 8 AM.
+    private var openDay: String {
+        let cal = Calendar.current
+        return dayString(cal.date(byAdding: .day, value: cal.component(.hour, from: date) >= 8 ? -1 : -2, to: date) ?? date)
+    }
+    private var weekday: Int { Calendar.current.component(.weekday, from: date) }   // 1 = Sunday
+    var hasRivals: Bool { !(info?.foes.isEmpty ?? true) }
+    // Seal unbroken: a battle was fought on the open day and the app hasn't shown it.
+    var sealed: Bool { guard let i = info else { return false }; return i.day < openDay && i.empty != openDay && !sealedFoes.isEmpty }
+    fileprivate var sealedFoes: [Info.Foe] { (info?.foes ?? []).filter { $0.s <= openDay } }
+    // The result stays for one hour (Matthew 2026-12-23).
+    fileprivate var result: Info.Result? {
+        guard let i = info, i.day == openDay, date.timeIntervalSince1970 < Double(i.opened + 3600) else { return nil }
+        return i.result
+    }
+    // Is the last opened day in this week? Until Monday's own result opens, there is no week to lead.
+    var thisWeek: Bool {
+        guard let i = info, let monday = Calendar.current.date(byAdding: .day, value: -((weekday + 5) % 7), to: date) else { return false }
+        return i.week == dayString(monday)
+    }
+    fileprivate var lead: Info.Lead? { thisWeek ? info?.lead : nil }
+    var openedName: String {
+        let p = DateFormatter(); p.calendar = Calendar(identifier: .gregorian); p.locale = Locale(identifier: "en_US_POSIX"); p.dateFormat = "yyyy-MM-dd"
+        guard let i = info, let d = p.date(from: i.day) else { return "" }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US"); f.dateFormat = "EEEE"; return f.string(from: d)
+    }
+    // The small line under the lead. Sunday has its own words (Matthew 2026-12-23).
+    var through: String { weekday == 1 ? "Week ends tonight" : "through " + openedName }
 }
 
 struct Provider: TimelineProvider {
     func entry(at date: Date) -> ConquerEntry {
-        let d = UserDefaults(suiteName: group)
-        let day = dayString(date)
-        let info = d?.dictionary(forKey: "conquer-widget") ?? [:]
-        let ready = d?.bool(forKey: "friends-ready") == true
-        // The result day the app last showed must still be the open one (yesterday from 8 AM).
-        let hour = Calendar.current.component(.hour, from: date)
-        let openDay = dayString(Calendar.current.date(byAdding: .day, value: hour >= 8 ? -1 : -2, to: date) ?? date)
-        let at = Double(info["revealedAt"] as? Int ?? 0)
-        let gold = (info["revealed"] as? Bool ?? false) && (info["resultDay"] as? String ?? "") == openDay
-            && at > 0 && date.timeIntervalSince1970 < at + 3 * 3600
-        let rows = (info["rows"] as? [[String: Any]] ?? []).compactMap { r -> Row? in
-            guard let n = r["n"] as? String, let v = r["d"] as? Int else { return nil }
-            return Row(name: n, diff: v, won: (r["w"] as? Bool) ?? (v > 0))   // 70.3: a shared day's crown is gold
-        }
-        return ConquerEntry(date: date, ready: ready,
-                            red: d?.integer(forKey: "fmin-red-" + day) ?? 0, orange: d?.integer(forKey: "fmin-orange-" + day) ?? 0,
-                            rivals: info["rivals"] as? Int ?? 0, weekLead: info["weekLead"] as? Int ?? 0, weekOf: info["weekOf"] as? Int ?? 0,
-                            gold: gold, held: info["held"] as? Int ?? 0, of: info["of"] as? Int ?? 0, me: info["me"] as? Int ?? 0, rows: rows)
+        let d = UserDefaults(suiteName: group), day = dayString(date)
+        return ConquerEntry(date: date, ready: d?.bool(forKey: "friends-ready") == true,
+                            red: d?.integer(forKey: "fmin-red-" + day) ?? 0, orange: d?.integer(forKey: "fmin-orange-" + day) ?? 0, info: Info.load())
     }
 
-    func placeholder(in context: Context) -> ConquerEntry { .sample }
+    func placeholder(in context: Context) -> ConquerEntry { ConquerEntry(date: Date(), red: 45, orange: 30) }
 
     func getSnapshot(in context: Context, completion: @escaping (ConquerEntry) -> Void) {
         let e = entry(at: Date())
-        completion(context.isPreview && !e.ready ? .sample : e)
+        completion(context.isPreview && !e.ready ? placeholder(in: context) : e)
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ConquerEntry>) -> Void) {
-        let now = Date()
+        let now = Date(), cal = Calendar.current
         var dates = [now]
-        let cal = Calendar.current
-        // Midnight: points start again at 1,000. 8 AM: results open (still sealed). End of the gold window.
-        if let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) { dates.append(midnight) }
-        if let eight = cal.date(bySettingHour: 8, minute: 0, second: 0, of: now), eight > now { dates.append(eight) }
-        let info = UserDefaults(suiteName: group)?.dictionary(forKey: "conquer-widget") ?? [:]
-        if let at = info["revealedAt"] as? Int, at > 0 {
-            let end = Date(timeIntervalSince1970: Double(at) + 3 * 3600)
+        // Midnight: a fresh 1,000. 8 AM: the seal. One hour after the seal was broken: back to the day.
+        if let midnight = cal.nextDate(after: now, matching: DateComponents(hour: 0, minute: 0), matchingPolicy: .nextTime) { dates.append(midnight) }
+        if let eight = cal.nextDate(after: now, matching: DateComponents(hour: 8, minute: 0), matchingPolicy: .nextTime) { dates.append(eight) }
+        if let i = Info.load() {
+            let end = Date(timeIntervalSince1970: Double(i.opened + 3600))
             if end > now { dates.append(end) }
         }
-        let entries = dates.sorted().filter { $0.timeIntervalSince(now) < 24 * 3600 }.map { entry(at: $0) }
         // The monitor asks for a reload on every new 15-minute step; this is the fallback.
-        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(30 * 60))))
+        completion(Timeline(entries: dates.sorted().map { entry(at: $0) }, policy: .after(now.addingTimeInterval(30 * 60))))
     }
 }
 
@@ -192,131 +206,244 @@ struct Crown: View {
     }
 }
 
-struct Seal: View {
-    var body: some View {
-        ZStack {
-            Circle().fill(RadialGradient(colors: [Color(hex: "#8a2433"), Color(hex: "#5e1520"), Color(hex: "#3a0b12")],
-                                         center: UnitPoint(x: 0.38, y: 0.32), startRadius: 0, endRadius: 30))
-            Circle().inset(by: 4).stroke(Color(hex: "#4a0f17"), lineWidth: 1.2)
-            Crown(mono: Color(hex: "#9a3a47")).padding(7)
-        }
-        .aspectRatio(1, contentMode: .fit)
-    }
-}
-
 // MARK: - Pieces
 
-struct PointsBar: View {
-    let e: ConquerEntry
+private let paper = Color(hex: "#f8f1dc"), soft = Color(hex: "#cfc5ab")
+
+// A picture the app drew into the App Group (index.html, drawWidgetPics): crests, shields and the army.
+private func saved(_ name: String) -> UIImage? {
+    guard !name.isEmpty, let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else { return nil }
+    return UIImage(contentsOfFile: dir.appendingPathComponent("widget-pics").appendingPathComponent(name).path)
+}
+// On a tinted or clear Home Screen pictures turn gray. Without this, iPhone paints them as one white shape.
+private struct Pic: View {
+    let image: UIImage?
+    var body: some View {
+        if let image {
+            if #available(iOS 18.0, *) { Image(uiImage: image).resizable().widgetAccentedRenderingMode(.desaturated) }
+            else { Image(uiImage: image).resizable() }
+        } else { Color.clear }
+    }
+}
+private struct CrestPic: View {
+    let name: String
+    let width: CGFloat
+    var crowned = false
+    var body: some View {
+        Pic(image: saved(name)).frame(width: width, height: width * 72 / 64)
+            .overlay(alignment: .topTrailing) {
+                if crowned {
+                    ZStack {
+                        Circle().fill(Color(hex: "#1a1714"))
+                        Circle().strokeBorder(gold, lineWidth: 1.3)
+                        Crown().frame(width: width * 0.31)
+                    }
+                    .frame(width: width * 0.46, height: width * 0.46).offset(x: width * 0.18, y: -width * 0.14)
+                }
+            }
+            .shadow(color: .black.opacity(0.6), radius: 3, y: 3)
+    }
+}
+// Playfair in a row of a set height (its own line is taller than the design's); shrinks sideways only.
+private struct Title: View {
+    let text: String
+    let size: CGFloat
+    var color: Color = paper
+    var foil = false
+    var body: some View {
+        Text(text).font(Display.lining(size)).lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(foil ? AnyShapeStyle(LinearGradient(colors: [Color(hex: "#d9b765"), Color(hex: "#f8ebc0"), Color(hex: "#cfa64f")], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(color))
+            .fixedSize(horizontal: false, vertical: true).frame(height: size * 1.18)
+    }
+}
+private struct Small: View {
+    let text: String
+    var size: CGFloat = 11.5
+    var body: some View { Text(text).font(.system(size: size, weight: .medium)).foregroundColor(soft).lineLimit(1).minimumScaleFactor(0.75) }
+}
+// A line with a rival's name in it. A long name shrinks the line to 80%, then the name is cut, never the number.
+private struct NameLine: View {
+    let before: String, name: String, after: String
+    let font: (CGFloat) -> Font
+    let size: CGFloat
+    let color: Color
+    private var parts: [String] { [before, name, after].filter { !$0.isEmpty } }
+    private func whole(_ k: CGFloat) -> some View { Text(parts.joined(separator: " ")).font(font(size * k)).foregroundColor(color).lineLimit(1).fixedSize() }
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            whole(1)
+            whole(0.9)
+            whole(0.8)
+            HStack(spacing: size * 0.22) {
+                if !before.isEmpty { Text(before).fixedSize() }
+                Text(name).lineLimit(1).truncationMode(.tail)
+                if !after.isEmpty { Text(after).fixedSize() }
+            }
+            .font(font(size * 0.8)).foregroundColor(color)
+        }
+    }
+}
+private func leadLine(_ l: Info.Lead, _ size: CGFloat, _ color: Color, _ font: @escaping (CGFloat) -> Font) -> NameLine {
+    l.d > 0 ? NameLine(before: "You lead", name: l.n, after: "by " + fmt(l.d), font: font, size: size, color: color)
+        : l.d < 0 ? NameLine(before: "", name: l.n, after: "leads by " + fmt(-l.d), font: font, size: size, color: color)
+        : NameLine(before: "Even with", name: l.n, after: "", font: font, size: size, color: color)
+}
+private func cap(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+private let plain: (CGFloat) -> Font = { .system(size: $0, weight: .medium) }
+
+// The dark hall behind the seal and the results, lit from above, with the light on its floor.
+private struct Hall: View {
+    let wide: Bool
     var body: some View {
         GeometryReader { g in
-            HStack(spacing: 0) {
-                Rectangle().fill(ivory).frame(width: g.size.width * CGFloat(e.left) / 1000)
-                Rectangle().fill(orange).frame(width: g.size.width * CGFloat(min(e.orangeCost, 1000)) / 1000)
-                Rectangle().fill(red)
+            let w = g.size.width, h = g.size.height, x = wide ? w * 0.24 : w * 0.5
+            ZStack {
+                if wide { Color(hex: "#0f0e0f") }
+                else { LinearGradient(stops: [.init(color: Color(hex: "#17130f"), location: 0.56), .init(color: bg, location: 0.78)], startPoint: .top, endPoint: .bottom) }
+                pool(Color(hex: "#6a563a"), 1).frame(width: w * (wide ? 0.8 : 1.24), height: h * (wide ? 1.5 : 1.24)).position(x: x, y: h * (wide ? 0.4 : 0.34))
+                pool(Color(hex: "#c49860"), 0.72).frame(width: w * (wide ? 0.54 : 1.2), height: 31).position(x: x, y: h * (wide ? 0.775 : 0.61))
             }
         }
-        .frame(height: 5).clipShape(Capsule())
+    }
+    private func pool(_ c: Color, _ a: Double) -> some View {
+        EllipticalGradient(colors: [c.opacity(a), c.opacity(0)], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
     }
 }
 
-struct Label11: View {
-    let text: String
-    var color: Color = faint
-    var body: some View { Text(text.uppercased()).font(.system(size: 10, weight: .semibold)).kerning(1.5).foregroundColor(color) }
-}
+// MARK: - Home Screen (handoff 175; design sizes 158 x 158 and 338 x 158)
 
-struct SmallView: View {
+// During the day: the army's count, and the week with the closest rival up to the last opened day.
+private struct DaySmall: View {
     let e: ConquerEntry
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack { Label11(text: "Left today"); Spacer(); Crown().frame(width: 18) }
-            Text(fmt(e.left)).font(Display.font(44)).foregroundColor(ink).minimumScaleFactor(0.6).lineLimit(1).privacySensitive()
+        VStack(alignment: .leading, spacing: 1) {
+            Title(text: fmt(e.left), size: 39)
+            if let l = e.lead { leadLine(l, 11.5, soft, plain); Small(text: e.through) }
+            else { Small(text: e.hasRivals ? "Sealed until 8 AM" : "Challenge a friend") }
+        }
+        .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
+        .padding(.top, 9).padding(.leading, 15).padding(.trailing, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+private struct DayWide: View {
+    let e: ConquerEntry
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: 2) {
+                Title(text: fmt(e.left), size: 43)
+                HStack(spacing: 9) { count(red, e.redCost); count(orange, e.orangeCost); Small(text: "captured").padding(.leading, -3) }
+            }
+            .padding(.top, 9).padding(.leading, 15)
+            HStack(spacing: 9) {
+                VStack(alignment: .trailing, spacing: 0) {
+                    if let l = e.lead { leadLine(l, 15, paper) { Display.lining($0) }; Small(text: cap(e.through)) }
+                    else { Title(text: e.hasRivals ? "Sealed until 8 AM" : "Challenge a friend", size: 15) }
+                }
+                if let l = e.lead { CrestPic(name: l.p, width: 34) }
+            }
+            .padding(.top, 13).padding(.trailing, 15).padding(.leading, e.left == 1000 ? 128 : 100)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .shadow(color: .black.opacity(0.7), radius: 2, y: 1)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+    private func count(_ c: Color, _ n: Int) -> some View {
+        HStack(spacing: 6) { Circle().fill(c).frame(width: 7, height: 7); Small(text: fmt(n)) }
+    }
+}
+
+// 8 AM: the wax seal, never the result. It stays until the seal is broken in the app; a tap opens the reveal.
+private struct SealSmall: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            Pic(image: UIImage(named: "WaxSeal")).frame(width: 88, height: 88).shadow(color: .black.opacity(0.6), radius: 4, y: 4)
             Spacer(minLength: 0)
-            PointsBar(e: e).privacySensitive()
-            Text(e.rivals > 0 ? "Sealed till 8 AM" : "Conquer").font(.system(size: 11)).foregroundColor(faint)
+            Title(text: "Who won?", size: 17)
+            Small(text: "Tap to break the seal")
         }
+        .padding(.top, 13).padding(.bottom, 11).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+private struct SealWide: View {
+    let e: ConquerEntry
+    var body: some View {
+        let foes = Array(e.sealedFoes.prefix(6))
+        HStack(spacing: 20) {
+            Pic(image: UIImage(named: "WaxSeal")).frame(width: 112, height: 112).shadow(color: .black.opacity(0.6), radius: 4, y: 4)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 5) { ForEach(foes.indices, id: \.self) { CrestPic(name: foes[$0].p, width: foes.count > 5 ? 23 : 27) } }.padding(.bottom, 8)
+                Title(text: foes.count == 1 ? "The victor" : "The victors", size: 20)
+                Title(text: foes.count == 1 ? "is sealed" : "are sealed", size: 20)
+                Small(text: "Tap to break the seal", size: 12.5).padding(.top, 4)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, 24).padding(.trailing, 12).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-struct MediumView: View {
-    let e: ConquerEntry
+// The seal is broken: the result, for one hour.
+private struct WonSmall: View {
+    let r: Info.Result
     var body: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Label11(text: "Left today")
-                Text(fmt(e.left)).font(Display.font(48)).foregroundColor(ink).minimumScaleFactor(0.6).lineLimit(1).privacySensitive()
+        VStack(spacing: 0) {
+            if r.kind == "one" { CrestPic(name: r.p, width: 74, crowned: true).padding(.top, 15) } else { Crown().frame(width: 92).padding(.top, 24) }
+            Spacer(minLength: 0)
+            Title(text: headline(r), size: r.kind == "one" ? 15.5 : 18, foil: true)
+            Small(text: r.kind == "one" ? margin(r) : r.sub ?? "")
+        }
+        .padding(.horizontal, 10).padding(.bottom, 12).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+private func headline(_ r: Info.Result) -> String { r.kind != "one" ? r.n : r.n.isEmpty ? "Victory to you both" : "You defeated " + r.n }
+private func margin(_ r: Info.Result) -> String { r.n.isEmpty ? "Both armies stood unbroken" : "by \(fmt(r.d)) " + (r.d == 1 ? "soldier" : "soldiers") }
+
+private struct ResultWide: View {
+    let e: ConquerEntry
+    let r: Info.Result
+    var body: some View {
+        if r.kind == "many" {
+            HStack(spacing: 0) {
+                VStack(spacing: 7) { Crown().frame(width: 98); Title(text: r.n, size: 18, foil: true) }.frame(width: 146)
+                Spacer(minLength: 8)
+                VStack(spacing: 8) { ForEach(r.rows.indices, id: \.self) { row(r.rows[$0]) } }.frame(maxWidth: 168)
+            }
+            .padding(.leading, 9).padding(.trailing, 16).frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            HStack(spacing: 30) {
+                CrestPic(name: r.p, width: 88, crowned: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    if r.kind == "lost" {
+                        NameLine(before: "", name: r.n, after: "holds", font: { Display.lining($0) }, size: 20, color: paper)
+                        Title(text: "the crown", size: 20).padding(.bottom, 5)
+                        if e.thisWeek && r.d < 0 { Small(text: "Leads by \(fmt(-r.d)) through \(e.openedName).", size: 11.8) }
+                        Small(text: "Take it back today.", size: 11.8)
+                    } else {
+                        Title(text: r.n.isEmpty ? "Victory" : "You defeated", size: 20, foil: true)
+                        Title(text: r.n.isEmpty ? "to you both" : r.n, size: 20, foil: true).padding(.bottom, 5)
+                        Small(text: margin(r), size: 12.5)
+                    }
+                }
                 Spacer(minLength: 0)
-                PointsBar(e: e).privacySensitive()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: 8) {
-                line(red, "Red · " + hm(e.red), e.redCost)
-                line(orange, "Orange · " + hm(e.orange), e.orangeCost)
-                Divider().background(Color.white.opacity(0.1))
-                if e.rivals > 0 {
-                    HStack(spacing: 8) {
-                        HStack(spacing: -8) { ForEach(0..<min(e.rivals, 4), id: \.self) { _ in Seal().frame(width: 20) } }
-                        Text("\(e.rivals == 1 ? "Your battle" : "\(e.rivals) battles") sealed till 8 AM").font(.system(size: 11)).foregroundColor(dim).lineLimit(2)
-                    }
-                } else {
-                    Text("Challenge a friend to start a rivalry.").font(.system(size: 11)).foregroundColor(dim)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 38).padding(.trailing, 12).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
-    func line(_ c: Color, _ t: String, _ cost: Int) -> some View {
-        HStack(spacing: 6) {
-            Circle().fill(c).frame(width: 7, height: 7)
-            Text(t).font(.system(size: 12)).foregroundColor(ink).lineLimit(1)
+    private func row(_ x: Info.Row) -> some View {
+        HStack(spacing: 9) {
+            CrestPic(name: x.p, width: 25)
+            Text(x.n).font(.system(size: 13.5)).foregroundColor(x.w ? ink : faint).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 2)
-            Text(cost > 0 ? "−\(fmt(cost))" : "0").font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundColor(c).privacySensitive()
+            Text((x.d > 0 ? "+" : x.d < 0 ? "−" : "") + fmt(abs(x.d))).font(.system(size: 13.5, weight: .semibold)).monospacedDigit().foregroundColor(x.w ? Color(hex: "#ecd283") : faint).fixedSize()
+            Crown(pewter: !x.w).frame(width: 17)
         }
     }
 }
 
-// After the seal is broken: gold when you won most, pewter otherwise.
-struct GoldSmall: View {
-    let e: ConquerEntry
-    var body: some View {
-        VStack(spacing: 4) {
-            if e.won { Crown().frame(width: 56) } else { Crown(pewter: true).frame(width: 56) }
-            Text("\(e.held) of \(e.of)").font(Display.font(26)).foregroundColor(e.won ? gold : ink)
-            Text(e.of == 1 ? (e.held == 1 ? "crown won yesterday" : "crown lost yesterday") : "crowns won yesterday").font(.system(size: 11)).foregroundColor(dim)
-        }
-    }
-}
+// MARK: - Lock Screen (handoff 176; one color, drawn by iPhone). No names, here or in the spoken words.
 
-struct GoldMedium: View {
-    let e: ConquerEntry
-    var body: some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Label11(text: "Yesterday", color: e.won ? gold : faint)
-                Text("\(e.held) of \(e.of)").font(Display.font(34)).foregroundColor(e.won ? gold : ink)
-                Text("\(fmt(e.me)) strong").font(.system(size: 11)).foregroundColor(dim).lineLimit(1)
-            }
-            .fixedSize(horizontal: true, vertical: false)
-            // One column (up to 6 rivals): names get the room they need, and a margin never wraps onto two lines.
-            VStack(alignment: .leading, spacing: e.rows.count > 4 ? 2 : 5) {
-                ForEach(e.rows, id: \.self) { r in
-                    HStack(spacing: 5) {
-                        if r.won { Crown().frame(width: 13) } else { Crown(pewter: true).frame(width: 13) }
-                        Text(r.name).font(.system(size: 12)).foregroundColor(r.won ? ink : faint).lineLimit(1).minimumScaleFactor(0.8)
-                        Spacer(minLength: 4)
-                        Text((r.diff > 0 ? "+" : r.diff < 0 ? "−" : "") + fmt(abs(r.diff))).font(.system(size: 12)).monospacedDigit()
-                            .foregroundColor(r.diff > 0 ? gold : faint).lineLimit(1).fixedSize().layoutPriority(1)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity)
-        }
-    }
-}
-
-// Lock Screen pieces v3 (design handoff section 17; one tint, drawn by iOS). The ring is points left, the wide
-// widget is where they went, the crown is on both. Results only after the seal is broken in the app.
+// Today only: the ring is soldiers left. Never a result, never the seal.
 struct LockRing: View {
     let e: ConquerEntry
     var body: some View {
@@ -325,7 +452,7 @@ struct LockRing: View {
         } currentValueLabel: {
             VStack(spacing: 0) {
                 Crown(tint: true).frame(width: 15).opacity(e.left == 0 ? 0.45 : 1)
-                Text(fmt(e.left)).font(Display.font(15)).minimumScaleFactor(0.5).lineLimit(1)
+                Text(fmt(e.left)).font(Display.lining(15)).minimumScaleFactor(0.5).lineLimit(1)
             }
         }
         .gaugeStyle(.accessoryCircularCapacity)
@@ -333,54 +460,68 @@ struct LockRing: View {
     }
 }
 
-struct LockBar: View {
-    let e: ConquerEntry
-    var body: some View {
-        GeometryReader { g in
-            HStack(spacing: 0) {
-                if e.gold { Rectangle().fill(Color.white) } else {
-                    Rectangle().fill(Color.white).frame(width: g.size.width * CGFloat(e.left) / 1000)
-                    Rectangle().fill(Color.white.opacity(0.55)).frame(width: g.size.width * CGFloat(min(e.orangeCost, 1000)) / 1000)
-                    Rectangle().fill(Color.white.opacity(0.32))
-                }
-            }
-        }
-        .frame(height: 4).clipShape(Capsule())
+private struct ShieldShape: Shape {
+    func path(in r: CGRect) -> Path {
+        let k = r.width / 24
+        let pt = { (x: CGFloat, y: CGFloat) in CGPoint(x: r.minX + x * k, y: r.minY + y * k) }
+        var p = Path()
+        p.move(to: pt(12, 1.5)); p.addLine(to: pt(22, 4.6)); p.addLine(to: pt(22, 13))
+        p.addCurve(to: pt(12, 26.5), control1: pt(22, 19.5), control2: pt(17.6, 24.2))
+        p.addCurve(to: pt(2, 13), control1: pt(6.4, 24.2), control2: pt(2, 19.5))
+        p.addLine(to: pt(2, 4.6)); p.closeSubpath()
+        return p
     }
 }
 
+// The rivalries: a title, a shield for each rival (bright: you lead, or you won), and the day it counts to.
 struct LockRect: View {
     let e: ConquerEntry
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Crown(tint: true).frame(width: 14).opacity(!e.gold && e.left == 0 ? 0.45 : 1)
-                if e.gold && e.of > 0 {
-                    Text("\(e.held) of \(e.of)").font(Display.font(15)).lineLimit(1)
-                    Text("CROWNS WON YESTERDAY").font(.system(size: 9, weight: .semibold)).kerning(1.1).lineLimit(1).minimumScaleFactor(0.7)
+        GeometryReader { g in
+            let k = min(1, g.size.height / 76)
+            Group {
+                if e.sealed {
+                    HStack(spacing: 11 * k) {
+                        Pic(image: UIImage(named: "LockSeal")).frame(width: 46 * k, height: 46 * k)
+                        VStack(alignment: .leading, spacing: 1) { title("Who won?", k); line("Break the seal", k) }
+                    }
                 } else {
-                    Text(e.left == 0 ? "ARMY SPENT · BACK AT MIDNIGHT" : "CAPTURED TODAY").font(.system(size: 10, weight: .semibold)).kerning(1.2).lineLimit(1).minimumScaleFactor(0.7)
+                    VStack(alignment: .leading, spacing: 2 * k) {
+                        if !e.hasRivals { title("Challenge a friend", k); line("Your army stands \(fmt(e.left)) strong", k) }
+                        else if let l = e.result?.lock { title(l.t, k); shields(l.s, g.size.width, k); line("on " + e.openedName, k) }
+                        else if e.thisWeek, let l = e.info?.lock, !l.s.isEmpty { title(l.t, k); shields(l.s, g.size.width, k); line(e.through, k) }
+                        else { title("New week", k); shields((e.info?.foes ?? []).map { .init(p: $0.k, on: false) }, g.size.width, k); line("Sealed until 8 AM", k) }
+                    }
                 }
             }
-            LockBar(e: e)
-            Group {
-                if e.gold && e.of > 0 { Text("Fresh 1,000 soldiers today") }
-                else { Text("Red \(fmt(e.redCost)) · Orange \(fmt(e.orangeCost))") }
-            }
-            .font(.system(size: 12)).opacity(0.8).lineLimit(1).minimumScaleFactor(0.8)
+            .foregroundColor(.white).frame(width: g.size.width, height: g.size.height, alignment: .leading)
         }
         .privacySensitive()
+    }
+    private func title(_ t: String, _ k: CGFloat) -> some View { Title(text: t, size: 18.5 * k, color: .white) }
+    private func line(_ t: String, _ k: CGFloat) -> some View { Text(t).font(.system(size: 14 * k)).lineLimit(1).minimumScaleFactor(0.8) }
+    // Up to 27 points each, smaller when there are many; under 18 points an emblem can't be read, so the shield stands plain.
+    private func shields(_ s: [Info.Shield], _ width: CGFloat, _ k: CGFloat) -> some View {
+        let n = CGFloat(max(1, s.count)), gap: CGFloat = s.count > 5 ? 3 : 5, w = min(27 * k, (width - gap * (n - 1)) / n)
+        return HStack(spacing: gap) {
+            ForEach(s.indices, id: \.self) { i in
+                Group {
+                    if w >= 18, let img = saved(s[i].p) { Image(uiImage: img).resizable() }
+                    else {
+                        ShieldShape().fill(s[i].on ? Color.white : Color(white: 0.22))
+                            .overlay(ShieldShape().stroke(s[i].on ? Color.white : Color(white: 0.6), lineWidth: w * 0.055))
+                    }
+                }
+                .frame(width: w, height: w * 28 / 24)
+            }
+        }
     }
 }
 
 struct LockLine: View {
     let e: ConquerEntry
-    var body: some View {
-        // No crown glyph here: the one-line widget can only draw Apple's SF Symbol crown, which isn't the approved icon crown.
-        if e.gold { Text("\(e.held) of \(e.of) crowns yesterday") }
-        else if e.weekOf > 0 { Text(e.weekLead > 0 ? "Leading \(e.weekLead) of \(e.weekOf) this week" : "Chasing \(e.weekOf) this week") }
-        else { Text("Your army stands \(fmt(e.left)) strong") }
-    }
+    // No crown here: the line above the clock can only draw Apple's own crown symbol, which isn't ours.
+    var body: some View { Text(e.sealed ? "Who won?" : "\(fmt(e.left)) strong") }
 }
 
 struct SetupView: View {
@@ -394,27 +535,54 @@ struct SetupView: View {
 
 struct ConquerWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetContentMargins) private var margins
     let e: ConquerEntry
+    private var wide: Bool { family == .systemMedium }
+    // Won none: the small widget goes straight back to the day.
+    private var result: Info.Result? { e.result.flatMap { !wide && $0.kind == "lost" ? nil : $0 } }
     var body: some View {
-        Group {
-            switch family {
-            case .accessoryInline: LockLine(e: e)
-            case .accessoryCircular: LockRing(e: e)
-            case .accessoryRectangular: LockRect(e: e)
-            default:
-                if !e.ready { SetupView() }
-                else if e.gold && e.of > 0 { if family == .systemMedium { GoldMedium(e: e) } else { GoldSmall(e: e) } }
-                else if family == .systemMedium { MediumView(e: e) }
-                else { SmallView(e: e) }
-            }
+        switch family {
+        case .accessoryInline: LockLine(e: e)
+        case .accessoryCircular:
+            LockRing(e: e).padding(margins).widgetURL(URL(string: "conquer://today")).containerBackground(for: .widget) { Color.clear }
+        case .accessoryRectangular:
+            LockRect(e: e).padding(margins).widgetURL(e.hasRivals ? nil : URL(string: "conquer://challenge"))
+                .accessibilityElement(children: .ignore).accessibilityLabel(lockWords).containerBackground(for: .widget) { Color.clear }
+        default:
+            home.privacySensitive(e.ready)
+                .widgetURL(e.ready && !e.hasRivals ? URL(string: "conquer://challenge") : nil)
+                .accessibilityElement(children: .ignore).accessibilityLabel(words)
+                .containerBackground(for: .widget) { back }
         }
-        .containerBackground(for: .widget) {
-            if family == .accessoryRectangular || family == .accessoryCircular || family == .accessoryInline { Color.clear }
-            else if e.gold && e.won {
-                ZStack { bg; LinearGradient(colors: [Color(hex: "#2a2418"), bg], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    ContainerRelativeShape().inset(by: 4).stroke(gold.opacity(0.45), lineWidth: 1) }
-            } else { bg }
-        }
+    }
+    @ViewBuilder private var home: some View {
+        if !e.ready { SetupView() }
+        else if e.sealed { if wide { SealWide(e: e) } else { SealSmall() } }
+        else if let r = result { if wide { ResultWide(e: e, r: r) } else { WonSmall(r: r) } }
+        else if wide { DayWide(e: e) }
+        else { DaySmall(e: e) }
+    }
+    @ViewBuilder private var back: some View {
+        if e.ready && (e.sealed || result != nil) { Hall(wide: wide) }
+        else if e.ready, let army = e.info?.army, let img = saved("\(army)-\(wide ? "wide" : "small")-\((e.left + 99) / 100)") {
+            GeometryReader { g in Image(uiImage: img).resizable().scaledToFill().frame(width: g.size.width, height: g.size.height).clipped() }
+        } else { bg }
+    }
+    private var words: String {
+        if !e.ready { return "Open Conquer to set up." }
+        if e.sealed { return "Who won? Tap to break the seal." }
+        if let r = result { return r.kind == "lost" ? "\(r.n) holds the crown. Take it back today." : r.kind == "one" ? "\(headline(r)), \(margin(r))." : "\(r.n) yesterday. \(r.sub ?? "")" }
+        let army = "Your army stands \(fmt(e.left)) strong. "
+        guard let l = e.lead else { return army + (e.hasRivals ? "Sealed until 8 AM." : "Challenge a friend.") }
+        let when = e.through.hasPrefix("through") ? " \(e.through)." : ". \(e.through)."
+        return army + (l.d > 0 ? "You lead \(l.n) by \(fmt(l.d))" : l.d < 0 ? "\(l.n) leads by \(fmt(-l.d))" : "Even with \(l.n)") + when
+    }
+    private var lockWords: String {
+        if e.sealed { return "Who won? Break the seal." }
+        if !e.hasRivals { return "Challenge a friend." }
+        if let l = e.result?.lock { return "\(l.t) on \(e.openedName)." }
+        if e.thisWeek, let l = e.info?.lock, !l.s.isEmpty { return "\(l.t), \(e.through)." }
+        return "New week. Sealed until 8 AM."
     }
 }
 
@@ -425,7 +593,8 @@ struct BlipWidget: Widget {
             ConquerWidgetView(e: e)
         }
         .configurationDisplayName("Conquer")
-        .description("Your army today, what screen time captured, and your crowns once you break the seal.")
+        .description("Your army today, your rivals this week, and the seal at 8 AM.")
+        .contentMarginsDisabled()   // the army reaches the edges; the Lock Screen widgets add Apple's margins back themselves
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
         .disfavoredLocations([.iPhoneWidgetsOnMac], for: [.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
     }

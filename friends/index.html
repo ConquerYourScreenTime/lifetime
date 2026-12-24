@@ -603,7 +603,7 @@ const fakeST = {
   async cloudSet({key, value}){ const k = this._ic(); k[key] = value; localStorage.setItem('conquer-fake-icloud', JSON.stringify(k)); return {ok:true}; },
   async cloudDelete({key}){ const k = this._ic(); delete k[key]; localStorage.setItem('conquer-fake-icloud', JSON.stringify(k)); return {}; },
   async notifySchedule(){ return {granted:true}; }, async notifyStatus(){ return {status: S.notifyFake || 'unknown'}; }, async openAppSettings(){ toast('Opens iPhone Settings for Conquer.'); }, async grantRecapNote(){ return {scheduled:true}; }, async remindOff(){ return {}; },
-  async conquerWidget(){ return {}; }, async haptic(){ return {}; },
+  async conquerWidget(o){ if (o.info) window.WIDGET = JSON.parse(o.info); return {missing:[]}; }, async widgetPic(){ return {}; }, async haptic(){ return {}; },
   async wallStart({hours, minutes}){ const until = Date.now()/1000 + (minutes || hours*60)*60; this._d().wall = until; save(); return {until}; },
   async wallStop(){ delete this._d().wall; save(); return {}; },
   async wallStatus(){ const u = this._d().wall || 0; return {until: u > Date.now()/1000 ? u : 0}; },
@@ -623,7 +623,7 @@ const fakeST = {
   async askRating(){},
   async messageCompose({png, text}){ toast(png ? 'Messages opens with the scroll.' : 'Messages opens: ' + text); return {sent:false}; },
   async banishStop(){ this._w().banish = 0; save(); return {}; },
-  async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:'', join:''}; }, async clipLink(){ return {link:false}; }, async pasteShow(){ return {hidden:true}; }, async pasteHide(){ return {}; },
+  async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:'', join:'', page:''}; }, async clipLink(){ return {link:false}; }, async pasteShow(){ return {hidden:true}; }, async pasteHide(){ return {}; },
   async sentryClosePasses(){ this._d().passes = []; save(); return {}; },
   async banishStart(){ const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(7, 0, 0, 0); this._w().banish = t / 1000; save(); return {until: t / 1000}; },
   async banishMorning({minutes}){ this._w().morning = minutes; save(); return {}; },
@@ -2410,13 +2410,72 @@ async function applyNotify(){
 }
 
 // ---------- widgets: what the Home and Lock Screen widgets show besides points (on this phone only) ----------
-function pushWidget(){
-  const open = resultDay(), dc = dayCrowns(open), wl = weekLeads();
-  const revealed = (S.seen || '') >= open && dc.of > 0;
-  // Rival names and margins only after the seal is broken; names never leave this phone.
-  const rows = revealed ? rivals().filter(m => pair(m, open)).map(m => ({n:m.name, d:S.mine[open] - them(m, open), w:dayWon(pair(m, open))})) : [];
-  ST.conquerWidget({rivals:rivals().length, held:dc.won, of:dc.of, weekLead:wl.lead, weekOf:wl.of, me: revealed ? S.mine[open] : 0,
-    revealed, revealedAt: revealed ? Math.round((S.seenAt || 0) / 1000) : 0, resultDay:open, rows}).catch(()=>{});
+// Handoffs 175 + 176 (Matthew 2026-12-23). Everything about a rival comes from the days already opened: nothing about today's
+// battle or an unopened result is ever handed over. The widget itself knows the date, so it adds the day's words and the 8 AM seal.
+let widgetPics = {}, widgetDrawing = false;
+const widgetPic = (name, draw) => { widgetPics[name] = draw; return name; };
+const crestPicName = (o, w) => widgetPic(['crest', o.color, o.emblem || 'x' + (o.letter.codePointAt(0) || 0).toString(16), o.rim, w].join('-'), async () => (await crestCanvas(o, w)).toDataURL('image/png'));
+const shieldName = (o, on) => widgetPic(['shield', o.emblem || 'x' + (o.letter.codePointAt(0) || 0).toString(16), on ? 'on' : 'off'].join('-'), async () => (await shieldCanvas(o, on)).toDataURL('image/png'));
+function widgetInfo(){
+  widgetPics = {};
+  const open = resultDay(), rs = rivals(), seen = S.seen || '', day = seen > open ? open : seen, dc = dayCrowns(open), letter = m => (m.name || '?').trim().charAt(0).toUpperCase();
+  const art = m => { const {color, emblem} = crestOf(m); return {color, emblem, letter:letter(m)}; }, small = m => crestPicName({...art(m), rim:'iron'}, 102), big = m => crestPicName({...art(m), rim:'gold'}, 264);
+  const {color, emblem} = myCrest(), me = crestPicName({color, emblem, letter:'Y', rim:'gold'}, 264);
+  const week = day ? rs.map(m => { const t = totals(m, weekStart(day), day); return {m, n:t.n, d:t.a - t.b}; }).filter(x => x.n) : [];
+  const near = l => l.slice().sort((a, b) => Math.abs(a.d) - Math.abs(b.d) || (a.m.startDay < b.m.startDay ? -1 : 1)), shields = (l, on) => [...l.filter(on), ...l.filter(x => !on(x))].map(x => ({p:shieldName(art(x.m), on(x)), on:on(x)}));
+  const close = near(week), lead = close[0], up = week.filter(x => x.d > 0).length;
+  let result = null;
+  if (seen >= open && dc.of) {
+    const b = rs.filter(m => pair(m, open)).map(m => { const p = pair(m, open); return {m, d:p[0] - p[1], w:dayWon(p)}; }), one = b.length === 1 ? b[0] : null, won = `You won ${dc.won} of ${dc.of}`;
+    const rows = b.slice(0, 3).map(x => ({n:x.m.name, d:x.d, w:x.w, p:small(x.m)})), lock = {t:one ? 'You won' : won, s:shields(b, x => x.w)};
+    if (one && one.w) result = {kind:'one', n:one.d ? one.m.name : '', d:one.d, p:me, rows, lock};
+    else if (dc.won) result = {kind:'many', n:won, d:0, p:'', rows, lock, sub:week.length > 1 && weekStart(open) === weekStart(today()) ? `Leading ${up} of ${week.length} this week` : ''};
+    else { const x = close.find(x => dayLost(pair(x.m, open))); if (x) result = {kind:'lost', n:x.m.name, d:x.d, p:big(x.m), rows}; }
+  }
+  return {day, week:day ? weekStart(day) : '', opened:Math.round((S.seenAt || 0) / 1000), empty: seen < open && !dc.of && scoresHere(open) ? open : '', army:`army-${color}-${emblem || 'x'}`,
+    foes:rs.map(m => ({s:m.startDay || '9999', p:small(m), k:shieldName(art(m), false)})),
+    lead:lead ? {n:lead.m.name, d:lead.d, p:small(lead.m)} : null,
+    lock:{t:week.length === 1 ? (lead.d > 0 ? 'You lead' : lead.d < 0 ? 'Rival leads' : 'Even score') : up && up === week.length ? `Leading all ${up}` : up ? `Leading ${up} of ${week.length}` : `${week.length || rs.length} to conquer`, s:shields(close, x => x.d > 0)}, result};
+}
+async function pushWidget(){
+  const info = widgetInfo(), c = myCrest(), id = JSON.stringify([c.color, c.emblem]);
+  for (let i = 0; i <= 10; i++) for (const size of ['small', 'wide']) widgetPic(`${info.army}-${size}-${i}`, () => armyPic(id, i, size));
+  const r = await ST.conquerWidget({info:JSON.stringify(info), pics:Object.keys(widgetPics)}).catch(() => null);
+  if (r && r.missing && r.missing.length) drawWidgetPics();
+}
+// Draws what the widgets still miss: after a new crest or a new rival, one picture at a time, and never under the march or the reveal.
+async function drawWidgetPics(){
+  if (widgetDrawing) return; widgetDrawing = true;
+  try {
+    const {missing = []} = await ST.conquerWidget({pics:Object.keys(widgetPics)});
+    for (const name of missing) {
+      while (armyCounting || (armyMarching && !covered()) || $('#reveal')) await new Promise(ok => setTimeout(ok, 1000));
+      const url = widgetPics[name] && await widgetPics[name](); if (url) await ST.widgetPic({name, data:url.split(',')[1]});
+      await new Promise(ok => setTimeout(ok, 60));
+    }
+    if (missing.length) await ST.widgetPic({});
+  } catch (e) {} finally { widgetDrawing = false; }
+}
+// The army at 0 to 10 banners, cut to the widget's shape (points of the 393 wide army picture), darker behind the words.
+const ARMY_CUT = {small:[89.7, 143.2, 213.5, 213.5, 158, 158], wide:[0, 170.9, 393, 183.7, 338, 158]};
+function armyPic(id, banners, size){
+  const pic = Army.shot(id, banners * 100); if (!pic) return null;
+  const [x, y, w, h, W, H] = ARMY_CUT[size], k = Math.min(3, window.devicePixelRatio || 2), z = pic.width / 393, c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = W * k; c.height = H * k; g.imageSmoothingQuality = 'high'; g.drawImage(pic, x * z, y * z, w * z, h * z, 0, 0, c.width, c.height);
+  const s = g.createLinearGradient(0, 0, 0, c.height * .52); s.addColorStop(0, 'rgba(9,8,8,.5)'); s.addColorStop(1, 'rgba(9,8,8,0)'); g.fillStyle = s; g.fillRect(0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .88);
+}
+// A rival's shield for the Lock Screen, in the solid grays Apple turns into its one color: bright with a dark emblem, or dim with a light one.
+async function shieldCanvas(o, on){
+  const c = document.createElement('canvas'), g = c.getContext('2d'), k = 3.5; c.width = 24 * k; c.height = 28 * k; g.scale(k, k);
+  g.fillStyle = on ? '#fff' : '#383838'; g.strokeStyle = on ? '#fff' : '#9a9a9a'; g.lineWidth = 1.3;
+  const p = new Path2D('M12 1.5 L22 4.6 V13 C22 19.5 17.6 24.2 12 26.5 C6.4 24.2 2 19.5 2 13 V4.6 Z'); g.fill(p); g.stroke(p);
+  if (!o.emblem) { g.fillStyle = on ? '#262626' : '#e4e4e4'; g.font = "700 14px 'Playfair Display', serif"; g.textAlign = 'center'; g.fillText(o.letter, 12, 18.4); return c; }
+  const e = document.createElement('canvas'), q = e.getContext('2d'); e.width = c.width; e.height = c.height; q.scale(k, k); q.imageSmoothingQuality = 'high';
+  if (o.emblem === 'crown') q.drawImage(await crownPic('gold'), 4.6, 7.4, 14.8, 12); else { const i = new Image(); i.src = crestSrc(o.emblem, 64); await i.decode(); q.drawImage(i, -3.85, -1.85, 31.7, 31.7); }
+  const d = q.getImageData(0, 0, e.width, e.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const l = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2], v = on ? l * .63 - 64 : 70 + l * .8; a[i] = a[i + 1] = a[i + 2] = Math.max(0, Math.min(255, v)); }
+  q.putImageData(d, 0, 0); g.drawImage(e, 0, 0, 24, 28); return c;
 }
 
 // ---------- Dynasty tools. Purchases aren't live yet, so TestFlight builds have a test switch in Settings. ----------
@@ -3314,6 +3373,7 @@ function ceaseNow(list){
 async function openLinked(){
   const r = await (ST.pendingLink ? ST.pendingLink() : Promise.resolve({})).catch(() => ({}));
   if (r && r.join) { await openInvite(cleanCode(r.join)); return; }
+  if (r && r.page && S.setup) { if (r.page === 'challenge') newInvite(); else if (!$('#reveal')) goTab('today'); return; }   // the widgets' taps
   if (r && r.weapon && WEAPONS.some(w => w.id === r.weapon)) { if (r.weapon === 'advisor') openReport(); else openArmory(r.weapon); }
 }
 async function sentryPick(){

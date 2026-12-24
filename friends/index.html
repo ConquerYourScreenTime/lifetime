@@ -1074,24 +1074,26 @@ async function trimOld(){
 
 // ---------- the daily cycle: send finished days, fetch rivals' totals, find what to reveal ----------
 let tierInfo = null, todayMin = {red:0, orange:0, points:BANK}, busy = false, offline = false, wallUntil = 0;
-// Handoff 160 (Matthew 2026-12-22): the army on the ridge (today/army.js). Until the first read of the day Today shows the
-// empty ridge and "Rallying your troops"; then the army marches in, once a day. Later opens show it already standing at the
-// last count of the day (S.army), and anything lost since then fades out when the new count lands. Never a 1,000-then-drop.
+// Handoff 160: the army on the ridge (today/army.js). Every time the app is opened (Matthew 2026-12-23) Today shows the empty
+// ridge, 0 and "Rallying your troops" until the count is read; then the army marches in and the number counts up. The first
+// open of the day also brings in the rest of the page, with haptics; later that day the page stays put. Never a 1,000-then-drop.
 let armyCounting = true, armyMarching = false;
 const armyKnown = () => !!(S.army && S.army.d === today());
 function armyNote(){ if (JSON.stringify(todayMin) !== JSON.stringify((S.army || {}).m) || !armyKnown()) { S.army = {...S.army, d:today(), m:todayMin}; save(); } }
+const armyAgain = () => !!(S.army && S.army.marched === today());   // marched in once today already
 // Handoff 171: the march waits until Today is really in view, with no sheet, page or Apple window over it.
 let armyWait = false;
 const covered = () => document.hidden || !!document.querySelector('#sheet,#reveal,#page');
-function armyResume(){ if (!armyWait || covered()) return; armyWait = false; coverWatch.disconnect(); armyMarch(); }
+function armyResume(){ if (armyWait && !armyCounting && !covered()) armyMarch(); }
 const coverWatch = new MutationObserver(armyResume);
 document.addEventListener('visibilitychange', armyResume);
 function armyMarch(){
-  if (reduced() || !window.Army || S.army.marched === today()) return;
+  if (reduced() || !window.Army) return;
   if (covered()) { if (!armyWait) { armyWait = true; coverWatch.observe(document.body, {childList:true}); } return; }
-  armyMarching = true;
+  armyWait = false; coverWatch.disconnect(); armyMarching = true;
+  const quiet = armyAgain();
   const num = () => document.getElementById('armynum');
-  Army.march(todayMin.points, {start:render, count(n){ const e = num(); if (e && e.textContent !== fmt(n)) e.textContent = fmt(n); }, halt(last){ fx(last ? 'medium' : 'tap'); },
+  Army.march(todayMin.points, {start:render, count(n){ const e = num(); if (e && e.textContent !== fmt(n)) e.textContent = fmt(n); }, halt(last){ if (!quiet) fx(last ? 'medium' : 'tap'); },
     done(){ armyMarching = false; S.army.marched = today(); save(); render(); }});
 }
 // Puts the army's picture into the page that was just drawn.
@@ -1108,26 +1110,33 @@ async function rereadToday(){
   const mm = await ST.friendsMinutes({day:today()}).catch(() => null);
   if (mm && JSON.stringify(mm) !== JSON.stringify(todayMin)) { todayMin = mm; armyNote(); render(); pushWidget(); }
 }
+// The count for this opening. Opening the app again while the last refresh still waits for the network counts right away.
+let mustering = null;
+const muster = () => mustering = mustering || tally().finally(() => { mustering = null; armyCounting = false; });
+function armyOpen(){ armyCounting = true; armyMarching = false; if (window.Army) Army.empty(); render(); muster(); refresh(); }
+async function tally(){
+  const rs = await ST.friendsResync().catch(() => null);
+  // A recount clears today and iPhone re-sends the real steps over the next few seconds, so reading now would show 0
+  // (Matthew 2026-12-08 5:38 PM: 1,000 soldiers and 0m right after a recount, while the log had Red 60m, Orange 135m).
+  // Keep "Counting your soldiers" up a little longer, then read; read again later in case more steps arrive.
+  if (rs && rs.recounted) {
+    armyCounting = true; render();
+    await new Promise(r => setTimeout(r, 6000));
+    [20000, 60000].forEach(ms => setTimeout(rereadToday, ms));
+  }
+  await ST.weaponsResume().catch(()=>{});
+  await loadWeapons().catch(()=>{});   // Today shows missions and active weapons
+  tierInfo = await ST.tierStatus().catch(() => null);
+  const firstRead = armyCounting;
+  todayMin = await ST.friendsMinutes({day:today()}).catch(() => todayMin);
+  armyCounting = false; armyNote();
+  if (firstRead) armyMarch();
+  render();
+}
 async function refresh(){
   if (busy) return; busy = true;
   try {
-    const rs = await ST.friendsResync().catch(() => null);
-    // A recount clears today and iPhone re-sends the real steps over the next few seconds, so reading now would show 0
-    // (Matthew 2026-12-08 5:38 PM: 1,000 soldiers and 0m right after a recount, while the log had Red 60m, Orange 135m).
-    // Keep "Counting your soldiers" up a little longer, then read; read again later in case more steps arrive.
-    if (rs && rs.recounted) {
-      armyCounting = true; render();
-      await new Promise(r => setTimeout(r, 6000));
-      [20000, 60000].forEach(ms => setTimeout(rereadToday, ms));
-    }
-    await ST.weaponsResume().catch(()=>{});
-    await loadWeapons().catch(()=>{});   // Today shows missions and active weapons
-    tierInfo = await ST.tierStatus().catch(() => null);
-    const firstRead = armyCounting;
-    todayMin = await ST.friendsMinutes({day:today()}).catch(() => todayMin);
-    armyCounting = false; armyNote();
-    if (firstRead) armyMarch();
-    render();
+    await muster();
     wallUntil = dynasty() ? ((await ST.wallStatus().catch(() => ({until:0}))).until || 0) : 0;
     offline = false;
     await checkMatches().catch(() => { offline = true; });
@@ -1158,7 +1167,7 @@ async function refresh(){
       await fetchSalutes().catch(()=>{});
     }
     save();
-  } finally { busy = false; armyCounting = false; }   // a failed read keeps the last value
+  } finally { busy = false; }   // a failed read keeps the last value
   render();
   pushWidget();
   maybeReveal();
@@ -1488,7 +1497,7 @@ const neverRival = () => !S.matches.some(m => m.startDay);
 function todayView(){
   const pts = todayMin.points, counting = armyCounting || armyWait, k = todayWide(), first = neverRival();
   const at = armyMarching && window.Army ? Army.time() : null; let row = 0;
-  const come = h => h && at != null ? `<div class="tcome" style="animation-delay:${(.62 + row++ * .11 - at).toFixed(2)}s">${h}</div>` : h;
+  const again = armyAgain(), come = (h, always) => h && at != null && (always || !again) ? `<div class="tcome" style="animation-delay:${(.62 + row++ * .11 - at).toFixed(2)}s">${h}</div>` : h;
   return `
   <div id="armyslot"></div>
   <div class="tpage">
@@ -1497,8 +1506,8 @@ function todayView(){
     <span class="lbl">My army</span>
     <div class="tnum" id="armynum" style="font-size:${Math.round(k < .9 ? 58 : 82 * Math.min(1, k))}px${counting ? ';opacity:.12' : ''}">${counting || at != null ? '0' : fmt(pts)}</div>
     <div class="tof">${counting ? 'Rallying your troops' : `of ${fmt(BANK)} soldiers`}</div></div>
-  ${counting || !(todayMin.red || todayMin.orange) ? '' : come(`<div class="tcaps">${TIERS.map(t => { const min = todayMin[t.id] || 0;
-    return `<button onclick="openTier('${t.id}')"><span class="dot" style="background:${t.fill}"></span><span><b style="color:${t.id === 'red' ? '#d8606d' : '#d98f52'}">${fmt(Math.floor(min / STEP) * t.cost)} captured <i>›</i></b><span class="faint">${t.name} apps · ${hms(min)}</span></span></button>`; }).join('')}</div>`)}
+  ${!(todayMin.red || todayMin.orange) ? '' : come(`<div class="tcaps"${counting ? ' style="visibility:hidden"' : ''}>${TIERS.map(t => { const min = todayMin[t.id] || 0;
+    return `<button onclick="openTier('${t.id}')"><span class="dot" style="background:${t.fill}"></span><span><b style="color:${t.id === 'red' ? '#d8606d' : '#d98f52'}">${fmt(Math.floor(min / STEP) * t.cost)} captured <i>›</i></b><span class="faint">${t.name} apps · ${hms(min)}</span></span></button>`; }).join('')}</div>`, true)}
   ${come((first ? '' : notifyBar() + grantChip()) + scoreBanner() + (first ? '' : newYearCard()) + (tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''))}
   ${first ? come(firstMorning()) + come(ordersCard()) + come(firstRivalCard()) : come(todayBattle()) + come(ordersCard()) + come(rivalToday() || nextRivalCard()) + come(advisorCard()) + come(todayMissions()) + come(todayWeapons())}
   </div>
@@ -5024,7 +5033,7 @@ function demoDays(n){
 // ---------- start ----------
 (async function start(){
   load(); await restore();
-  if (armyKnown()) { todayMin = S.army.m; armyCounting = false; }   // opened earlier today: the army is already standing
+  if (armyKnown()) { todayMin = S.army.m; }   // opened earlier today: the last count holds the places on the page
   await deviceId().catch(()=>{});
   if (!S.setup) await clipCheck();
   await Promise.race([picsLoaded, new Promise(ok => setTimeout(ok, 1000))]);   // the pictures are inside the app, so this is a blink
@@ -5044,7 +5053,7 @@ function demoDays(n){
   }
   // Coming back to the app (also after "Break the seal" on the morning notification) refreshes, and the reveal shows by itself.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ageDaily(); if (!document.hidden && !S.setup) { openLinked(); setTimeout(openLinked, 1500); clipCheck().then(() => { if (clipStep) render(); }); }
-    if (!document.hidden && S.setup) { if (!busy) { if (!armyKnown()) armyCounting = true; render(); } refresh(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
+    if (!document.hidden && S.setup) { armyOpen(); openLinked(); dynastyRefresh(); setTimeout(openLinked, 1500); } });
 })();
 </script>
 </body>

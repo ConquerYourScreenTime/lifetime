@@ -108,6 +108,8 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .pitch .rhead .lbl{margin:0 0 4px}.pitch .rhead>.d{font-size:30px;white-space:nowrap}.pitch .rhead .dim{margin-top:6px;font-size:15.5px;line-height:1.42}.pitch .rhead .dim b{color:#ecd283}
 .pitch .also{border-top:1px solid rgba(236,228,208,.1);margin-top:18px;padding-top:15px;text-align:center}.pitch .also>b{display:block;font-size:16.5px;margin-bottom:10px}
 .pitch .cells{display:flex;gap:2px}.pitch .cells>div{flex:1;min-width:0}.pitch .cells img{width:58px;height:58px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.pitch .cells i{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-top:4px}
+/* The free week card shows its title above the price, or starts below the fold. */
+@media (max-height:920px){.pitch .above:has(+.offer){min-height:calc(100vh - 276px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 .pitch .rgap{height:118px}.pitch .rpin{padding-top:14px;background:linear-gradient(transparent,var(--bg) 12px)}.pitch .rpin .price{margin:0 0 8px;font-size:16px}.pitch .rpin .faint{margin:6px 0 0;font-size:12.5px}
 @media (max-height:740px){.pitch .cr+.cr{margin-left:-16px}.pitch .rhead>.d{font-size:26px}.pitch .rhead .dim{font-size:14.5px}.pitch .also{margin-top:9px;padding-top:9px}.pitch .also>b{font-size:15px;margin-bottom:5px}.pitch .cells img{width:40px;height:40px}.pitch .rpin .main{padding:13px}.pitch .rgap{height:104px}}
 body.hasbar:has(.rpin) .toast{bottom:calc(158px + env(safe-area-inset-bottom))}
@@ -189,8 +191,9 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .tabbar div{display:flex;width:100%;max-width:480px}
 .tabbar button{flex:1;background:none;color:#7d7869;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px -apple-system,system-ui,sans-serif;width:auto;border-radius:0}
 .tabbar button.on{color:#ecd283}
-.tabbar svg{width:28px;height:28px;filter:grayscale(1) brightness(.72);transition:filter .2s}
-.tabbar button.on svg{filter:drop-shadow(0 0 6px rgba(227,200,119,.45))}
+.tabbar svg,.tabbar img{box-sizing:border-box;width:28px;height:28px;filter:grayscale(1) brightness(.72);transition:filter .2s}
+.tabbar button:first-child img{filter:grayscale(1) brightness(.95) contrast(.95)}.tabbar button:last-child img{filter:grayscale(1) brightness(.82)}
+.tabbar button.on.on :is(svg,img){filter:drop-shadow(0 0 6px rgba(227,200,119,.45))}
 body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
 .sheet.qs{background:radial-gradient(130% 45% at 50% 0,rgba(201,165,74,.16),transparent 62%),linear-gradient(#19171b,#121114);border-top:1px solid rgba(201,165,74,.35)}
@@ -495,9 +498,6 @@ const CREST_COLORS={oxblood:['#9a2a3a','#4a0f18'],copper:['#c47a3d','#6b3a16'],s
 // keeps its own drawing, and a rival without an emblem gets their initial. File names are the saved keys: flame = Bull, compass = Boar, moon = Owl.
 const CREST_ART = [...Object.keys(CREST_COLORS).map(c => 'field_' + c), 'rim_gold', 'rim_iron', 'wolf', 'lion', 'bear', 'stag', 'eagle', 'serpent', 'tower', 'flame', 'compass', 'moon', 'swords'];
 const crestSrc = (n, w) => `crests/${n}-${w < 64 ? 192 : 576}.webp`;
-// Loaded once at launch and kept, so a crest's three pictures always appear together and never as an empty shield.
-const crestPics = Object.fromEntries([1, 64].flatMap(w => CREST_ART.map(n => { const i = new Image(); i.src = crestSrc(n, w); return [crestSrc(n, w), i]; })));
-const crestsLoaded = Promise.all(Object.values(crestPics).map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })));
 const CREST_CROWN = w => `<g transform="translate(32 34.5) scale(.42) translate(-50 -46.45)">${crownImg('gold', w * .55)}</g>`;
 const CREST_INK = [[0, '#fffaf0'], [.5, '#d6cab0'], [1, '#8f8670']];   // an initial's metal, top to bottom
 function crest(o, w){   // o: {color, emblem|null, letter, rim:'gold'|'iron'}; cost: what 15 minutes takes, instead of the letter
@@ -535,7 +535,10 @@ function crowned(crestHtml, w, lead){ const top = Math.round(w * .3), d = Math.r
 const crownSrc = (kind, w) => `crowns/crown-${kind}-${w <= 32 ? 96 : w <= 64 ? 192 : 576}.webp`;
 const crownImg = (kind, w) => `<image href="${crownSrc(kind, w)}" x="8" y="11" width="84" height="68"/>`;
 async function crownPic(kind){ const i = new Image(); i.src = crownSrc(kind, 576); await i.decode(); return i; }   // for pictures drawn on a canvas
-const crownPics = ['gold', 'pewter'].flatMap(k => [1, 64, 65].map(w => { const i = new Image(); i.src = crownSrc(k, w); return i; }));
+// Loaded once at launch and kept, so a crest's three pictures always appear together, never as an empty shield, and the menu never has empty spots.
+const launchPics = [...[1, 64].flatMap(w => CREST_ART.map(n => crestSrc(n, w))), ...['gold', 'pewter'].flatMap(k => [1, 64, 65].map(w => crownSrc(k, w))),
+  ...['today', 'swords', 'settings'].map(n => `menu/${n}.webp`)].map(src => { const i = new Image(); i.src = src; return i; });
+const picsLoaded = Promise.all(launchPics.map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })));
 const crown = (w, kind = 'gold') => `<svg width="${w}" height="${Math.round(w*68/84)}" viewBox="8 11 84 68" aria-hidden="true">${kind === 'gold' || kind === 'pewter' ? crownImg(kind, w) : crownPolys(kind)}</svg>`;   // or any flat color
 let sealN = 0;
 function seal(size){
@@ -1775,32 +1778,10 @@ function goBack(f){
   const o = $('#page'); if (o && o.dataset.from !== f) { o.dataset.from = f; repaint(); }
 }
 // The bottom tab bar (handoff section 23). Shown once setup is done. Tab pages have no back link; the app opens on Today.
-// Handoff 143 (Matthew 2026-12-16): tab icons in our own forged art. Today = war banner with a rising sun, hanging from a crossbar (no pole), Rivals = our faceted crown,
-// Armory = the faceted crossed swords (crest emblem), Settings = forged dials (two rails, round gold knobs, no jewels: Matthew 12-16). Inactive tabs are dimmed pewter (CSS filter),
-// the active one is full color with a soft gold glow and a gold label.
-const TAB_ART = {
-  today: () => `<svg viewBox="0 0 64 64" aria-hidden="true">
-<polygon points="8,6 56,6 56,9 8,9" fill="#f6f0e0"/><polygon points="8,9 56,9 56,11.5 8,11.5" fill="#7f775f"/><rect x="8" y="6" width="48" height="5.5" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>
-<polygon points="2,8.75 6,4.5 10,8.75 6,13" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><polygon points="2,8.75 6,4.5 6,8.75" fill="#f6e4a8"/>
-<polygon points="62,8.75 58,4.5 54,8.75 58,13" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><polygon points="54,8.75 58,4.5 58,8.75" fill="#f6e4a8"/>
-<defs><clipPath id="tbc"><path d="M12 11.5 H52 V61 L32 49 L12 61 Z"/></clipPath></defs><g clip-path="url(#tbc)"><polygon points="12,11.5 22,11.5 22,62 12,62" fill="#b23a4d"/><polygon points="22,11.5 32,11.5 32,62 22,62" fill="#8a2433"/><polygon points="32,11.5 42,11.5 42,62 32,62" fill="#9c2d3f"/><polygon points="42,11.5 52,11.5 52,62 42,62" fill="#6a1a27"/>
-<polygon points="12,11.5 22,11.5 12,30" fill="#c24a5c"/><polygon points="42,11.5 52,11.5 52,28" fill="#5a1520"/></g>
-<path d="M12 11.5 H52 V61 L32 49 L12 61 Z" fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".9"/>
-<path d="M16 14.5 H48 V53.5 L32 44 L16 53.5 Z" fill="none" stroke="#e3c877" stroke-width="2" stroke-linejoin="round"/>
-<g><polygon points="32,18.5 33.6,23.5 30.4,23.5" fill="#e3c877" transform="rotate(-70 32 33)"/><polygon points="32,18.5 33.6,23.5 30.4,23.5" fill="#e3c877" transform="rotate(-35 32 33)"/><polygon points="32,18.5 33.6,23.5 30.4,23.5" fill="#e3c877" transform="rotate(0 32 33)"/><polygon points="32,18.5 33.6,23.5 30.4,23.5" fill="#e3c877" transform="rotate(35 32 33)"/><polygon points="32,18.5 33.6,23.5 30.4,23.5" fill="#e3c877" transform="rotate(70 32 33)"/><path d="M24 33 A8 8 0 0 1 40 33 Z" fill="#e3c877"/><path d="M24 33 A8 8 0 0 1 32 25 V33Z" fill="#f6e4a8"/><rect x="21" y="33" width="22" height="2" fill="#c9a54a"/></g>
-</svg>`,
-  matches: () => crown(30),
-  armory: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-40 32 32)"><polygon points="32,3 32,42 28.6,42 28.6,10" fill="#f6f0e0"/><polygon points="32,3 35.4,10 35.4,42 32,42" fill="#a89e83"/><polygon points="32,3 35.4,10 35.4,42 28.6,42 28.6,10" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".8"/><line x1="32" y1="11" x2="32" y2="40" stroke="#7f775f" stroke-width=".8"/>
-      <polygon points="21,42 43,42 41.5,46 22.5,46" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".7"/><polygon points="21,42 43,42 42.3,44 21.7,44" fill="#f2dc97"/>
-      <rect x="30" y="46" width="4" height="9" fill="#5c5544" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="32" cy="58" r="3.2" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="31" cy="57" r="1.1" fill="#f6e4a8"/></g><g transform="rotate(40 32 32)"><polygon points="32,3 32,42 28.6,42 28.6,10" fill="#f6f0e0"/><polygon points="32,3 35.4,10 35.4,42 32,42" fill="#a89e83"/><polygon points="32,3 35.4,10 35.4,42 28.6,42 28.6,10" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".8"/><line x1="32" y1="11" x2="32" y2="40" stroke="#7f775f" stroke-width=".8"/>
-      <polygon points="21,42 43,42 41.5,46 22.5,46" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".7"/><polygon points="21,42 43,42 42.3,44 21.7,44" fill="#f2dc97"/>
-      <rect x="30" y="46" width="4" height="9" fill="#5c5544" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="32" cy="58" r="3.2" fill="#c9a54a" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><circle cx="31" cy="57" r="1.1" fill="#f6e4a8"/></g></svg>`,
-  settings: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="trl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e0"/><stop offset="1" stop-color="#7f775f"/></linearGradient><radialGradient id="tknob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6e4a8"/><stop offset=".45" stop-color="#d6b55f"/><stop offset="1" stop-color="#86641f"/></radialGradient></defs>
-<rect x="4" y="12" width="56" height="9" rx="4.5" fill="#1d1a16" stroke="rgba(236,228,208,.25)" stroke-width=".8"/><rect x="4" y="43" width="56" height="9" rx="4.5" fill="#1d1a16" stroke="rgba(236,228,208,.25)" stroke-width=".8"/>
-<rect x="5.5" y="13.5" width="34" height="6" rx="3" fill="url(#trl)"/><rect x="5.5" y="44.5" width="16" height="6" rx="3" fill="url(#trl)"/>
-<g transform="translate(42 16.5) scale(1.35)"><circle r="8.5" fill="url(#tknob)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><circle r="5.6" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><path d="M-5.5 -3 A6.4 6.4 0 0 1 -1 -6.2" stroke="#fff7dc" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>
-<g transform="translate(23 47.5) scale(1.35)"><circle r="8.5" fill="url(#tknob)" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><circle r="5.6" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><path d="M-5.5 -3 A6.4 6.4 0 0 1 -1 -6.2" stroke="#fff7dc" stroke-width="1.2" fill="none" stroke-linecap="round"/></g></svg>` };
-const TABS = [['today', 'Today', TAB_ART.today], ['matches', 'Rivals', TAB_ART.matches], ['armory', 'Armory', TAB_ART.armory], ['settings', 'Settings', TAB_ART.settings]];
+// Handoff 174 (Matthew 2026-12-23): the icons in 3D metal, each centered in the same 28 px box: war banner, our gold crown, crossed swords, dials.
+// The other tabs rest in pewter (CSS filter); the open one is full color with a soft gold glow and a gold label.
+const tabPic = (n, pad) => `<img src="menu/${n}.webp" alt="" decoding="sync" style="padding:${pad}px">`;
+const TABS = [['today', 'Today', tabPic('today', .75)], ['matches', 'Rivals', crown(30)], ['armory', 'Armory', tabPic('swords', 2.75)], ['settings', 'Settings', tabPic('settings', 1.5)]];
 function curTab(){ const o = $('#page'); return o ? (['invites', 'rival', 'chronicle'].includes(o.dataset.view) ? 'matches' : o.dataset.view) : 'today'; }
 // My Side Quests lights the tab its back button goes to (it is opened from Today or Settings, not only the Armory).
 function litTab(){ return curTab() === 'armory' && ['missions', 'titles'].includes(pageState.weapon) && cameFrom() || curTab(); }
@@ -1812,7 +1793,7 @@ function tabBar(){
   if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; document.body.appendChild(bar); }
   const cur = litTab();
   const unseen = (S.seen || '') < resultDay() && dayCrowns(resultDay()).of > 0;
-  bar.innerHTML = `<div>${TABS.map(([id, name, ic]) => `<button class="${id === cur ? 'on' : ''}${id === 'matches' && unseen ? ' badge' : ''}" aria-label="${name}" onclick="goTab('${id}')">${ic()}<span>${name}</span></button>`).join('')}</div>`;
+  bar.innerHTML = `<div>${TABS.map(([id, name, ic]) => `<button class="${id === cur ? 'on' : ''}${id === 'matches' && unseen ? ' badge' : ''}" aria-label="${name}" onclick="goTab('${id}')">${ic}<span>${name}</span></button>`).join('')}</div>`;
 }
 function goTab(id){
   if (id === curTab() && !(id === 'armory' && ['missions', 'titles'].includes(pageState.weapon))) return;
@@ -1962,11 +1943,11 @@ function goldPitch(){
   const s = smallScreen(), w = s ? 105 : 153, z = s ? 38 : 50, rs = rivals(), open = resultDay(), Y = dynPlans && dynPlans.year;
   const shield = (c, l, x) => `<span class="cr">${crestSvg(c, l, 'iron', x)}</span>`;
   let won = 0; for (const m of rs) for (let d = addDays(open, -29); d <= open; d = addDays(d, 1)) if (dayWon(pair(m, d))) won++;
-  return `<div class="pitch">${rstage(s ? 109 : 160, `<div class="on"><span class="side me">${shield(myCrest(), 'Y', s ? 46 : 66)}</span>
+  return `<div class="pitch"><div class="above">${rstage(s ? 109 : 160, `<div class="on"><span class="side me">${shield(myCrest(), 'Y', s ? 46 : 66)}</span>
       <img src="${crownSrc('gold', w)}" alt="Gold crown" width="${w}" height="${Math.round(w * 68 / 84)}"><span class="side">${rs.slice(0, 3).map(m => shield(crestOf(m), initial(m.name), z)).join('')}</span></div>`)}
     <div class="rhead"><p class="lbl gold">${capWord(rs.length)} all-time crowns unclaimed</p><div class="d">Keep every crown you win</div>
       <p class="dim">${won > 2 ? `You took <b>${won} crowns</b> in the last 30 days.<br>Free play stops there.` : 'Free play shows the last 30 days.'}<br>Dynasty keeps every crown from today on.</p></div>
-    <div class="also"><b>Plus five more weapons and up to 12 rivals</b><div class="cells">${[['fortress', 'Fortress'], ['banish', 'Banish'], ['ceasefire', 'Ceasefire'], ['treasury', 'Treasury'], ['herald', 'Herald']].map(([k, n]) => `<div><img src="weapons/${k}-192.webp" alt=""><i>${n}</i></div>`).join('')}</div></div>
+    <div class="also"><b>Plus five more weapons and up to 12 rivals</b><div class="cells">${[['fortress', 'Fortress'], ['banish', 'Banish'], ['ceasefire', 'Ceasefire'], ['treasury', 'Treasury'], ['herald', 'Herald']].map(([k, n]) => `<div><img src="weapons/${k}-192.webp" alt=""><i>${n}</i></div>`).join('')}</div></div></div>
     ${grantCard()}<div class="rgap"></div>
     <div class="rpin">${Y ? `<p class="price"><b>${Y.price} per year</b>${Y.month ? ` <span class="dim">· just ${Y.month} a month</span>` : ''}</p>` : ''}
       <button class="main gold-btn" onclick="openGold('record')">Get Dynasty</button><p class="faint">Cancel any time. Dynasty never changes who wins.</p></div></div>`;
@@ -4993,7 +4974,7 @@ function demoDays(n){
   if (armyKnown()) { todayMin = S.army.m; armyCounting = false; }   // opened earlier today: the army is already standing
   await deviceId().catch(()=>{});
   if (!S.setup) await clipCheck();
-  await Promise.race([crestsLoaded, new Promise(ok => setTimeout(ok, 1000))]);   // the pictures are inside the app, so this is a blink
+  await Promise.race([picsLoaded, new Promise(ok => setTimeout(ok, 1000))]);   // the pictures are inside the app, so this is a blink
   render();
   if (!S.setup) openLinked();
   ageDaily();

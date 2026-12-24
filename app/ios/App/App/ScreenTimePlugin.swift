@@ -1618,6 +1618,7 @@ extension ScreenTimePlugin {
     // Red and Orange minutes by hour for the last `days` days, and when Red minutes last grew. Read by Royal Advisor and Missions.
     @objc func redHours(_ call: CAPPluginCall) {
         let d = Weapons.d, n = max(1, min(40, call.getInt("days") ?? 14))
+        if Weapons.settleGap(after: 60) { Self.work.async { Weapons.startQuests() } }   // the medal lands while Conquer is open too; then tomorrow's window is set
         var out: [String: Any] = [:]
         for i in 0..<n {
             guard let date = Calendar.current.date(byAdding: .day, value: -i, to: Date()) else { continue }

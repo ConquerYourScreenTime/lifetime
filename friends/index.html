@@ -4000,6 +4000,22 @@ function missionsCheck(){
   }
   if (JSON.stringify(S.missions) !== before) save();
 }
+// While Conquer stays open, a finished quest is confirmed by itself (Matthew 2026-12-24: "it took an oddly long time to confirm").
+// Before, the phone was only asked again the next time the app was opened. Read again while a quest waits, or once the numbers
+// are 4 minutes old (after 5 they no longer count as proof); the page is drawn again only when a quest's state changes.
+let questsBusy = false, questsSeen = '';
+async function questsLive(){
+  if (questsBusy || document.hidden || !S.setup || !WH || busy || armyCounting || armyMarching || $('#sheet,#reveal,#dawn') || ($('#page') && pageState.weapon !== 'missions')) return;
+  const waits = m => m.sub.startsWith('Waiting') || m.sub.startsWith('Confirming');
+  if (missionsToday().some(waits) || nowSec() - WH.readAt > 240) {
+    questsBusy = true;
+    try { WH = await ST.redHours({days:22}); missionsCheck(); } catch (e) {} finally { questsBusy = false; }
+  }
+  const now = missionsToday().map(m => m.state + waits(m)).join();
+  if (questsSeen && now !== questsSeen) render();
+  questsSeen = now;
+}
+setInterval(questsLive, 15000);
 function medals(){ const c = medalCounts(); return c.dawn + c.vigil + c.hold; }
 // Handoff 169 (Matthew 2026-12-23): the three medals on the lit stage, the chosen one bigger with its goal and progress below.
 // The first open after a new medal is won plays it once on that medal (handoff 121; Reduce Motion skips it).

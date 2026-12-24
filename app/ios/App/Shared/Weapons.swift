@@ -186,10 +186,17 @@ enum Weapons {
         // iOS doesn't always deliver a window's end (Matthew 2026-12-12: the 10 AM to noon watch ran with no Red, no medal came,
         // and the next open started a fresh watch at 1:21 PM). So a window of today's that already ran its full 2 hours with no
         // Red to restart it (Red would have moved its end later) wins here, before anything new is started.
-        let gapEnd = d?.double(forKey: "q-gap-end") ?? 0
-        let missedEnd = gapEnd > 0 && gapEnd <= now() && Calendar.current.isDateInToday(Date(timeIntervalSince1970: gapEnd))
-        if missedEnd { log("quest gap window ended unseen, settling"); questSet("gap2", won: true, at: Date(timeIntervalSince1970: gapEnd)) }
+        let missedEnd = settleGap()
         if force || missedEnd || !running.contains("q-gap") { questGap(from: max(Date(), Calendar.current.startOfDay(for: Date()).addingTimeInterval(10 * 3600))) }
+    }
+    // Awards "Two hours with no Red apps" once today's window has run out, without waiting for iOS to report its end: iOS only
+    // does that the next time the phone is used, and sometimes not at all. True if the window is over.
+    @discardableResult static func settleGap(after grace: Double = 0) -> Bool {
+        let end = d?.double(forKey: "q-gap-end") ?? 0
+        guard end > 0, end + grace <= now(), Calendar.current.isDateInToday(Date(timeIntervalSince1970: end)) else { return false }
+        if d?.string(forKey: questKey("gap2")) == nil { log("quest gap window ended unseen, settling") }
+        questSet("gap2", won: true, at: Date(timeIntervalSince1970: end))
+        return true
     }
     // A fresh 2-hour window for "Two hours with no Red apps". None once today's is settled or the window would pass midnight.
     static func questGap(from requested: Date) {
@@ -212,7 +219,7 @@ enum Weapons {
         center.stopMonitoring([n])
         do { try center.startMonitoring(n, during: DeviceActivitySchedule(intervalStart: cal.dateComponents(parts, from: start), intervalEnd: cal.dateComponents(parts, from: end), repeats: false),
                                      events: [DeviceActivityEvent.Name("red1"): gapEvent(red)]) }
-        catch { d?.set(true, forKey: "quest-watch-failed"); log("quest gap watch failed: \(error.localizedDescription)") }
+        catch { d?.set(true, forKey: "quest-watch-failed"); d?.removeObject(forKey: "q-gap-end"); log("quest gap watch failed: \(error.localizedDescription)") }
     }
     // Any Red use (1 minute) restarts the window (Matthew 2026-12-07: the medal means no Red apps at all; up to 14 minutes
     // used to slip through). Only Red used after the window starts counts.

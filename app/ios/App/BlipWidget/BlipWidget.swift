@@ -230,7 +230,7 @@ private struct Pic: View {
     }
 }
 // The dark coin behind a crest's crown. A picture, because a tinted Home Screen paints a drawn circle solid white.
-private let badge = UIGraphicsImageRenderer(size: CGSize(width: 120, height: 120)).image { c in
+private let crownCoin = UIGraphicsImageRenderer(size: CGSize(width: 120, height: 120)).image { c in
     let r = CGRect(x: 2.5, y: 2.5, width: 115, height: 115)
     UIColor(red: 0.102, green: 0.090, blue: 0.078, alpha: 1).setFill(); c.cgContext.fillEllipse(in: r)
     UIColor(red: 0.788, green: 0.647, blue: 0.290, alpha: 1).setStroke(); c.cgContext.setLineWidth(5); c.cgContext.strokeEllipse(in: r)
@@ -244,7 +244,7 @@ private struct CrestPic: View {
             .overlay(alignment: .topTrailing) {
                 if crowned {
                     ZStack {
-                        Pic(image: badge)
+                        Pic(image: crownCoin)
                         Pic(image: UIImage(named: "CrownGold")).frame(width: width * 0.31, height: width * 0.31 * 68 / 84)
                     }
                     .frame(width: width * 0.46, height: width * 0.46).offset(x: width * 0.18, y: -width * 0.14)

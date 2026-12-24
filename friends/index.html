@@ -115,12 +115,23 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .rr{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:11px 4px 11px 0;background:none;border:0;border-bottom:1px solid rgba(236,228,208,.07);border-radius:0;color:var(--ink);font-weight:400;text-align:center}.rr.many{padding:8px 4px 8px 0}.rr .grow{min-width:0}.rr .grow>b{font-size:18px;font-weight:600}.rr .rtitle{display:block;margin:0}
 .rr .by{display:block;font-size:14px;color:var(--dim);margin-top:1px}.rr .by b{font-size:22px;line-height:1.1;color:var(--ink)}.rr .by.g,.rr .by.g b{color:#ecd283}
 .armies{position:relative;display:flex;margin:0 -6px;gap:26px}.armies>div{flex:1;min-width:0;text-align:center}.armies span{font-size:14px}.armies b{display:block;font-size:44px;line-height:1.05}
-.wk{display:flex;margin:18px 0 0;padding:12px 0;border-top:1px solid rgba(236,228,208,.09);border-bottom:1px solid rgba(236,228,208,.09)}.wk>div{flex:1;text-align:center;font-size:12.5px;color:var(--dim)}.wk>div>span{height:28px;display:flex;align-items:center;justify-content:center}.wk>div>span>i{width:7px;height:7px;border-radius:50%;background:rgba(236,228,208,.22)}.wk .now{color:var(--ink);font-weight:600}
+.wk{display:flex;margin:18px 0 0;padding:12px 0;border-top:1px solid rgba(236,228,208,.09);border-bottom:1px solid rgba(236,228,208,.09)}.wk>*{flex:1;min-width:0;margin:0;padding:0;background:none;border:0;border-radius:0;text-align:center;font-size:12.5px;font-weight:400;color:var(--dim)}.wk>*>span{height:28px;display:flex;align-items:center;justify-content:center}.wk>div>span>i{width:7px;height:7px;border-radius:50%;background:rgba(236,228,208,.22)}.wk .now{color:var(--ink);font-weight:600}
 .st3{display:flex;margin:14px 0 12px}.st3>div{flex:1;min-width:0;text-align:center;font-size:13px;color:var(--dim)}.st3 b{display:flex;justify-content:center;align-items:center;height:32px;font-size:26px;color:var(--ink)}
+/* Handoff 191: one rival's page is this week's battle, then three rows; the battle log is a calendar in a sheet. */
+.wk.top{border-bottom:0;padding-bottom:0;margin-top:14px}.ways{margin-top:14px}.one .wk.top{margin-top:10px;padding-top:9px}.one .ways{margin-top:10px}
+.ways button{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;margin:0;padding:7px 0;background:none;border:0;border-top:1px solid rgba(236,228,208,.09);border-radius:0;text-align:left;color:var(--ink);font-weight:400}
+.one .ways button{min-height:58px;padding:5px 0}.one .rgap{height:66px}
+.ways i{flex:0 0 44px;display:flex;justify-content:center;line-height:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}.ways .grow{min-width:0}.ways b{display:block;font-size:19px;line-height:1.2}.ways .s15{margin-top:2px}
+.lg{text-align:center;font-variant-numeric:lining-nums}.lg h2,.lg p{margin:0}.lg .who{display:flex;justify-content:center;gap:22px;margin:12px 0 2px}.lg .who>div{flex:1;min-width:0;max-width:130px}.lg .who b{display:block;font-size:42px;line-height:1.05;font-variant-numeric:lining-nums}.lg .who span{font-size:14px;color:var(--dim)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;margin-top:18px;border-top:1px solid rgba(236,228,208,.09);padding-top:14px}.cal>span{font-size:12px;color:var(--faint);padding-bottom:4px}
+.cal>div,.cal>button{position:relative;box-sizing:border-box;height:52px;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:400;color:var(--dim)}.cal em{font-style:normal;height:24px;display:flex;align-items:center}
+.cal>div{color:#55555c}.cal>div.now{color:var(--dim)}.cal>.on{background:rgba(236,228,208,.1);color:var(--ink);font-weight:600}.cal i{position:absolute;top:6px;right:8px;width:5px;height:5px;border-radius:50%;background:var(--dim)}
+.lkey{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--dim);margin-top:12px}.lkey>span{flex:none;display:flex;align-items:center;gap:6px}.lkey>span:nth-child(2){flex:0 1 auto;min-width:0}
+@media (max-height:740px){.ways,.one .ways{margin-top:8px}.cal{margin-top:10px;padding-top:8px;gap:1px 0}.cal>div,.cal>button{height:42px}.cal em{height:21px}.lg .who{margin-top:4px}.lg .who b{font-size:36px}.lkey{margin-top:6px}}
 .beat{display:flex;align-items:center;gap:14px;padding:9px 0;font-size:16px;line-height:1.3}.beat>span{flex:none;width:42px;display:flex;justify-content:center}
 .offer{margin:16px 0 0;padding:14px 16px 12px;border-color:rgba(201,165,74,.5);background:radial-gradient(120% 130% at 100% 0%,rgba(138,36,51,.42),transparent 62%),var(--card)}.offer .d{font-size:18.5px;letter-spacing:-.2px;line-height:1.25;white-space:nowrap}.offer .faint{font-size:12.5px;line-height:1.4}.offer .slots{display:flex;justify-content:space-between;margin:13px 2px 10px}.offer .slots>*{flex:none}
 .arms{position:relative;flex:none;width:114px;height:68px;--f:66px}.arms .wp{position:absolute;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.five{display:flex;justify-content:center;gap:14px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
-.rpin{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;padding:22px max(20px,calc(50vw - 220px)) 12px;background:linear-gradient(transparent,var(--bg) 24px);text-align:center;pointer-events:none}.rpin button{margin:0;pointer-events:auto}.rpin .link{margin-top:2px}.rgap{height:78px}.rgap.two{height:118px}
+.rpin{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;padding:22px max(20px,calc(50vw - 220px)) 12px;background:linear-gradient(transparent,var(--bg) 24px);text-align:center;pointer-events:none}.rpin button{margin:0;pointer-events:auto}.rpin .link{margin-top:2px}.rpin:has(.pair){padding-top:14px;padding-bottom:10px;background:linear-gradient(transparent,var(--bg) 14px)}.rpin .pair{display:flex;gap:10px}.rpin .pair button{height:50px;min-height:0;padding-top:0;padding-bottom:0}.rpin .pair .oxbtn{flex:1;min-width:0}.rpin .pair .codeb{flex:0 0 37%;padding:0 6px;font-size:16px;white-space:nowrap;background:#2a2a31;color:var(--ink);border:1px solid rgba(236,228,208,.1)}.rgap{height:78px}.rgap.two{height:118px}
 /* Handoff 172: All time without Dynasty. The crown stands between the crests; the price and the button stay put. */
 .pitch .rstage .on{align-items:flex-end;left:8px;right:8px}.pitch .rstage .on>img{flex:none;margin:0 1px -3px;filter:drop-shadow(0 8px 9px rgba(0,0,0,.6))}.pitch .side{flex:1;display:flex}.pitch .side.me{justify-content:center}
 .pitch .cr{position:relative;line-height:0;filter:drop-shadow(0 5px 6px rgba(0,0,0,.6))}.pitch .cr:first-child{z-index:2}.pitch .cr:nth-child(2){z-index:1}.pitch .cr+.cr{margin-left:-22px}
@@ -193,12 +204,6 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .rbook{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rbook .card{margin:0;padding:14px}.rbook b.d{font-size:32px;display:block;margin-bottom:4px}
 .chron{gap:14px}
 .tiles.stat>div{padding:14px 6px}.tiles.stat b{font-size:26px;margin:0 0 4px}
-.blog{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
-.blog button{aspect-ratio:1;border-radius:8px;background:var(--card);border:1px solid rgba(236,228,208,.07);display:flex;align-items:center;justify-content:center;padding:0;min-height:0}
-.blog button{position:relative}.blog button i.cc{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--dim)}
-.blog button.e{background:transparent}.blog button.on{border:1.5px solid var(--ink)}
-.blog .dash{color:var(--faint)}
-.bkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--dim);font-size:13px;margin-top:10px}.bkey span{width:8px}.bkey i{display:inline-flex}
 .dynrow{display:flex;gap:12px;align-items:center;width:100%;background:transparent;border-top:1px solid var(--line);border-radius:0;padding:16px 0;margin-top:18px;text-align:left;font-weight:400;color:var(--ink)}
 .ctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
 .ct{background:var(--card);border-radius:14px;padding:10px 2px;font-size:12px;font-weight:400;color:var(--dim);display:flex;flex-direction:column;align-items:center;border:1.5px solid transparent;width:auto}
@@ -282,10 +287,6 @@ body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .grp .see{min-height:52px;font-weight:500;font-size:16px}.grp .see .i{width:24px}
 .dcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0;padding:15px 16px;border-radius:20px;border:1px solid rgba(201,165,74,.55);background:linear-gradient(135deg,rgba(201,165,74,.17),rgba(201,165,74,.03));color:var(--ink)}.dcard .d{font-size:20px;display:block}.dcard .faint{display:block;font-size:14px;font-weight:400;text-wrap:balance}
 .chev{color:var(--faint);font-size:20px}
-.cal{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0 10px}
-.cal i{aspect-ratio:1;border-radius:6px;background:var(--card2);display:flex;align-items:center;justify-content:center}
-.cal i.w{background:linear-gradient(160deg,#e8cd7e,#b8913a)}
-.cal i.e{background:transparent;border:1px dashed rgba(255,255,255,.1)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .tiles>div{border-radius:16px;padding:12px 6px;text-align:center;font-size:13px;color:var(--faint)}
 .tiles b{display:block;font-size:15px;color:var(--ink);margin-top:2px}
@@ -795,7 +796,8 @@ function crestSheet(code){
     <p class="lbl" style="margin:8px 0 0">Emblem</p>
     <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 48)}</i><span>${label(e)}</span></button>`).join('')}</div>
     <p class="faint" style="margin:14px 0 0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the name and crest you choose.'}</p>
-    ${!me && curTab() === 'settings' ? `<button class="danger" style="margin-top:18px" onclick="crestDraft=null;confirmEnd('${code}')">End rivalry</button>` : ''}</div>`);
+    ${!me && curTab() === 'settings' ? `<button class="danger" style="margin-top:18px" onclick="crestDraft=null;confirmEnd('${code}')">End rivalry</button>` : ''}
+    ${!me && curTab() === 'matches' ? '<p class="faint" style="margin:6px 0 0;text-align:center">To end this rivalry, go to Settings.</p>' : ''}</div>`);
 }
 // A rival opened from Settings goes back to the list of rivalries.
 function crestDone(code){ closeSheet(); if (code !== 'me' && curTab() === 'settings') rivalsSheet(); }
@@ -1966,7 +1968,7 @@ const TABN = {today:'Today', matches:'Rivals', armory:'Armory', settings:'Settin
 function cameFrom(){ const o = $('#page'), f = o && o.dataset.from; return f && TABN[f] && f !== curTab() ? f : null; }
 function backBtn(label, action){ const f = cameFrom(); return f ? `<button class="back" onclick="goBack('${f}')">‹ ${TABN[f]}</button>` : `<button class="back" onclick="${action}">‹ ${label}</button>`; }
 function goBack(f){
-  pageState.weapon = null; pageState.logDay = null;
+  pageState.weapon = null;
   if (f === 'today') showToday(); else if (f === 'armory') openArmory(); else openPage(f);
   const o = $('#page'); if (o && o.dataset.from !== f) { o.dataset.from = f; repaint(); }
 }
@@ -2041,14 +2043,13 @@ const rtop = (title, share) => `<div class="rtop"><h1>${title}</h1>${share ? `<b
 // The button above the tab bar. Full ranks: no button.
 function rpin(){
   if (!Net.on() || rivalryCount() >= maxRivals()) return '';
-  const first = !rivals().length;
-  return `<div class="rgap${first ? ' two' : ''}"></div><div class="rpin"><button class="oxbtn" onclick="newInvite()">Challenge a ${first ? 'friend' : 'rival'}</button>${first ? '<button class="link" style="color:#ecd283" onclick="openJoin()">I have a code from a friend</button>' : ''}</div>`;
+  if (!rivals().length) return `<div class="rgap two"></div><div class="rpin"><button class="oxbtn" onclick="newInvite()">Challenge a friend</button><button class="link" style="color:#ecd283" onclick="openJoin()">I have a code from a friend</button></div>`;
+  return `<div class="rgap"></div><div class="rpin"><div class="pair"><button class="oxbtn" onclick="newInvite()">Challenge a rival</button><button class="codeb" aria-label="I have a code from a friend" onclick="openJoin()">I have a code</button></div></div>`;
 }
-// How the list ends: the code link and how many rivals you hold.
+// How the list ends: how many rivals you hold.
 function ranksEnd(){
   const n = rivalryCount(), max = maxRivals(), inv = waiting().length;
-  return `${Net.on() && n < max ? '<div style="text-align:center;margin-top:12px"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>' : ''}
-    <p class="faint" style="text-align:center;margin:4px 0 0">${!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty.` : n >= max ? `${n} of ${n} rivals. Your ranks are full.` : `${rivals().length} of ${max} rivals${inv ? ', ' + plural(inv, 'invite', 'invites') + ' waiting' : ''}. Your one army fights in every rivalry.`}</p>`;
+  return `<p class="faint" style="text-align:center;margin:14px 0 0">${!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty.` : n >= max ? `${n} of ${n} rivals. Your ranks are full.` : `${rivals().length} of ${max} rivals${inv ? ', ' + plural(inv, 'invite', 'invites') + ' waiting' : ''}. Your one army fights in every rivalry.`}</p>`;
 }
 // Above the stage: results waiting to be opened, or before 8 AM yesterday's sealed ones.
 function sealNow(rs){
@@ -2154,34 +2155,15 @@ function pickTab(t){
 }
 
 // ---------- Your crowns (free: the last 30 days, per rival) ----------
-// One rival's crowns (handoff section 24): opened from a row on Battles.
-// Handoff 149 (Matthew 2026-12-18): battle log, Chronicle, then Dynasty (all-time crown, months and record book as
-// one-line rows while empty), then the recruiting block (with one rival the Rivals tab IS this page).
+// One rival's page (handoff 191, Matthew 2026-12-24): this week's battle, then the Chronicle, the battle log and the all-time
+// crown, one row each. With one rival the Rivals tab IS this page, so it also carries the free week and the challenge button.
 function rivalView(){
   const rs = rivals();
   if (!rs.length) return matchesView();
   const m = rs.find(x => x.code === pageState.rival) || rs[0], open = resultDay(), nm = esc(m.name);
-  const ws = weekStart(open), wk = totals(m, ws, open), t30 = totals(m, addDays(open, -29), open), d = wk.a - wk.b, shared = !d && weekWon(m, wk, ws, open);
-  // The last 30 days: wins, losses, the longest run of wins, and each day's mark for the battle log.
-  let wins = 0, losses = 0, run = 0, best = 0, cells = '', anyCc = false;
-  const sel = pageState.logDay && pageState.logDay > addDays(open, -30) && pageState.logDay <= open ? pageState.logDay : null;
-  let shown = sel;
-  for (let i = 0; i < 30 && !shown; i++) if (pair(m, addDays(open, -i))) shown = addDays(open, -i);
-  // Improvement 6: the log starts on the rivalry's first day, not 30 days of dashes.
-  const logFrom = m.startDay && m.startDay > addDays(open, -29) ? m.startDay : addDays(open, -29);
-  for (let i = 29; i >= 0; i--) {
-    const day = addDays(open, -i), p = pair(m, day);
-    if (day < logFrom) continue;
-    if (dayWon(p)) { wins++; run++; best = Math.max(best, run); } else { run = 0; if (dayLost(p)) losses++; }
-    const mark = dayMark(p, 18);
-    const cc = !!(S.rcc && S.rcc[m.code] && S.rcc[m.code][day]); if (cc) anyCc = true;
-    cells += `<button class="${p ? '' : 'e'} ${day === shown ? 'on' : ''}" ${p ? `onclick="pageState.logDay='${day}';repaint()"` : 'disabled'} aria-label="${shortDate(day)}${cc ? ', app colors changed' : ''}">${mark}${cc ? '<i class="cc"></i>' : ''}</button>`;
-  }
-  const sp = shown && pair(m, shown);
-  const logHead = sp ? `${toDate(shown).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})} · ${fmt(sp[0])} to ${fmt(sp[1])}` : '';
-  const mc = myCrest(), up = t30.a - t30.b, champIn = champWait(m, open), champBy = ((S.champ || {})[m.code] || {}).by;   // handoff 158: no champion before day 30
-  const endLabel = open === addDays(today(), -1) ? 'Yesterday' : shortDate(open);
-  const dayOne = !shown && m.startDay && m.startDay >= addDays(today(), -1), sm = smallScreen(), w = sm ? 104 : 128;
+  const ws = weekStart(open), wk = totals(m, ws, open), d = wk.a - wk.b, shared = !d && weekWon(m, wk, ws, open);
+  const log = battleLog(m), one = rs.length === 1, mc = myCrest();
+  const dayOne = !log.last && m.startDay && m.startDay >= addDays(today(), -1), sm = smallScreen(), w = one ? (sm ? 100 : 108) : sm ? 104 : 128;
   const lastWk = ws < weekStart(today()), over = weekStart(addDays(open, 1)) > ws, monday = weekStart(today()) === today();
   const late = new Date().getHours() >= REVEAL_HOUR && m.startDay && m.startDay <= open && them(m, open) == null ? `Waiting for ${nm}'s army.` : '';
   const say = dayOne ? (m.startDay >= today() ? 'First battle today' : 'First battle ' + weekday(m.startDay))
@@ -2190,33 +2172,69 @@ function rivalView(){
   const sub = dayOne ? `Result ${addDays(m.startDay, 1) === today() ? 'today' : 'tomorrow'} at 8 AM.` : wk.n && late ? late
     : over ? `A new week has begun. First result ${monday ? 'tomorrow' : 'today'} at 8 AM.` : `The weekly crown is decided ${lastWk ? 'today' : 'Monday'} at 8 AM.`;
   const army = (name, v, lead) => `<div><span class="dim clip">${name}</span>${wk.n ? `<b class="d ${lead ? 'gold' : ''}">${fmt(v)}</b>` : ''}</div>`;
-  // The week, day by day: a crown for each battle, a seal until 8 AM, a dot for the days to come.
-  const strip = Array.from({length:7}, (_, i) => { const day = addDays(ws, i), now = day === today();
-    return `<div class="${now ? 'now' : ''}"><span>${day > today() ? '<i></i>' : day > open ? seal(26) : dayMark(pair(m, day), 24)}</span>${now ? 'Today' : weekday(day).slice(0, 3)}</div>`; }).join('');
-  const champ = champIn <= 0 && (up > 0 || !up && champBy === 'me');
-  return `<div class="rv">${rs.length > 1 || cameFrom() ? backBtn('Rivals', "pageState.logDay=null;openPage('matches')") : ''}
-    ${rtop('You vs ' + nm, rs.length === 1)}
+  // The week, day by day: a crown for each battle (it opens that day in the log), a seal until 8 AM, a dot for the days to come.
+  const strip = Array.from({length:7}, (_, i) => { const day = addDays(ws, i), now = day === today(), p = day <= open && pair(m, day);
+    const mark = `<span>${day > today() ? '<i></i>' : day > open ? seal(26) : dayMark(p, 24)}</span>${now ? 'Today' : weekday(day).slice(0, 3)}`;
+    return p ? `<button aria-label="${shortDate(day)}. ${battleSay(p, nm)}" onclick="logSheet('${m.code}','${day}')">${mark}</button>` : `<div class="${now ? 'now' : ''}">${mark}</div>`; }).join('');
+  const row = (icon, title, line, tap) => `<button onclick="${tap}"><i>${icon}</i><span class="grow"><b class="d">${title}</b><span class="dim s15 clip">${line}</span></span><span class="chev">›</span></button>`;
+  const chapter = m.startDay && m.startDay <= open ? chronicle(m).weeks.find(c => !c.now) : null;
+  const ever = dynasty() ? reignStats(m) : null, lead = ever ? ever.a - ever.b : 0;
+  return `<div class="rv${one ? ' one' : ''}">${rs.length > 1 || cameFrom() ? backBtn('Rivals', "openPage('matches')") : ''}
+    ${rtop('You vs ' + nm, one)}
     ${sealNow([m])}
     ${rstage(Math.round(w * 1.125) + 58, `<div class="on two"><span>${worn(mc, 'Y', w, d > 0 || shared)}</span><b class="d gold" style="font-size:24px">vs</b><span><button class="crestbtn" aria-label="Edit ${nm}'s name or crest" onclick="crestSheet('${m.code}')">${worn(crestOf(m), initial(m.name), w, d < 0 || shared)}</button></span></div>`)}
     <div class="armies">${army('You', wk.a, d > 0 || shared)}${army(nm, wk.b, shared)}</div>
     <div class="rhead" style="margin-top:${sm ? 4 : 8}px"><b class="${d > 0 || shared ? 'gold' : ''}">${say}</b><p class="dim s15" style="margin-top:2px">${sub}</p></div>
-    ${rs.length === 1 ? grantCard() : ''}
-    <div class="wk">${strip}</div>
-    ${!shown ? '' : `<div class="st3"><div><b class="d">${wins}–${losses}</b>Battles won</div><div><b class="d">${best}</b>Longest streak</div>
-      <div>${t30.n && champIn > 0 ? `<b class="d">${champIn}</b>${champIn === 1 ? 'Day' : 'Days'} to champion` : `<b class="d">${!t30.n ? '–' : crown(28, champ ? 'gold' : 'pewter')}</b>${!t30.n ? 'No 30-Day title yet' : champ ? '30-Day Champion' : up < 0 || champBy ? nm + ' is 30-Day Champion' : '30-Day title level'}`}</div></div>`}
-    ${m.startDay && m.startDay <= open ? `<button class="dynrow" style="margin-top:0" onclick="openPage('chronicle')">${seal(24)}<span class="grow">The Chronicle of you and ${nm}</span><span class="chev">›</span></button>` : ''}
-    ${!shown ? '' : `    <div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl" style="margin:0">Battle log · 30 days</span><span class="dim" style="font-size:13px">${logHead}</span></div>
-    <div class="blog">${cells}</div>
-    <div class="spread faint" style="margin-top:6px"><span>${shortDate(logFrom > open ? open : logFrom)}</span><span>${endLabel}</span></div>
-    <div class="bkey">${crown(16, 'gold')} You won <span></span>${crown(16, 'pewter')} ${nm} won <span></span>${steel(18)} Stalemate <span></span>– No battle${anyCc ? ' <span></span><i class="cc" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dim);vertical-align:middle;margin-right:4px"></i>App colors changed' : ''}</div>
-    ${shown && S.rcc && S.rcc[m.code] && S.rcc[m.code][shown] ? `<p class="dim s15" style="margin:6px 0 0">${nm} changed their app colors.</p>` : ''}
-    <p class="faint" style="margin:6px 0 0">Tap a day for the score.</p>
-`}
-    ${dynasty() ? `<p class="lbl gold" style="margin:22px 0 8px">Dynasty</p>${allTimeCard(m).replace('class="card row atc', 'style="margin-top:0" class="card row atc')}${rs.length === 1 ? reignExtras(true) : ''}`
-      : `<button class="dynrow" onclick="openGold('record')">${crown(20, 'pewter')}<span class="grow">Who holds the all-time crown? See it with Dynasty</span><span class="chev">›</span></button>`}
-    <div style="text-align:center;margin-top:18px"><button class="link" onclick="crestSheet('${m.code}')">Edit name or crest</button></div>
-    <p class="faint" style="text-align:center;margin:0;text-wrap:balance">${m.startDay ? `Rivals since ${longDate(m.startDay)}. ` : ''}To end this rivalry, go to Settings.</p>
-    ${rs.length === 1 ? ranksEnd() : ''}${rpin()}</div>`;
+    <div class="wk top">${strip}</div>
+    <div class="ways">${m.startDay && m.startDay <= open ? row(seal(42), 'The Chronicle', chapter ? `Week ${chapter.no}: ${chapter.title}` : 'The war begins', "openPage('chronicle')") : ''}
+      ${log.last ? row(crown(40, log.wins >= log.losses ? 'gold' : 'pewter'), 'Battle log', `${log.wins}–${log.losses} · ${champSay(m)}`, `logSheet('${m.code}')`) : ''}
+      ${ever ? row(crown(40, lead >= 0 ? 'gold' : 'pewter'), 'All-time crown', !ever.n ? 'Up for grabs' : lead ? `${lead > 0 ? 'You lead' : nm + ' leads'} by ${fmt(Math.abs(lead))}` : 'Level', `allTimeSheet('${m.code}')`)
+        : row(crown(40, 'pewter'), 'All-time crown', 'See who holds it with Dynasty', "openGold('record')")}</div>
+    ${one ? grantCard() : ''}
+    <div style="text-align:center;margin-top:10px"><button class="link" onclick="crestSheet('${m.code}')">Edit ${nm}'s name or crest</button></div>
+    ${one ? ranksEnd() + rpin() : ''}</div>`;
+}
+// The battle log: the last 30 days against one rival, never earlier than the first battle.
+function battleLog(m){
+  const open = resultDay(), r = {wins:0, losses:0, best:0, last:null, from:m.startDay && m.startDay > addDays(open, -29) ? m.startDay : addDays(open, -29)};
+  let run = 0;
+  for (let d = r.from; d <= open; d = addDays(d, 1)) {
+    const p = pair(m, d); if (p) r.last = d;
+    if (dayWon(p)) { r.wins++; r.best = Math.max(r.best, ++run); } else { run = 0; if (dayLost(p)) r.losses++; }
+  }
+  return r;
+}
+// Handoff 158: no champion before day 30. On a level title the last holder keeps it.
+function champSay(m){
+  const open = resultDay(), wait = champWait(m, open), t = totals(m, addDays(open, -29), open), d = t.a - t.b, by = ((S.champ || {})[m.code] || {}).by;
+  return wait > 0 ? plural(wait, 'day', 'days') + ' to champion' : d > 0 || !d && by === 'me' ? 'You are 30-Day Champion' : d < 0 || by ? esc(m.name) + ' is 30-Day Champion' : '30-Day title level';
+}
+const battleSay = (p, nm) => perfect(p) ? 'Both armies stood unbroken.' : p[0] === p[1] ? 'A stalemate.' : `${p[0] > p[1] ? 'You' : nm} won by ${fmt(Math.abs(p[0] - p[1]))}.`;
+function logSheet(code, day){
+  const m = rivals().find(x => x.code === code), log = m && battleLog(m); if (!log || !log.last) return;
+  const open = resultDay(), nm = esc(m.name), shown = day && pair(m, day) ? day : log.last, p = pair(m, shown), both = perfect(p);
+  const colors = d => !!(S.rcc && S.rcc[code] && S.rcc[code][d]);
+  let cells = '', stale = false;
+  for (let d = weekStart(log.from); d <= addDays(weekStart(today()), 6); d = addDays(d, 1)) {
+    const q = d >= log.from && d <= open ? pair(m, d) : null, num = +d.slice(8);
+    if (q && q[0] === q[1] && !perfect(q)) stale = true;
+    cells += q ? `<button class="${d === shown ? 'on' : ''}" aria-pressed="${d === shown}" aria-label="${shortDate(d)}. ${battleSay(q, nm)}${colors(d) ? ' App colors changed.' : ''}" onclick="logSheet('${code}','${d}')"><em>${dayMark(q, dayWon(q) && q[0] === BANK && !perfect(q) ? 17 : 24)}</em>${num}${colors(d) ? '<i></i>' : ''}</button>`
+      : `<div class="${d > open && d <= today() ? 'now' : ''}"><em>${d > open && d <= today() ? seal(24) : d >= log.from && d <= open ? dayMark(null) : ''}</em>${num}</div>`;
+  }
+  const army = (name, v, won) => `<div><b class="d ${won ? 'gold' : ''}">${fmt(v)}</b><span class="clip">${name}</span></div>`;
+  sheet(`<div class="lg"><h2>Battle log</h2><p class="dim s15" style="margin-top:3px">${log.wins}–${log.losses} in the last 30 days · Longest streak ${log.best}</p>
+    <p class="s15" style="margin-top:16px"><b>${toDate(shown).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'})}</b></p>
+    <div class="who">${army('You', p[0], p[0] > p[1] || both)}${army(nm, p[1], p[1] > p[0] || both)}</div>
+    <p class="s15" style="margin-top:8px"><b>${battleSay(p, nm)}</b></p>${colors(shown) ? `<p class="faint" style="margin-top:4px">${nm} changed their app colors.</p>` : ''}
+    <div class="cal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<span>${x}</span>`).join('')}${cells}</div>
+    <div class="lkey"><span>${crown(18, 'gold')}You won</span><span>${crown(18, 'pewter')}<span class="clip">${nm} won</span></span>${stale ? `<span>${steel(18)}Stalemate</span>` : ''}</div>
+    <button class="main" style="margin-top:18px" onclick="closeSheet()">Done</button></div>`);
+}
+// Dynasty. With two rivals or more, crowns by month and the record book are on the All time tab.
+function allTimeSheet(code){
+  const m = rivals().find(x => x.code === code); if (!m) return;
+  sheet(`<h2 style="margin:0;text-align:center">All-time record</h2>${allTimeCard(m)}${rivals().length === 1 ? reignExtras(true) : ''}
+    <button class="main" style="margin-top:18px" onclick="closeSheet()">Done</button>`);
 }
 // ---------- The Chronicle (handoffs 98 and 190): one per rivalry, a page of parchment with a chapter for every week ----------
 // Written from the daily results the phone already has, each time it opens; nothing new is stored or sent.
@@ -2920,10 +2938,11 @@ function reignMonths(){
 }
 function monthSheet(key){
   const mo = reignMonths().find(x => x.key === key); if (!mo) return;
+  const rs = rivals(), back = rs.length === 1 ? `allTimeSheet('${rs[0].code}')` : 'closeSheet()';   // with one rival it opens from the all-time sheet
   sheet(`<div class="stack"><p class="lbl gold" style="margin:4px 0 0;text-align:center">${mo.name}</p>
     <h2 style="text-align:center;margin:0">${mo.won} of ${mo.res.length} ${mo.res.length === 1 ? 'crown' : 'crowns'}</h2>
     ${mo.res.map(r => `<div class="card row" style="gap:12px;margin:0">${crown(26, r.a > r.b ? 'gold' : 'pewter')}<div class="grow"><b>${esc(r.m.name)}</b></div><span class="num faint">${fmt(r.a)} to ${fmt(r.b)}</span></div>`).join('')}
-    <button class="link" style="width:100%" onclick="closeSheet()">Done</button></div>`);
+    <button class="link" style="width:100%" onclick="${back}">Done</button></div>`);
 }
 function recordBook(){
   const open = resultDay(); let big = 0, bigDay = '', best = 0, comeback = 0, cbDay = '', won = 0, fought = 0;

@@ -1599,11 +1599,12 @@ function noRivalYet(){ return !rivals().some(m => m.startDay) && !waiting().leng
 // Handoff 152 (Matthew 2026-12-21): once the morning's results are seen, how the week stands, until midnight. Revealed
 // results only, never a live lead. todayBattle's own states (sealed, results are in) come first, so the two never show together.
 function rivalToday(){
-  const rs = rivals().filter(m => m.startDay);
-  if (!rs.length || new Date().getHours() < REVEAL_HOUR || todayBattle()) return '';
-  const from = weekStart(today()), open = resultDay(), one = rs.length === 1, nm = esc(rs[0].name);
-  const t = rs.map(m => ({m, ...(open < from ? {a:0, b:0, n:0} : totals(m, from, open))}));   // Monday: the new week has no result yet
-  const fresh = !t.some(r => r.n), d = t[0].a - t[0].b, led = t.filter(r => weekWon(r.m, r, from, open)).length;
+  const on = rivals().filter(m => m.startDay);
+  if (!on.length || new Date().getHours() < REVEAL_HOUR || todayBattle()) return '';
+  const from = weekStart(today()), open = resultDay();
+  const all = on.map(m => ({m, ...(open < from ? {a:0, b:0, n:0} : totals(m, from, open))}));   // Monday: the new week has no result yet
+  const has = all.filter(r => r.n), fresh = !has.length, t = fresh ? all : has, rs = t.map(r => r.m);   // a rival without a result yet doesn't count
+  const one = rs.length === 1, nm = esc(rs[0].name), d = t[0].a - t[0].b, led = t.filter(r => weekWon(r.m, r, from, open)).length;
   const crests = one ? `${crowned(crestSvg(myCrest(), 'Y', d > 0 ? 'gold' : 'iron', 34), 34, d > 0)}<span class="d gold" style="font-size:13px">vs</span>${crowned(rivalCrest(rs[0], 34), 34, d < 0)}`
     : rs.length > 3 ? crestSvg(myCrest(), 'Y', led ? 'gold' : 'iron', 34) : t.map(r => crowned(rivalCrest(r.m, 28), 28, r.b > r.a)).join('');
   const head = fresh ? (one ? 'A new week with ' + nm : 'A new week of battles') : !one ? `You lead ${led} of ${rs.length} rivals`
@@ -1906,6 +1907,7 @@ function rivalBoard(rs, tab){
   const weekOver = weekStart(addDays(open, 1)) > weekStart(open), past = tab === 'day' || tab === 'week' && weekOver;   // a finished battle is won, not led
   const from = tab === 'day' ? open : tab === 'week' ? weekStart(open) : addDays(open, -29);
   const rows = rs.map(m => { const t = tab === 'all' ? reignStats(m) : {...totals(m, from, open), from}; return {m, ...t, d:t.a - t.b, won:weekWon(m, t, t.from, open)}; });
+  // Only rivals with a result count in "X of Y" (Matthew 2026-12-23); a new one waits at the bottom of the list.
   const has = rows.filter(r => r.n), led = has.filter(r => r.won).sort((a, b) => b.d - a.d), chase = has.filter(r => r.d < 0).sort((a, b) => b.d - a.d);
   const rest = [...has.filter(r => !r.won && !r.d), ...rows.filter(r => !r.n)];
   const titled = has.filter(r => champWait(r.m, open) <= 0);
@@ -1913,14 +1915,14 @@ function rivalBoard(rs, tab){
     : tab === 'day' ? (has.length && !led.length ? `No battles won ${open === addDays(today(), -1) ? 'yesterday' : 'on ' + weekday(open)}. A fresh 1,000 soldiers today.` : 'Results open at 8 AM each morning.')
     : tab === 'week' ? (!weekOver ? (lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Weekly crowns are decided Monday at 8 AM.') : `A new week has begun. First results ${weekStart(today()) === today() ? 'tomorrow' : 'today'} at 8 AM.`)
     : (titled.length ? `You hold ${titled.filter(r => r.d > 0).length} of ${titled.length} 30-Day titles.` : has.length ? `First 30-Day title in ${plural(Math.min(...has.map(r => champWait(r.m, open))), 'day', 'days')}.` : '') + ' Results open at 8 AM each morning.';
-  const S1 = sm ? 92 : 118, Z = rs.length > 6 ? 44 : 50, top = led.length > 0 && led.length * 2 >= rs.length;
+  const S1 = sm ? 92 : 118, Z = rs.length > 6 ? 44 : 50, top = led.length > 0 && led.length * 2 >= has.length;
   const row = r => { const nm = esc(r.m.name), ttl = rivalTitle(r.m), by = r.won && !r.d ? 'Both unbroken' : !r.n ? (r.from > open || !(r.m.startDay <= open) ? (tab === 'all' ? 'Counting since ' + longDate(r.from) : 'First result at 8 AM') : `Waiting for ${nm}'s army`)
       : !r.d ? 'Level' : `${r.d > 0 ? 'You' : nm} ${past ? 'won' : r.d > 0 ? 'lead' : 'leads'} by`, num = r.n && r.d ? fmt(Math.abs(r.d)) : '';
     return `<button class="rr${rs.length > 6 ? ' many' : ''}" aria-label="${nm}, ${(by.startsWith('You') ? 'you' + by.slice(3) : by) + (num ? ' ' + num : '')}" onclick="pageState.rival='${r.m.code}';openPage('rival')">${worn(mc, 'Y', Z, r.won)}
       <span class="grow"><b class="clip">${nm}</b>${ttl ? `<span class="rtitle">${ttl}</span>` : ''}<span class="by${r.won ? ' g' : ''}">${by}${num ? ` <b class="d">${num}</b>` : ''}</span></span>${worn(crestOf(r.m), initial(r.m.name), Z, r.d < 0 || r.won && !r.d)}</button>`; };
   const sec = (t, a, g) => a.length ? `${t ? `<p class="lbl${g ? ' gold' : ''}" style="margin:${sm ? 14 : 18}px 0 2px">${t}</p>` : ''}${a.map(row).join('')}` : '';
   return `${rstage(Math.round(S1 * 1.125) + 40, `<div class="on">${worn(mc, 'Y', S1, top)}</div>`)}
-    <div class="rhead"><div class="d">${led.length ? `You ${past ? 'won' : 'lead'} <span class="gold">${led.length} of ${rs.length}</span>` : `${rs.length} crowns to win`}</div><p class="dim s15">${line}</p></div>
+    <div class="rhead"><div class="d">${led.length ? `You ${past ? 'won' : 'lead'} <span class="gold">${led.length} of ${has.length}</span>` : `${plural(has.length || rs.length, 'crown', 'crowns')} to win`}</div><p class="dim s15">${line}</p></div>
     ${grantCard()}${sec(past ? 'You won' : 'You lead', led, true)}${sec('To conquer', chase)}${rest.length ? `<div style="margin-top:${led.length || chase.length ? 30 : 8}px">${sec('', rest)}</div>` : ''}`;
 }
 // Before the first rival: your crest against an empty shield, and the battle in three lines.

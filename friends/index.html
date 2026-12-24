@@ -194,7 +194,7 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .tabbar div{display:flex;width:100%;max-width:480px}
 .tabbar button{flex:1;background:none;color:#7d7869;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px -apple-system,system-ui,sans-serif;width:auto;border-radius:0}
 .tabbar button.on{color:#ecd283}
-.tabbar svg,.tabbar img{box-sizing:border-box;width:28px;height:28px;filter:grayscale(1) brightness(.72);transition:filter .2s}
+.tabbar svg,.tabbar img{box-sizing:border-box;width:28px;height:28px;filter:grayscale(1) brightness(.72)}
 .tabbar button:first-child img{filter:grayscale(1) brightness(.95) contrast(.95)}.tabbar button:last-child img{filter:grayscale(1) brightness(.82)}
 .tabbar button.on.on :is(svg,img){filter:drop-shadow(0 0 6px rgba(227,200,119,.45))}
 body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -213,7 +213,7 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qcard .big .of{font-family:-apple-system,system-ui,sans-serif;font-size:16px;font-weight:400;color:var(--dim)}
 .qfill{height:6px;border-radius:3px;background:linear-gradient(90deg,#c9a54a,#e6c878)}
 .sheet{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
-.page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;animation:fade .15s}
+.page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto}
 .page .app{padding-top:calc(8px + env(safe-area-inset-top))}
 body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:50;font-size:15px;width:max-content;max-width:90vw}
@@ -1769,8 +1769,7 @@ function todayWeapons(){
 // ---------- full-screen pages and sheets ----------
 const PAGES = {invited: invitedView, matches: matchesView, rival: rivalView, chronicle: chronicleView, invites: invitesView, settings: settingsView, armory: armoryView};
 const pageState = {tab:'week', rival:null};
-function openPage(view){
-  const from = curTab();
+function openPage(view, from = curTab()){
   closePage();
   const o = document.createElement('div'); o.className = 'page'; o.id = 'page'; o.dataset.view = view; o.dataset.from = from;
   document.body.appendChild(o); o.innerHTML = `<div class="app">${PAGES[view]()}</div>`;
@@ -1800,18 +1799,19 @@ function tabBar(){
   const show = !!S.setup;
   document.body.classList.toggle('hasbar', show);
   if (!show) { if (bar) bar.remove(); return; }
-  if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; document.body.appendChild(bar); }
+  if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; document.body.appendChild(bar);
+    // The page changes as the finger lands (Matthew 2026-12-23: a slight lag), not when it lifts. onclick stays for VoiceOver.
+    bar.innerHTML = `<div>${TABS.map(([id, name, ic]) => `<button data-tab="${id}" aria-label="${name}" onpointerdown="goTab('${id}')" onclick="goTab('${id}')">${ic}<span>${name}</span></button>`).join('')}</div>`; }
   const cur = litTab();
   const unseen = (S.seen || '') < resultDay() && dayCrowns(resultDay()).of > 0;
-  bar.innerHTML = `<div>${TABS.map(([id, name, ic]) => `<button class="${id === cur ? 'on' : ''}${id === 'matches' && unseen ? ' badge' : ''}" aria-label="${name}" onclick="goTab('${id}')">${ic}<span>${name}</span></button>`).join('')}</div>`;
+  bar.querySelectorAll('button').forEach(b => { const id = b.dataset.tab; b.classList.toggle('on', id === cur); b.classList.toggle('badge', id === 'matches' && unseen); });
 }
 function goTab(id){
   if (id === curTab() && !(id === 'armory' && ['missions', 'titles'].includes(pageState.weapon))) return;
   fx('tap');
   if (id === 'today') closePage();
-  else if (id === 'armory') openArmory();
-  else { if (id === 'matches') pageState.tab = pageState.tab || 'week'; openPage(id); }
-  const o = $('#page'); if (o && o.dataset.from !== id) { o.dataset.from = id; repaint(); }
+  else if (id === 'armory') openArmory(null, id);
+  else { if (id === 'matches') pageState.tab = pageState.tab || 'week'; openPage(id, id); }
 }
 function repaint(){ const o = $('#page'); if (o && PAGES[o.dataset.view]) o.querySelector('.app').innerHTML = PAGES[o.dataset.view]();
   const a = $('#sheet [data-again]'); if (a) AGAIN[a.dataset.again](); }
@@ -2898,10 +2898,10 @@ async function loadWeapons(){
     W = await ST.weaponStatus().catch(() => W);
   }
 }
-async function openArmory(weapon){
+async function openArmory(weapon, from){
   pageState.weapon = weapon || null;
-  openPage('armory');
-  WeaponStage.load(); turn = stood = null;
+  openPage('armory', from);
+  WeaponStage.load(); turn = stood = grown = null;
   await loadWeapons();
   if (!pageState.weapon) pageState.weapon = armoryFirst();
   repaint();
@@ -3003,21 +3003,26 @@ function turned(id, on, line, all){
 }
 const FEEL = {ceasefire:'seal', advisor:'seal', herald:'tap'};   // when there is no film
 // The film: a canvas over the still picture, the lights, and the haptics. One canvas, put back whenever the page is drawn again.
-let show = null, showRaf = 0; const showCv = document.createElement('canvas'); showCv.className = 'show';
+let show = null, showRaf = 0; const calm = () => !show || performance.now() - show.at > 1000 * (WeaponStage.SHOW[show.id].calm || WeaponStage.SHOW[show.id].end); const showCv = document.createElement('canvas'); showCv.className = 'show';
 function stageShow(){
-  cancelAnimationFrame(showRaf);
+  cancelAnimationFrame(showRaf); armFit();
   const stage = $('.arm .stage'), arm = stage && stage.parentElement, light = arm && arm.querySelector('.light');
   if (!show || !stage) { showCv.remove(); if (!stage) show = null; return; }
-  const {id, at} = show, how = WeaponStage.SHOW[id], pic = stage.querySelector('.big3d'), w = 2 * Math.ceil(Math.min(innerWidth, 480) / 2), s = pic.offsetWidth, k = s / 184, dpr = Math.min(devicePixelRatio || 1, 3);
-  const up = stage.getBoundingClientRect().top - light.getBoundingClientRect().top + stage.offsetHeight, h = up + 100 * k;   // up: from the top of the page to the floor
-  if (showCv.width !== Math.round(w * dpr) || showCv.height !== Math.round(h * dpr)) { showCv.width = Math.round(w * dpr); showCv.height = Math.round(h * dpr); }
-  showCv.style.cssText = `left:${pic.offsetLeft + (s - w) / 2}px;bottom:${-100 * k}px;width:${w}px;height:${h}px`;
-  stage.append(showCv); arm.classList.add('film');
-  const g = {px:dpr * k, dpr, floor:up / k, foot:FLOOR[id], rise:id === 'herald' ? 14 / k : 0}; let last = 0;
+  const {id, at} = show, how = WeaponStage.SHOW[id], pic = stage.querySelector('.big3d'), w = 2 * Math.ceil(Math.min(innerWidth, 480) / 2), dpr = Math.min(devicePixelRatio || 1, 3);
+  let g, s = 0, last = 0, held = !calm();
+  const place = () => {
+    s = pic.offsetWidth; const k = s / 184, up = stage.getBoundingClientRect().top - light.getBoundingClientRect().top + stage.offsetHeight, h = up + 100 * k;   // up: from the top of the page to the floor
+    if (showCv.width !== Math.round(w * dpr) || showCv.height !== Math.round(h * dpr)) { showCv.width = Math.round(w * dpr); showCv.height = Math.round(h * dpr); }
+    showCv.style.cssText = `left:${pic.offsetLeft + (s - w) / 2}px;bottom:${-100 * k}px;width:${w}px;height:${h}px`;
+    g = {px:dpr * k, dpr, floor:up / k, foot:FLOOR[id], rise:id === 'herald' ? 14 / k : 0}; last = 0;
+  };
+  place(); stage.append(showCv); arm.classList.add('film');
   const draw = now => {
     const u = Math.max(0, (now - at) / 1000);
-    if (u > how.end) { show = null; showCv.remove(); arm.classList.remove('film'); light.style.cssText = ''; return; }
+    if (u > how.end) { show = null; showCv.remove(); arm.classList.remove('film'); light.style.cssText = ''; armFit(); return; }
     showRaf = requestAnimationFrame(draw);
+    if (held && calm()) { held = false; armFit(); }
+    if (pic.offsetWidth !== s) place();
     if (u > 3 && now - last < 30) return; last = now;   // the waving flag needs only 30 frames a second
     const {lit, bump} = WeaponStage.frame(showCv, id, u, g);
     showCv.style.filter = `brightness(${.8 + .2 * lit + .18 * bump}) saturate(${.9 + .1 * lit}) drop-shadow(0 7px 8px rgba(0,0,0,.5))`;
@@ -3026,6 +3031,23 @@ function stageShow(){
   };
   draw(performance.now());
 }
+// Handoff 178: the weapon grows into the empty room above "Your targets" (or above the row), so nothing below it moves.
+// grown: how much bigger it is now than the size in the stylesheet, in points. A film keeps its size until it is over.
+let grown = null, growRaf = 0;
+function armFit(){
+  cancelAnimationFrame(growRaf);
+  const arm = $('.arm'); if (!arm) { grown = null; return; }
+  arm.style.removeProperty('--s'); arm.style.removeProperty('--sh');
+  const css = getComputedStyle(arm), s = parseFloat(css.getPropertyValue('--s')), sh = parseFloat(css.getPropertyValue('--sh')), row = arm.querySelector('.trow');
+  const room = Math.floor((row || arm.querySelector('.all')).getBoundingClientRect().top - arm.querySelector('.ctrl').getBoundingClientRect().bottom);
+  const set = g => { grown = g; arm.style.setProperty('--s', s + g + 'px'); arm.style.setProperty('--sh', sh + g + 'px'); };
+  const fits = Math.max(0, Math.min(room - (row ? 22 : 16), 104)), from = grown === null ? fits : Math.max(0, Math.min(grown, room)), to = calm() ? fits : from;
+  if (from === to || reduced()) { set(to); if (!W) grown = null; return; }
+  const t0 = performance.now();
+  const step = now => { const x = Math.min(1, Math.max(0, now - t0) / 250); set(Math.round(from + (to - from) * x * x * (3 - 2 * x))); syncGuards(); if (x < 1) growRaf = requestAnimationFrame(step); };
+  step(t0);
+}
+addEventListener('resize', armFit); document.fonts.ready.then(armFit);
 // One weapon in the row: a gold dot when it is on, a small crown when it needs Dynasty.
 function rowItem(k, cur){
   const open = unlocked(k), on = open && !!W && weaponState(k).on;

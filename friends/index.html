@@ -272,7 +272,7 @@ body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .dbuy{position:relative;flex:none;background:var(--bg);padding:12px 20px max(12px,env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08)}.dbuy .main{margin:2px 0 0}.dbuy .ab{font-size:13px;letter-spacing:-.1px;line-height:1.35;text-align:center;margin:2px 4px 8px;text-wrap:balance}.dbuy .ab.g{color:#ecd283}
 .step{border:1px solid rgba(201,165,74,.55);background:rgba(201,165,74,.08);border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}.step b{font-size:18px}.step p{margin:6px 0 0}
 .pl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:0;text-align:left;color:var(--ink);font-weight:400;border:1px solid rgba(255,255,255,.14);background:var(--card);border-radius:16px;padding:10px 15px;margin:0 0 8px;box-sizing:border-box}.pl.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:linear-gradient(180deg,rgba(201,165,74,.13),rgba(201,165,74,.05))}.pl.now{opacity:.85}
-.pl .t{font-size:17px;display:block}.pl .u{font-size:13px;color:var(--dim);display:block}.pl .r{text-align:right}.pl .d{font-size:25px;line-height:1.05;display:block}.pl em{font:700 12px Inter;color:var(--accent-ink);background:var(--gold);border-radius:99px;padding:4px 10px;margin-left:auto;margin-right:6px;white-space:nowrap}
+.pl .t{font-size:17px;display:block}.pl .u{font-size:13px;color:var(--dim);display:block}.pl .r{text-align:right}.pl .d{font-size:25px;line-height:1.05;display:block}.pl em{font:700 12px var(--text);color:var(--accent-ink);background:var(--gold);border-radius:99px;padding:4px 10px;margin-left:auto;margin-right:6px;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .pl{padding:9px 13px}.two .t{font-size:15px}.two .d{font-size:19px}.two .u{font-size:12px;white-space:nowrap}
 @media (max-height:740px){.dy{--f:132px}.dhero .cw{top:calc(var(--f) - 80px)}.dtx{padding-top:0}.dtx h1{font-size:28px}.dtx .sb{font-size:15px;margin-bottom:6px}.dtx .bnf{padding:5px 0}.dbuy{padding-top:10px}.pl{padding:7px 15px}.two .pl{padding:6px 13px}}
 .plan{position:relative;border:1px solid rgba(255,255,255,.14);background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
@@ -410,6 +410,7 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .reveal{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(40px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center;overflow:hidden auto;animation:fade .3s}
 @media (max-height:700px){.reveal{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.reveal .stack>button{padding-top:11px;padding-bottom:11px}}
 .reveal .stage>*{max-width:100%}
+.dawn{position:fixed;inset:0;z-index:40;background:#0d0d0f}.dawn img{position:absolute;left:50%;top:50%;width:23.34vh;transform:translate(-50.0%,-52.3%)}
 .reveal.scene{padding:0;background:#080605;overflow:hidden}.rbox{position:absolute;width:402px;height:874px;transform-origin:0 0;text-align:center;color:var(--ink)}
 .rtap{position:absolute;inset:0;z-index:6;width:100%;height:100%;margin:0;padding:0;background:none;border:0;border-radius:0}
 .rfoot button{margin:0;width:100%;min-height:56px;border-radius:15px;font-size:17px;font-weight:600;color:#f0dda6;background:linear-gradient(180deg,#33261a,#1d150e 55%,#17100a);box-shadow:inset 0 0 0 1px rgba(214,176,92,.62),inset 0 1.5px 0 1px rgba(255,232,170,.20),0 10px 26px rgba(0,0,0,.6)}
@@ -756,11 +757,11 @@ function crestName(v){ crestDraft.name = v; const m = S.matches.find(x => x.code
 function crestSave(){
   const d = crestDraft; if (!d) return;
   const m = S.matches.find(x => x.code === d.code), nm = (d.name || '').trim();
-  if (m && nm && nm !== m.name) { m.name = nm; applyNotify().catch(()=>{}); pushWidget(); }   // the morning notification and the widget use the name too
+  if (m && nm && nm !== m.name) { m.name = nm; applyNotify().catch(()=>{}); }   // the morning notification uses the name too
   const c = {color:d.color, emblem:d.emblem};
   if (d.code === 'me') { S.myCrest = c; if (d.q !== titleForm()) { S.titleForm = d.q ? 'q' : 'k'; syncNative(); } } else { S.crests = S.crests || {}; S.crests[d.code] = c; }
   crestDraft = null; save(); fx('tap');
-  if ($('#page')) repaint(); else render();
+  render(); pushWidget();   // Today too, under the open page, so the army already carries the new crest; then the widgets
   crestDone(d.code);
 }
 function listNames(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length-1]; }
@@ -1024,15 +1025,15 @@ function demoHistory(m){
 // The inviter checks whether invitees have joined, and whether any match was ended by the other player (once a day).
 async function checkMatches(){
   if (!Net.on()) return;
-  for (const m of S.matches) {
-    if (m.role === 'p' || m.ended) continue;
-    if (m.active && m.checked === today()) continue;
+  await Promise.all(S.matches.map(async m => {
+    if (m.role === 'p' || m.ended) return;
+    if (m.active && m.checked === today()) return;
     const doc = Net.dec(await Net.call('GET', 'matches/' + m.code));
-    if (!doc) continue;
-    if (doc.ended) { m.ended = true; m.active = false; save(); await syncNative(); continue; }
+    if (!doc) return;
+    if (doc.ended) { m.ended = true; m.active = false; save(); await syncNative(); return; }
     if (!m.active && doc.b) { Object.assign(m, {active:true, other:doc.b, startDay:doc.startDay}); save(); await syncNative(); applyNotify().catch(()=>{}); notifyMoment('accepted', m); toast(m.name + ' joined. Your first battle day is ' + (doc.startDay === today() ? 'today' : weekday(doc.startDay)) + '.'); }
     if (m.active) m.checked = today();
-  }
+  }));
 }
 async function sendDay(m, day, pts){
   const path = 'matches/' + m.code + '/days/' + day + '_' + S.me.uid;
@@ -1111,7 +1112,7 @@ function armyNote(){ if (JSON.stringify(todayMin) !== JSON.stringify((S.army || 
 const armyAgain = () => !!(S.army && S.army.marched === today());   // marched in once today already
 // Handoff 171: the march waits until Today is really in view, with no sheet, page or Apple window over it.
 let armyWait = false;
-const covered = () => document.hidden || !!document.querySelector('#sheet,#reveal,#page');
+const covered = () => document.hidden || !!document.querySelector('#sheet,#reveal,#page,#dawn');
 function armyResume(){ if (armyWait && !armyCounting && !covered()) armyMarch(); }
 const coverWatch = new MutationObserver(armyResume);
 document.addEventListener('visibilitychange', armyResume);
@@ -1141,7 +1142,7 @@ async function rereadToday(){
 // The count for this opening. Opening the app again while the last refresh still waits for the network counts right away.
 let mustering = null;
 const muster = () => mustering = mustering || tally().finally(() => { mustering = null; armyCounting = false; });
-function armyOpen(){ armyCounting = true; armyMarching = false; if (window.Army) Army.empty(); render(); muster(); refresh(); }
+function armyOpen(){ armyCounting = true; armyMarching = false; if (window.Army) Army.empty(); const first = dawn(); render(); first.then(() => { muster(); refresh(); }); }
 async function tally(){
   const rs = await ST.friendsResync().catch(() => null);
   // A recount clears today and iPhone re-sends the real steps over the next few seconds, so reading now would show 0
@@ -1161,6 +1162,39 @@ async function tally(){
   if (firstRead) armyMarch();
   render();
 }
+// My own totals for finished days, from this phone (kept 40 days).
+async function readMine(){
+  const first = rivals().map(m => m.startDay).filter(Boolean).sort()[0]; if (!first) return;
+  for (let d = [addDays(today(), -KEEP_DAYS), first, (tierInfo && tierInfo.since) || ''].filter(Boolean).sort().pop(); d < today(); d = addDays(d, 1)) {
+    if (S.mine[d] != null || !scoresHere(d)) continue;
+    const mm = await ST.friendsMinutes({day:d}).catch(() => null);
+    if (mm && !mm.none) S.mine[d] = mm.points;
+  }
+}
+// From 8 AM the app opens straight to the seal (Matthew 2026-12-24). While yesterday's battles are unseen, the launch picture's
+// crown stays up, only the results are read (all at once), and the seal comes before anything else. If they can't all be read
+// within 5 seconds, or no rival's score is in yet, Today opens and the refresh after this reveals them as it always did.
+let dawnOn = false;
+function dawnDue(){ const d = resultDay(); return S.setup && (S.seen || '') < d && S.dawn !== d && rivals().some(m => m.role !== 'p' && m.startDay && m.startDay <= d); }
+async function dawn(){
+  if (dawnOn || $('#reveal') || !dawnDue()) return;
+  dawnOn = true;
+  const day = resultDay(), pause = ms => new Promise(ok => setTimeout(ok, ms)), o = document.createElement('div');
+  o.className = 'dawn'; o.id = 'dawn'; o.innerHTML = `<img src="${crownSrc('gold', 65)}" alt="">`; document.body.appendChild(o);
+  sceneScript().catch(() => {});
+  try {
+    const read = (async () => {
+      await Net.token();   // once, before everything asks for it
+      const waits = rivals().filter(m => m.role !== 'p' && m.startDay && them(m, day) == null);
+      await Promise.all([ST.tierStatus().then(t => { tierInfo = t; }), checkMatches(), checkScorer(), ...waits.map(fetchRival)]);
+      await readMine(); save(); return true;
+    })().catch(() => false);
+    if (await Promise.race([read, pause(5000)]) && S.setup) {
+      if (unseenDays().length) { maybeReveal(); while ($('#reveal.scene') && !(sceneOn && sceneOn.built)) await pause(30); }
+      else { S.dawn = day; save(); }   // nobody's score is in yet: the next openings today don't wait again
+    }
+  } finally { o.remove(); dawnOn = false; }
+}
 async function refresh(){
   if (busy) return; busy = true;
   try {
@@ -1174,12 +1208,7 @@ async function refresh(){
     const first = rivals().map(m => m.startDay).filter(Boolean).sort()[0];
     if (!first) await yesterdayTotal();
     if (first) {
-      // My own totals for finished days, from this phone (kept 40 days).
-      for (let d = [addDays(today(), -KEEP_DAYS), first, since].filter(Boolean).sort().pop(); d < today(); d = addDays(d, 1)) {
-        if (S.mine[d] != null || !scoresHere(d)) continue;
-        const mm = await ST.friendsMinutes({day:d}).catch(() => null);
-        if (mm && !mm.none) S.mine[d] = mm.points;
-      }
+      await readMine();
       for (const m of rivals()) {
         const sent = S.sentTo[m.code] = S.sentTo[m.code] || {};
         const from = [addDays(today(), m.role === 'p' ? -KEEP_DAYS : -7), m.startDay, since].filter(Boolean).sort().pop();
@@ -1805,13 +1834,14 @@ function openPage(view, from = curTab()){
   tabBar();
 }
 function closePage(){ const o = $('#page'); if (o) o.remove(); tabBar(); }
+function showToday(){ closePage(); render(); }   // drawn anew: a crest, rival, weapon or title may have changed on the page above it
 // Back buttons return to the tab the player came from (Matthew 2026-12-02): side quests opened from Today go back to Today, not the Armory.
 const TABN = {today:'Today', matches:'Rivals', armory:'Armory', settings:'Settings'};
 function cameFrom(){ const o = $('#page'), f = o && o.dataset.from; return f && TABN[f] && f !== curTab() ? f : null; }
 function backBtn(label, action){ const f = cameFrom(); return f ? `<button class="back" onclick="goBack('${f}')">‹ ${TABN[f]}</button>` : `<button class="back" onclick="${action}">‹ ${label}</button>`; }
 function goBack(f){
   pageState.weapon = null; pageState.logDay = null;
-  if (f === 'today') closePage(); else if (f === 'armory') openArmory(); else openPage(f);
+  if (f === 'today') showToday(); else if (f === 'armory') openArmory(); else openPage(f);
   const o = $('#page'); if (o && o.dataset.from !== f) { o.dataset.from = f; repaint(); }
 }
 // The bottom tab bar (handoff section 23). Shown once setup is done. Tab pages have no back link; the app opens on Today.
@@ -1837,7 +1867,7 @@ function tabBar(){
 function goTab(id){
   if (id === curTab() && !(id === 'armory' && ['missions', 'titles'].includes(pageState.weapon))) return;
   fx('tap');
-  if (id === 'today') closePage();
+  if (id === 'today') showToday();
   else if (id === 'armory') openArmory(null, id);
   else { if (id === 'matches') pageState.tab = pageState.tab || 'week'; openPage(id, id); }
 }
@@ -2497,8 +2527,8 @@ async function drawWidgetPics(){
 }
 // The army at 0 to 10 banners, cut to the widget's shape (points of the 393 wide army picture), darker behind the words.
 const ARMY_CUT = {small:[89.7, 143.2, 213.5, 213.5, 158, 158], wide:[0, 170.9, 393, 183.7, 338, 158]};
-function armyPic(id, banners, size){
-  const pic = Army.shot(id, banners * 100); if (!pic) return null;
+async function armyPic(id, banners, size){
+  await Army.ready; const pic = Army.shot(id, banners * 100); if (!pic) return null;
   const [x, y, w, h, W, H] = ARMY_CUT[size], k = Math.min(3, window.devicePixelRatio || 2), z = pic.width / 393, c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = W * k; c.height = H * k; g.imageSmoothingQuality = 'high'; g.drawImage(pic, x * z, y * z, w * z, h * z, 0, 0, c.width, c.height);
   const s = g.createLinearGradient(0, 0, 0, c.height * .52); s.addColorStop(0, 'rgba(9,8,8,.5)'); s.addColorStop(1, 'rgba(9,8,8,0)'); g.fillStyle = s; g.fillRect(0, 0, c.width, c.height);
@@ -5073,6 +5103,7 @@ function demoDays(n){
   await deviceId().catch(()=>{});
   if (!S.setup) await clipCheck();
   await Promise.race([picsLoaded, new Promise(ok => setTimeout(ok, 1000))]);   // the pictures are inside the app, so this is a blink
+  const first = dawn();   // after 8 AM: the seal first
   render();
   if (!S.setup) openLinked();
   ageDaily();
@@ -5083,7 +5114,7 @@ function demoDays(n){
     if (IS_APP && s && s.authorized === false) { S.setup = false; S.setupStep = 'connect'; save(); render(); return; }
     await syncNative();
     applyNotify().catch(()=>{});
-    refresh();
+    first.then(refresh);
     openLinked();
     dynastyRefresh();
   }

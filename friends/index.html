@@ -675,7 +675,7 @@ const fakeST = {
   async sentrySet({mode}){ this._w().sentry.mode = mode; save(); return {}; },
   async sentryTiming(o){ const w = this._w(); w.timing = Object.assign({ready:3.6, enter:5}, w.timing, o || {}); save(); return w.timing; },
   async askRating(){},
-  async messageCompose({png, text}){ toast(png ? 'Messages opens with the card.' : 'Messages opens: ' + text); return {sent:false}; },
+  async messageCompose(){ toast('The share sheet opens with the card.'); return {sent:false}; },
   async banishStop(){ this._w().banish = 0; save(); return {}; },
   async ceaseEndNow(){ return {}; }, async treasuryOpen(){ return {}; }, async pendingLink(){ return {weapon:'', join:'', page:''}; }, async clipLink(){ return {link:false}; }, async pasteShow(){ return {hidden:true}; }, async pasteHide(){ return {}; },
   async sentryClosePasses(){ this._d().passes = []; save(); return {}; },
@@ -4454,8 +4454,7 @@ function sharedStage(x){
     <p class="dim bf-up" style="font-size:20px;margin:6px 0 0;text-wrap:balance">${x.line}</p>${x.extra || ''}</div>
     <div style="width:100%;max-width:400px" class="stack">${x.buttons}</div>`;
 }
-// "Salute <name>" on a shared crown: one salute per battle day (a week or month uses its last day). No "Add a message":
-// the salute's own message is written for a loss.
+// "Salute <name>" on a shared crown: one salute per battle day (a week or month uses its last day).
 function sharedSalute(m, day){
   return (S.saluted || {})[salKey(m, day)] ? `<button disabled>Salute sent 🫡</button>`
     : `<button class="main" id="salbtn-${m.code}" onclick="saluteSend('${m.code}','${day}',true)">Salute ${esc(m.name)}</button>`;
@@ -4791,7 +4790,7 @@ function sceneDay(day, rs){
       if (won) return sDone() + sLinks([['Watch again', again]]);
       if (tie && !shared) return sBtn('Watch again', again) + sLinks([S_DONE]);
       if (shared) return (sent ? '<button disabled>Salute sent 🫡</button>' : sBtn('Salute ' + n, `sceneSalute('${day}','${m.code}')`)) + sLinks([['Watch again', again], S_DONE]);
-      if (sent) return '<button disabled>Salute sent 🫡</button>' + sLinks([['Add a message', `saluteMsg('${m.code}')`, true], S_DONE]);
+      if (sent) return '<button disabled>Salute sent 🫡</button>' + sLinks([['Watch again', again], S_DONE]);
       return canSalute ? sBtn('Salute ' + n, `sceneSalute('${day}','${m.code}')`) + sLinks([['Watch again', again], S_DONE]) : sBtn('Watch again', again) + sLinks([S_DONE]); };
   } else {
     const mu = rs.map(m => { const v = them(m, day); return {m, n:esc(m.name), t:m.name, v, ...sCrest(crestOf(m), initial(m.name)), s:me > v ? 'won' : me < v ? 'lost' : me === BANK ? 'shared' : 'tie'}; });
@@ -4901,13 +4900,13 @@ const salKey = (m, day) => m.code + '_' + day;
 function saluteOffer(m, day){ const k = salKey(m, day); return (S.saluted || {})[k] ? 'sent' : (S.salOffered || {})[k] ? '' : 'offer'; }
 function saluteBlock(m, day){
   const st = saluteOffer(m, day), n = esc(m.name);
-  if (st === 'sent') return `<button disabled>Salute sent 🫡</button><button class="link" onclick="saluteMsg('${m.code}')">Add a message</button>`;
+  if (st === 'sent') return '<button disabled>Salute sent 🫡</button>';
   if (!st) return '';
   revealSalutes.push(salKey(m, day));
-  return `<p class="faint" style="margin:0;text-align:center">${n} will see it in Conquer. You can add a message.</p><button class="main" id="salbtn-${m.code}" onclick="saluteSend('${m.code}','${day}')">Salute the victor</button>`;
+  return `<p class="faint" style="margin:0;text-align:center">${n} will see it in Conquer.</p><button class="main" id="salbtn-${m.code}" onclick="saluteSend('${m.code}','${day}')">Salute the victor</button>`;
 }
 let revealSalutes = [];
-// Handoff 73: a small Salute pill on a multi-rival row (shared or lost), one salute per battle, no message there.
+// Handoff 73: a small Salute pill on a multi-rival row (shared or lost), one salute per battle.
 function salutePill(m, day){ return (S.saluted || {})[salKey(m, day)] ? '<button class="spill" disabled>Saluted</button>'
   : `<button class="spill" id="salbtn-${m.code}" onclick="event.stopPropagation();saluteSend('${m.code}','${day}','pill')">Salute</button>`; }
 async function saluteSend(code, day, shared){
@@ -4919,11 +4918,7 @@ async function saluteSend(code, day, shared){
   (S.saluted = S.saluted || {})[salKey(m, day)] = true; save(); fx('tap');
   if (shared === 'pill') { b.outerHTML = '<button class="spill" disabled>Saluted</button>'; return; }
   const box = b.parentNode; const p = box.querySelector('p.faint'); if (p) p.remove();
-  b.outerHTML = shared ? `<button disabled>Salute sent 🫡</button>` : `<button disabled>Salute sent 🫡</button><button class="link" onclick="saluteMsg('${code}')">Add a message</button>`;
-}
-function saluteMsg(code){
-  const m = S.matches.find(x => x.code === code); if (!m) return;
-  ST.messageCompose({text:`I salute you, ${m.name}. You won this battle, but I'll be back tomorrow.`}).catch(()=>{});
+  b.outerHTML = '<button disabled>Salute sent 🫡</button>';
 }
 // The winner's side: salutes from rivals show when Conquer opens (no push yet). One read per rival, only after a recent win.
 let saluteNews = [];

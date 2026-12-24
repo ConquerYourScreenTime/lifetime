@@ -48,12 +48,17 @@ p{margin:6px 0}
 .tcaps .dot{width:9px;height:9px;margin-top:7px;flex:none}.tcaps b{display:block;font:700 min(19px,5vw)/1.15 var(--display);font-variant-numeric:lining-nums;white-space:nowrap}.tcaps b i{font:400 15px var(--text);color:var(--faint)}.tcaps .faint{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
 .tfirst{margin-top:0;padding:20px 18px 12px;text-align:center;border-color:rgba(201,165,74,.4)}.tfirst>b{font-size:24px;display:block;line-height:1.2}.tfirst p{margin:6px 0 16px}.tfirst .oxbtn{margin:0}.tfirst .link{color:#ecd283;margin-top:4px}.tvs{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px}.tvs span{font-size:18px}
 button.link.tmore{padding:0;margin:0;color:#cdb67c;font-size:14px;font-weight:400}
-/* Handoff 180 (Matthew 2026-12-23): one full card per side quest on Today. */
-.quest{display:flex;gap:14px;align-items:center;width:100%;margin:0 0 8px;padding:8px 14px 8px 10px;min-height:82px;position:relative;overflow:hidden;text-align:left;font-weight:400;color:var(--ink);border:1.5px solid transparent;background:linear-gradient(180deg,#242127,#1b191d) padding-box,linear-gradient(160deg,#77726a 0%,#47433f 35%,#2a2826 65%,#625e57 100%) border-box}
-.quest.won{background:radial-gradient(90% 160% at 0% 50%,rgba(201,165,74,.17),transparent 62%) padding-box,linear-gradient(180deg,#26221f,#1b191d) padding-box,linear-gradient(160deg,#f0d892 0%,#b8913f 38%,#7d5f22 68%,#e3c877 100%) border-box}
-.quest .qmedal{flex:none;width:52px;display:flex;justify-content:center;filter:brightness(.9)}.quest.won .qmedal{filter:drop-shadow(0 0 10px rgba(201,165,74,.5))}.quest .grow{min-width:0}.quest.off .qname,.quest.off .qmedal{opacity:.5}
-.quest .qname{display:block;font-size:18px;line-height:1.2}.quest.won .qname{color:#ecd283}.quest .ql{display:block;font-size:min(15px,3.72vw);white-space:nowrap;margin-top:4px;color:var(--faint)}.quest.won .ql{color:#d6b566}
-.quest .qpill{display:inline-block;margin-top:7px;background:rgba(255,255,255,.09);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}.quest .qedge{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}.quest .qedge i{display:block;height:100%;background:linear-gradient(90deg,#cfc6b0,#f5f1e6)}
+/* Handoff 183: today's side quests on Today, three medals with a loading bar under each. */
+.dq{margin:18px 0 0;padding:0;overflow:hidden;border:1.5px solid transparent;background:linear-gradient(180deg,#242127,#1b191d) padding-box,linear-gradient(160deg,#8a7440 0%,#4b4232 40%,#2a2826 70%,#7d5f22 100%) border-box}
+.dq button{margin:0;border:0;border-radius:0;background:none;color:var(--ink);font-weight:400}
+.dq .dqh{display:flex;justify-content:space-between;align-items:baseline;width:100%;min-height:0;padding:15px 18px 0;text-align:left}.dqh b{font-size:20px;line-height:1.2}.dqh span{font-size:14px;color:#cdb67c;white-space:nowrap}
+.dqs{display:grid;grid-template-columns:1fr 1fr 1.1fr;padding:8px 8px 14px}
+.dqs button{width:auto;min-width:0;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.dqs .m{display:flex;justify-content:center;filter:brightness(1.05)}.dqs .won .m{filter:drop-shadow(0 0 12px rgba(201,165,74,.5))}.dqs .off .m,.dqs .off .b{opacity:.45}
+.dqs .g{font-size:min(13px,3.25vw);line-height:1.3;margin-top:4px;white-space:nowrap;color:#ddd5c2}
+.dqs .b{width:88%;max-width:104px;height:7px;border-radius:9px;margin-top:10px;background:rgba(255,255,255,.11);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);overflow:hidden}.dqs .b i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#a8842f,#f0d892)}.dqs .won .b{box-shadow:0 0 10px rgba(201,165,74,.45)}
+.dqs .p{font-size:13px;font-weight:600;margin-top:6px;white-space:nowrap}.dqs .won .p{color:#ecd283}.dqs .off :is(.g,.p){color:var(--faint)}
+.dq .dqd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 18px;border-top:1px solid rgba(201,165,74,.28);background:rgba(201,165,74,.09);color:#ecd283;font:700 17px var(--display);font-variant-numeric:lining-nums}.dqd i{font:400 20px/1 var(--text);margin-top:-2px}
 /* Handoff 181: the My weapons tiles. On = lit from behind, off = dimmed, a gold edge = needs Dynasty. */
 .qw{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .wtile{margin:0;min-width:0;width:auto;padding:11px 4px 12px;border-radius:18px;text-align:center;color:var(--ink);font-weight:400;border:1.5px solid transparent;background:linear-gradient(180deg,#242127,#1b191d) padding-box,linear-gradient(160deg,#77726a 0%,#47433f 35%,#2a2826 65%,#625e57 100%) border-box}
@@ -201,9 +206,9 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .rowbtn{width:100%;background:none;text-align:left;font-weight:400;padding-left:0;padding-right:0;border-radius:0} .rowbtn .chev{margin-left:8px;color:var(--dim)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:18;display:flex;justify-content:center;background:linear-gradient(180deg,#201e22,#0e0d0f);border-top:1px solid rgba(201,165,74,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);padding:7px 8px env(safe-area-inset-bottom)}
 .tabbar div{display:flex;width:100%;max-width:480px}
-.tabbar button{flex:1;background:none;color:#7d7869;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px -apple-system,system-ui,sans-serif;width:auto;border-radius:0}
+.tabbar button{flex:1;background:none;color:#7d7869;padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11.55px -apple-system,system-ui,sans-serif;width:auto;border-radius:0}
 .tabbar button.on{color:#ecd283}
-.tabbar svg,.tabbar img{box-sizing:border-box;width:28px;height:28px;filter:grayscale(1) brightness(.72)}
+.tabbar svg,.tabbar img{box-sizing:border-box;width:30.8px;height:30.8px;filter:grayscale(1) brightness(.72)}
 .tabbar button:first-child img{filter:grayscale(1) brightness(.95) contrast(.95)}.tabbar button:last-child img{filter:grayscale(1) brightness(.82)}
 .tabbar button.on.on :is(svg,img){filter:drop-shadow(0 0 6px rgba(227,200,119,.45))}
 body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -396,7 +401,7 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .mdot{width:22px;height:22px;border-radius:11px;border:1.5px solid rgba(236,228,208,.35);display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:12px;color:#141210}.mdot.done{background:var(--accent);border-color:var(--accent)}.mdot.done svg{width:14px;height:14px}.mdot.missed{opacity:.4}
 .rchips{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}.rchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.03)}.rchip.gold{color:var(--gold);border-color:rgba(201,165,74,.55)}
 .pbar{height:3px;border-radius:2px;background:rgba(236,228,208,.12);margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--ink);border-radius:2px}
-.tabbar .badge{position:relative}.tabbar .badge::after{content:'';position:absolute;top:3px;left:calc(50% + 11px);width:10px;height:10px;border-radius:5px;background:radial-gradient(circle at 35% 30%,#b23a4d,#8a2433 55%,#5c1520);box-shadow:inset 0 0 0 1px rgba(227,200,119,.7),0 0 0 2px #141316}
+.tabbar .badge{position:relative}.tabbar .badge::after{content:'';position:absolute;top:3px;left:calc(50% + 12px);width:10px;height:10px;border-radius:5px;background:radial-gradient(circle at 35% 30%,#b23a4d,#8a2433 55%,#5c1520);box-shadow:inset 0 0 0 1px rgba(227,200,119,.7),0 0 0 2px #141316}
 .grow-row b{font-size:15px;font-weight:600} .grow-row .faint{font-size:13px}
 .slot{border-radius:18px;padding:14px 16px;margin:10px 0;display:flex;align-items:center;gap:12px}
 .slot.open{background:transparent;border:1px dashed rgba(255,255,255,.18)}
@@ -1748,16 +1753,17 @@ function openTier(id){
 function todayMissions(){
   // Handoff 85: on day one the quests run from the moment Conquer was set up; one that can't be won in the time left waits for tomorrow.
   const list = missionsToday(), at = setupAt(), won = list.filter(m => m.state === 'done').length;
-  return `<div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl">Today's side quests</span><button class="link tmore" onclick="openArmory('missions')">${won} of ${list.length} won ›</button></div>
-    ${dayOne() && at ? `<p class="faint" style="margin:-2px 0 10px">Day one: counting started when you joined at ${clock(at)}.</p>` : ''}
-    ${list.map(questCard).join('')}`;
+  const n = medals(), see = n > 1 ? `See your ${fmt(n)} medals` : n ? 'See your first medal' : 'See the medals you can win';
+  return `<div class="card dq"><button class="dqh" onclick="openArmory('missions')"><b class="d">Today's side quests</b><span>${won} of ${list.length} won ›</span></button>
+    <div class="dqs">${list.map(questMedal).join('')}</div><button class="dqd" onclick="openArmory('missions')">${see}<i aria-hidden="true">›</i></button></div>
+    ${dayOne() && at ? `<p class="faint" style="margin:10px 0 0">Day one: counting started when you joined at ${clock(at)}.</p>` : ''}`;
 }
-// A side quest on Today: its medal, its goal and where it stands. The words are 1.3's.
-function questCard(m){
-  const k = QUEST_KIND[m.id] || 'dawn', won = m.state === 'done', later = m.state === 'later', off = m.state === 'missed' || m.state === 'cant' || later, stamp = questStamp(m), wait = !m.pill && (!m.note || m.note === 'Checking…');
-  const line = won ? (stamp ? 'Side quest won' : `${MEDAL_WIN[k]} · ${MEDAL_NAME[k]} medal`) : m.state === 'missed' ? 'Not today' : m.state === 'cant' ? 'Can\'t confirm' : later ? m.pill : wait ? 'Waiting for Screen Time' : '';
-  return `<button class="card quest${won ? ' won' : ''}${off ? ' off' : ''}" onclick="openQuest('${m.id}')" aria-label="${m.name}, ${won ? 'won' : sayTimes(line || m.pill || m.note)}"><span class="qmedal${stamp && !reduced() ? ' qstamp' : ''}">${medal(k, won, 64)}</span>
-    <span class="grow"><b class="d qname">${m.name}</b>${line ? `<span class="ql">${line}</span>` : `<span class="qpill">${m.pill || m.note}</span>`}</span>${!won && !off && m.bar != null ? `<span class="qedge"><i style="width:${Math.round(m.bar * 100)}%"></i></span>` : ''}</button>`;
+// A side quest on Today (handoff 183): its medal, its goal, how close it is (Matthew: "It's motivating throughout the day to see
+// how close you're getting") and where it stands. The bar stays full while Screen Time confirms a finished one.
+function questMedal(m){
+  const won = m.state === 'done', off = ['missed', 'cant', 'later'].includes(m.state), bar = won || m.sub === 'Waiting for Screen Time' ? 1 : off ? 0 : m.bar || 0, line = questLine(m);
+  return `<button class="${won ? 'won' : off ? 'off' : ''}" onclick="openQuest('${m.id}')" aria-label="${m.name}, ${sayTimes(line)}"><span class="m${questStamp(m) && !reduced() ? ' qstamp' : ''}">${medal(QUEST_KIND[m.id], won, 104)}</span>
+    <span class="g">${m.name.replace(/ (before|no Red|until) /, '<br>$1 ')}</span><span class="b"><i style="width:${Math.round(bar * 100)}%"></i></span><span class="p">${line}</span></button>`;
 }
 // A quick tile opens the weapon page, or the Dynasty offer when the weapon is locked (as in the Armory).
 function quickWeapon(id){ const w = WEAPONS.find(x => x.id === id); if (!w.free && !dynasty()) { openGold('', id); return; } openArmory(id); }
@@ -1845,7 +1851,7 @@ function goBack(f){
   const o = $('#page'); if (o && o.dataset.from !== f) { o.dataset.from = f; repaint(); }
 }
 // The bottom tab bar (handoff section 23). Shown once setup is done. Tab pages have no back link; the app opens on Today.
-// Handoff 174 (Matthew 2026-12-23): the icons in 3D metal, each centered in the same 28 px box: war banner, our gold crown, crossed swords, dials.
+// Handoff 174 (Matthew 2026-12-23): the icons in 3D metal, each centered in the same box (184: 30.8 px): war banner, our gold crown, crossed swords, dials.
 // The other tabs rest in pewter (CSS filter); the open one is full color with a soft gold glow and a gold label.
 const tabPic = (n, pad) => `<img src="menu/${n}.webp" alt="" decoding="sync" style="padding:${pad}px">`;
 const TABS = [['today', 'Today', tabPic('today', .75)], ['matches', 'Rivals', crown(30)], ['armory', 'Armory', tabPic('swords', 2.75)], ['settings', 'Settings', tabPic('settings', 1.5)]];

@@ -28,7 +28,7 @@ window.Army = (() => {
 
   // One soldier. The random numbers come from the soldier's own company and row, so nobody else moves when one is lost.
   let sd = 1; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  function man(c, x, y, r, wx){
+  function man(c, x, y, r, wx, dye = cloth){
     const l = Math.exp(-(((wx - 196.5) / 155) ** 2)), far = 1 - r / 9, h = (13.2 - far * 2) * (1 + (R() - .5) * .1), w = 4.7 - far * .7, lean = (R() - .5) * 1.5, sl = h * (1.75 + R() * .34), sx = x + w * .6;
     let g = c.createLinearGradient(0, y - sl, 0, y - h * .4); g.addColorStop(0, `rgba(${196 + 40 * l | 0},${146 + 34 * l | 0},${84 + 26 * l | 0},.95)`); g.addColorStop(.55, 'rgba(120,84,48,.7)'); g.addColorStop(1, 'rgba(20,14,10,.5)');
     c.strokeStyle = g; c.lineWidth = .42; c.beginPath(); c.moveTo(sx, y - h * .2); c.lineTo(sx + lean, y - sl); c.stroke();
@@ -38,7 +38,7 @@ window.Army = (() => {
     c.beginPath(); c.moveTo(x - w * .27, y - h * .68); c.lineTo(x - w * .27, y - h * .86); c.quadraticCurveTo(x - w * .22, y - h * .99, x, y - h * 1.05); c.quadraticCurveTo(x + w * .22, y - h * .99, x + w * .27, y - h * .86); c.lineTo(x + w * .27, y - h * .68); c.closePath(); c.fill();
     c.strokeStyle = `rgba(240,186,104,${(.3 + .6 * l) * (.65 + .35 * R())})`; c.lineWidth = .55; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - w * .27, y - h * .82); c.quadraticCurveTo(x - w * .22, y - h * .99, x, y - h * 1.05); c.quadraticCurveTo(x + w * .22, y - h * .99, x + w * .27, y - h * .82); c.stroke();
     c.globalAlpha = .2; c.beginPath(); c.moveTo(x - w * .58, y - h * .52); c.quadraticCurveTo(x - w * .5, y - h * .7, x - w * .24, y - h * .71); c.moveTo(x + w * .24, y - h * .71); c.quadraticCurveTo(x + w * .5, y - h * .7, x + w * .58, y - h * .52); c.stroke(); c.globalAlpha = 1;
-    if (r === 9) { const a = w * .5, yy = y - h * .56; g = c.createLinearGradient(x - a, yy, x + a, y); g.addColorStop(0, cloth[0]); g.addColorStop(1, cloth[2] || '#2a070c'); c.fillStyle = g; c.strokeStyle = 'rgba(222,176,96,.9)'; c.lineWidth = .5;
+    if (r === 9) { const a = w * .5, yy = y - h * .56; g = c.createLinearGradient(x - a, yy, x + a, y); g.addColorStop(0, dye[0]); g.addColorStop(1, dye[2] || '#2a070c'); c.fillStyle = g; c.strokeStyle = 'rgba(222,176,96,.9)'; c.lineWidth = .5;
       c.beginPath(); c.moveTo(x - a, yy); c.quadraticCurveTo(x, yy - .9, x + a, yy); c.lineTo(x + a, yy + h * .28); c.quadraticCurveTo(x + a * .7, yy + h * .5, x, yy + h * .62); c.quadraticCurveTo(x - a * .7, yy + h * .5, x - a, yy + h * .28); c.closePath(); c.fill(); c.stroke(); }
   }
   // A company's rows of ten, front row first, each drawn once.
@@ -53,9 +53,9 @@ window.Army = (() => {
   }
   // The banner: the cloth with its folds at one moment (flat), then the same cloth waving (wave). They repeat, so 60 do for good.
   const step = p => ((Math.round(p / TURN * FRAMES) % FRAMES) + FRAMES) % FRAMES;
-  function flatCloth(f){
-    if (flat[f]) return flat[f];
-    const bw = 34, bh = 54, ph = f / FRAMES * TURN, s = flat[f] = canvas(bw * S, bh * S), q = s.getContext('2d'); q.scale(S, S);
+  const flatCloth = f => flat[f] || (flat[f] = paintCloth(canvas(34 * S, 54 * S), f, cloth, crestArt));
+  function paintCloth(s, f, cloth, crestArt){   // s: a canvas 34 x 54 at any size
+    const bw = 34, bh = 54, ph = f / FRAMES * TURN, q = s.getContext('2d'), z = s.width / bw; q.setTransform(z, 0, 0, z, 0, 0);
     let g = q.createLinearGradient(0, 0, 0, bh); g.addColorStop(0, cloth[0]); g.addColorStop(1, cloth[1]); q.fillStyle = g;
     q.beginPath(); q.moveTo(0, 0); q.lineTo(bw, 0); q.lineTo(bw, bh); q.lineTo(bw / 2, bh * .86); q.lineTo(0, bh); q.closePath(); q.fill(); q.save(); q.clip();
     const p = 2.2; q.strokeStyle = '#c9a54a'; q.lineWidth = 1.1; q.beginPath(); q.moveTo(p, p); q.lineTo(bw - p, p); q.lineTo(bw - p, bh - p * 1.9); q.lineTo(bw / 2, bh * .86 - p * 1.5); q.lineTo(p, bh - p * 1.9); q.closePath(); q.stroke();
@@ -64,9 +64,10 @@ window.Army = (() => {
     g = q.createLinearGradient(0, 0, 0, bh); g.addColorStop(0, 'rgba(0,0,0,.34)'); g.addColorStop(.16, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(255,170,80,.16)'); q.fillStyle = g; q.fillRect(0, 0, bw, bh); q.restore();
     return s;
   }
-  function wave(c, f, swing, x, y){   // the cloth, bent, with its top left at x, y
-    const s = flatCloth(f), n = s.width, ph = f / FRAMES * TURN;
-    for (let i = 0; i < n; i += 2) c.drawImage(s, i, 0, 2, s.height, x + i / S, y + Math.sin(i / n * 5.2 + 1.86 + ph) * 1.188 * swing, 2 / S, 54);
+  const wave = (c, f, swing, x, y) => bend(c, flatCloth(f), f, swing, x, y);
+  function bend(c, s, f, swing, x, y){   // the cloth, bent, with its top left at x, y
+    const n = s.width, z = n / 34, ph = f / FRAMES * TURN;
+    for (let i = 0; i < n; i += 2) c.drawImage(s, i, 0, 2, s.height, x + i / z, y + Math.sin(i / n * 5.2 + 1.86 + ph) * 1.188 * swing, 2 / z, 54);
   }
   function waveCloth(f){
     if (waves[f]) return waves[f];
@@ -168,6 +169,8 @@ window.Army = (() => {
     empty(){ if (mode === 'empty') return; mode = 'empty'; still = old = men = null; wake(); },
     march(n, h){ if (mode === 'march') return; if (dead) { h.done && h.done(); return; } mode = 'march'; count = n; on = h || {}; begun = false; men = still = old = null; wake(); },
     stand(n){ if (mode === 'march') return; mode = 'stand'; count = n; wake(); },
+    // For the salute (today/salute.js): the same soldiers and the same cloth, in anyone's colors and crest.
+    draw:{canvas, load, paintCloth, bend, soldiers(c, cloth, seed, list){ sd = seed; for (const v of list) man(c, v.x, v.y, v.r, v.wx, cloth); }},
     get ready(){ return ready; },   // settles when the crest asked for last is on the banners
     // The army with n soldiers as one still picture, for the widgets; null until this crest is ready.
     shot(id, n){ if (!bg || crestId !== id) return null; const b = bake(n), x = b.pic.getContext('2d'); for (const o of b.list) flag(x, o, 0, 1); return b.pic; },

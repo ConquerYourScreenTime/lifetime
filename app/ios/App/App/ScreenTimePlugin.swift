@@ -1095,7 +1095,7 @@ extension ScreenTimePlugin {
         }
     }
 
-    // Victory scroll and salute message (handoff 38/38a): opens Messages with the To field empty, never sends by itself.
+    // Salute message (handoff 38a): opens Messages with the To field empty, never sends by itself.
     // png (base64, no prefix) is attached as the only content when given; text fills the body when given.
     // If this phone can't send messages, the share sheet opens instead.
     @objc func messageCompose(_ call: CAPPluginCall) {
@@ -1108,7 +1108,7 @@ extension ScreenTimePlugin {
             if !call.getBool("sheet", false) && MFMessageComposeViewController.canSendText() && (png == nil || MFMessageComposeViewController.canSendAttachments()) {
                 let m = MFMessageComposeViewController()
                 if !text.isEmpty { m.body = text }
-                if let png = png { m.addAttachmentData(png, typeIdentifier: "public.png", filename: "Victory.png") }
+                if let png = png { m.addAttachmentData(png, typeIdentifier: "public.png", filename: "Conquer.png") }
                 let d = ComposeDelegate { result in
                     ComposeDelegate.current = nil
                     call.resolve(["sent": result == .sent, "via": "messages"])

@@ -128,7 +128,7 @@ class MonitorExtension: DeviceActivityMonitor {
             if defaults?.string(forKey: "fclock-ran") == day { return }
             defaults?.set(day, forKey: "fclock-ran"); friendsMidnight(); return
         }
-        if activity == DeviceActivityName("fretry") { sendYesterday(); fetchResults(); return }
+        if activity == DeviceActivityName("fretry") { checkJoins(); sendYesterday(); fetchResults(); return }
         if activity == DeviceActivityName("wall") { return }
         if activity.rawValue.hasPrefix("cease-") { Weapons.ceaseStarted(activity.rawValue); return }
         if activity == DeviceActivityName("treasury") { Weapons.treasuryNewDay(); return }
@@ -428,7 +428,55 @@ extension MonitorExtension {
         let day = Friends.dayString(y)
         let mins = Friends.tiers.map { defaults?.integer(forKey: "fmin-" + $0 + "-" + day) ?? 0 }
         Weapons.armyMorning(day: Friends.dayString(), points: Friends.points(red: mins[0], orange: mins[1]))
+        checkJoins()
         sendYesterday()
+    }
+
+    // While an invite waits: did a friend join yesterday? Then the battle is added here, so yesterday's total goes to it too and
+    // the friend's first 8 AM result doesn't depend on this player opening the app. The app picks the join up from
+    // "friends-joined" on its next open. Without a waiting invite nothing is asked; if this fails, the known battles go out as usual.
+    func checkJoins() {
+        guard let y = Calendar.current.date(byAdding: .day, value: -1, to: Date()),
+              var s = defaults?.dictionary(forKey: "friends-sync") as? [String: String], let waiting = s["waiting"], !waiting.isEmpty,
+              let key = s["apiKey"], let project = s["projectId"], let refresh = s["refreshToken"] else { return }
+        guard let id = signIn(apiKey: key, refresh: refresh) else { log("friends: waiting invites not checked"); return }
+        let day = Friends.dayString(y), open = waiting.components(separatedBy: ",")
+        let group = DispatchGroup(), lock = NSLock()
+        var seats: [String: (other: String, start: String)] = [:]   // every invite that could be read; other is empty while the seat is free
+        for code in open.prefix(12) {
+            guard let url = URL(string: "https://firestore.googleapis.com/v1/projects/\(project)/databases/(default)/documents/matches/\(code)") else { continue }
+            var r = URLRequest(url: url); r.timeoutInterval = 6
+            r.setValue("Bearer " + id, forHTTPHeaderField: "Authorization")
+            group.enter()
+            URLSession.shared.dataTask(with: r) { data, resp, _ in
+                defer { group.leave() }
+                guard let http = resp as? HTTPURLResponse, http.statusCode == 200, let data = data,
+                      let doc = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any], let f = doc["fields"] as? [String: [String: Any]] else { return }
+                let ended = f["ended"]?["booleanValue"] as? Bool == true
+                lock.lock(); defer { lock.unlock() }
+                seats[code] = (ended ? "" : f["b"]?["stringValue"] as? String ?? "", f["startDay"]?["stringValue"] as? String ?? "")
+            }.resume()
+        }
+        _ = group.wait(timeout: .now() + 7)
+        lock.lock(); let got = seats; lock.unlock()
+        if got.count == open.count { defaults?.set(Friends.dayString(), forKey: "friends-joins-day") }
+        // Someone who joined after midnight has no finished day yet: that battle is found on the next open or the next midnight.
+        let new = open.filter { c in got[c].map { !$0.other.isEmpty && !$0.start.isEmpty && $0.start <= day } ?? false }
+        guard !new.isEmpty else { return }
+        var codes = (s["match"] ?? "").components(separatedBy: ",").filter { !$0.isEmpty }
+        var others = s["rivals"]?.components(separatedBy: ",") ?? []
+        if others.count != codes.count { others = codes.map { _ in "" } }
+        var joined = defaults?.dictionary(forKey: "friends-joined") ?? [:]
+        for c in new where !codes.contains(c) {
+            guard let seat = got[c] else { continue }
+            codes.append(c); others.append(seat.other); joined[c] = ["other": seat.other, "startDay": seat.start]
+        }
+        s["match"] = codes.joined(separator: ","); s["rivals"] = others.joined(separator: ",")
+        s["waiting"] = open.filter { !new.contains($0) }.joined(separator: ",")
+        defaults?.set(s, forKey: "friends-sync"); defaults?.set(joined, forKey: "friends-joined")
+        // Yesterday may have gone out already without the new battle. Sending it again is safe: the first total always stands.
+        defaults?.removeObject(forKey: "fsent-" + day)
+        log("friends: \(new.count) joined, found by the phone")
     }
 
     // Sends yesterday's total: just after midnight, and again at 7:45 AM if that didn't go through. Does nothing once it's sent.

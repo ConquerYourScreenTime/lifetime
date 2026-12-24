@@ -636,7 +636,7 @@ const fakeST = {
   async friendsStart(){ const d = this._d(); d.ready = true; d.since = d.since || today(); save(); return {started:true}; },
   async friendsResync(){ return {resynced:false}; },
   async friendsMinutes({day}){ const m = this._d().min[day]; if (!m && day !== today()) return {red:0, orange:0, points:BANK, none:true}; const o = {red:(m||{}).red||0, orange:(m||{}).orange||0}; o.points = points(o); return o; },
-  async friendsSync(){ return {}; }, async friendsMorning(){ return {days:S.demoMorning || {}}; }, async friendsWipe(){ delete S.demo; return {}; },
+  async friendsSync(){ return {}; }, async friendsMorning(){ return {days:S.demoMorning || {}, ...S.demoJoins}; }, async friendsWipe(){ delete S.demo; return {}; },
   // Keychain stand-in: kept apart from the game's save, so "reinstalling" (clearing the save) still finds it.
   _kc(){ try { return JSON.parse(localStorage.getItem('conquer-fake-keychain') || '{}'); } catch(e){ return {}; } },
   async keychainGet({key, sync}){ const v = this._kc()[(sync ? 's:' : 'd:') + key]; return v == null ? {} : {value:v}; },
@@ -996,10 +996,10 @@ async function scoreHere(){
 }
 // Tell the Screen Time extension how to send the total at midnight (it runs even when the app is closed): one upload per match.
 function syncNative(){
-  const codes = rivals().filter(m => m.role !== 'p').map(m => m.code);
+  const codes = rivals().filter(m => m.role !== 'p').map(m => m.code), open = waiting().map(m => m.code);   // open: the phone looks at midnight if someone joined
   const sc = scoreDays();
-  if (!Net.on() || !codes.length || !S.me || !sc) return ST.friendsSync({}).catch(()=>{});
-  return ST.friendsSync({apiKey:CFG.apiKey, projectId:CFG.projectId, refreshToken:S.me.refresh, uid:S.me.uid, match:codes.join(','), rivals:rivals().filter(m => m.role !== 'p').map(m => m.other || '').join(','), device:devId, scoreFrom:sc.from, scoreUntil:sc.until, title:myTitleKey()}).catch(()=>{});
+  if (!Net.on() || !(codes.length || open.length) || !S.me || !sc) return ST.friendsSync({}).catch(()=>{});
+  return ST.friendsSync({apiKey:CFG.apiKey, projectId:CFG.projectId, refreshToken:S.me.refresh, uid:S.me.uid, match:codes.join(','), waiting:open.join(','), rivals:rivals().filter(m => m.role !== 'p').map(m => m.other || '').join(','), device:devId, scoreFrom:sc.from, scoreUntil:sc.until, title:myTitleKey()}).catch(()=>{});
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1012,7 +1012,7 @@ async function createMatch(name){
     try {
       await Net.call('PATCH', 'matches/' + code, Net.enc({a:S.me.uid, b:'', startDay:'', ended:false, created:new Date()}), 'currentDocument.exists=false');
       const m = {code, name, role:'a', active:false, startDay:'', made:today()};
-      S.matches.push(m); save(); return m;
+      S.matches.push(m); save(); syncNative(); return m;
     } catch(e) { if (e.status !== 400 && e.status !== 409 && e.status !== 412) throw e; }
   }
   throw new Error('code');
@@ -1047,6 +1047,13 @@ function demoHistory(m){
   const r = S.res[m.code] = S.res[m.code] || {};
   DEMO_ME.forEach((v, i) => { const d = addDays(m.startDay, i); if (S.mine[d] == null) S.mine[d] = v; r[d] = DEMO_THEM[i]; });
 }
+// A friend took the seat: found here when the app is open, or by the phone overnight (readMornings).
+function rivalJoined(m, other, startDay){
+  Object.assign(m, {active:true, other, startDay}); save();
+  const synced = syncNative(); applyNotify().catch(()=>{}); notifyMoment('accepted', m);
+  toast(m.name + ' joined. Your first battle day is ' + (startDay === today() ? 'today' : weekday(startDay)) + '.');
+  return synced;
+}
 // The inviter checks whether invitees have joined, and whether any match was ended by the other player (once a day).
 async function checkMatches(){
   if (!Net.on()) return;
@@ -1056,7 +1063,7 @@ async function checkMatches(){
     const doc = Net.dec(await Net.call('GET', 'matches/' + m.code));
     if (!doc) return;
     if (doc.ended) { m.ended = true; m.active = false; save(); await syncNative(); return; }
-    if (!m.active && doc.b) { Object.assign(m, {active:true, other:doc.b, startDay:doc.startDay}); save(); await syncNative(); applyNotify().catch(()=>{}); notifyMoment('accepted', m); toast(m.name + ' joined. Your first battle day is ' + (doc.startDay === today() ? 'today' : weekday(doc.startDay)) + '.'); }
+    if (!m.active && doc.b) await rivalJoined(m, doc.b, doc.startDay);
     if (m.active) m.checked = today();
   }));
 }
@@ -1076,12 +1083,15 @@ function rivalDay(m, d){
   if (d.ti && (!(S.rtitle = S.rtitle || {})[m.code] || S.rtitle[m.code].day <= d.day)) S.rtitle[m.code] = {day:d.day, ti:d.ti};
   if (d.cc) ((S.rcc = S.rcc || {})[m.code] = S.rcc[m.code] || {})[d.day] = true;
 }
-// The results the phone fetched by itself at 7:45 AM (BlipMonitor, fetchResults), for the last few mornings.
+// What the phone fetched by itself overnight (BlipMonitor): friends who joined, and at 7:45 AM the results of the last few
+// mornings. True if a waiting invite could still hold a join the phone hasn't seen.
 async function readMornings(){
-  const {days} = await ST.friendsMorning();
+  const {days, joined = {}, joinsDay} = await ST.friendsMorning();
+  for (const m of waiting()) { const j = joined[m.code]; if (j) rivalJoined(m, j.other, j.startDay); }
   for (const day in days) for (const m of rivals()) { const x = days[day][m.code]; if (!x) continue;
     if (x.p != null && them(m, day) == null) rivalDay(m, {day, points:x.p, ti:x.ti, cc:x.cc});
     if (x.me != null && S.mine[day] == null) S.mine[day] = x.me; }
+  return waiting().length > 0 && joinsDay !== today();
 }
 // One read per match fetches every total the rival has sent (the server keeps 40 days).
 async function fetchRival(m){
@@ -1220,17 +1230,21 @@ function dawnMissing(){
   return rivals().filter(m => m.role !== 'p' && m.startDay && days.some(d => d >= m.startDay && (them(m, d) == null || S.mine[d] == null)));
 }
 async function dawn(){
-  if (dawnOn || $('#reveal') || !dawnDue()) return;
+  if (dawnOn || $('#reveal')) return;
   dawnOn = true;
+  if (!dawnDue() && waiting().length) await readMornings().catch(() => {});   // a first rival may have joined overnight
+  if (!dawnDue()) { dawnOn = false; return; }
   const born = Date.now(), pause = ms => new Promise(ok => setTimeout(ok, ms)), o = document.createElement('div');
   o.className = 'dawn'; o.id = 'dawn'; o.innerHTML = `<img src="${crownSrc('gold', 65)}" alt="">`; document.body.appendChild(o);
   sceneScript().catch(() => {});
   try {
-    await readMornings().catch(() => {});
-    const here = !dawnMissing().length;
+    const unsure = await readMornings().catch(() => waiting().length > 0);
+    const here = !dawnMissing().length && !unsure;
     const read = here || (async () => {
       await Net.token();   // once, before everything asks for it
-      await Promise.all([ST.tierStatus().then(t => { tierInfo = t; }), checkMatches(), checkScorer(), ...dawnMissing().map(fetchRival)]);
+      const asked = dawnMissing();
+      await Promise.all([ST.tierStatus().then(t => { tierInfo = t; }), checkMatches(), checkScorer(), ...asked.map(fetchRival)]);
+      await Promise.all(dawnMissing().filter(m => !asked.includes(m)).map(fetchRival));   // a friend who joined just now
       await readMine(); return true;
     })().catch(() => false);
     if (await Promise.race([read, pause(2000)]) && S.setup) {

@@ -852,11 +852,12 @@ extension ScreenTimePlugin {
         Friends.purge(d)
         call.resolve(out)
     }
-    // The results BlipMonitor brought to this phone at 7:45 AM: day, then match code, then p (rival), me, ti, cc.
+    // The results BlipMonitor brought to this phone at 7:45 AM: day, then match code, then p (rival), me, ti, cc. Also the friends
+    // who joined overnight (match code, then other, startDay) and the last day it could look at every waiting invite.
     @objc func friendsMorning(_ call: CAPPluginCall) {
         let d = UserDefaults(suiteName: Self.group)
         d?.synchronize()
-        call.resolve(["days": d?.dictionary(forKey: "friends-mornings") ?? [:]])
+        call.resolve(["days": d?.dictionary(forKey: "friends-mornings") ?? [:], "joined": d?.dictionary(forKey: "friends-joined") ?? [:], "joinsDay": d?.string(forKey: "friends-joins-day") ?? ""])
     }
     // What BlipMonitor needs to send the points total at midnight: the online service's public key and project,
     // this player's anonymous sign-in token and the match code. Pass nothing to clear it.
@@ -864,10 +865,13 @@ extension ScreenTimePlugin {
         let d = UserDefaults(suiteName: Self.group)
         if let sent = call.getString("sentDay") { d?.set(true, forKey: "fsent-" + sent); call.resolve(); return }
         var info: [String: String] = [:]
-        let need = ["apiKey", "projectId", "refreshToken", "uid", "match"]
+        let need = ["apiKey", "projectId", "refreshToken", "uid"]   // and at least one battle, or an invite waiting for a friend
         // device, scoreFrom, scoreUntil (optional): this iPhone's ID and the days it scores (history protection, part 1).
-        for k in need + ["rivals", "device", "scoreFrom", "scoreUntil", "title"] { if let v = call.getString(k), !v.isEmpty { info[k] = v } }
-        if need.allSatisfy({ info[$0] != nil }) { d?.set(info, forKey: "friends-sync") } else { d?.removeObject(forKey: "friends-sync") }
+        for k in need + ["match", "waiting", "rivals", "device", "scoreFrom", "scoreUntil", "title"] { if let v = call.getString(k), !v.isEmpty { info[k] = v } }
+        if need.allSatisfy({ info[$0] != nil }), info["match"] != nil || info["waiting"] != nil { d?.set(info, forKey: "friends-sync") } else { d?.removeObject(forKey: "friends-sync") }
+        // Joins the app knows about by now are done with.
+        let open = Set((info["waiting"] ?? "").components(separatedBy: ","))
+        if let joined = d?.dictionary(forKey: "friends-joined") { d?.set(joined.filter { open.contains($0.key) }, forKey: "friends-joined") }
         call.resolve()
     }
     // ---------- History protection, part 1 (Keychain) ----------

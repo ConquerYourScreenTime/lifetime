@@ -227,6 +227,26 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .qcard .big .of{font-family:-apple-system,system-ui,sans-serif;font-size:16px;font-weight:400;color:var(--dim)}
 .qfill{height:6px;border-radius:3px;background:linear-gradient(90deg,#c9a54a,#e6c878)}
 .sheet{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+/* Handoff 185: the Red and Orange app sheets. */
+.sheet.tsh{padding:0 20px calc(18px + env(safe-area-inset-bottom));overflow:hidden auto}
+.tshead{position:relative;margin:0 -20px;padding:20px 20px 16px;background:radial-gradient(75% 95% at 22% 42%,var(--glow),transparent 72%),radial-gradient(60% 26% at 50% 100%,rgba(201,165,74,.10),transparent 70%)}
+.tshead .ib{position:absolute;right:20px;top:18px}
+.tsh .thero{display:flex;align-items:center;gap:16px;margin-top:10px}.tsh .thero svg{flex:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.tsh .tn{font:700 66px/1 var(--display);font-variant-numeric:lining-nums;letter-spacing:-1px;color:var(--ink)}.tsh .tn+span{display:block;font-size:16px;color:#cfc6b0;margin-top:3px;white-space:nowrap}
+.tverd{display:flex;align-items:center;gap:9px;margin:14px 0 0;font-size:15px;line-height:1.3;color:#cfc6b0}.tverd b{color:var(--ink)}.tverd.good b{color:#b9d08f}.tverd i{flex:none;width:0;height:0;border:6px solid transparent}.tverd.good i{border-top:9px solid #b9d08f;border-bottom:0}.tverd.more i{border-bottom:9px solid var(--tone);border-top:0}
+.tsec{border-top:1px solid rgba(201,165,74,.2);padding-top:16px;margin-top:0}.tsec+.tsec{margin-top:18px}
+.tsec h3{font:700 20px/1.2 var(--display);margin:0;font-variant-numeric:lining-nums}.tsec .say{font-size:15px;color:#cfc6b0;margin:3px 0 0}
+.tday{position:relative;height:104px;margin-top:12px}.tday .base{position:absolute;left:0;right:0;top:80px;height:1px;background:rgba(236,228,208,.22)}
+.tday .u{position:absolute;bottom:24px;border-radius:3px 3px 0 0;background:rgba(236,228,208,.12)}.tday .hot{background:rgba(236,228,208,.26)}
+.tday .k{position:absolute;bottom:24px;width:8px;margin-left:-4px;height:42px;border-radius:4px 4px 0 0;background:var(--bar);box-shadow:0 0 12px var(--glow)}
+.tday .kt{position:absolute;bottom:69px;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--tone);white-space:nowrap}
+.tday .h{position:absolute;top:86px;transform:translateX(-50%);font-size:12px;color:var(--faint);white-space:nowrap}
+.tkey{display:flex;gap:16px;font-size:12px;color:var(--faint);margin-top:6px}.tkey i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.twk{display:flex;align-items:flex-end;gap:8px;height:122px;margin-top:10px}.twk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--faint)}
+.twk em{font:700 14px/1 var(--display);font-style:normal;font-variant-numeric:lining-nums;color:#a79f8b;margin-bottom:5px}.twk i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--old);margin-bottom:7px}.twk .t{color:var(--ink);font-weight:600}.twk .t em{color:var(--ink);font-size:16px}.twk .t i{background:var(--bar);box-shadow:0 0 14px var(--glow)}.twk .z em{color:#ecd283}.twk .z i{background:#b8913f}
+.tfoot{font-size:13px;line-height:1.4;color:var(--faint);margin:16px 0 0}
+.tadv{margin:16px 0 18px;padding:14px 16px 14px;border:1px solid rgba(201,165,74,.42);border-radius:18px;background:radial-gradient(70% 90% at 14% 45%,rgba(201,165,74,.2),transparent 70%),linear-gradient(180deg,#201d1c,#171517)}
+.tadv .lbl{margin:0 0 8px}.tadv .r{display:flex;align-items:center;gap:14px}.tadv .r>img{flex:none}.tadv b{display:block;font:700 18.5px/1.2 var(--display);font-variant-numeric:lining-nums;text-wrap:balance}.tadv .r p{text-wrap:pretty;font-size:15px;line-height:1.35;color:#cfc6b0;margin:4px 0 0}.tadv button{margin:12px 0 0}.tadv button:not(.oxbtn){background:rgba(201,165,74,.16);border:1px solid rgba(201,165,74,.5);color:#ecd283}.tadv small{display:block;text-align:center;font-size:12px;color:var(--faint);margin-top:8px}
 .page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:hidden auto}
 .page .app{padding-top:calc(8px + env(safe-area-inset-top))}
 body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -1737,41 +1757,77 @@ function strikeLine(caps, min){
     .map(([w, f]) => [w, c(f)]).sort((x, y) => y[1] - x[1]);
   return parts[0][1] * 2 > n ? `Most attacks came ${parts[0][0]}.` : 'The attacks were spread across the day.';
 }
-function openTier(id){
-  const t = TIERS.find(x => x.id === id), min = todayMin[id] || 0, d0 = today();
-  const yd = WH && WH.days && WH.days[addDays(d0, -1)];
-  // T2-P3: compare with yesterday at this time of day. Yesterday's capture times give that (one per 15 minutes); without
-  // them, the line waits for the evening, when most of the day is in.
-  const ycaps = yd && yd.caps && yd.caps[id], nowM = new Date().getHours() * 60 + new Date().getMinutes();
-  const ymin = !yd ? null : ycaps && ycaps.length * 15 >= (yd[id] || 0) - 14 ? Math.min(yd[id] || 0, ycaps.filter(c => tMin(c) <= nowM).length * 15)
-    : nowM >= 1260 ? (yd[id] || 0) : null;
-  let vs = '';
-  if (ymin != null) {
-    const diff = min - ymin;
-    vs = diff > 0 ? `<div style="color:#c4505e;font-size:14px;margin-top:4px">${hms(diff)} more today. The enemy is gaining ground.</div>`
-      : diff < 0 ? `<div style="color:#b9c99a;font-size:14px;margin-top:4px">${hms(-diff)} less today. You took back ground.</div>` : '';
-  }
-  const caps = ((WH && WH.days && WH.days[d0] && WH.days[d0].caps) || {})[id] || [];
-  const pos = v => (v / 1440 * 100).toFixed(2) + '%';
-  const marks = caps.map(c => `<span style="position:absolute;top:8px;left:${pos(tMin(c))};width:6px;height:22px;margin-left:-3px;border-radius:3px;background:${t.fill}"></span>`).join('');
-  const labs = [[0, '12 AM', 'none'], [360, '6 AM'], [720, 'Noon'], [1080, '6 PM'], [1440, '12 AM', 'translateX(-100%)']]
-    .map(([v, l, tr]) => `<span style="position:absolute;top:34px;left:${pos(v)};transform:${tr || 'translateX(-50%)'};font-size:11px;color:var(--faint);white-space:nowrap">${l}</span>`).join('');
-  const week = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = addDays(d0, -i), x = WH && WH.days && WH.days[d]; return [d, i ? (x ? x[id] || 0 : 0) : min]; });
-  const mx = Math.max(1, ...week.map(w => w[1]));
-  const bars = week.map(([d, m], i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;font-size:11px;color:${i === 6 ? 'var(--ink)' : 'var(--faint)'};font-weight:${i === 6 ? 600 : 400}">
-      <i style="display:block;width:100%;border-radius:4px;height:${Math.max(2, Math.round(m / mx * 48))}px;background:${i === 6 ? t.fill : '#4a4650'}"></i>${'SMTWTFS'[toDate(d).getDay()]}</div>`).join('');
-  const counts = id === 'red' ? 'Red counts Social and Entertainment apps.' : 'Orange counts Games, Shopping &amp; Food, and Safari.';
-  sheet(`<div class="spread"><div class="row" style="gap:12px"><span class="dot" style="background:${t.fill};width:12px;height:12px"></span><h2 style="margin:0">${t.name} apps</h2></div><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>
-    <p class="dim s15">Each 15 minutes here, the enemy captures <b style="color:var(--ink)">${t.cost} soldiers</b>.</p>
-    <div class="card"><span class="lbl">When the enemy struck today</span>
-      <div style="position:relative;height:46px;margin-top:12px"><span style="position:absolute;left:0;right:0;top:18px;height:2px;border-radius:1px;background:#34343a"></span>${marks}${labs}</div>
-      <div class="s15" style="margin-top:6px">${strikeLine(caps, min)}</div></div>
-    <div class="card"><span class="lbl">Last 7 days</span>
-      <div style="display:flex;align-items:flex-end;gap:10px;height:70px;margin-top:12px">${bars}</div>
-      ${ymin != null ? `<div class="spread" style="margin-top:12px"><span class="s15">Yesterday</span><b class="s15">${hms(ymin)}</b></div>${vs}` : ''}</div>
-    <p class="faint" style="margin-bottom:2px">${counts}</p>
-    <p class="faint" style="margin-top:0">The same for every player, so every battle is fair.</p>`);
+// The strikes in each hour of a day: from their times, or from the hourly minutes when the times are missing.
+function strikeHours(x, id){
+  const out = Array(24).fill(0), caps = (x && x.caps && x.caps[id]) || [];
+  if (caps.length * STEP >= ((x && x[id]) || 0) - 14) caps.forEach(c => out[Math.floor(tMin(c) / 60)]++);
+  else for (const [h, m] of Object.entries((id === 'red' ? x.hours : x.ohours) || {})) out[+h] += Math.floor(m / STEP);
+  return out;
 }
+const TIER_LOOK = {red:{crest:'oxblood', tone:'#e2808c', bar:'linear-gradient(180deg,#d2495b,#8a2433)', glow:'rgba(178,48,68,.38)', old:'linear-gradient(180deg,#5d2a33,#3a1c22)'},
+  orange:{crest:'copper', tone:'#e6a067', bar:'linear-gradient(180deg,#e39450,#a55a22)', glow:'rgba(196,122,61,.34)', old:'linear-gradient(180deg,#61422b,#3b2a1e)'}};
+const hour12 = h => (h % 12 || 12) + ' ' + (h % 24 < 12 ? 'AM' : 'PM');
+const twoHours = h => { const a = hour12(h), b = hour12(h + 2); return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + ' to ' + b; };
+// Handoff 185 (Matthew 2026-12-24): what was captured today, when the strikes come, the Royal Advisor's weapon for it, and the week.
+function openTier(id){
+  const t = TIERS.find(x => x.id === id), look = TIER_LOOK[id], min = todayMin[id] || 0, d0 = today(), D = (WH && WH.days) || {}, nowM = new Date().getHours() * 60 + new Date().getMinutes();
+  const since = (tierInfo && tierInfo.since) || '', sol = m => Math.floor(m / STEP) * t.cost, me = sol(min);
+  const past = [6, 5, 4, 3, 2, 1].map(i => addDays(d0, -i)).map(d => ({d, x: D[d] && d >= since ? D[d] : null}));   // the 6 days before today; null = before Conquer
+  // T2-P3: compare with yesterday at this time of day. Yesterday's capture times give that (one per 15 minutes); without
+  // them, the line waits for the evening, when most of the day is in, and compares with the whole day.
+  const yd = past[5].x, ycaps = yd && yd.caps && yd.caps[id], timed = ycaps && ycaps.length * STEP >= (yd[id] || 0) - 14;
+  const ymin = !yd ? null : timed ? Math.min(yd[id] || 0, ycaps.filter(c => tMin(c) <= nowM).length * STEP) : nowM >= 1260 ? yd[id] || 0 : null, diff = min - ymin, than = 'yesterday' + (timed ? ' by now' : '');
+  const verdict = ymin == null ? '' : diff < 0 ? `<p class="tverd good"><i></i><span><b>${hms(-diff)} less</b> than ${than}.<br>You took back ground.</span></p>`
+    : diff > 0 ? `<p class="tverd more"><i></i><span><b>${hms(diff)} more</b> than ${than}.<br>Rally your army.</span></p>` : `<p class="tverd"><span>Level with ${than}.</span></p>`;
+  // The hours: the last 6 days in gray, and the two hours that are hit most, if a third of the strikes come then on 3 days or more.
+  const byDay = past.filter(p => p.x).map(p => strikeHours(p.x, id)), hours = Array.from({length:24}, (_, h) => byDay.reduce((a, d) => a + d[h], 0)), total = hours.reduce((a, b) => a + b, 0);
+  let hot = 0; for (let h = 1; h < 23; h++) if (hours[h] + hours[h + 1] > hours[hot] + hours[hot + 1]) hot = h;
+  const pattern = total >= 6 && (hours[hot] + hours[hot + 1]) * 3 >= total && byDay.filter(d => d[hot] + d[hot + 1]).length >= 3;
+  const caps = ((D[d0] || {}).caps || {})[id] || [], n = caps.length, then = caps.filter(c => tMin(c) >= hot * 60 && tMin(c) < hot * 60 + 120).length, times = caps.map(c => tClock(c).replace(':00', ''));
+  const spread = n >= 4 && !pattern ? strikeLine(caps, min) : '';
+  const say = !n ? (min ? 'Times show from the next capture on.' : `No ${t.name} apps today. Your walls are holding.`)
+    : !pattern ? (n === 1 ? 'One strike today.' : n < 4 || /spread/.test(spread) ? `${n} strikes today.` : spread)
+    : nowM < hot * 60 ? `${n === 1 ? 'One strike' : n + ' strikes'} so far today. Be ready.`
+    : n === 1 ? `Today's one strike came ${then ? 'then' : 'at another time'}.`
+    : !then ? `None of today's ${n} strikes came then.` : then === n ? `All ${n} of today's strikes came then.` : `${then} of today's ${n} strikes came then.`;
+  const at = m => (m / 1440 * 100).toFixed(2) + '%', most = Math.max(1, ...hours); let lastX = -99;
+  const marks = caps.map((c, i) => { const x = tMin(c) / 14.4, named = n < 6 && x - lastX > 17; if (named) lastX = x;
+    return `<span class="k" style="left:${at(tMin(c))}"></span>${named ? `<span class="kt" style="left:${Math.max(7, Math.min(92, x))}%">${times[i]}</span>` : ''}`; }).join('');
+  const usual = hours.map((v, h) => v ? `<span class="u${pattern && (h === hot || h === hot + 1) ? ' hot' : ''}" style="left:calc(${at(h * 60)} + 1px);width:calc(${at(60)} - 2px);height:${6 + Math.round(v / most * 32)}px"></span>` : '').join('');
+  // The week, in soldiers.
+  const week = [...past.map(p => ({d:p.d, n: p.x ? sol(p.x[id] || 0) : null})), {d:d0, n:me, now:true}], top = Math.max(1, ...week.map(w => w.n || 0));
+  const full = week.filter(w => !w.now && w.n != null), best = full.reduce((a, w) => a && a.n < w.n ? a : w, null), better = full.filter(w => w.n < me), evening = nowM >= 1080;
+  const weekSay = !best ? 'Your first week builds up here.' : evening && !better.length ? 'Your strongest day this week.' : evening && better.length === 1 ? `Only ${weekday(better[0].d)} was stronger.` : `Your strongest day was ${weekday(best.d)}.`;
+  const pitch = tierAdvice(id, byDay, past.filter(p => p.x).map(p => p.x[id] || 0), hours, total, hot);
+  sheet(`<div style="--tone:${look.tone};--bar:${look.bar};--glow:${look.glow};--old:${look.old}"><div class="tshead"><h2 style="margin:0;font-size:24px">${t.name} apps</h2><button class="ib" onclick="closeSheet()" aria-label="Close">×</button>
+      <div class="thero">${crest({color:look.crest, emblem:'swords', rim:'iron'}, 92)}<div><div class="tn">${fmt(me)}</div><span>${me ? `soldiers captured in ${hms(min)}` : 'soldiers captured'}</span></div></div>${verdict}</div>
+    <div class="tsec"><h3>${pattern ? `Most strikes come from ${twoHours(hot)}` : 'When the enemy struck'}</h3><p class="say">${say}</p>
+      <div class="tday" role="img" aria-label="${n ? `Today's strikes: ${listNames(times)}.` : 'No strike times today.'}${pattern ? ` In the last 6 days most came from ${twoHours(hot)}.` : ''}">${usual}${marks}<span class="base"></span>${[[360, '6 AM'], [720, 'Noon'], [1080, '6 PM']].map(([v, l]) => `<span class="h" style="left:${at(v)}">${l}</span>`).join('')}</div>
+      ${total ? '<div class="tkey" aria-hidden="true"><span><i style="background:var(--bar)"></i>Today</span><span><i style="background:rgba(236,228,208,.3)"></i>Last 6 days</span></div>' : ''}</div>
+    ${pitch ? `<div class="tadv"><p class="lbl gold">Your Royal Advisor</p><div class="r">${forged(pitch.w, true, 66)}<div><b>${pitch.h}</b><p>${pitch.t}</p></div></div>
+      <button class="${dynasty() ? '' : 'oxbtn'}" onclick="closeSheet();${dynasty() ? 'openWeapon(' : 'openGold(\'\','}'${pitch.w}')">${pitch.b}</button>${pitch.est ? '<small>Estimate based on your last 6 days.</small>' : ''}</div>` : ''}
+    <div class="tsec"><h3>Soldiers captured, last 7 days</h3><p class="say">${weekSay}</p><div class="twk">${week.map(w => `<div class="${w.now ? 't' : w.n === 0 ? 'z' : ''}" role="img" aria-label="${w.now ? 'Today' : weekday(w.d)}, ${w.n == null ? 'before Conquer' : fmt(w.n) + ' soldiers captured'}"><em>${w.n == null ? '' : fmt(w.n)}</em><i style="height:${w.n == null ? 0 : Math.max(3, Math.round(w.n / top * 70))}px"></i>${w.now ? 'Today' : weekday(w.d).slice(0, 3)}</div>`).join('')}</div></div>
+    <p class="tfoot">Every 15 minutes costs ${t.cost} soldiers. ${t.name} counts ${id === 'red' ? 'Social and Entertainment apps' : 'Games, Shopping &amp; Food, and Safari'}, the same for every player.</p></div>`);
+  $('#sheet .sheet').classList.add('tsh');
+}
+// The Royal Advisor on this sheet: the first struggle of the last 6 days whose weapon isn't in use yet. Always live; the Monday
+// report's own pick (advisorPitch) goes by the week and stays the same until the next one.
+function tierAdvice(id, byDay, mins, hours, total, hot){
+  const free = !dynasty(), cost = TIERS.find(t => t.id === id).cost, used = w => weaponState(w).on, get = (own, name) => free ? `Get ${name} with Dynasty` : own;
+  if (total < 4 || byDay.length < 3 || (free && buyBlocked())) return null;
+  const from = hot === 19 || hot === 20 ? hot : 21, late = hours.reduce((a, n, h) => a + (h >= from || h < 7 ? n : 0), 0), over = mins.filter(m => m > 60);
+  let at = 8; for (let h = 9; h < 19; h++) if (hours[h] + hours[h + 1] > hours[at] + hours[at + 1]) at = h;
+  const saved = couldSave(late * cost), all = W && W.sentry && W.sentry.mode === 'all';
+  if (late / total >= .3 && !used('ceasefire')) return {w:'ceasefire', h:`${from < 21 ? 'Evenings' : 'Late nights'} cost you ${late / total >= .5 ? 'most' : 'soldiers'}`,
+    t:`A Ceasefire from ${hour12(from)}${saved ? saved + '.' : ' puts your apps to rest every night.'}`, est:!!saved, b:get('Schedule a Ceasefire', 'Ceasefire')};
+  if ((hours[at] + hours[at + 1]) / total >= .4 && !used('fortress')) return {w:'fortress', h:`Toughest stretch: ${twoHours(at)}`, t:'Fortress locks your targets for an hour or more, whenever you choose.', b:get('Raise the drawbridge', 'Fortress')};
+  if (id === 'red' && over.length >= 3 && !used('treasury')) return {w:'treasury', h:`Red passed an hour on ${over.length} days`,
+    t:`An allowance of 1 hour per day${couldSave(over.reduce((a, m) => a + Math.floor((m - 60) / STEP) * cost, 0))}.`, est:true, b:get('Set my allowance', 'Treasury')};
+  if (total >= 6 && (free ? !all : !used('sentry'))) return {w:'sentry', h:'Strikes come all day long', t: free ? 'With Dynasty, the Sentry guards all your targets, not just one.' : 'The Sentry stands guard at every target.', b:get('Post my Sentry', 'the full Sentry')};
+  return null;
+}
+// The Lawyer's words for every estimate (2026-12-24): the most it could have been, rounded down. '' when it's too little to name.
+const couldSave = n => n >= TIERS[0].cost ? ` could have saved up to ${fmt(Math.floor(n / 10) * 10)} soldiers` : '';
 function todayMissions(){
   // Handoff 85: on day one the quests run from the moment Conquer was set up; one that can't be won in the time left waits for tomorrow.
   const list = missionsToday(), at = setupAt(), won = list.filter(m => m.state === 'done').length;
@@ -3693,7 +3749,7 @@ function advisorPitch(wk){
   const over = wk.days.reduce((a, d) => a + Math.floor(Math.max(0, (wk.day(d).red || 0) - 60) / STEP) * TIERS[0].cost, 0);
   const overDays = wk.days.filter(d => (wk.day(d).red || 0) > 60).length;
   const holds = wk.days.reduce((a, d) => a + (((W && W.holds) || {})[d] || 0), 0);
-  const est = n => n >= TIERS[0].cost ? ` would have saved about ${fmt(Math.round(n / 10) * 10)} soldiers this week.` : '';
+  const est = n => couldSave(n) && couldSave(n) + ' this week.';
   const c = [];
   if (total >= TIERS[0].cost && late / total >= .3) c.push({w:'ceasefire', name:'Ceasefire', est: !!est(late),
     t: 'Late nights cost you most.' + (est(late) ? ' A Ceasefire from 9 PM' + est(late) : ' A Ceasefire from 9 PM would put your apps to rest every night.')});

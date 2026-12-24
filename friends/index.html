@@ -153,7 +153,6 @@ input.wk::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;bo
 .gchip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border:1px solid rgba(201,165,74,.55);border-radius:999px;color:var(--gold);font-size:15px;font-weight:600;background:rgba(201,165,74,.08)}
 .awaygrid .agrow{display:flex;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08));background:none;color:inherit;text-align:left}.awaygrid .agrow:last-child{border-bottom:0}.awaygrid .ahead{padding:4px 0}.awaygrid .agc{width:40px;flex:none;display:flex;justify-content:center;font-size:13px}.awaygrid .agrow>svg,.awaygrid .agrow>.crestav{flex:none}.awaygrid .agn{min-width:0;margin-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbar .nx{width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:16px;flex:none}
-select.hsel{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px 10px;font:600 15px var(--text)}
 .sealedc{border:1px solid rgba(138,36,51,.55);background:radial-gradient(60% 120% at 0 50%,rgba(138,36,51,.28),transparent 70%),var(--card)}
 button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
 .crestav{display:inline-flex;flex:none;line-height:0}.crestav svg{overflow:visible}.crestav.glow svg{filter:drop-shadow(0 0 7px rgba(232,205,126,.45))}
@@ -162,7 +161,6 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .cswatch{display:flex;justify-content:space-between}.cswatch button{width:36px;height:36px;border-radius:50%;padding:0;margin:0;border:2px solid transparent;flex:none}.cswatch button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;margin:0;color:var(--dim);font-size:12px;width:auto}
 .cgrid i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid transparent;box-sizing:border-box}.cgrid button.on i{border-color:var(--ink)}.cgrid button.on span{color:var(--ink)}
-.mycrest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px}
 .crestvs{display:flex;align-items:flex-start;justify-content:center;gap:18px;margin:14px 0 10px}.crestvs>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}.crestvs em{font-family:var(--display);font-style:italic;font-size:26px;color:var(--dim);margin-top:34px}
 .sealwrap.sm70{width:154px;height:154px}.sealwrap.sm70 .bf-l,.sealwrap.sm70 .bf-r{left:7px;top:7px}
 .crestvs.multi{flex-direction:column;align-items:center;gap:6px}.crestvs.multi em{margin:0}.crow6{display:flex;flex-wrap:wrap;max-width:350px;justify-content:center;gap:12px 10px;flex-direction:row!important}.crow6>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:400;font-size:14px;width:50px}.crow6 .faint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:54px}
@@ -226,12 +224,19 @@ body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .setrow{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
 .setrow:first-child{border-top:0}
 /* Handoff 62: vibrant Settings. Gold-edged cards, icon tiles, gold switches, gold section labels. */
-.vset .card.vc{background:linear-gradient(180deg,#26222a,#1d1b20);border:1px solid rgba(201,164,92,.22);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px rgba(0,0,0,.35)}
-.vtile{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;margin-right:2px;overflow:visible;background:radial-gradient(circle at 35% 28%,#3b3731,#17151a 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.4)}
 .vset .lbl{color:#c9a45c}
 .vset .sw input:checked+i{background:linear-gradient(90deg,#b8913f,#e3c877);box-shadow:0 0 12px rgba(227,200,119,.35)}
-.vset .sw input:disabled+i{opacity:.75}
-.vset .vrival{color:#d9bb62}
+/* Handoff 179 (Matthew 2026-12-23): Settings redesigned. The player's crest on the lit stage, then one line per row. */
+.vset .hero{display:block;width:100%;background:none;padding:0;text-align:center;color:inherit}.vset .hero .on{align-items:flex-end;bottom:16px}.vset .hero .d{font-size:27px;line-height:1.15;margin-top:2px}
+.vset .hero .ti{color:#ecd283;font:600 12px var(--text);letter-spacing:2px;text-transform:uppercase;margin-top:6px}.vset .hero .ed{display:inline-block;margin:12px 0 18px;padding:8px 16px;border-radius:99px;border:1px solid rgba(236,210,131,.34);color:#ecd283;font:600 14px var(--text)}
+.vset>.lbl{margin:22px 0 9px 2px}.vset.stack>.lbl{margin:18px 0 0 2px}
+.grp{background:linear-gradient(180deg,#242127,#1b191d);border-radius:20px;padding:0 16px;border:1px solid rgba(236,228,208,.07)}
+.grp .r{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0;margin:0;background:none;border:0;border-top:1px solid rgba(236,228,208,.07);text-align:left;color:var(--ink);font:600 16.5px var(--text);border-radius:0}.grp .r:first-child{border-top:0}
+.grp .i{width:36px;height:36px;flex:none;display:grid;place-items:center}.grp .i img{max-width:36px;max-height:36px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.grp .v{color:var(--dim);font-weight:500;font-size:15.5px}.grp button.v{width:auto;background:none;color:#ecd283;padding:12px 4px 12px 16px;margin-right:-4px;font-family:var(--text)}.grp .mini{display:flex;line-height:0}.grp .mini>*{margin-left:-7px}
+.grp .r .grow{text-wrap:balance}@media (max-width:380px){.grp .r{gap:10px}}
+.grp .see{min-height:52px;font-weight:500;font-size:16px}.grp .see .i{width:24px}
+.dcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0;padding:15px 16px;border-radius:20px;border:1px solid rgba(201,165,74,.55);background:linear-gradient(135deg,rgba(201,165,74,.17),rgba(201,165,74,.03));color:var(--ink)}.dcard .d{font-size:20px;display:block}.dcard .faint{display:block;font-size:14px;font-weight:400;text-wrap:balance}
 .chev{color:var(--faint);font-size:20px}
 .cal{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0 10px}
 .cal i{aspect-ratio:1;border-radius:6px;background:var(--card2);display:flex;align-items:center;justify-content:center}
@@ -607,7 +612,7 @@ const fakeST = {
   async wallStart({hours, minutes}){ const until = Date.now()/1000 + (minutes || hours*60)*60; this._d().wall = until; save(); return {until}; },
   async wallStop(){ delete this._d().wall; save(); return {}; },
   async wallStatus(){ const u = this._d().wall || 0; return {until: u > Date.now()/1000 ? u : 0}; },
-  async env(){ return {testflight:true}; },
+  async env(){ return {testflight:true, version:'1.4'}; },
   _w(){ const d = this._d(); return d.w = d.w || {sentry:{mode:'off', apps:0, since:''}, banish:0, morning:420, cease:[], treasury:0, treasuryNow:0, herald:false, heraldAt:720}; },
   _list(){ return this._d().wlist || {apps:0, cats:0, webs:0, max:50}; },
   _lists(){ const d = this._d(), o = {}; for (const w of ['wall', 'cease', 'banish', 'treasury', 'sentry']) o[w] = (d.wl || {})[w] ? {...d.wl[w], own:true} : {...this._list(), own:false}; return o; },
@@ -712,22 +717,26 @@ let crestDraft = null;
 function crestSheet(code){
   const me = code === 'me', m = me ? null : S.matches.find(x => x.code === code);
   if (!me && !m) return;
-  if (!crestDraft || crestDraft.code !== code) crestDraft = {code, ...(me ? myCrest() : {...crestOf(m), name:m.name})};
+  if (!crestDraft || crestDraft.code !== code) crestDraft = {code, ...(me ? {...myCrest(), q:titleForm()} : {...crestOf(m), name:m.name})};
   const d = crestDraft, letter = me ? 'Y' : initial(d.name || m.name), rim = me ? 'gold' : 'iron';
   const ems = me ? ['crown', ...EMBLEM_LIST] : [null, ...EMBLEM_LIST];
   const label = e => e ? emblemWord(e) : 'Initial';
   sheet(`<div class="stack">
-    <div class="spread" style="align-items:center;position:sticky;top:-8px;z-index:2;background:var(--bg);box-shadow:0 -12px 0 var(--bg)"><button class="link" style="padding:6px 0" onclick="crestDraft=null;closeSheet()">Cancel</button><b class="s15">${me ? 'Your crest' : 'Name and crest'}</b>
+    <div class="spread" style="align-items:center;position:sticky;top:-8px;z-index:2;background:var(--bg);box-shadow:0 -12px 0 var(--bg)"><button class="link" style="padding:6px 0" onclick="crestDraft=null;crestDone('${code}')">Cancel</button><b class="s15">${me ? 'Crest and title' : 'Name and crest'}</b>
       <button class="link" style="padding:6px 0;color:var(--ink);font-weight:700" onclick="crestSave()">Save</button></div>
     <div class="cprev"><span class="crestav glow" id="cprevc">${crestSvg(d, letter, 'gold', 96)}</span>${me || d.emblem ? `<div class="dim s15" style="min-height:20px">${houseName(d.emblem)}</div>` : ''}</div>
-    ${me ? '' : `<label class="lbl" for="rname" style="margin:0">Name</label>
+    ${me ? `<p class="lbl" style="margin:10px 0 0">Title, under your crest</p><div class="seg" style="margin-top:8px">${[[0, 'King'], [1, 'Queen']].map(([q, n]) => `<button class="${d.q === q ? 'on' : ''}" aria-pressed="${d.q === q}" onclick="crestDraft.q=${q};crestSheet('me')">${n}</button>`).join('')}</div>
+    <p class="faint" style="margin:8px 0 4px;font-size:13px">Also sets Baron or Baroness, Duke or Duchess.</p>` : `<label class="lbl" for="rname" style="margin:0">Name</label>
     <input type="text" id="rname" maxlength="20" value="${esc(d.name)}" placeholder="Name or nickname" autocomplete="off" enterkeyhint="done" oninput="crestName(this.value)" onkeydown="if (event.key === 'Enter') this.blur()">`}
-    <p class="lbl" style="margin:${me ? 0 : 10}px 0 0">Color</p>
+    <p class="lbl" style="margin:10px 0 0">Color</p>
     <div class="cswatch">${Object.keys(CREST_COLORS).map(c => `<button class="${d.color === c ? 'on' : ''}" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[c][0]},${CREST_COLORS[c][1]})" aria-label="${c}" onclick="crestDraft.color='${c}';crestSheet('${code}')"></button>`).join('')}</div>
     <p class="lbl" style="margin:8px 0 0">Emblem</p>
     <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 48)}</i><span>${label(e)}</span></button>`).join('')}</div>
-    <p class="faint" style="margin:14px 0 0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the name and crest you choose.'}</p></div>`);
+    <p class="faint" style="margin:14px 0 0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the name and crest you choose.'}</p>
+    ${!me && curTab() === 'settings' ? `<button class="danger" style="margin-top:18px" onclick="crestDraft=null;confirmEnd('${code}')">End rivalry</button>` : ''}</div>`);
 }
+// A rival opened from Settings goes back to the list of rivalries.
+function crestDone(code){ closeSheet(); if (code !== 'me' && curTab() === 'settings') rivalsSheet(); }
 // A rival's name can be changed any time (Matthew 2026-12-21). It stays on this phone, like the crest. Left empty, the old name stays.
 function crestName(v){ crestDraft.name = v; const m = S.matches.find(x => x.code === crestDraft.code); $('#cprevc').innerHTML = crestSvg(crestDraft, initial(v.trim() || m.name), 'gold', 96); }
 function crestSave(){
@@ -735,9 +744,10 @@ function crestSave(){
   const m = S.matches.find(x => x.code === d.code), nm = (d.name || '').trim();
   if (m && nm && nm !== m.name) { m.name = nm; applyNotify().catch(()=>{}); pushWidget(); }   // the morning notification and the widget use the name too
   const c = {color:d.color, emblem:d.emblem};
-  if (d.code === 'me') { delete c.mine; S.myCrest = c; } else { S.crests = S.crests || {}; S.crests[d.code] = c; }
-  crestDraft = null; save(); closeSheet(); fx('tap');
+  if (d.code === 'me') { S.myCrest = c; if (d.q !== titleForm()) { S.titleForm = d.q ? 'q' : 'k'; syncNative(); } } else { S.crests = S.crests || {}; S.crests[d.code] = c; }
+  crestDraft = null; save(); fx('tap');
   if ($('#page')) repaint(); else render();
+  crestDone(d.code);
 }
 function listNames(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length-1]; }
 
@@ -2185,12 +2195,12 @@ function goldBuy(){
 function goldLinks(line){ return `<p class="fn">${line ? line + '<br>' : ''}<a class="ul" href="${TERMS_URL}" target="_blank">Terms</a> · <a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy</a> · <a class="ul" href="#" onclick="restoreDynasty();return false">Restore</a></p>`; }
 // Settings: the player's own plan. A subscriber can go Lifetime from here; if it isn't on sale to them, the row opens Apple's page.
 function dynastyCard(){
-  if (!dynasty()) return `<button class="card gb" onclick="openGold('settings')" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px;padding:16px;border:1px solid rgba(201,165,74,.55);background:linear-gradient(135deg,rgba(201,165,74,.16),rgba(201,165,74,.03))"><span style="flex:none;display:flex">${crown(38)}</span><div class="grow"><p class="lbl gold" style="margin:0 0 2px">Dynasty</p><b class="d" style="font-size:21px">Arm yourself</b><div class="faint">Every weapon, your whole record, up to 12 rivals</div></div><span class="chev gold">›</span></button>`;
+  const card = (title, line, tap) => `<${tap ? `button onclick="${tap}"` : 'div'} class="dcard"><span style="flex:none;display:flex">${crown(40)}</span><span class="grow"><b class="d">${title}</b><span class="faint">${line}</span></span>${tap ? '<span class="chev gold">›</span>' : ''}</${tap ? 'button' : 'div'}>`;
+  if (!dynasty()) return card('Get every weapon', 'See what Dynasty adds', "openGold('settings')");
   if (!S.dyn || !S.dyn.active || !subscribed()) return '';
-  const own = S.dyn.plan === 'life', sub = paidSub(), ends = S.dyn.expires;
-  const top = `<span style="flex:none;display:flex">${crown(38)}</span><div class="grow"><p class="lbl gold" style="margin:0 0 2px">Dynasty</p><b class="d" style="font-size:21px">${own ? 'Lifetime' : S.dyn.plan === 'month' ? 'Monthly' : 'Yearly'}</b><div class="faint">${own ? `Since ${fullDate(S.dyn.since || Date.now())}. Never renews.` : ends ? `${sub && sub.renews === false ? 'Ends' : 'Renews'} ${fullDate(ends)}` : ''}</div></div>`;
-  if (!own) return `<button class="card gb mycrest" onclick="openSub(this)">${top}<span class="chev">›</span></button>`;
-  return `<div class="card gb" style="margin:0 0 12px"><div style="display:flex;align-items:center;gap:14px">${top}</div>${stillPaying() ? `<div style="border-top:1px solid rgba(255,255,255,.1);margin-top:14px;padding-top:12px"><b class="s15">Your subscription is still running</b><div class="faint">Apple will charge you${sub.price ? ' ' + sub.price : ''} on ${fullDate(sub.ends)} unless you cancel.</div><button class="main" style="margin:12px 0 0" onclick="manageSub(this)">Manage subscription</button></div>` : ''}</div>`;
+  const sub = paidSub(), ends = S.dyn.expires;
+  if (S.dyn.plan !== 'life') return card(S.dyn.plan === 'month' ? 'Dynasty, monthly' : 'Dynasty, yearly', ends ? `${sub && sub.renews === false ? 'Ends' : 'Renews'} ${fullDate(ends)}` : '', 'openSub(this)');
+  return card('Lifetime Dynasty', `Since ${fullDate(S.dyn.since || Date.now())}. Never renews.`) + (stillPaying() ? `<div class="grp" style="margin-top:12px;padding:14px 16px 16px"><b class="s15">Your subscription is still running</b><div class="faint">Apple will charge you${sub.price ? ' ' + sub.price : ''} on ${fullDate(sub.ends)} unless you cancel.</div><button class="main" style="margin:12px 0 0" onclick="manageSub(this)">Manage subscription</button></div>` : '');
 }
 // Owns Lifetime and Apple still renews a subscription. If Apple doesn't say, assume it does: nobody pays by accident.
 function stillPaying(){ const s = paidSub(); return !!(s && S.dyn.plan === 'life' && s.renews !== false && s.ends > Date.now()); }
@@ -3158,7 +3168,7 @@ function heraldSheet(){
 }
 function reportSheet(){ sheet(`<i hidden data-again="report"></i><div class="spread"><span></span><button class="ib" onclick="closeSheet()" aria-label="Close">×</button></div>${advisorPage()}`); }
 // Sheets that show live settings are drawn again whenever the page is.
-const AGAIN = {pass:() => openPasses().length ? passSheet() : closeSheet(), cease:ceaseAll, treasury:treasurySheet, report:reportSheet};
+const AGAIN = {pass:() => openPasses().length ? passSheet() : closeSheet(), cease:ceaseAll, treasury:treasurySheet, report:reportSheet, rivals:() => rivalsSheet()};
 // Swipe the stage to change weapon.
 let swipeAt = null;
 document.addEventListener('touchstart', e => { const t = e.touches[0]; swipeAt = e.touches.length === 1 && t.clientX > 24 && e.target.closest && e.target.closest('.arm .stage,.arm .ctrl') ? [t.clientX, t.clientY] : null; }, {passive:true});
@@ -4081,7 +4091,6 @@ function showPromotion(i){
   const ts = [setTimeout(() => fx('light'), 750), setTimeout(() => fx('heavy'), 3000), setTimeout(end, 4900)];
   o.addEventListener('click', skip, true);
 }
-function setTitleForm(f){ S.titleForm = f; save(); syncNative(); repaint(); }
 // The medal case: every medal won, and how many of each.
 function medalSheet(){
   const c = medalCounts(), n = medals();
@@ -4863,37 +4872,14 @@ async function returnSalute(code, day){
 }
 
 // ---------- Settings ----------
-// Handoff 130 (Matthew 2026-12-14): Settings tiles use our forged-metal art on dark iron, matching the weapon icons.
-// Real art where we have it (wax seal, side quest medal, Advisor scroll, crown); the rest drawn in the same metal style.
+// Two pictures drawn in our forged metal: the color cards (Rivals) and the clock (Royal Advisor).
 const VOL = 'stroke="#000" stroke-opacity=".38" stroke-width="1.2"';
 const VART = {
-  wave: g => [[10,22],[19,14],[28,6],[37,6],[46,14],[55,22]].map(([x,t]) => `<rect x="${x-3.2}" y="${t+6}" width="6.4" height="${58-2*t}" rx="3.2" fill="${g.V}" ${VOL}/>`).join(''),
-  banner: g => `<rect x="6" y="5" width="52" height="5" rx="2.5" fill="${g.M}" ${VOL}/><circle cx="6" cy="7.5" r="4" fill="#c9a54a" ${VOL}/><circle cx="58" cy="7.5" r="4" fill="#c9a54a" ${VOL}/>
-    <path d="M13 10 H51 V64 L32 53 L13 64Z" fill="${g.S}" ${VOL}/><path d="M16 13 H48 V58.5 L32 49.5 L16 58.5Z" fill="none" stroke="#c9a54a" stroke-width="1.6"/>
-    <g transform="translate(19.5 21) scale(.3)">${crownImg('gold', 32)}</g>`,
   palette: g => `<defs><linearGradient id="c${g.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e09a5c"/><stop offset="1" stop-color="#7a431b"/></linearGradient></defs>
     <rect x="5" y="9" width="34" height="34" rx="8" fill="${g.S}" ${VOL}/><path d="M9 13 H35" stroke="#fff" stroke-opacity=".25"/>
     <rect x="25" y="27" width="34" height="34" rx="8" fill="url(#c${g.id})" ${VOL}/><path d="M29 31 H55" stroke="#fff" stroke-opacity=".3"/>`,
-  trash: g => `<rect x="9" y="12" width="46" height="8" rx="3" fill="${g.M}" ${VOL}/><path d="M25 12 V7 H39 V12" fill="none" stroke="${g.M}" stroke-width="4"/>
-    <path d="M13 23 H51 L47 63 H17Z" fill="${g.M}" ${VOL}/><path d="M24 30 L25.5 56 M32 30 V56 M40 30 L38.5 56" stroke="#000" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`,
-  flask: g => `<path d="M25 6 H39 V24 L56 58 a5 5 0 0 1 -4.5 7 H12.5 a5 5 0 0 1 -4.5 -7 L25 24Z" fill="${g.M}" ${VOL}/><path d="M16.5 44 H47.5 L55 59 a4 4 0 0 1 -3.6 5 H12.6 a4 4 0 0 1 -3.6 -5Z" fill="${g.S}"/><rect x="22" y="3" width="20" height="5" rx="2" fill="${g.M}" ${VOL}/>`,
-  eye: g => `<path d="M3 35 Q32 6 61 35 Q32 64 3 35Z" fill="${g.M}" ${VOL}/><circle cx="32" cy="35" r="13" fill="#1d1a16"/><circle cx="32" cy="35" r="13" fill="none" stroke="${g.E}" stroke-width="2.5"/><circle cx="27" cy="30" r="3" fill="#fff" opacity=".55"/>`,
-  quill: g => `<path d="M59 3 C40 4 23 16 17 36 C15.500 42 15 47 15 51 L20 53 C35 51 47 42 52 29 L45 29 L54.500 23 C57.500 16 58.800 9 59 3Z" fill="${g.M}" ${VOL}/>
-    <path d="M59 3 C40 4 23 16 17 36 C15.500 42 15 47 15 51 C24 34 38 17 59 3Z" fill="#fff" opacity=".28"/>
-    <path d="M59 3 C38 17 24 34 15.500 51 L7 66" fill="none" stroke="#4a4335" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M30 31 L20 34 M37 23.500 L27 24 M28 39 L41 39.500 M35 30.500 L44 29.500" stroke="#1d1a16" stroke-opacity=".55" stroke-width="1.7" stroke-linecap="round"/>
-    <path d="M18.500 47 L12.500 53.500 L5 68 L16.500 57 L21 50Z" fill="#c9a54a" ${VOL}/>`,
-  letter: g => `<rect x="3" y="13" width="58" height="44" rx="4" fill="${g.M}" ${VOL}/>
-    <path d="M5 55 L25 35 M59 55 L39 35" stroke="#1d1a16" stroke-opacity=".5" stroke-width="2"/>
-    <path d="M4 15 Q4 13 7 13 H57 Q60 13 60 15 L34.500 38 Q32 40 29.500 38Z" fill="${g.V||g.M}" ${VOL}/><path d="M7 14.500 H57" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
-    <g transform="translate(19 25)"><svg width="26" height="26" viewBox="0 0 100 100" overflow="visible">${seal(64).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g>`,
   clock: g => `<circle cx="32" cy="35" r="27" fill="${g.M}" ${VOL}/><circle cx="32" cy="35" r="20" fill="#1d1a16"/>${[0,90,180,270].map(a => `<rect x="31" y="16.5" width="2" height="4.5" fill="#cdc2a6" transform="rotate(${a} 32 35)"/>`).join('')}<path d="M32 35 V22 M32 35 L41 40" stroke="${g.E}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="35" r="2.6" fill="#c9a54a"/>`,
 };
-function vtile(ic){
-  const art = ic === 'seal' ? seal(32) : ic === 'crown' ? crown(30) : ic === 'medal' ? forged('missions', true, 30) : ic === 'scroll' ? forged('advisor', true, 30)
-    : (g => `<svg width="30" height="33" viewBox="0 0 64 70">${g.d}${VART[ic](g)}</svg>`)(forgeDefs(true));
-  return `<span class="vtile" aria-hidden="true">${art}</span>`;
-}
 // Handoff 159 (Matthew 2026-12-21): always there for everyone, with no question first (Apple bans filtering who gets asked).
 const FEEDBACK_EMAIL = 'conqueryourscreentime@gmail.com';
 function rateConquer(){ window.open('https://apps.apple.com/app/id6828258627?action=write-review', '_blank'); }
@@ -4905,77 +4891,84 @@ function sendFeedback(){
     <button class="main" onclick="copyFeedback()">Copy the address</button><button class="link" onclick="closeSheet()">Done</button></div>`); }, 1800);
 }
 async function copyFeedback(){ try { await navigator.clipboard.writeText(FEEDBACK_EMAIL); closeSheet(); toast('Address copied.'); } catch(e) {} }
+// One row: its picture, its name, and what is on the right. tap: the whole row is a button.
+const setRow = (pic, name, right, tap = '') => `<${tap ? `button onclick="${tap}"` : 'div'} class="r">${pic}<span class="grow">${name}</span>${right}</${tap ? 'button' : 'div'}>`;
+const setPic = (f, w = 0) => `<span class="i" aria-hidden="true"><img src="${f}" alt="" decoding="sync"${w ? ` style="width:${w}px;max-width:none"` : ''}></span>`;
+const setSwitch = (name, on, fn) => `<label class="sw"><input type="checkbox" aria-label="${name}" ${on ? 'checked' : ''} onchange="${fn}"><i></i></label>`;
+const CHEV = '<span class="chev">›</span>';
 function settingsView(){
-  const n = S.notify || {on:false}, rs = S.matches.filter(m => m.active || (m.ended && m.role !== 'a'));
-  const since = d => d ? toDate(d).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : '';
-  const mc = myCrest();
+  const n = S.notify || {on:false}, mc = myCrest(), sm = innerHeight < 700, title = myTitle();
   return `<div class="vset">${backBar('Settings')}
-    <button class="card gb mycrest" onclick="crestSheet('me')"><span class="crestav glow">${crestSvg(mc, 'Y', 'gold', 52)}</span><div class="grow"><p class="lbl gold" style="margin:0 0 2px">Your crest</p><b class="d" style="font-size:21px">${houseName(mc.emblem) || 'Your house'}</b><div class="faint">Shown on every reveal</div></div><span class="chev">›</span></button>
+    <button class="hero" onclick="crestSheet('me')">${rstage(sm ? 140 : 166, `<div class="on">${crestSvg(mc, 'Y', 'gold', sm ? 104 : 122)}</div>`)}
+      <div class="d">${houseName(mc.emblem) || 'Your house'}</div>${title ? `<div class="ti">${title}</div>` : ''}<span class="ed">Edit crest and title</span></button>
     ${dynastyCard()}
-    <p class="lbl" style="margin-top:18px">Alerts</p>
-    <div class="card vc" style="padding:4px 16px">
-      <div class="setrow">${vtile('seal')}<div class="grow"><b class="s15">Tell me when results are in</b><div class="faint">Results open for everyone at 8 AM, your time.</div></div>
-        <label class="sw"><input type="checkbox" id="non" ${n.on ? 'checked' : ''} onchange="setNotify()"><i></i></label></div>
-      ${n.on ? `<div class="setrow">${vtile('seal')}<div class="grow"><b class="s15">Battle results alert</b><div class="faint">Results open at 8 AM for everyone. This only sets your alert.</div></div>
-        <select class="hsel" onchange="S.notifyHour=+this.value;save();applyNotify();if(S.advisorPush)advisorPushSet(true)">${[[8,'8 AM'],[9,'9 AM'],[10,'10 AM'],[12,'Noon']].map(h => `<option value="${h[0]}" ${(S.notifyHour || 8) === h[0] ? 'selected' : ''}>${h[1]}</option>`).join('')}</select></div>` : ''}
-      <div class="setrow">${vtile('wave')}<div class="grow"><b class="s15">Haptics</b><div class="faint">When you break the seal and see who won. Follows the silent switch.</div></div>
-        <label class="sw"><input type="checkbox" id="fxon" ${S.fx !== false ? 'checked' : ''} onchange="S.fx=this.checked;save()"><i></i></label></div>
-      <div class="setrow">${vtile('medal')}<div class="grow"><b class="s15">Side quest won</b><div class="faint">A quiet banner when a side quest is won, even with Conquer closed.</div></div>
-        <label class="sw"><input type="checkbox" ${S.questBanner ? 'checked' : ''} onchange="S.questBanner=this.checked;save();ST.questBanner({on:this.checked}).catch(()=>{})"><i></i></label></div>
-      <div class="setrow">${vtile('scroll')}<div class="grow"><b class="s15">Royal Advisor report</b><div class="faint">Mondays at ${hourLabel(S.notifyHour || REVEAL_HOUR)}</div></div>
-        <label class="sw"><input type="checkbox" ${S.advisorPush ? 'checked' : ''} onchange="advisorPushSet(this.checked)"><i></i></label></div>
-      ${grantActive() ? `<div class="setrow"><div class="grow"><b class="s15">Free week recap</b><div class="faint">On your last day, see what your weapons won.</div></div>
-        <label class="sw"><input type="checkbox" ${S.grantRecap ? 'checked' : ''} onchange="S.grantRecap=this.checked;save();grantRecapNote()"><i></i></label></div>` : ''}
-    </div>
-    <p class="lbl" style="margin-top:18px">Battles</p>
-    <div class="card vc" style="padding:4px 16px">
-      <div class="setrow">${vtile('banner')}<div class="grow"><b class="s15">Share my daily score</b><div class="faint">Needed to play</div></div><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
-      <button class="setrow plain" onclick="changeTiers()">${vtile('palette')}<div class="grow"><b class="s15">Red and Orange apps</b><div class="faint">Fix a wrong setup</div></div><span class="chev">›</span></button>
-    </div>
-    <p class="lbl" style="margin-top:18px">Your title</p>
-    <div class="card vc" style="padding:4px 16px"><button class="setrow plain" onclick="openArmory('missions')">${vtile('medal')}<div class="grow"><b class="s15">My Side Quests</b><div class="faint">Three a day, each earns a medal</div></div><span class="chev">›</span></button></div>
-    <div class="card vc" style="padding:14px 16px"><b class="s15">Ranks shown as</b><div class="faint">Your rivals see this under your crest.</div>
-      <div class="seg" style="margin-top:12px"><button class="${titleForm() ? '' : 'on'}" onclick="setTitleForm('k')">King</button><button class="${titleForm() ? 'on' : ''}" onclick="setTitleForm('q')">Queen</button></div>
-      <p class="faint" style="font-size:13px;margin:12px 0 0">Baron or Baroness, Duke or Duchess, King or Queen. Squire, Knight, Captain, Marshal and Conqueror are the same for everyone.</p></div>
-    <p class="lbl" style="margin-top:18px">Your rivalries</p>
-    <div class="card vc" style="padding:4px 16px">${rs.length ? rs.map(m => `<div class="mrow">${m.ended ? avatar(m) : `<button class="crestbtn" aria-label="Change crest" onclick="crestSheet('${m.code}')">${avatar(m)}</button>`}<div class="grow"><b class="s15">${m.ended ? 'Your rivalry with ' + esc(m.name) + ' has ended' : 'Rivalry with ' + esc(m.name)}</b><div class="faint">${m.ended ? '' : 'Since ' + since(m.startDay)}${m.role === 'p' ? ' · pretend rival' : ''}</div>${m.ended ? '' : `<button class="link s15 vrival" style="padding:4px 0 0;width:auto;margin:0;text-align:left" onclick="crestSheet('${m.code}')">Change name or crest</button>`}</div>
-      ${m.ended ? `<button class="small" onclick="removeEnded('${m.code}')">Clear</button>` : `<button class="small" onclick="confirmEnd('${m.code}')">End rivalry</button>`}</div>`).join('')
-      : `<div class="mrow"><div class="grow"><b class="s15">No rivalry right now</b></div><button class="small" onclick="openPage('invites')">Challenge a friend</button></div>`}</div>
-    <p class="lbl" style="margin-top:18px">Have your say</p>
-    <div class="card vc" style="padding:4px 16px">
-      <button class="setrow plain" onclick="rateConquer()">${vtile('quill')}<div class="grow"><b class="s15">Rate Conquer</b><div class="faint">Leave a review on the App Store</div></div><span class="chev">›</span></button>
-      <button class="setrow plain" onclick="sendFeedback()">${vtile('letter')}<div class="grow"><b class="s15">Send feedback</b><div class="faint">Email us an idea or a problem</div></div><span class="chev">›</span></button>
-    </div>
-    <p class="lbl" style="margin-top:18px">What we share</p>
-    <div class="card vc"><p class="faint" style="margin:0">Your rivals see your army total for each day, and a note on any day you change your app colors. No one, not even us, sees how long you were on your phone, which apps you used, or anyone's name.</p>
-      <p class="faint" style="margin:8px 0 0">Your last 30 days of battles are always here. With Dynasty, your whole reign stays on this iPhone.</p>
-      <p class="faint" style="margin:8px 0 0"><a class="ul" href="${PRIVACY_URL}" target="_blank">Privacy Policy</a></p></div>
-    <div class="card vc" style="padding:4px 16px">
-      <button class="setrow plain" onclick="restoreDynasty()">${vtile('crown')}<span class="grow s15">Restore purchases</span><span class="chev">›</span></button>
-      <button class="setrow plain" style="color:var(--red)" onclick="confirmDelete()">${vtile('trash')}<span class="grow s15">Delete my data</span></button>
-    </div>
-    ${testMode() ? `<p class="lbl" style="margin-top:18px">Test builds</p>
-    <div class="card vc" style="padding:4px 16px"><div class="setrow">${vtile('flask')}<div class="grow"><b class="s15">Dynasty (test builds)</b><div class="faint">Turns on Dynasty weapons for testing. Nothing is charged.</div></div>
-        <label class="sw"><input type="checkbox" ${dynasty() ? 'checked' : ''} onchange="S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(()=>{render();if($('#page'))repaint();})"><i></i></label></div>
-      <button class="setrow plain" onclick="sentryCheck()">${vtile('eye')}<div class="grow"><b class="s15">Sentry check (test builds)</b><div class="faint">What the phone is guarding right now</div></div><span class="chev">›</span></button>
-      ${sentryTimingRow('ready', 'Banner after', 'When "The Sentry awaits your orders" arrives')}
-      ${sentryTimingRow('enter', 'Enter unlocks after', 'When the Enter button lets you in')}</div>` : ''}
-    <p class="faint" style="text-align:center">Soldiers come from the app's own count, which may not match iPhone Screen Time. It's the same for every player.</p></div>`;
+    <p class="lbl">Alerts</p><div class="grp">
+      ${setRow(setPic('setup/seal.webp'), 'Battle results', `<button class="v" aria-label="Alert time, ${alertHour()}" onclick="hourSheet()" ${n.on ? '' : 'hidden'}>${alertHour()}</button>${setSwitch('Battle results', n.on, 'setNotify(this)')}`)}
+      ${setRow(setPic('medals/dawn-gold-192.webp', 31), 'Side quest won', setSwitch('Side quest won', S.questBanner, 'S.questBanner=this.checked;save();ST.questBanner({on:this.checked}).catch(()=>{})'))}
+      ${setRow(setPic('weapons/advisor-192.webp', 44), 'Royal Advisor', `<span class="v">Mondays</span>${setSwitch('Royal Advisor, Mondays', S.advisorPush, 'advisorPushSet(this.checked)')}`)}
+      ${grantActive() ? setRow(`<span class="i" aria-hidden="true">${crown(33)}</span>`, 'Free week recap', setSwitch('Free week recap', S.grantRecap, 'S.grantRecap=this.checked;save();grantRecapNote()')) : ''}</div>
+    <p class="lbl">Game</p><div class="grp">
+      ${setRow(setPic('setup/people.webp'), 'Rivalries', `<span class="mini" aria-hidden="true">${rivals().slice(0, 4).map(m => crestSvg(crestOf(m), initial(m.name), 'iron', 25)).join('')}</span>${CHEV}`, 'rivalsSheet()')}
+      ${setRow(setPic('setup/set_haptics.webp'), 'Haptics', setSwitch('Haptics', S.fx !== false, 'S.fx=this.checked;save()'))}
+      ${setRow(setPic('setup/set_tiers.webp', 33), 'Red and Orange apps', CHEV, 'changeTiers()')}</div>
+    <p class="lbl">Support</p><div class="grp">
+      ${setRow(setPic('setup/set_quill.webp'), 'Rate Conquer', CHEV, 'rateConquer()')}
+      ${setRow(setPic('setup/set_letter.webp', 34), 'Send feedback', CHEV, 'sendFeedback()')}
+      ${setRow(`<span class="i" aria-hidden="true">${crown(33)}</span>`, 'Restore purchases', CHEV, 'restoreDynasty()')}</div>
+    <p class="lbl">Privacy</p><div class="grp">
+      ${setRow(setPic('setup/eye.webp'), 'What rivals see', CHEV, 'seeSheet()')}
+      ${setRow('', '<span style="color:#d4606e">Delete my data</span>', '', 'confirmDelete()')}</div>
+    ${testMode() ? `<p class="lbl">Test builds</p><div class="grp">
+      ${setRow('', 'Dynasty (test builds)', setSwitch('Dynasty, test builds', dynasty(), 'S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(()=>{render();if($(\'#page\'))repaint();})'))}
+      ${setRow('', 'Sentry check (test builds)', CHEV, 'sentryCheck()')}
+      ${sentryTimingRow('ready', 'Banner after')}
+      ${sentryTimingRow('enter', 'Enter unlocks after')}</div>` : ''}
+    <p class="faint" style="text-align:center;margin:22px 0 4px">Conquer ${S.version || ''}</p></div>`;
+}
+const HOURS = [[8, '8 AM'], [9, '9 AM'], [10, '10 AM'], [12, 'Noon']];
+const alertHour = () => (HOURS.find(h => h[0] === S.notifyHour) || HOURS[0])[1];
+function hourSheet(){
+  sheet(`<div class="stack vset"><h2 style="margin:0">Battle results alert</h2><div class="grp">${HOURS.map(([h, name]) => `<button class="r" onclick="setHour(${h})"><span class="grow">${name}</span>${name === alertHour() ? '<span class="gold">✓</span>' : ''}</button>`).join('')}</div>
+    <button class="link" style="width:100%" onclick="closeSheet()">Cancel</button></div>`);
+}
+function setHour(h){ S.notifyHour = h; save(); closeSheet(); repaint(); applyNotify(); if (S.advisorPush) advisorPushSet(true); }
+async function setNotify(box){
+  const on = box.checked, hour = box.closest('.r').querySelector('.v');
+  S.notify = {on}; save(); hour.hidden = !on; await applyNotify();
+  if (S.notify.on !== on && curTab() === 'settings') repaint();   // iPhone Settings said no
+}
+const sheetTop = title => `<div class="spread"><h2 style="margin:0">${title}</h2><button class="link" style="padding:6px 0" onclick="closeSheet()">Done</button></div>`;
+function rivalsSheet(){
+  const rs = S.matches.filter(m => m.active || (m.ended && m.role !== 'a'));
+  const row = m => { const pic = `<span style="flex:none;line-height:0">${crestSvg(crestOf(m), initial(m.name), 'iron', 44)}</span>`, small = t => `<span class="faint" style="display:block;font-weight:400;font-size:14px;margin-top:2px">${t}</span>`;
+    return m.ended ? `<div class="r" style="min-height:76px">${pic}<span class="grow">${esc(m.name)}${small('Rivalry ended')}</span><button class="small" onclick="removeEnded('${m.code}')">Clear</button></div>`
+      : `<button class="r" style="min-height:76px" onclick="crestSheet('${m.code}')">${pic}<span class="grow">${esc(m.name)}${small(`${m.startDay ? 'Since ' + toDate(m.startDay).toLocaleDateString('en-US', {month:'long', day:'numeric'}) : ''}${m.role === 'p' ? ' · pretend rival' : ''}`)}</span>${CHEV}</button>`; };
+  sheet(`<i hidden data-again="rivals"></i><div class="stack vset">${sheetTop('Rivalries')}<div class="grp">${rs.map(row).join('') || `<div class="r" style="min-height:76px"><span class="grow">No rivalry right now</span><button class="small" onclick="closeSheet();openPage('invites')">Challenge a friend</button></div>`}</div>
+    ${rs.some(m => !m.ended) ? '<p class="faint" style="margin:12px 2px 0;font-size:14px">Tap a rival to change their name or crest, or to end the rivalry.</p>' : ''}</div>`);
+}
+// The words are the Lawyer's (handoff 179.1): don't change them alone.
+function seeSheet(){
+  const mark = on => `<span class="i" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-linecap="round" stroke-linejoin="round"><path ${on ? 'd="M3.5 10.5l4.3 4.3L16.5 5.8" stroke="#e3c877" stroke-width="2.6"' : 'd="M5 5l10 10M15 5L5 15" stroke="#8d8674" stroke-width="2.4"'}/></svg></span>`;
+  const list = (on, a) => `<div class="grp">${a.map(x => `<div class="r see">${mark(on)}<span class="grow${on ? '' : ' dim'}">${x}</span></div>`).join('')}</div>`, note = 'class="faint" style="margin:12px 2px 0;font-size:14px;line-height:1.45"';
+  sheet(`<div class="stack vset">${sheetTop('What rivals see')}${list(true, ['Your army total for each day', 'Your title', 'Your salutes, when you send one', 'Days you change app colors'])}
+    <p class="lbl">Nobody sees, not even us</p>${list(false, ['Your minutes on your phone', 'Which apps you used', 'Anyone\'s name'])}
+    <p ${note}>Sharing your daily total is needed to play. Soldiers come from the app's own count, which may not match iPhone Screen Time. It's the same for every player.</p>
+    <p ${note}>Your last 30 days of battles are always here. With Dynasty, your whole reign stays on this iPhone.</p>
+    <p ${note}><a class="ul" style="color:#ecd283;font-size:15px" href="${PRIVACY_URL}" target="_blank">Privacy Policy</a></p></div>`);
 }
 // TestFlight timing sliders for the Sentry (Matthew 2026-12-06): seconds after "Wait 5 seconds".
 let sentryTimes = null;
-function sentryTimingRow(k, title, sub){
+function sentryTimingRow(k, title){
   if (!sentryTimes) { (ST.sentryTiming ? ST.sentryTiming({}) : Promise.resolve(null)).then(t => { if (t) { sentryTimes = t; repaint(); } }).catch(()=>{}); sentryTimes = {ready:3.6, enter:5, loading:true}; }
   const v = (+sentryTimes[k] || 0).toFixed(1);
-  return `<div class="setrow" style="flex-wrap:wrap">${vtile('clock')}<div class="grow"><b class="s15">${title} <span id="st-${k}">${v}</span> s</b><div class="faint">${sub}</div></div>
-    <input type="range" min="3" max="6" step="0.1" value="${v}" style="width:100%;margin:8px 0 4px" oninput="$('#st-${k}').textContent=(+this.value).toFixed(1)" onchange="setSentryTiming('${k}', +this.value)"></div>`;
+  return `<div class="r" style="flex-wrap:wrap;gap:0;padding:14px 0"><span style="width:100%">${title} <span id="st-${k}">${v}</span> s</span>
+    <input type="range" min="3" max="6" step="0.1" value="${v}" aria-label="${title}" style="width:100%;margin:8px 0 4px" oninput="$('#st-${k}').textContent=(+this.value).toFixed(1)" onchange="setSentryTiming('${k}', +this.value)"></div>`;
 }
 async function setSentryTiming(k, v){
   const t = await (ST.sentryTiming ? ST.sentryTiming({[k]: v}) : Promise.resolve(null)).catch(() => null);
   if (t) sentryTimes = t;
   toast((k === 'ready' ? 'Banner after ' : 'Enter unlocks after ') + v.toFixed(1) + ' seconds.');
 }
-async function setNotify(){ S.notify = {on:$('#non').checked}; save(); await applyNotify(); }
 // Handoff 61: "Red and Orange apps" in Settings. The same guided check as first setup, Red then Orange, then a review
 // before saving. Nothing changes until Save; the new colors count from midnight, and rivals see the date, never the apps.
 // Both steps are named up front so it's clear Orange follows Red.
@@ -5024,7 +5017,7 @@ function confirmEnd(code){
   const m = S.matches.find(x => x.code === code); if (!m) return;
   sheet(`<div class="stack"><h2>End your rivalry with ${esc(m.name)}?</h2><p class="dim s15">Are you sure? Your scores and history with ${esc(m.name)} will be cleared, and ${esc(m.name)} will see that the rivalry ended. You can't undo this.</p>
     <button class="danger" id="yes">Yes, end the rivalry</button><button class="link" onclick="closeSheet()">Keep playing</button></div>`);
-  $('#yes').onclick = async () => { try { await endMatch(m); closeSheet(); render(); } catch(e) { toast('Couldn\'t reach the server. Try again.'); } };
+  $('#yes').onclick = async () => { try { await endMatch(m); render(); rivalsSheet(); } catch(e) { toast('Couldn\'t reach the server. Try again.'); } };
 }
 function removeEnded(code){ const m = S.matches.find(x => x.code === code); if (m) { S.matches = S.matches.filter(x => x !== m); delete S.res[m.code]; delete S.sentTo[m.code]; save(); } render(); }
 function confirmDelete(){
@@ -5067,7 +5060,7 @@ function demoDays(n){
   if (!S.setup) openLinked();
   ageDaily();
   if (!S.me && Net.on()) restoreArmy().then(ok => { if (ok) { toast('Welcome back. Your battles are restored.'); if (S.setup) { syncNative(); refresh(); } else render(); } }).catch(()=>{});
-  ST.env().then(e => { const t = !!(e && e.testflight); if (t !== !!S.testflight) { S.testflight = t; save(); if ($('#page')) repaint(); else render(); } }).catch(()=>{});   // repaint so an open page (Settings) shows the test tools too
+  ST.env().then(e => { const t = !!(e && e.testflight), v = (e && e.version) || ''; if (t !== !!S.testflight || v !== S.version) { S.testflight = t; S.version = v; save(); if ($('#page')) repaint(); else render(); } }).catch(()=>{});   // repaint so an open page (Settings) shows the test tools too
   if (S.setup) {
     const s = await ST.status().catch(() => ({authorized:true}));
     if (IS_APP && s && s.authorized === false) { S.setup = false; S.setupStep = 'connect'; save(); render(); return; }

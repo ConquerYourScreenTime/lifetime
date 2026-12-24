@@ -122,6 +122,8 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
     // Capacitor's notification router owns the notification delegate once the bridge is up; Conquer's 8 AM
     // notification actions are handled through it.
     override public func load() {
+        // A notification tapped while Conquer is already open: the page is told to ask for the link.
+        NotificationCenter.default.addObserver(forName: Conquer.linkTapped, object: nil, queue: .main) { [weak self] _ in self?.bridge?.triggerWindowJSEvent(eventName: "conquerlink") }
         bridge?.notificationRouter.localNotificationHandler = Conquer.notes
         Conquer.registerCategory()
         Dynasty.listen()
@@ -1157,15 +1159,23 @@ enum Conquer {
         if let dir = widgetPics { try? FileManager.default.removeItem(at: dir) }
     }
     static let morningPrefix = "conquer-morning-"
+    static let linkTapped = Notification.Name("conquer-link-tapped")
     static let category = "conquer-seal"
     static let actionBreak = "break-seal"
     static let actionLater = "remind-hour"
     private static var player: AVAudioPlayer?
     static let notes = ConquerNotes()
 
-    // "Remind me in an hour": the same words again, an hour later.
+    // "Remind me in an hour": the same words again, an hour later. Any other tap opens Conquer, and the page asks with pendingLink() where
+    // to go: the Royal Advisor's Monday report (58.3), or the medal of a "Side quest won" (194).
     static func handle(_ response: UNNotificationResponse, done: @escaping () -> Void) {
-        guard response.actionIdentifier == actionLater else { done(); return }
+        guard response.actionIdentifier == actionLater else {
+            let info = response.notification.request.content.userInfo
+            if info["open"] as? String == "advisor" { UserDefaults.standard.set("advisor", forKey: "conquer-open-weapon") }
+            if let quest = info["quest"] as? String { UserDefaults.standard.set(quest, forKey: "conquer-open-quest") }
+            NotificationCenter.default.post(name: linkTapped, object: nil)
+            done(); return
+        }
         let req = UNNotificationRequest(identifier: "conquer-later-\(UUID().uuidString)", content: content(response.notification.request.content.body),
                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: 3600, repeats: false))
         UNUserNotificationCenter.current().add(req) { _ in done() }
@@ -1485,7 +1495,9 @@ extension ScreenTimePlugin {
         UserDefaults.standard.removeObject(forKey: "conquer-open-join")
         let p = UserDefaults.standard.string(forKey: "conquer-open-page") ?? ""
         UserDefaults.standard.removeObject(forKey: "conquer-open-page")
-        call.resolve(["weapon": w, "join": j, "page": p])
+        let q = UserDefaults.standard.string(forKey: "conquer-open-quest") ?? ""
+        UserDefaults.standard.removeObject(forKey: "conquer-open-quest")
+        call.resolve(["weapon": w, "join": j, "page": p, "quest": q])
     }
 
     // Handoff 154. Does the clipboard probably hold a web link? Only asks iOS for a yes or no: nothing is read, so no alert.
@@ -1556,7 +1568,7 @@ extension ScreenTimePlugin {
             call.resolve(["tomorrow": !first])
         }
     }
-    // "Side quest won" banner from the background judge (off by default). Uses notifications only if already allowed.
+    // "Side quest won" banner from the background judge. Uses notifications only if already allowed.
     @objc func questBanner(_ call: CAPPluginCall) { Weapons.d?.set(call.getBool("on") ?? false, forKey: "quest-banner"); call.resolve(["on": call.getBool("on") ?? false]) }
     // Handoff 58.3: the Royal Advisor's report, every Monday at the player's results-alert hour (8 AM unless changed;
     // Dynasty, opt-in). A repeating local notification only; a tap opens the report.

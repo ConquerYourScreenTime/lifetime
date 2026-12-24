@@ -153,9 +153,10 @@ enum Weapons {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "h:mm a"
         d?.set(won ? "won " + f.string(from: at) : "lost", forKey: k)
         log("quest \(id) \(won ? "won" : "lost") for \(dayString(at))")
-        // Optional banner (Settings, off by default). Only shows if Conquer's notifications are allowed; never asks itself.
+        // Silent banner (Settings; on once notifications are allowed). A tap opens Conquer on that medal (194). Only shows if Conquer's notifications are allowed; never asks itself.
         if won, d?.bool(forKey: "quest-banner") == true {
             let c = UNMutableNotificationContent(); c.title = "Side quest won"; c.body = (questNames[id] ?? "A side quest") + "."; c.sound = nil
+            c.userInfo = ["quest": id + " " + dayString(at)]
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "conquer-quest-" + id, content: c, trigger: nil))
         }
     }

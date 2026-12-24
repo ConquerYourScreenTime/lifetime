@@ -18,13 +18,13 @@ const WeaponStage = (() => {
     advisor:{hit:.62, end:2.6, feel:[[.92, 'light']]},
   };
   const FILES = {
-    fortress:{full:'fortress-576', body:'turn/fortress-body', part:'turn/fortress-bridge', off:'turn/fortress-off'},
-    banish:{full:'banish-576', body:'turn/banish-body', part:'turn/banish-bars'},
-    sentry:{full:'sentry-576', arrow:'turn/arrow'},
-    ceasefire:{full:'ceasefire-576'},
-    treasury:{full:'treasury-576', body:'turn/treasury-body', part:'turn/treasury-coin'},
-    herald:{full:'herald-576'},
-    advisor:{full:'advisor-576', body:'turn/advisor-body', part:'turn/advisor-quill', open:'turn/advisor-open', on:'turn/advisor-on'},
+    fortress:{full:'fortress-864', body:'turn/fortress-body', part:'turn/fortress-bridge', off:'turn/fortress-off'},
+    banish:{full:'banish-864', body:'turn/banish-body', part:'turn/banish-bars'},
+    sentry:{full:'sentry-864', arrow:'turn/arrow'},
+    ceasefire:{full:'ceasefire-864'},
+    treasury:{full:'treasury-864', body:'turn/treasury-body', part:'turn/treasury-coin'},
+    herald:{full:'herald-864'},
+    advisor:{full:'advisor-864', body:'turn/advisor-body', part:'turn/advisor-quill', open:'turn/advisor-open', on:'turn/advisor-on'},
   };
   const pics = {};
   function load(){

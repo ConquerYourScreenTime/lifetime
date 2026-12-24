@@ -54,7 +54,14 @@ button.link.tmore{padding:0;margin:0;color:#cdb67c;font-size:14px;font-weight:40
 .quest .qmedal{flex:none;width:52px;display:flex;justify-content:center;filter:brightness(.9)}.quest.won .qmedal{filter:drop-shadow(0 0 10px rgba(201,165,74,.5))}.quest .grow{min-width:0}.quest.off .qname,.quest.off .qmedal{opacity:.5}
 .quest .qname{display:block;font-size:18px;line-height:1.2}.quest.won .qname{color:#ecd283}.quest .ql{display:block;font-size:min(15px,3.72vw);white-space:nowrap;margin-top:4px;color:var(--faint)}.quest.won .ql{color:#d6b566}
 .quest .qpill{display:inline-block;margin-top:7px;background:rgba(255,255,255,.09);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}.quest .qedge{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}.quest .qedge i{display:block;height:100%;background:linear-gradient(90deg,#cfc6b0,#f5f1e6)}
-.tweapons{width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;margin:12px 0 0;text-align:left;font-weight:400}.ticons{display:flex;gap:9px;flex:none}.tweapons b{font-size:15px}.tweapons .grow{min-width:0}.tweapons .faint{font-size:13px;margin-left:7px}
+/* Handoff 181: the My weapons tiles. On = lit from behind, off = dimmed, a gold edge = needs Dynasty. */
+.qw{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.wtile{margin:0;min-width:0;width:auto;padding:11px 4px 12px;border-radius:18px;text-align:center;color:var(--ink);font-weight:400;border:1.5px solid transparent;background:linear-gradient(180deg,#242127,#1b191d) padding-box,linear-gradient(160deg,#77726a 0%,#47433f 35%,#2a2826 65%,#625e57 100%) border-box}
+.wtile.on{background:radial-gradient(75% 55% at 50% 34%,rgba(214,170,98,.30),transparent 75%) padding-box,linear-gradient(180deg,#26221f,#1b191d) padding-box,linear-gradient(160deg,#a9987a 0%,#6b5a3a 40%,#3a3226 68%,#8d7a52 100%) border-box}
+.wtile.tease{background:radial-gradient(75% 55% at 50% 34%,rgba(214,170,98,.14),transparent 75%) padding-box,linear-gradient(180deg,#26221f,#1b191d) padding-box,linear-gradient(160deg,#f0d892 0%,#b8913f 38%,#7d5f22 68%,#e3c877 100%) border-box}
+.wtile img{display:block;width:56px;height:56px;margin:1px auto;filter:brightness(.62) saturate(.6) drop-shadow(0 3px 5px rgba(0,0,0,.6))}.wtile:is(.on,.tease) img{filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.wtile b{display:block;font-size:15px;margin-top:7px}.wtile .ws{display:flex;align-items:center;justify-content:center;gap:5px;min-height:22px;margin-top:3px;font-size:min(12.5px,3.05vw);color:var(--faint);white-space:nowrap}.wtile.on .ws{color:#ecd283}
+.wtile .ws i{flex:none;width:6px;height:6px;border-radius:50%;background:#ecd283;box-shadow:0 0 6px rgba(236,210,131,.8)}.wtile .ws em{font-style:normal;font-weight:600;font-size:12px;color:#ecd283;border:1px solid rgba(236,210,131,.55);border-radius:99px;padding:2px 10px}
 .tcaps{margin-bottom:14px}.tcome{animation:tcome .4s cubic-bezier(.2,.7,.3,1) both}@keyframes tcome{from{opacity:0;transform:translateY(14px)}}
 .rule{display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--faint)}
 .rule i{display:block;width:44px;height:1px;background:rgba(236,228,208,.25)}
@@ -1773,14 +1780,16 @@ function weaponState(id){
   }
 }
 const SHORT = {sentry:'Sentry', fortress:'Fortress', ceasefire:'Ceasefire', banish:'Banish', treasury:'Treasury', advisor:'Advisor', herald:'Herald', missions:'Side Quests'};
-// My weapons, one line. A weapon in use takes the line with its name and time left; with several, the one running out first
-// speaks and the others show their icons.
+// Handoff 181: anything in use first, then what else the player has, three to a row. A free player's third tile is a Dynasty weapon.
+function weaponTile(id){
+  const st = weaponState(id), locked = !unlocked(id), text = st.html || esc(st.text), says = locked ? 'needs Dynasty' : sayTimes(text.replace(/<[^>]*>/g, ''));
+  return `<button class="wtile${locked ? ' tease' : st.on ? ' on' : ''}" onclick="quickWeapon('${id}')" aria-label="${SHORT[id]}, ${says}"><img src="weapons/${id}-192.webp" alt="" decoding="sync"><b>${SHORT[id]}</b><span class="ws">${locked ? '<em>Dynasty</em>' : `${st.on ? '<i></i>' : ''}<span>${text}</span>`}</span></button>`;
+}
 function todayWeapons(){
-  const s = W || {}, timed = {sentry:openPasses().length, fortress:1, banish:1, ceasefire:s.ceaseOn};
-  const lit = W ? WEAPONS.filter(w => !['missions', 'advisor'].includes(w.id) && weaponState(w.id).on).map(w => w.id).sort((a, b) => !!timed[b] - !!timed[a]) : [];
-  const st = lit.length ? weaponState(lit[0]) : null, icons = lit.length ? lit.slice(0, 3) : ['sentry', 'fortress', 'banish'];
-  return `<button class="card tweapons" onclick="${lit.length === 1 ? `quickWeapon('${lit[0]}')` : 'openArmory()'}"><span class="ticons">${icons.map(w => forged(w, true, 25)).join('')}</span>
-    <span class="grow">${st ? `<b>${SHORT[lit[0]]}</b><span class="faint">${st.html || esc(st.text)}</span>` : '<b>My weapons</b>'}</span><span class="dim s15">Armory ›</span></button>`;
+  const lit = W ? WEAPONS.filter(w => !['missions', 'advisor'].includes(w.id) && weaponState(w.id).on).map(w => w.id) : [];
+  const ids = [...lit, ...(dynasty() ? ['sentry', 'fortress', 'banish'] : ['sentry', 'advisor', 'fortress']).filter(x => !lit.includes(x))];
+  return `<div class="spread" style="margin:20px 0 10px;align-items:baseline"><span class="lbl">My weapons</span><button class="link tmore" onclick="openArmory()">Armory ›</button></div>
+    <div class="qw">${ids.slice(0, Math.max(3, Math.ceil(lit.length / 3) * 3)).map(weaponTile).join('')}</div>`;
 }
 // ---------- full-screen pages and sheets ----------
 const PAGES = {invited: invitedView, matches: matchesView, rival: rivalView, chronicle: chronicleView, invites: invitesView, settings: settingsView, armory: armoryView};
@@ -2856,7 +2865,7 @@ function forgeDefs(on){const id='w'+(++FORGE_N);
  <linearGradient id="e${id}" x1="0" y1="0" x2="0" y2="1">${e}</linearGradient>
  <radialGradient id="s${id}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="${on?'#8a2433':'#4a2a2e'}"/><stop offset="1" stop-color="${on?'#3a0b12':'#241517'}"/></radialGradient></defs>`,
  M:`url(#m${id})`,V:`url(#v${id})`,F:`url(#f${id})`,E:`url(#e${id})`,S:`url(#s${id})`,hi:on?.55:.15,on};}
-// Handoff 161 (Matthew 2026-12-22): the seven weapons are pictures of 3D metal (weapons/<id>-192.webp, and -576 for big ones).
+// Handoff 161 (Matthew 2026-12-22): the seven weapons are pictures of 3D metal (weapons/<id>-192.webp, -576 for big ones, -864 on the Armory's stage).
 // The picture is a 72-unit square around the old 64x70 drawing, so it hangs a little over the box it is given and every layout
 // keeps its size. on: true = lit, false = off, 'locked' = needs Dynasty. The side quests' icon is the Dawn medal.
 const WEAPON_ART = ['sentry', 'fortress', 'banish', 'ceasefire', 'treasury', 'herald', 'advisor'];
@@ -2988,7 +2997,7 @@ function armoryView(){
   const id = pageState.weapon || armoryFirst(), open = unlocked(id), st = W ? stageOf(id) : {body:'<p class="note">Loading…</p>'}, lit = !open || !!st.lit;
   const line = st.status ? `<div class="stt">${st.status}</div>` : `<div class="sub">${WEAPON_LINE[id]}</div>`;
   const body = `<div class="body">${st.big ? `<div class="hours">${st.big}</div><div class="under">${st.under}</div>` : ''}${st.body}</div>${st.foot || ''}`;
-  const t = turned(id, W && open ? lit : null, line, line + body), film = t && t.film, pic = open ? stagePic(id, lit) : [id + '-576'];
+  const t = turned(id, W && open ? lit : null, line, line + body), film = t && t.film, pic = open ? stagePic(id, lit) : [id + '-864'];
   const img = (p, cls = '') => `<img class="${cls}${p[1] ? ' wide' : ''}" src="weapons/${p[0]}.webp" alt="" decoding="sync">`;
   // While it turns on, the old words stay until the stage lights up. A weapon with a switch keeps its controls; only the line changes.
   const swap = (now, was) => film ? `<div class="swap"><div class="was" inert aria-hidden="true">${was}</div><div class="now">${now}</div></div>` : now;
@@ -3002,7 +3011,7 @@ function armoryView(){
 // ---------- Turning on and off (handoff 162) ----------
 // The still picture on the stage, on or off: [file, true if it has room around it]. Small icons and cards never change.
 const stagePic = (id, on) => id === 'fortress' && !on ? ['turn/fortress-off', true] : id === 'advisor' && on ? ['turn/advisor-on', true]
-  : !on && (id === 'banish' || id === 'treasury') ? [`turn/${id}-body`] : [id + '-576'];
+  : !on && (id === 'banish' || id === 'treasury') ? [`turn/${id}-body`] : [id + '-864'];
 // stood: the weapon last drawn, and whether it was on. turn: the change being shown, {id, at, film}. Coming back to a weapon shows it still.
 let stood = null, turn = null;
 function turned(id, on, line, all){
@@ -3865,11 +3874,16 @@ function missionsCheck(){
   const before = JSON.stringify(S.missions || {});
   missionsSettle();
   missionsToday();
-  // Keep 40 days, like everything else.
-  const cut = addDays(today(), -40); Object.keys(S.missions).forEach(k => { if (k < cut) delete S.missions[k]; });
+  // Keep 40 days, like everything else. The medals of a day that goes are added to S.medalsWon first, so the total and the title never drop.
+  const cut = addDays(today(), -40);
+  for (const k of Object.keys(S.missions)) if (k < cut) {
+    S.medalsWon = S.medalsWon || {dawn:0, vigil:0, hold:0};
+    for (const id in (S.missions[k].done || {})) if (QUEST_KIND[id]) S.medalsWon[QUEST_KIND[id]]++;
+    delete S.missions[k];
+  }
   if (JSON.stringify(S.missions) !== before) save();
 }
-function medals(){ return Object.values(S.missions || {}).reduce((a, r) => a + Object.keys(r.done || {}).length, 0) + (S.medalsOld || 0); }
+function medals(){ const c = medalCounts(); return c.dawn + c.vigil + c.hold; }
 // Handoff 169 (Matthew 2026-12-23): the three medals on the lit stage, the chosen one bigger with its goal and progress below.
 // The first open after a new medal is won plays it once on that medal (handoff 121; Reduce Motion skips it).
 let msWon = null, msAnimAt = 0;
@@ -4011,7 +4025,7 @@ function openQuest(id){
   fx('tap'); questSheet(body);
 }
 function medalCounts(){
-  const c = {dawn:0, vigil:0, hold:0};
+  const c = {dawn:0, vigil:0, hold:0, ...S.medalsWon};
   for (const r of Object.values(S.missions || {})) for (const id in (r.done || {})) if (QUEST_KIND[id]) c[QUEST_KIND[id]]++;
   return c;
 }

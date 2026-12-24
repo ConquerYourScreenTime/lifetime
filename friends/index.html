@@ -505,6 +505,12 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .promo.play .pcount{animation:faRise .45s ease-out 1.05s both,pout .25s 2.3s forwards}.promo.play .pcrest{animation:pland .5s 2.8s both}.promo.play .pname{animation:pname .6s cubic-bezier(.2,.7,.3,1) 3.15s both}
 .promo.play .up{animation:faRise .45s ease-out var(--at) both}
 /* Handoff 194: a side quest medal just won. Dawn drops in and the sun rises, Vigil's torch lights it, Stronghold slams down. All timing is here. */
+.rstage .two .wdays{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;margin:0 -6px}.wdays b{font:700 50px/1 var(--display);font-variant-numeric:lining-nums;background:linear-gradient(180deg,#fff0c4 0%,#ecd283 36%,#c39a45 70%,#e8cd84 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}.wdays i{font-style:normal;font-size:14px;line-height:1.25;color:#d9cdb0;margin-top:4px;text-align:center}
+.wday{background:#0d0d0f;overflow:hidden}.wday .rv{width:100%;max-width:480px;flex:1;display:flex;flex-direction:column}.wday .rstage{margin:0 -24px}.wday .lamp{filter:brightness(1.4);-webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
+.wday .wn{position:absolute;left:0;right:0;top:14px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}.wday .wn span{display:inline-block;font:700 178px/1 var(--display);font-variant-numeric:lining-nums;background:linear-gradient(180deg,#fff0c4 0%,#ecd283 36%,#c39a45 70%,#e8cd84 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}.wday .wrays{position:absolute;left:50%;top:46%;width:860px;height:860px;margin:-430px;border-radius:50%;opacity:.6;background:repeating-conic-gradient(from 7.5deg,rgba(255,214,140,.34) 0 5deg,transparent 9deg 21deg,rgba(255,214,140,.34) 30deg);-webkit-mask:radial-gradient(closest-side,transparent 12%,#000 34%,transparent 84%);mask:radial-gradient(closest-side,transparent 12%,#000 34%,transparent 84%)}.wday .wc{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:26px;filter:drop-shadow(0 9px 10px rgba(0,0,0,.6))}
+.wday .wt{font-size:29px;line-height:1.15;color:#ecd283;margin-top:6px;text-wrap:balance}.wday .pline2{font:700 20px/1.3 var(--display);margin:12px 0 0}
+@media (max-height:740px){.wdays b{font-size:40px}.wday .wn{top:0}.wday .wn span{font-size:104px}.wday .wc{bottom:34px}.wday .wt{font-size:25px}.wkeep.log{margin-top:6px}.wkeep.log button{padding:4px 0}.wkeep.log+.main{margin-top:8px!important}.lg:has(.wkeep) .who{margin-top:0}.lg:has(.wkeep) .cal>:is(div,button){height:39px}}
+.wkeep{text-align:center}.wkeep.log{margin-top:16px}.wkeep p{margin:0 0 2px;font-size:14px;color:var(--faint)}.wkeep button{all:unset;cursor:pointer;color:#e3c877;font-size:min(15px,3.68vw);white-space:nowrap;font-weight:600;padding:10px 0}.wkeep.mile button{padding:14px 6px 4px}
 .qwin{background:#0d0d0f;overflow:hidden}.qwin .rv{width:100%;max-width:480px;flex:1;display:flex;flex-direction:column;position:relative}.qwin .rstage{margin:0 -24px;overflow:visible}.qwin .lamp{filter:brightness(1.35);-webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
 .qwin .qwlit{position:absolute;left:50%;top:56%;width:640px;height:640px;margin:-320px;border-radius:50%;pointer-events:none}
 .qwin.qwdawn .qwlit{background:radial-gradient(closest-side,rgba(255,176,84,.62),rgba(214,112,34,.3) 42%,transparent)}.qwin.qwvigil .qwlit{background:radial-gradient(closest-side,rgba(120,170,255,.5),rgba(38,89,168,.34) 42%,transparent)}.qwin.qwhold .qwlit{background:radial-gradient(closest-side,rgba(236,92,92,.46),rgba(163,32,47,.32) 42%,transparent)}
@@ -535,7 +541,7 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 @keyframes pland{from{opacity:0;transform:scale(1.22);animation-timing-function:cubic-bezier(.55,.06,.68,.19)}16%{opacity:1}40%{transform:scale(.97);animation-timing-function:ease-out}68%{transform:scale(1.008)}to{transform:none}}@keyframes pname{from{opacity:0;transform:translateY(22px) scale(.94)}}
 .kqsw{display:flex;width:208px;margin:18px auto 4px;padding:3px;border-radius:999px;background:#17161a;box-shadow:inset 0 0 0 1px rgba(236,228,208,.14)}.kqsw button{all:unset;flex:1;text-align:center;font:700 17px/38px var(--display);color:#9a937f;border-radius:999px;cursor:pointer}.kqsw .on{color:#ecd283;background:rgba(201,165,74,.16);box-shadow:inset 0 0 0 1px rgba(201,165,74,.55)}
 @media (max-height:740px){.kqsw{margin:9px auto 12px}.ttlnow>.d{font-size:32px}.ttlnow .qbar{margin-top:8px}.ladder{margin-top:8px}.ladder li{height:38px}.ladder li+li::before{top:-19px;height:38px}}
-.rtitle{font-family:var(--display);font-weight:700;font-size:13.5px;color:#b5ad99;margin-left:6px}.stitle{font-family:var(--display);font-weight:700;font-size:12.5px;color:#b5ad99;margin-top:-4px}.stitle.me{color:var(--gold)}
+.rtitle{font-variant-numeric:lining-nums;font-family:var(--display);font-weight:700;font-size:13.5px;color:#b5ad99;margin-left:6px}.stitle{font-family:var(--display);font-weight:700;font-size:12.5px;color:#b5ad99;margin-top:-4px}.stitle.me{color:var(--gold)}
 .spill{flex:none;border:1px solid rgba(201,165,74,.7);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;width:auto;min-height:0;margin:0}.spill:disabled{border-color:var(--line);color:var(--dim)}
 .upill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(201,165,74,.7);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;margin-top:12px}
 .lwrap{position:relative;width:200px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:6px 0 8px}.lwrap>svg{position:absolute;inset:0}
@@ -2113,6 +2119,42 @@ function sealedCard(){
     <div style="margin-top:${one ? 10 : 0}px"><button class="link" style="color:#ecd283;font-weight:600" onclick="newInvite()">Challenge another friend</button></div>
     ${one ? wd(last) : rowsW}` : ''}</div>`;
 }
+// ---------- Handoff 196 (Matthew 2026-12-24): days of battle with each rival ----------
+// Counted from the day the battle began, that day included. It never resets, and nothing about it is stored on the server or sent.
+const warDays = (m, day = today()) => m.startDay && m.startDay <= day ? diffDays(m.startDay, day) + 1 : 0;
+const warMile = n => n >= 365 ? n - n % 365 : [100, 50, 7].find(x => x <= n) || 0;
+const warWords = n => n === 7 ? ['One week of battle', 'Neither of you has backed down.'] : n === 50 ? ['Fifty days of battle', 'Neither of you has backed down.']
+  : n === 100 ? ['One hundred days of battle', 'A rivalry worth keeping.'] : [n === 365 ? 'A full year of battle' : capWord(n / 365) + ' years of battle', 'Worthy rivals, both of you.'];
+// Free players past day 30. The two lines in the log always go together (Lawyer), and "from today on" stays.
+const warKeep = (m, at) => dynasty() || buyBlocked() || warDays(m) <= 30 ? '' : `<div class="wkeep ${at}">${at === 'log' ? `<p>Day ${fmt(warDays(m))} of battle. Your log keeps the last 30.</p>` : ''}<button onclick="${at === 'mile' ? 'closeReveal();' : ''}openGold('record')">Keep every battle from today on with Dynasty ›</button></div>`;
+// Day 7, 50, 100, and every full year get their own screen, once, from 8 AM that day (medalCheck puts it after the seal, a title and a
+// medal). Opened later it still shows for a week. S.warSince: milestones from before this version are not played.
+function warCheck(){
+  const day = addDays(resultDay(), 1);
+  if (!S.warSince) { S.warSince = day; save(); }
+  for (const m of rivals()) {
+    const n = warDays(m, day), mile = warMile(n);
+    if (!mile || n - mile > 7 || mile <= (m.warSeen || 0) || addDays(m.startDay, mile - 1) < S.warSince) continue;
+    m.warSeen = mile; save(); showWarDays(m, mile); return;
+  }
+}
+function showWarDays(m, n){
+  const sm = smallScreen(), w = sm ? 118 : 150, year = n >= 365, [title, line] = warWords(n), o = document.createElement('div'); o.className = 'reveal wday'; o.id = 'reveal';
+  o.innerHTML = `<div class="rv"><p class="lbl gold">You and ${esc(m.name)}</p>
+    ${rstage(sm ? 282 : 400, `${year ? '<div class="wrays"></div>' : ''}<div class="wn" aria-label="${fmt(n)}"><span>${fmt(n)}</span></div><div class="wc">${[{...myCrest(), letter:'Y'}, {...crestOf(m), letter:initial(m.name)}].map(c => crest({...c, rim:year ? 'gold' : 'iron'}, w)).join('')}</div>`)}
+    <div class="d wt">${title}</div><p class="pline2">${line}</p>
+    <span class="grow"></span><div class="stack"><button class="main" onclick="closeReveal()">Back to battle</button>${n >= 50 ? warKeep(m, 'mile') : ''}</div></div>`;
+  document.body.appendChild(o);
+  const el = o.querySelector('.wn span'), room = o.querySelector('.rv').clientWidth;   // four digits shrink to fit
+  if (el.offsetWidth > room) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * room / el.offsetWidth) + 'px';
+  if (reduced()) { fx('light'); return; }
+  const t0 = performance.now(), step = () => {
+    if (!o.isConnected) return;
+    const t = Math.min(1, (performance.now() - t0) / 1000); el.textContent = fmt(Math.max(1, Math.round(n * (1 - (1 - t) ** 3))));
+    if (t < 1) requestAnimationFrame(step); else fx('light');
+  };
+  step();
+}
 function matchesView(){
   const rs = rivals();
   if (!rs.length) return waiting().length ? `${backBar('Your rivals')}${sealedCard()}${grantCard()}<p class="faint" style="text-align:center;margin-top:14px">Your one army fights in every rivalry.</p>` : firstRivalView();
@@ -2145,7 +2187,7 @@ function rivalBoard(rs, tab){
     : tab === 'week' ? (!weekOver ? (lastWk ? 'Sunday\'s battle decides the crowns at 8 AM.' : 'Weekly crowns are decided Monday at 8 AM.') : `A new week has begun. First results ${weekStart(today()) === today() ? 'tomorrow' : 'today'} at 8 AM.`)
     : (titled.length ? `You hold ${titled.filter(r => r.d > 0).length} of ${titled.length} 30-Day titles.` : has.length ? `First 30-Day title in ${plural(Math.min(...has.map(r => champWait(r.m, open))), 'day', 'days')}.` : '') + ' Results open at 8 AM each morning.';
   const S1 = sm ? 92 : 118, Z = rs.length > 6 ? 44 : 50, top = led.length > 0 && led.length * 2 >= has.length;
-  const row = r => { const nm = esc(r.m.name), ttl = rivalTitle(r.m), by = r.won && !r.d ? 'Both unbroken' : !r.n ? (r.from > open || !(r.m.startDay <= open) ? (tab === 'all' ? 'Counting since ' + longDate(r.from) : 'First result at 8 AM') : `Waiting for ${nm}'s army`)
+  const row = r => { const nm = esc(r.m.name), wd = warDays(r.m), ttl = [rivalTitle(r.m), wd && 'Day ' + fmt(wd)].filter(Boolean).join(' · '), by = r.won && !r.d ? 'Both unbroken' : !r.n ? (r.from > open || !(r.m.startDay <= open) ? (tab === 'all' ? 'Counting since ' + longDate(r.from) : 'First result at 8 AM') : `Waiting for ${nm}'s army`)
       : !r.d ? 'Level' : `${r.d > 0 ? 'You' : nm} ${past ? 'won' : r.d > 0 ? 'lead' : 'leads'} by`, num = r.n && r.d ? fmt(Math.abs(r.d)) : '';
     return `<button class="rr${rs.length > 6 ? ' many' : ''}" aria-label="${nm}, ${(by.startsWith('You') ? 'you' + by.slice(3) : by) + (num ? ' ' + num : '')}" onclick="pageState.rival='${r.m.code}';openPage('rival')">${worn(mc, 'Y', Z, r.won)}
       <span class="grow"><b class="clip">${nm}</b>${ttl ? `<span class="rtitle">${ttl}</span>` : ''}<span class="by${r.won ? ' g' : ''}">${by}${num ? ` <b class="d">${num}</b>` : ''}</span></span>${worn(crestOf(r.m), initial(r.m.name), Z, r.d < 0 || r.won && !r.d)}</button>`; };
@@ -2213,7 +2255,7 @@ function rivalView(){
   return `<div class="rv${one ? ' one' : ''}">${rs.length > 1 || cameFrom() ? backBtn('Rivals', "openPage('matches')") : ''}
     ${rtop('You vs ' + nm, one)}
     ${sealNow([m])}
-    ${rstage(Math.round(w * 1.125) + 58, `<div class="on two"><span>${worn(mc, 'Y', w, d > 0 || shared)}</span><b class="d gold" style="font-size:24px">vs</b><span><button class="crestbtn" aria-label="Edit ${nm}'s name or crest" onclick="crestSheet('${m.code}')">${worn(crestOf(m), initial(m.name), w, d < 0 || shared)}</button></span></div>`)}
+    ${rstage(Math.round(w * 1.125) + 58, `<div class="on two"><span>${worn(mc, 'Y', w, d > 0 || shared)}</span>${warDays(m) ? `<span class="wdays"><b>${fmt(warDays(m))}</b><i>${warDays(m) === 1 ? 'day' : 'days'}<br>of battle</i></span>` : '<b class="d gold" style="font-size:24px">vs</b>'}<span><button class="crestbtn" aria-label="Edit ${nm}'s name or crest" onclick="crestSheet('${m.code}')">${worn(crestOf(m), initial(m.name), w, d < 0 || shared)}</button></span></div>`)}
     <div class="armies">${army('You', wk.a, d > 0 || shared)}${army(nm, wk.b, shared)}</div>
     <div class="rhead" style="margin-top:${sm ? 4 : 8}px"><b class="${d > 0 || shared ? 'gold' : ''}">${say}</b><p class="dim s15" style="margin-top:2px">${sub}</p></div>
     <div class="wk top">${strip}</div>
@@ -2259,7 +2301,7 @@ function logSheet(code, day){
     <p class="s15" style="margin-top:8px"><b>${battleSay(p, nm)}</b></p>${colors(shown) ? `<p class="faint" style="margin-top:4px">${nm} changed their app colors.</p>` : ''}
     <div class="cal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<span>${x}</span>`).join('')}${cells}</div>
     <div class="lkey"><span>${crown(18, 'gold')}You won</span><span>${crown(18, 'pewter')}<span class="clip">${nm} won</span></span>${stale ? `<span>${steel(18)}Stalemate</span>` : ''}</div>
-    <button class="main" style="margin-top:18px" onclick="closeSheet()">Done</button></div>`);
+    ${warKeep(m, 'log')}<button class="main" style="margin-top:${warKeep(m, 'log') ? 14 : 18}px" onclick="closeSheet()">Done</button></div>`);
 }
 // Dynasty. With two rivals or more, crowns by month and the record book are on the All time tab.
 function allTimeSheet(code){
@@ -4351,6 +4393,7 @@ function medalCheck(){
   titleCheck(); if ($('#reveal')) return;   // a new title: only the promotion plays
   if (m) { S.medalsSeen = medals(); save(); showQuestWin(QUEST_KIND[m.id]); }
   else if (tap) openMedal(QUEST_KIND[tap.id]);   // it was already shown
+  else warCheck();
 }
 // My Side Quests with this medal chosen.
 function openMedal(k){ pageState.quest = (missionsToday().find(m => QUEST_KIND[m.id] === k) || {}).id; openArmory('missions', 'today'); }
@@ -5243,7 +5286,7 @@ async function changeTiers(){
 }
 function confirmEnd(code){
   const m = S.matches.find(x => x.code === code); if (!m) return;
-  sheet(`<div class="stack"><h2>End your rivalry with ${esc(m.name)}?</h2><p class="dim s15">Are you sure? Your scores and history with ${esc(m.name)} will be cleared, and ${esc(m.name)} will see that the rivalry ended. You can't undo this.</p>
+  sheet(`<div class="stack"><h2>End your rivalry with ${esc(m.name)}?</h2>${warDays(m) ? `<p class="s15">You and ${esc(m.name)} have battled for ${fmt(warDays(m))} ${warDays(m) === 1 ? 'day' : 'days'}.</p>` : ''}<p class="dim s15">Are you sure? Your scores and history with ${esc(m.name)} will be cleared, and ${esc(m.name)} will see that the rivalry ended. You can't undo this.</p>
     <button class="danger" id="yes">Yes, end the rivalry</button><button class="link" onclick="closeSheet()">Keep playing</button></div>`);
   $('#yes').onclick = async () => { try { await endMatch(m); render(); rivalsSheet(); } catch(e) { toast('Couldn\'t reach the server. Try again.'); } };
 }

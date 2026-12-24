@@ -2636,10 +2636,10 @@ function grantEndShow(){
   document.body.appendChild(o);
 }
 // Handoff 54.2: the free week's countdown on Today and the Armory.
-function grantChip(){
+function grantChip(short){   // short: beside the Armory's title there is no room for the word Dynasty
   if (!grantActive() || subscribed()) return '';
   const n = Math.max(1, Math.ceil((S.grant.end - Date.now()) / 86400000));
-  return `<div class="gchip">${crown(16)}<span>Dynasty · ${n === 1 ? 'last day' : n + ' days left'}</span></div>`;
+  return `<div class="gchip">${crown(16)}<span>${short ? '' : 'Dynasty · '}${n > 1 ? n + ' days left' : short ? 'Last day' : 'last day'}</span></div>`;
 }
 // 5. Last-day recap: only if the player turned it on (Settings). Not an upsell.
 function grantRecapCheck(){
@@ -2968,7 +2968,7 @@ function armoryView(){
   const swap = (now, was) => film ? `<div class="swap"><div class="was" inert aria-hidden="true">${was}</div><div class="now">${now}</div></div>` : now;
   queueMicrotask(stageShow);
   return `<div class="arm${lit ? ' lit' : ''}${film ? ' film' : t ? ' fade' : ''}" style="--b:${FLOOR[id]}${id === 'herald' ? ';--up:14px' : ''}${t ? `;--hit:${WeaponStage.SHOW[id].hit}s;--ago:${(performance.now() - t.at) / 1000}s` : ''}"><div class="light"></div>
-    <h1>My Armory</h1>${grantChip()}
+    <h1>My Armory</h1>${grantChip(true)}
     <div class="stage" aria-hidden="true">${img(pic, 'big3d')}${t && !film ? img(stagePic(id, !lit), 'big3d gone') : ''}<div class="shine">${img(pic)}</div></div>
     <div class="ctrl"><div class="nm" role="heading" aria-level="2">${TITLE[id] || SHORT[id]}</div>${st.big ? swap(line + body, t && t.all) : swap(line, t && t.line) + body}</div>${W && open && WNAME[id] ? targetsRow(id) : ''}
     <div class="all"><div>${WEAPON_ART.map(k => rowItem(k, k === id)).join('')}</div></div></div>`;

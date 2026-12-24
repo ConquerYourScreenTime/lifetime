@@ -32,6 +32,8 @@
 		B1E9C0DE0000000000000005 /* BlipWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E9C0DE0000000000000001 /* BlipWidget.swift */; };
 		B1E9C0DE0000000000000006 /* BlipWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B1E9C0DE0000000000000002 /* BlipWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B1E9C0DE0000000000000021 /* PlayfairDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B1E9C0DE0000000000000020 /* PlayfairDisplay-Bold.ttf */; };
+		B1E9C0DE0000000000000031 /* CrownGold@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = B1E9C0DE0000000000000030 /* CrownGold@3x.png */; };
+		B1E9C0DE0000000000000033 /* CrownPewter@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = B1E9C0DE0000000000000032 /* CrownPewter@3x.png */; };
 		CF23AC322B1B1DFAAC483B94 /* ScreenTimePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FD842C068A3B43E6256D3E9 /* ScreenTimePlugin.swift */; };
 		D993B607036E8978597E2375 /* ShieldActionExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08F7717E761D495C9A845125 /* ShieldActionExtension.swift */; };
 		E2E097B5915E69A37C45A641 /* BlipMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D588CF0A7A2230DD94193823 /* BlipMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -130,6 +132,8 @@
 		B1E9C0DE0000000000000003 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B1E9C0DE0000000000000004 /* BlipWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = BlipWidget.entitlements; sourceTree = "<group>"; };
 		B1E9C0DE0000000000000020 /* PlayfairDisplay-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PlayfairDisplay-Bold.ttf"; sourceTree = "<group>"; };
+		B1E9C0DE0000000000000030 /* CrownGold@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "CrownGold@3x.png"; sourceTree = "<group>"; };
+		B1E9C0DE0000000000000032 /* CrownPewter@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "CrownPewter@3x.png"; sourceTree = "<group>"; };
 		C9A5A1F5C8E3AD43505C2785 /* BlipMonitor.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = BlipMonitor.entitlements; sourceTree = "<group>"; };
 		D588CF0A7A2230DD94193823 /* BlipMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BlipMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -285,6 +289,8 @@
 			children = (
 				B1E9C0DE0000000000000001 /* BlipWidget.swift */,
 				B1E9C0DE0000000000000020 /* PlayfairDisplay-Bold.ttf */,
+				B1E9C0DE0000000000000030 /* CrownGold@3x.png */,
+				B1E9C0DE0000000000000032 /* CrownPewter@3x.png */,
 				B1E9C0DE0000000000000003 /* Info.plist */,
 				B1E9C0DE0000000000000004 /* BlipWidget.entitlements */,
 			);
@@ -475,6 +481,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B1E9C0DE0000000000000021 /* PlayfairDisplay-Bold.ttf in Resources */,
+				B1E9C0DE0000000000000031 /* CrownGold@3x.png in Resources */,
+				B1E9C0DE0000000000000033 /* CrownPewter@3x.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

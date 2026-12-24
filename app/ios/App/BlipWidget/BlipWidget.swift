@@ -134,7 +134,6 @@ private let crownPoints: [[CGPoint]] = [
     "90.8,25.2 87,29.8 87,25.2",
 ].map { s in s.split(separator: " ").map { p -> CGPoint in let v = p.split(separator: ",").compactMap { Double($0) }; return CGPoint(x: v[0], y: v[1]) } }
 private let crownGold = ["#f2dc97","#d6b55f","#f6e4a8","#b8913a","#c9a54a","#9c772b","#ad8634","#a37d2e","#86641f","#e8cd7e","#9c772b","#fff7dc","#ead38e","#f6e4a8","#b8913a","#fff2c8","#e6cb80","#f2dc97","#d6b55f","#e9d08a","#b89140","#a37d2e","#86641f"]
-private let crownPewter = ["#bcb6a5","#9c9788","#c3bcaa","#7e7a6e","#8f8a7d","#69655b","#757167","#6e6a60","#58554d","#b0aa9a","#69655b","#d4cdb9","#b5af9e","#c3bcaa","#7e7a6e","#d0c8b5","#aea898","#bcb6a5","#9c9788","#b3ac9c","#7f7b6f","#6e6a60","#58554d"]
 
 extension Color {
     init(hex: String) {
@@ -165,18 +164,27 @@ private let crownShade: [Double] = crownGold.map { h in
     return 0.35 + 0.65 * l
 }
 
+// Handoff 173 (Matthew 2026-12-23): in full color, the gold (or pewter) crown picture. One flat color, the Lock Screen and
+// Home Screens that iPhone tints keep the drawn facets.
 struct Crown: View {
-    var fills: [String] = crownGold
+    var pewter = false
     var mono: Color? = nil
     var tint = false
+    @Environment(\.widgetRenderingMode) private var mode
     var body: some View {
-        ZStack {
-            ForEach(0..<crownPoints.count, id: \.self) { i in
-                let c = tint ? Color.white.opacity(crownShade[i]) : mono ?? Color(hex: fills[i])
-                if mono != nil {
-                    Facet(pts: crownPoints[i]).fill(c).overlay(Facet(pts: crownPoints[i]).stroke(c, lineWidth: 0.5))
-                } else {
-                    Facet(pts: crownPoints[i]).fill(c)
+        Group {
+            if mono == nil, !tint, mode == .fullColor, let img = UIImage(named: pewter ? "CrownPewter" : "CrownGold") {
+                Image(uiImage: img).resizable()
+            } else {
+                ZStack {
+                    ForEach(0..<crownPoints.count, id: \.self) { i in
+                        let c = mono ?? Color.white.opacity(crownShade[i])
+                        if mono != nil {
+                            Facet(pts: crownPoints[i]).fill(c).overlay(Facet(pts: crownPoints[i]).stroke(c, lineWidth: 0.5))
+                        } else {
+                            Facet(pts: crownPoints[i]).fill(c)
+                        }
+                    }
                 }
             }
         }
@@ -273,7 +281,7 @@ struct GoldSmall: View {
     let e: ConquerEntry
     var body: some View {
         VStack(spacing: 4) {
-            if e.won { Crown().frame(width: 56) } else { Crown(fills: crownPewter).frame(width: 56) }
+            if e.won { Crown().frame(width: 56) } else { Crown(pewter: true).frame(width: 56) }
             Text("\(e.held) of \(e.of)").font(Display.font(26)).foregroundColor(e.won ? gold : ink)
             Text(e.of == 1 ? (e.held == 1 ? "crown won yesterday" : "crown lost yesterday") : "crowns won yesterday").font(.system(size: 11)).foregroundColor(dim)
         }
@@ -294,7 +302,7 @@ struct GoldMedium: View {
             VStack(alignment: .leading, spacing: e.rows.count > 4 ? 2 : 5) {
                 ForEach(e.rows, id: \.self) { r in
                     HStack(spacing: 5) {
-                        if r.won { Crown().frame(width: 13) } else { Crown(fills: crownPewter).frame(width: 13) }
+                        if r.won { Crown().frame(width: 13) } else { Crown(pewter: true).frame(width: 13) }
                         Text(r.name).font(.system(size: 12)).foregroundColor(r.won ? ink : faint).lineLimit(1).minimumScaleFactor(0.8)
                         Spacer(minLength: 4)
                         Text((r.diff > 0 ? "+" : r.diff < 0 ? "−" : "") + fmt(abs(r.diff))).font(.system(size: 12)).monospacedDigit()

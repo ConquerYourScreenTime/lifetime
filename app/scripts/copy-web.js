@@ -7,6 +7,6 @@ const root = path.join(__dirname, '..', '..'), www = path.join(__dirname, '..', 
 fs.rmSync(www, {recursive: true, force: true});
 fs.mkdirSync(www, {recursive: true});
 for (const f of ['index.html', 'config.js', 'chime.wav', 'seal.png']) fs.copyFileSync(path.join(root, 'friends', f), path.join(www, f));
-for (const d of ['crests', 'fonts', 'medals', 'reveal', 'setup', 'today', 'weapons']) fs.cpSync(path.join(root, 'friends', d), path.join(www, d), {recursive: true});
+for (const d of ['crests', 'crowns', 'fonts', 'medals', 'reveal', 'setup', 'today', 'weapons']) fs.cpSync(path.join(root, 'friends', d), path.join(www, d), {recursive: true});
 for (const f of ['icon.png', 'manifest.json']) fs.copyFileSync(path.join(root, f), path.join(www, f));
 console.log('Copied the friends game into app/www');

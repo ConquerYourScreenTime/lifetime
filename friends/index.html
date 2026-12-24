@@ -103,7 +103,7 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .arms{position:relative;flex:none;width:114px;height:68px;--f:66px}.arms .wp{position:absolute;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.five{display:flex;justify-content:center;gap:14px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 .rpin{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;padding:22px max(20px,calc(50vw - 220px)) 12px;background:linear-gradient(transparent,var(--bg) 24px);text-align:center;pointer-events:none}.rpin button{margin:0;pointer-events:auto}.rpin .link{margin-top:2px}.rgap{height:78px}.rgap.two{height:118px}
 /* Handoff 172: All time without Dynasty. The crown stands between the crests; the price and the button stay put. */
-.pitch .rstage .on{align-items:flex-end;left:8px;right:8px}.pitch .rstage .on>img{flex:none;filter:drop-shadow(0 8px 9px rgba(0,0,0,.6))}.pitch .side{flex:1;display:flex}.pitch .side.me{justify-content:center}
+.pitch .rstage .on{align-items:flex-end;left:8px;right:8px}.pitch .rstage .on>img{flex:none;margin:0 1px -3px;filter:drop-shadow(0 8px 9px rgba(0,0,0,.6))}.pitch .side{flex:1;display:flex}.pitch .side.me{justify-content:center}
 .pitch .cr{position:relative;line-height:0;filter:drop-shadow(0 5px 6px rgba(0,0,0,.6))}.pitch .cr:first-child{z-index:2}.pitch .cr:nth-child(2){z-index:1}.pitch .cr+.cr{margin-left:-22px}
 .pitch .rhead .lbl{margin:0 0 4px}.pitch .rhead>.d{font-size:30px;white-space:nowrap}.pitch .rhead .dim{margin-top:6px;font-size:15.5px;line-height:1.42}.pitch .rhead .dim b{color:#ecd283}
 .pitch .also{border-top:1px solid rgba(236,228,208,.1);margin-top:18px;padding-top:15px;text-align:center}.pitch .also>b{display:block;font-size:16.5px;margin-bottom:10px}
@@ -487,9 +487,7 @@ const PRACTICE_NAMES = ['Pat','Robin','Casey','Jamie','Drew','Quinn','Avery','Ri
 
 // ---------- the crown (the shipped app icon's crown, AppIcon in bf776f6) and the wax seal ----------
 const CROWN_PTS = ['20,66 13,29 34,52','13,29 34,52 26,66 20,66','34,52 50,24 50,58','50,24 66,52 50,58','34,52 50,58 26,66','66,52 50,58 74,66','50,58 26,66 74,66','66,52 87,29 80,66 74,66','87,29 80,66 74,66','19,70 81,70 79,74 21,74','21,74 79,74 81,78 19,78','50,14.9 45.2,20.5 50,20.5','50,14.9 54.8,20.5 50,20.5','45.2,20.5 50,26.1 50,20.5','54.8,20.5 50,26.1 50,20.5','13,20.6 9.2,25.2 13,25.2','13,20.6 16.8,25.2 13,25.2','9.2,25.2 13,29.8 13,25.2','16.8,25.2 13,29.8 13,25.2','87,20.6 83.2,25.2 87,25.2','87,20.6 90.8,25.2 87,25.2','83.2,25.2 87,29.8 87,25.2','90.8,25.2 87,29.8 87,25.2'];
-const CROWN_GOLD = ['#f2dc97','#d6b55f','#f6e4a8','#b8913a','#c9a54a','#9c772b','#ad8634','#a37d2e','#86641f','#e8cd7e','#9c772b','#fff7dc','#ead38e','#f6e4a8','#b8913a','#fff2c8','#e6cb80','#f2dc97','#d6b55f','#e9d08a','#b89140','#a37d2e','#86641f'];
-const CROWN_PEWTER = ['#bcb6a5','#9c9788','#c3bcaa','#7e7a6e','#8f8a7d','#69655b','#757167','#6e6a60','#58554d','#b0aa9a','#69655b','#d4cdb9','#b5af9e','#c3bcaa','#7e7a6e','#d0c8b5','#aea898','#bcb6a5','#9c9788','#b3ac9c','#7f7b6f','#6e6a60','#58554d'];
-function crownPolys(fills){ return CROWN_PTS.map((p, i) => `<polygon points="${p}" fill="${Array.isArray(fills) ? fills[i] : fills}"/>`).join(''); }
+const crownPolys = fill => CROWN_PTS.map(p => `<polygon points="${p}" fill="${fill}"/>`).join('');   // one flat color: the wax seal, dark buttons
 // ---------- rival crests (handoff section 45; art from Design/rival-crests.js). Local only: never uploaded. ----------
 let CN=0;
 const CREST_COLORS={oxblood:['#9a2a3a','#4a0f18'],copper:['#c47a3d','#6b3a16'],sapphire:['#2f5aa8','#132a5a'],emerald:['#2f8a5e','#0f3f2a'],amethyst:['#7a4aa0','#33184d'],slate:['#5e6878','#262b33'],pink:['#d0628c','#5e1836']};
@@ -500,11 +498,11 @@ const crestSrc = (n, w) => `crests/${n}-${w < 64 ? 192 : 576}.webp`;
 // Loaded once at launch and kept, so a crest's three pictures always appear together and never as an empty shield.
 const crestPics = Object.fromEntries([1, 64].flatMap(w => CREST_ART.map(n => { const i = new Image(); i.src = crestSrc(n, w); return [crestSrc(n, w), i]; })));
 const crestsLoaded = Promise.all(Object.values(crestPics).map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })));
-const CREST_CROWN = () => `<g transform="translate(32 34.5) scale(.42) translate(-50 -46.45)">${crownPolys(CROWN_GOLD)}</g>`;
+const CREST_CROWN = w => `<g transform="translate(32 34.5) scale(.42) translate(-50 -46.45)">${crownImg('gold', w * .55)}</g>`;
 const CREST_INK = [[0, '#fffaf0'], [.5, '#d6cab0'], [1, '#8f8670']];   // an initial's metal, top to bottom
 function crest(o, w){   // o: {color, emblem|null, letter, rim:'gold'|'iron'}; cost: what 15 minutes takes, instead of the letter
   const id = 'cr' + (++CN), im = n => `<image href="${crestSrc(n, w)}" x="-4" y="-1" width="72" height="72"/>`, shade = `<filter id="s${id}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx=".4" dy="1" stdDeviation=".8" flood-color="#000" flood-opacity=".6"/></filter>`;
-  const mid = o.emblem === 'crown' ? `<defs>${shade}</defs><g filter="url(#s${id})">${CREST_CROWN()}</g>`
+  const mid = o.emblem === 'crown' ? `<defs>${shade}</defs><g filter="url(#s${id})">${CREST_CROWN(w)}</g>`
     : o.emblem ? im(o.emblem)
     : `<defs><linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1">${CREST_INK.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>${shade}</defs>${o.cost ? '<rect x="13.6" y="34.4" width="8" height="2.7" rx=".5" fill="#d6cab0"/>' : ''}<text x="${o.cost ? 35.4 : 32}" y="${o.cost ? 43 : 44.6}" text-anchor="middle" font-family="'Playfair Display',serif" font-style="normal" font-weight="700" font-size="${o.cost ? 23 : 29}" fill="url(#t${id})" filter="url(#s${id})" style="font-variant-numeric:lining-nums">${o.cost || o.letter}</text>`;
   return `<svg width="${w}" height="${Math.round(w * 72 / 64)}" viewBox="0 0 64 72">${im('field_' + o.color)}${im('rim_' + o.rim)}${mid}</svg>`;
@@ -518,7 +516,7 @@ async function crestCanvas(o, w, part){
   if (part === 'shield') return c;
   if (o.emblem && o.emblem !== 'crown') { await art(o.emblem); return c; }
   if (!part) { g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 1.6 * k; g.shadowOffsetX = .4 * k; g.shadowOffsetY = k; }
-  if (o.emblem) { g.drawImage(await svgImg(`<svg width="${w}" height="${c.height}" viewBox="0 0 64 72">${CREST_CROWN()}</svg>`), 0, 0, 64, 72); return c; }
+  if (o.emblem) { g.drawImage(await crownPic('gold'), 14.36, 19.61, 35.28, 28.56); return c; }
   g.font = "700 29px 'Conquer Numerals', 'Playfair Display', serif"; g.textAlign = 'center';
   const m = g.createLinearGradient(0, 24, 0, 45); CREST_INK.forEach(([at, col]) => m.addColorStop(at, col)); g.fillStyle = m; g.fillText(o.letter, 32, 44.6);
   return c;
@@ -533,8 +531,12 @@ async function crestCanvas(o, w, part){
 function crowned(crestHtml, w, lead){ const top = Math.round(w * .3), d = Math.round(w * .46);
   const c = lead ? `<div style="position:absolute;z-index:1;line-height:0;top:${top - Math.round(d * .3)}px;right:${-Math.round(d * .38)}px;width:${d}px;height:${d}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e2a24,#141210);box-shadow:inset 0 0 0 1.5px #c9a54a,0 0 0 1.5px rgba(0,0,0,.6),0 0 8px rgba(227,200,119,.3);display:flex;align-items:center;justify-content:center">${crown(Math.round(d * .66), 'gold')}</div>` : '';
   return `<div style="position:relative;display:inline-flex;flex-direction:column;align-items:center;padding-top:${top}px">${c}${crestHtml}</div>`; }
-function crown(w, kind){ kind = kind || 'gold'; const f = kind === 'gold' ? CROWN_GOLD : kind === 'pewter' ? CROWN_PEWTER : kind;
-  return `<svg width="${w}" height="${Math.round(w*68/84)}" viewBox="8 11 84 68" aria-hidden="true">${crownPolys(f)}</svg>`; }
+// Handoff 173 (Matthew 2026-12-23): the gold crown everywhere. Same box as the drawn crown (84 x 68), so nothing moves.
+const crownSrc = (kind, w) => `crowns/crown-${kind}-${w <= 32 ? 96 : w <= 64 ? 192 : 576}.webp`;
+const crownImg = (kind, w) => `<image href="${crownSrc(kind, w)}" x="8" y="11" width="84" height="68"/>`;
+async function crownPic(kind){ const i = new Image(); i.src = crownSrc(kind, 576); await i.decode(); return i; }   // for pictures drawn on a canvas
+const crownPics = ['gold', 'pewter'].flatMap(k => [1, 64, 65].map(w => { const i = new Image(); i.src = crownSrc(k, w); return i; }));
+const crown = (w, kind = 'gold') => `<svg width="${w}" height="${Math.round(w*68/84)}" viewBox="8 11 84 68" aria-hidden="true">${kind === 'gold' || kind === 'pewter' ? crownImg(kind, w) : crownPolys(kind)}</svg>`;   // or any flat color
 let sealN = 0;
 function seal(size){
   const id = 'sg' + (++sealN);
@@ -1957,11 +1959,11 @@ function firstRivalView(){
 // All time, without Dynasty (handoff 172, Matthew 2026-12-23): the gold crown nobody holds yet, the crowns won in the open 30 days,
 // what Dynasty adds, and Apple's yearly price. The button opens the Dynasty page and never buys. Two rivals or more: one rival is their own page.
 function goldPitch(){
-  const s = smallScreen(), w = s ? 112 : 164, z = s ? 38 : 50, rs = rivals(), open = resultDay(), Y = dynPlans && dynPlans.year;
+  const s = smallScreen(), w = s ? 105 : 153, z = s ? 38 : 50, rs = rivals(), open = resultDay(), Y = dynPlans && dynPlans.year;
   const shield = (c, l, x) => `<span class="cr">${crestSvg(c, l, 'iron', x)}</span>`;
   let won = 0; for (const m of rs) for (let d = addDays(open, -29); d <= open; d = addDays(d, 1)) if (dayWon(pair(m, d))) won++;
-  return `<div class="pitch">${rstage(w * .78 + (s ? 22 : 32), `<div class="on"><span class="side me">${shield(myCrest(), 'Y', s ? 46 : 66)}</span>
-      <img src="setup/crown.webp" alt="Gold crown" width="${w}" height="${w}" style="margin:${-w * .1}px -4px ${-w * .16}px"><span class="side">${rs.slice(0, 3).map(m => shield(crestOf(m), initial(m.name), z)).join('')}</span></div>`)}
+  return `<div class="pitch">${rstage(s ? 109 : 160, `<div class="on"><span class="side me">${shield(myCrest(), 'Y', s ? 46 : 66)}</span>
+      <img src="${crownSrc('gold', w)}" alt="Gold crown" width="${w}" height="${Math.round(w * 68 / 84)}"><span class="side">${rs.slice(0, 3).map(m => shield(crestOf(m), initial(m.name), z)).join('')}</span></div>`)}
     <div class="rhead"><p class="lbl gold">${capWord(rs.length)} all-time crowns unclaimed</p><div class="d">Keep every crown you win</div>
       <p class="dim">${won > 2 ? `You took <b>${won} crowns</b> in the last 30 days.<br>Free play stops there.` : 'Free play shows the last 30 days.'}<br>Dynasty keeps every crown from today on.</p></div>
     <div class="also"><b>Plus five more weapons and up to 12 rivals</b><div class="cells">${[['fortress', 'Fortress'], ['banish', 'Banish'], ['ceasefire', 'Ceasefire'], ['treasury', 'Treasury'], ['herald', 'Herald']].map(([k, n]) => `<div><img src="weapons/${k}-192.webp" alt=""><i>${n}</i></div>`).join('')}</div></div>
@@ -2105,7 +2107,7 @@ function maybeDay30(){
     for (let w = addDays(weekStart(open), -7), k = 0; k < 4; k++, w = addDays(w, -7)) { const t = totals(m, w, addDays(w, 6)); if (weekWon(m, t, w, addDays(w, 6))) weeks++; }
   }
   sheet(`<div style="text-align:center">${crown(64)}<p class="lbl gold" style="margin-top:14px">Day 30</p><h2 style="font-size:28px">Your first 30 days are in</h2>
-    <p class="dim s15">You won ${days} ${days === 1 ? 'day' : 'days'} and ${weeks} weekly ${weeks === 1 ? 'crown' : 'crowns'}. Free play keeps the last 30 days. Start your Dynasty: every crown from today, kept forever.</p>
+    <p class="dim s15">You won ${days} ${days === 1 ? 'day' : 'days'} and ${weeks} weekly ${weeks === 1 ? 'crown' : 'crowns'}. Free play keeps the last 30 days. Dynasty keeps every crown from today on.</p>
     <button class="main" style="margin-top:12px" onclick="openGold('record')">See Dynasty</button><button class="link" onclick="closeSheet()">Not now</button>
     <p class="faint">We only show this once.</p></div>`);
 }
@@ -4280,7 +4282,7 @@ async function scrollPng(kind, day){
   };
   caps('BY ROYAL DECREE', 228, 32, 9, '#6A1A26');
   rule(282);
-  const cr = await svgImg(crown(250)); g.drawImage(cr, cx - 125, 330, 250, Math.round(250 * 68 / 84));
+  const cr = await crownPic('gold'); g.drawImage(cr, cx - 125, 330, 250, Math.round(250 * 68 / 84));
   const v = VICTORY[kind], fs = v.small ? 66 : 84;
   g.font = `italic 700 ${fs}px 'Playfair Display', Georgia, serif`; g.fillStyle = '#24170b'; g.textAlign = 'center';
   g.fillText(v.lines[0], cx, 690, PW - 90); g.fillText(v.lines[1], cx, 690 + fs * 1.16, PW - 90);
@@ -4334,7 +4336,7 @@ async function conquestPng(q){
     const R = 94, x = cx + cw / 2 - 38, y = top + 58, sg = g.createRadialGradient(x - 19, y - 28, 8, x, y, R); sg.addColorStop(0, '#2a2a31'); sg.addColorStop(1, '#0d0d0f');
     g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 24; g.shadowOffsetY = 6; g.fillStyle = sg; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.restore();
     g.strokeStyle = '#c9a54a'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, R - 3, 0, 7); g.stroke();
-    const k = await svgImg(crown(118, 'gold')); g.drawImage(k, x - 59, y - 48, 118, Math.round(118 * 68 / 84));
+    const k = await crownPic('gold'); g.drawImage(k, x - 59, y - 48, 118, Math.round(118 * 68 / 84));
   }
   if (q.won) {
     serif('Victory.', cx, 955, 102, '#e3c877');
@@ -4799,7 +4801,7 @@ const VART = {
   wave: g => [[10,22],[19,14],[28,6],[37,6],[46,14],[55,22]].map(([x,t]) => `<rect x="${x-3.2}" y="${t+6}" width="6.4" height="${58-2*t}" rx="3.2" fill="${g.V}" ${VOL}/>`).join(''),
   banner: g => `<rect x="6" y="5" width="52" height="5" rx="2.5" fill="${g.M}" ${VOL}/><circle cx="6" cy="7.5" r="4" fill="#c9a54a" ${VOL}/><circle cx="58" cy="7.5" r="4" fill="#c9a54a" ${VOL}/>
     <path d="M13 10 H51 V64 L32 53 L13 64Z" fill="${g.S}" ${VOL}/><path d="M16 13 H48 V58.5 L32 49.5 L16 58.5Z" fill="none" stroke="#c9a54a" stroke-width="1.6"/>
-    <g transform="translate(19.5 21) scale(.3)">${crownPolys(CROWN_GOLD)}</g>`,
+    <g transform="translate(19.5 21) scale(.3)">${crownImg('gold', 32)}</g>`,
   palette: g => `<defs><linearGradient id="c${g.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e09a5c"/><stop offset="1" stop-color="#7a431b"/></linearGradient></defs>
     <rect x="5" y="9" width="34" height="34" rx="8" fill="${g.S}" ${VOL}/><path d="M9 13 H35" stroke="#fff" stroke-opacity=".25"/>
     <rect x="25" y="27" width="34" height="34" rx="8" fill="url(#c${g.id})" ${VOL}/><path d="M29 31 H55" stroke="#fff" stroke-opacity=".3"/>`,

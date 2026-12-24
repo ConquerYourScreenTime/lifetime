@@ -34,6 +34,15 @@ add('free week running', {rivals:Array.from({length:5}, (_, i) => ['Rival ' + (i
 add('very long names', {rivals:[['Bartholomewthegreat1', 9, wins], ['Wwwwwwwwwwwwwwwwwwww', 0, wins]]});
 add('one rival, all weapons on', {dynasty:true, rivals:[['Katie', 20, wins]], weapons:true});
 add('Lifetime, subscription still running', {dynasty:true, life:true, rivals:[['Katie', 20, wins]]});
+// The first days after setup (handoff 171): the first orders, one after the other, and the first morning without the friend.
+add('first orders, nothing done', {orders:{}, day:0});
+add('first orders, challenge sent', {orders:{}, day:0, waiting:1});
+add('first orders, joined a friend', {orders:{}, day:0, rivals:[['Your friend', 0, wins]]});
+add('first orders, no notifications', {orders:{challenge:1, sentry:1, heard:'off'}, day:0, waiting:1});
+add('first orders, results waiting', {orders:{challenge:1}, seen:false, rivals:[['Katie', 1, wins]]});
+add('first orders, late in the evening', {orders:{challenge:1, sentry:1, heard:1}, day:0, waiting:1, at:'2026-12-23T22:30'});
+add('first morning, friend not here yet', {orders:{challenge:1, heard:1}, day:1, waiting:1, at:'2026-12-23T08:10'});
+add('first morning, three waiting, very long name', {day:1, waiting:3, long:true});
 // The morning results, shown the moment the app opens.
 for (const [n, m] of [['win', [60]], ['loss', [-60]], ['tie', [0]], ['both unbroken', 'perfect']]) {
   add('8 AM results, one rival, ' + n, {seen:false, rivals:[['Katie', 9, m]]});
@@ -44,6 +53,7 @@ add('first of the month results', {seen:false, at:'2026-12-01T08:05', rivals:[['
 add('January 1 results', {seen:false, at:'2027-01-01T08:05', rivals:[['Katie', 35, wins]], dynasty:true});
 add('several days missed', {seen:4, rivals:[['Katie', 20, wins], ['Sam', 20, [-40, 20]]]});
 // Setup, each step.
+add('setup welcome without 3D', {step:'welcome', flat:true}); add('setup welcome, code box', {step:'welcome', typed:true}); add('setup ready, invite not sent', {step:'ready', waiting:1, unsent:true});
 for (const s of ['welcome', 'invited', 'wake', 'turn', 'connect', 'tiers', 'ready']) for (const inv of [false, true]) add(`setup ${s}${inv ? ', invited' : ''}`, {step:s, rivals: inv && s !== 'invited' && s !== 'welcome' ? [['Your friend', 0, wins]] : [], code: s === 'invited'});
 
 // Runs inside the page: builds the player's save.
@@ -51,7 +61,7 @@ function seed(o){
   S = {}; migrate(); S.crests = {}; S.res = {}; S.sentTo = {}; S.mine = {}; S.matches = []; S.nAnswered = true; S.age = {status:'not-required'};
   S.me = {uid:'me', token:'t', refresh:'r', exp:Date.now() + 36e8};
   const d = fakeST._d(); d.auth = true; d.ready = true; d.since = addDays(today(), -40); d.tiers = {red:2, orange:2};
-  if (o.step) { S.setup = false; S.setupStep = o.step; if (o.code) S.pendingCode = 'JOINME'; } else { S.setup = true; S.setupAt = nowSec() - 40 * 86400; }
+  if (o.step) { S.setup = false; S.setupStep = o.step; if (o.code) S.pendingCode = 'JOINME'; if (o.typed) S.showCode = true; } else { S.setup = true; S.setupAt = nowSec() - 40 * 86400; }
   const unbroken = o.rivals.some(r => r[2] === 'perfect');
   for (let i = 1; i <= 40; i++) { const day = addDays(today(), -i), red = unbroken && i === 1 ? 0 : 15 * (3 + i * 7 % 6), orange = unbroken && i === 1 ? 0 : 30; d.min[day] = {red, orange}; S.mine[day] = points({red, orange}); }
   d.min[today()] = {red:45, orange:30};
@@ -63,13 +73,16 @@ function seed(o){
     if (o.ended && k === 0) { x.ended = true; x.active = false; }
     DOCS['matches/' + code] = {fields:{a:{stringValue:'me'}, b:{stringValue:'u' + k}, startDay:{stringValue:x.startDay}, ended:{booleanValue:!!x.ended}}};
   });
-  for (let i = 0; i < o.waiting; i++) { S.matches.push({code:'WAITS' + 'ABC'[i], name:'Lee', role:'a', active:false, startDay:'', made:addDays(today(), -1)}); DOCS['matches/WAITS' + 'ABC'[i]] = {fields:{a:{stringValue:'me'}, b:{stringValue:''}, startDay:{stringValue:''}, ended:{booleanValue:false}}}; }
+  if (o.day != null) { d.since = addDays(today(), -o.day); S.setupAt = nowSec() - o.day * 86400 - 1800; d.min[today()] = {red:0, orange:15}; }
+  if (o.orders) S.orders = o.orders;
+  for (let i = 0; i < o.waiting; i++) { S.matches.push({code:'WAITS' + 'ABC'[i], name: o.long && !i ? 'Bartholomewthegreat1' : 'Lee', role:'a', active:false, startDay:'', made:addDays(today(), -1)}); DOCS['matches/WAITS' + 'ABC'[i]] = {fields:{a:{stringValue:'me'}, b:{stringValue:''}, startDay:{stringValue:''}, ended:{booleanValue:false}}}; }
   DOCS['matches/JOINME'] = {fields:{a:{stringValue:'friend'}, b:{stringValue:''}, startDay:{stringValue:''}, ended:{booleanValue:false}}};
   if (o.dynasty) { d.dyn = S.dyn = {active:true, plan:'year', expires:Date.now() + 3e10, since:Date.now() - 30 * 864e5}; S.dynastySince = addDays(today(), -30); S.everPaid = true; S.dynWas = true; }
   if (o.life) d.dyn = S.dyn = {active:true, plan:'life', expires:0, since:Date.now() - 864e5, sub:{plan:'year', ends:Date.now() + 7e9, renews:true, price:'$19.99'}};
   if (o.paid) { S.everPaid = true; S.dynastySince = addDays(today(), -30); }
   if (o.grant) { S.grantClaimed = today(); S.grant = {start:Date.now() - 2 * 864e5, end:Date.now() + 5 * 864e5}; }
   if (o.weapons) { const w = fakeST._w(); d.wlist = {apps:4, cats:1, webs:1, open:2, max:50}; w.sentry = {mode:'all', apps:3, since:today()}; w.banish = nowSec() + 36e3; w.cease = [{name:'Evening', on:true, start:1200, end:1320, days:'all'}]; w.treasury = w.treasuryNow = 60; w.herald = true; d.wall = nowSec() + 5400; }
+  if (o.unsent) S.matches.forEach(m => m.unsent = true);
   S.seen = o.seen === true ? resultDay() : addDays(resultDay(), -(o.seen || 1));
   save(); localStorage.setItem('ptdocs', JSON.stringify(DOCS));
 }
@@ -152,7 +165,7 @@ async function crawl([size, tab]){   // breadth first, two taps from each tab
     await p.addInitScript(at => { const D = Date, off = new D(at + ':00').getTime() - D.now(); window.Date = class extends D { constructor(...a){ a.length ? super(...a) : super(D.now() + off); } static now(){ return D.now() + off; } }; }, o.at);
     await p.goto(FILE); await p.waitForTimeout(150); await p.evaluate(seed, o);
     // Opened again as this player, the way a phone would, then checked as it stands (the results, a page or setup).
-    await p.reload(); await p.evaluate(tools); await p.waitForTimeout(600);
+    await p.reload(); await p.evaluate(tools); if (o.flat) await p.evaluate(() => { sceneBad = true; render(); }); await p.waitForTimeout(600);
     const settled = () => p.waitForFunction(() => !sceneOn || sceneOn.built && !sceneOn.busy, null, {timeout:15000}).catch(() => {});   // the next picture is drawn
     await settled();
     const file = path.join(out, String(k).padStart(2, '0') + ' ' + o.name.replace(/[^\w, ]/g, ''));

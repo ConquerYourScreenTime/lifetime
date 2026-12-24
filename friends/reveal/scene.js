@@ -190,7 +190,7 @@ function draw(t){const s=t-TAP,win=D.win,HUSH=.85,BURST=1.38,BN=2.72,CLASH=3.86,
  const low=Math.min(D.a,D.b),hi=Math.max(D.a,D.b),hush=1-.85*dark;
  for(const [sd,n,nt,val] of [[-1,E.nm,E.sm,D.a],[1,E.no,E.so,D.b]]){const isW=(sd<0)===win,lost=!isW&&s>STOP+.12,c0=p(s,C0-.12,C0+.1);put(n,L(SX+sd*92,SX+sd*80,end),L(430,514,end),1,p(s,CLASH-.05,CLASH+.15));n.style.color=lost?'#9c917a':'#d9ccae';
   const v=s<STOP?low*Math.pow(p(s,C0,STOP),.8):val===low?low:L(low,hi,out(p(s,GO,TOP)));nt.firstChild.textContent=Math.round(v).toLocaleString('en-US');nt.firstChild.style.color=isW&&s>GO?(win?'#f0d78f':'#f5f1e6'):lost?'#978c76':'#f5f1e6';put(nt,SX+sd*L(92,80,end),L(470,550,end),L(1,.80,end)*(1+(isW&&s>TOP?.10*Math.exp(-(s-TOP)*8):0)),c0);}
- put(E.vs,SX,212,1,(1-p(s,.05,.35)));put(E.lab,SX,L(168,84,s>2?1:0),1,s<2?hush*(1-p(s,.3,.7)):p(s,BN+.7,BN+1.1));put(E.h,SX,650,1,1-p(s,0,.22));
+ const hook=D.hook?0:1;put(E.vs,SX,212,1,hook*(1-p(s,.05,.35)));put(E.lab,SX,L(168,84,s>2?1:0),1,s<2?hook*hush*(1-p(s,.3,.7)):p(s,BN+.7,BN+1.1));put(E.h,SX,650,1,hook*(1-p(s,0,.22)));
  const up=(e,y,at)=>{const u=out(p(s,at,at+.6));put(e,SX,y+12*(1-u),1,u);};up(E.title,418,LAND+.18);up(E.line,534,LAND+.42);up(E.sub,634,LAND+.58);up(E.btn,756,LAND+.80);}
 // ---- several rivals: one count, every army at once
 const BNm=2.72,CLm=3.86,C0m=4.05,DUR=1.8,n3=()=>D.multi.length<=3;

@@ -23,8 +23,6 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 var(-
 /* Paper finish (handoff section 14): faint grain on the page and cards, gold hairline only on cards where you're winning. */
 body{background:var(--grain),var(--bg);background-size:180px 180px}
 body{min-height:100vh;overflow-wrap:break-word}
-.suNum{font-size:72px} @media (max-height:760px){.suTop svg{width:60px;height:auto}.suNum{font-size:60px}}
-@media (max-height:700px){.suTop svg{width:48px}.suNum{font-size:48px}.suTop h1{font-size:24px!important}.wlH{font-size:32px!important;margin-bottom:12px!important}.wlStep{margin-top:6px!important}.wlBrand{margin-top:12px!important}.suCard{padding:10px 14px!important}.csShield{width:48px;height:54px}.csRow{margin-top:10px!important}.suTop .s15{font-size:14px;margin-top:6px!important}}   /* handoff 88 fix: set-up screen fits without scrolling */
 .app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
 .d{font-family:var(--display);font-weight:700;font-style:normal;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.3px}
 h1{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.5px;font-variant-numeric:lining-nums tabular-nums}
@@ -109,7 +107,34 @@ body.hasbar:has(.rpin) .toast{bottom:calc(158px + env(safe-area-inset-bottom))}
 @media (max-height:880px){.beat{padding:5px 0}}
 @media (max-height:740px){.qtext{margin-top:14px}.qtext>.d{font-size:23px}.qtext>p.dim{margin-top:8px}.ttlcard{margin-top:14px;padding:12px 16px}.rhead>.d{font-size:27px}.armies b{font-size:38px}.wk{margin-top:12px}.offer{margin-top:12px}}
 .gweap{display:flex;justify-content:center;gap:12px;opacity:.45}
-.nprime{background:radial-gradient(120% 45% at 50% 0,rgba(138,36,51,.45),transparent 70%),var(--bg)}
+/* Setup and the pages like it (handoff 171): one screen on the lit stage, the button at the bottom. */
+.su{display:flex;flex-direction:column;position:relative;z-index:0;min-height:calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin-bottom:-10px}.su .main,.su .oxbtn{flex:none;margin:0}.su .fill{flex:1}.su .ctr{text-align:center}
+.su .lbl{text-align:center;margin:6px 0 0}.su h1{text-align:center;font-size:32px;margin:7px 0 0;text-wrap:balance}.su .sub{text-align:center;color:var(--dim);font-size:15.5px;line-height:1.4;margin:8px 4px 0;text-wrap:balance}
+.su .rstage{flex:none}.su .lamp{-webkit-mask:linear-gradient(#000 62%,transparent 92%);mask:linear-gradient(#000 62%,transparent 92%);filter:brightness(1.1)}.su .rstage.low .lamp{opacity:.4}.su .rstage.mid .lamp{-webkit-mask:linear-gradient(transparent,#000 30%,#000 62%,transparent 92%);mask:linear-gradient(transparent,#000 30%,#000 62%,transparent 92%)}.app:has(>.su){overflow-y:clip}
+.su .rstage .on{align-items:flex-end;bottom:14px}.su .rstage .on img{display:block;filter:drop-shadow(0 8px 9px rgba(0,0,0,.6))}.su .cr{line-height:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.forged{font-family:var(--display);font-weight:700;font-variant-numeric:lining-nums tabular-nums;background:linear-gradient(180deg,#fff3c9 8%,#ecd283 34%,#d3ae52 62%,#b08a3a 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bignum{display:block;font-size:176px;line-height:1;margin:0 0 -26px;padding:0 12px;letter-spacing:-6px}
+input.wk{-webkit-appearance:none;appearance:none;display:block;width:100%;height:14px;border-radius:7px;outline:none;margin:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.8),0 1px 0 rgba(236,228,208,.14)}
+input.wk::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;border-radius:50%;border:0;background:url(setup/knob.svg) center/contain;box-shadow:0 5px 10px rgba(0,0,0,.6)}
+.dayc{text-align:center;border:1px solid rgba(196,80,94,.45);border-radius:20px;background:linear-gradient(180deg,rgba(138,36,51,.34),rgba(60,14,22,.28));box-shadow:inset 0 1px 0 rgba(255,220,200,.08);padding:14px 16px}.dayc p{margin:0;color:var(--dim);font-size:15.5px}.dayc .d{font-size:46px;line-height:1.1;color:#f8f1de}.dayc .faint{font-size:12.5px;margin-top:6px;color:var(--faint)}
+.pr{display:flex;align-items:center;gap:15px;padding:9px 0}.pr img{width:44px;height:44px;flex:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.pr b{font-size:15.5px;font-weight:600;line-height:1.3}.pr+.pr{border-top:1px solid rgba(236,228,208,.08)}
+.sw7{display:flex;justify-content:space-between;padding:0 6px}.sw7 button{position:relative;width:32px;height:32px;padding:0;border-radius:50%;flex:none}.sw7 button::after{content:'';position:absolute;inset:-7px -6px}.sw7 button.on{box-shadow:0 0 0 3px #0d0d0f,0 0 0 5px #ecd283}
+.em12{display:flex;flex:none;gap:4px;overflow-x:auto;margin:0 -20px;padding:0 16px;scrollbar-width:none}.em12::-webkit-scrollbar{display:none}.em12 button{flex:none;width:64px;padding:7px 0 6px;border-radius:14px;background:none;border:1px solid transparent;color:var(--dim);font:400 12px/1.2 var(--text);display:flex;flex-direction:column;align-items:center;gap:4px}.em12 i{line-height:0}.em12 button.on{border-color:rgba(236,210,131,.75);background:radial-gradient(circle at 50% 35%,rgba(236,210,131,.2),rgba(236,210,131,.04) 75%);color:var(--ink)}
+.duel{position:absolute;left:50%;top:0;width:330px;height:276px;margin-left:-165px;transform-origin:50% 0;pointer-events:none}.duel>*{position:absolute;line-height:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+/* A setup page shown over the app: Hear who won, Post your Sentry, the plain sample battle. */
+.reveal.full{display:block;background:#0d0d0f;padding:calc(16px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));overflow-y:auto}.reveal.full>.su{max-width:440px;margin:0 auto -10px}
+.pnote{display:flex;gap:12px;align-items:center;background:rgba(60,58,62,.72);border-radius:20px;padding:13px 14px;margin:26px 0 0;font-size:15px;text-align:left}.pnote>span:first-child{flex:none;width:40px;height:40px;border-radius:10px;background:#0b0b0d;display:flex;align-items:center;justify-content:center}
+.steps3{margin:24px 4px 0}.steps3 .beat{padding:8px 0}.steps3 .beat>span{font-size:24px;width:30px;color:#ecd283}
+/* The sample battle's own words over the reveal scene, in the scene's 402 x 874 page. */
+.hook{position:absolute;inset:0;z-index:9;visibility:visible;pointer-events:none;text-align:center;transition:opacity .3s}.hook.gone{opacity:0;visibility:hidden}.hook>*{position:absolute;left:0;right:0;margin:0}.hook button{pointer-events:auto}.hook h1{font-size:40px;line-height:1.05;letter-spacing:-1px;text-shadow:0 3px 18px #000}
+.hook .foot{bottom:18px;padding:0 24px;transform-origin:50% 100%}.quiet{background:rgba(236,228,208,.09);border:1px solid rgba(236,228,208,.2)}.brandrow{display:flex;align-items:center;justify-content:center;gap:9px;color:#d9ceb2;font-size:16px}
+.vsrow{display:flex;align-items:center;justify-content:center;gap:16px}.vsrow>span{display:flex;align-items:center;gap:12px;width:134px;font-size:23px}.vsrow>span:first-child{justify-content:flex-end}.vsrow svg{filter:drop-shadow(0 5px 8px rgba(0,0,0,.6))}.vsrow em{font-style:normal;color:#c9a54a;font-size:19px}
+.rfoot.ox button{color:#fff;background:#8a2433;box-shadow:inset 0 0 0 1px #a83a4a,0 10px 26px rgba(0,0,0,.6)}
+/* First orders and the first morning on Today */
+.ord{padding:16px 18px 10px}.ord .top1{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13.5px;color:var(--dim)}.ord .top1 .lbl{margin:0;color:var(--gold)}.ord>img{display:block;margin:0 auto 6px}.ord .medal{margin:-6px auto 4px!important}.ord>b.d{font-size:23px}.ord>p{font-size:14.5px;margin:3px 0 12px;text-wrap:balance}.ord>.main{margin:0 0 10px}
+.ord .or{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:10px 0;background:none;border-radius:0;border-top:1px solid rgba(236,228,208,.08);text-align:left;font-size:15.5px}.ord .or i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(201,165,74,.5);box-sizing:border-box}
+.tpage .tfirst+.tfirst{margin-top:12px}
+@media (max-height:740px){.su h1{font-size:27px}.su .sub{margin-top:6px}.bignum{font-size:118px;margin-bottom:-16px}.dayc{padding:9px 16px}.pr{padding:4px 0}.steps3{margin-top:12px}}
 .nbar{display:flex;align-items:center;gap:6px;background:var(--redfill);border-radius:14px;padding:0 8px 0 0;margin-top:10px}.nbar>button.grow{display:flex;align-items:center;gap:10px;background:none;color:#fff;font-size:15px;font-weight:600;padding:12px 4px 12px 12px;text-align:left}.nbar .chev{color:#fff;margin-left:auto}
 .scorebar{margin-top:10px;padding:14px 16px}
 .gchip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border:1px solid rgba(201,165,74,.55);border-radius:999px;color:var(--gold);font-size:15px;font-weight:600;background:rgba(201,165,74,.08)}
@@ -147,9 +172,6 @@ button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:po
 .blog button.e{background:transparent}.blog button.on{border:1.5px solid var(--ink)}
 .blog .dash{color:var(--faint)}.xs svg{width:16px;height:16px;color:var(--dim)}
 .bkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--dim);font-size:13px;margin-top:10px}.bkey span{width:8px}.bkey i{display:inline-flex}
-input.wk{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;outline:none;margin:26px 0 0}
-input.wk::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:15px;background:#f4ecdc;box-shadow:0 0 0 4px rgba(201,165,74,.35)}
-.wkbg{position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 55% at 50% 40%,rgba(138,36,51,.38),transparent 70%)}
 .dynrow{display:flex;gap:12px;align-items:center;width:100%;background:transparent;border-top:1px solid var(--line);border-radius:0;padding:16px 0;margin-top:18px;text-align:left;font-weight:400;color:var(--ink)}
 .ctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
 .ct{background:var(--card);border-radius:14px;padding:10px 2px;font-size:12px;font-weight:400;color:var(--dim);display:flex;flex-direction:column;align-items:center;border:1.5px solid transparent;width:auto}
@@ -472,11 +494,11 @@ const crestPics = Object.fromEntries([1, 64].flatMap(w => CREST_ART.map(n => { c
 const crestsLoaded = Promise.all(Object.values(crestPics).map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })));
 const CREST_CROWN = () => `<g transform="translate(32 34.5) scale(.42) translate(-50 -46.45)">${crownPolys(CROWN_GOLD)}</g>`;
 const CREST_INK = [[0, '#fffaf0'], [.5, '#d6cab0'], [1, '#8f8670']];   // an initial's metal, top to bottom
-function crest(o, w){   // o: {color, emblem|null, letter, rim:'gold'|'iron'}
+function crest(o, w){   // o: {color, emblem|null, letter, rim:'gold'|'iron'}; cost: what 15 minutes takes, instead of the letter
   const id = 'cr' + (++CN), im = n => `<image href="${crestSrc(n, w)}" x="-4" y="-1" width="72" height="72"/>`, shade = `<filter id="s${id}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx=".4" dy="1" stdDeviation=".8" flood-color="#000" flood-opacity=".6"/></filter>`;
   const mid = o.emblem === 'crown' ? `<defs>${shade}</defs><g filter="url(#s${id})">${CREST_CROWN()}</g>`
     : o.emblem ? im(o.emblem)
-    : `<defs><linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1">${CREST_INK.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>${shade}</defs><text x="32" y="44.6" text-anchor="middle" font-family="'Playfair Display',serif" font-style="normal" font-weight="700" font-size="29" fill="url(#t${id})" filter="url(#s${id})" style="font-variant-numeric:lining-nums">${o.letter}</text>`;
+    : `<defs><linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1">${CREST_INK.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>${shade}</defs>${o.cost ? '<rect x="13.6" y="34.4" width="8" height="2.7" rx=".5" fill="#d6cab0"/>' : ''}<text x="${o.cost ? 35.4 : 32}" y="${o.cost ? 43 : 44.6}" text-anchor="middle" font-family="'Playfair Display',serif" font-style="normal" font-weight="700" font-size="${o.cost ? 23 : 29}" fill="url(#t${id})" filter="url(#s${id})" style="font-variant-numeric:lining-nums">${o.cost || o.letter}</text>`;
   return `<svg width="${w}" height="${Math.round(w * 72 / 64)}" viewBox="0 0 64 72">${im('field_' + o.color)}${im('rim_' + o.rim)}${mid}</svg>`;
 }
 // The same crest as a canvas, for pictures made on the phone (share card, army banners, the reveal). part: 'shield' | 'emblem' | both.
@@ -1049,8 +1071,15 @@ let tierInfo = null, todayMin = {red:0, orange:0, points:BANK}, busy = false, of
 let armyCounting = true, armyMarching = false;
 const armyKnown = () => !!(S.army && S.army.d === today());
 function armyNote(){ if (JSON.stringify(todayMin) !== JSON.stringify((S.army || {}).m) || !armyKnown()) { S.army = {...S.army, d:today(), m:todayMin}; save(); } }
+// Handoff 171: the march waits until Today is really in view, with no sheet, page or Apple window over it.
+let armyWait = false;
+const covered = () => document.hidden || !!document.querySelector('#sheet,#reveal,#page');
+function armyResume(){ if (!armyWait || covered()) return; armyWait = false; coverWatch.disconnect(); armyMarch(); }
+const coverWatch = new MutationObserver(armyResume);
+document.addEventListener('visibilitychange', armyResume);
 function armyMarch(){
   if (reduced() || !window.Army || S.army.marched === today()) return;
+  if (covered()) { if (!armyWait) { armyWait = true; coverWatch.observe(document.body, {childList:true}); } return; }
   armyMarching = true;
   const num = () => document.getElementById('armynum');
   Army.march(todayMin.points, {start:render, count(n){ const e = num(); if (e && e.textContent !== fmt(n)) e.textContent = fmt(n); }, halt(last){ fx(last ? 'medium' : 'tap'); },
@@ -1062,7 +1091,7 @@ function armyPlace(){
   Army.place(slot);
   const c = S.myCrest || {color:'oxblood', emblem:'crown'}, [c1, c2] = CREST_COLORS[c.color], dark = '#' + c2.slice(1).match(/../g).map(x => Math.round(parseInt(x, 16) * .55).toString(16).padStart(2, '0')).join('');
   Army.crest(JSON.stringify([c.color, c.emblem]), () => crestCanvas({color:c.color, emblem:c.emblem, letter:'Y', rim:'gold'}, 160), c.color === 'oxblood' ? ['#8f2434', '#561019', '#2a070c'] : [c1, c2, dark]);
-  if (armyCounting) Army.empty(); else if (!armyMarching) Army.stand(todayMin.points);
+  if (armyCounting || armyWait) Army.empty(); else if (!armyMarching) Army.stand(todayMin.points);
 }
 // Re-reads today's minutes after a recount and redraws Today if the count changed.
 async function rereadToday(){
@@ -1097,6 +1126,7 @@ async function refresh(){
     await checkScorer().catch(()=>{});
     const since = (tierInfo && tierInfo.since) || '';
     const first = rivals().map(m => m.startDay).filter(Boolean).sort()[0];
+    if (!first) await yesterdayTotal();
     if (first) {
       // My own totals for finished days, from this phone (kept 40 days).
       for (let d = [addDays(today(), -KEEP_DAYS), first, since].filter(Boolean).sort().pop(); d < today(); d = addDays(d, 1)) {
@@ -1146,7 +1176,7 @@ new MutationObserver(list => {
 
 function render(){
   const app = $('#app');
-  if (!S.setup) { app.innerHTML = setupView(); tabBar(); pastePlace(); return; }
+  if (!S.setup) { app.innerHTML = setupView(); tabBar(); pastePlace(); samplePlace(); return; }
   app.innerHTML = todayView(); armyPlace();
   repaint(); tabBar();
 }
@@ -1157,90 +1187,44 @@ const STORE_BUILD = false;
 function testMode(){ return !IS_APP || (!STORE_BUILD && S.testflight); }
 
 // ---------- welcome, invitation and setup ----------
+// Handoff 171 (Matthew 2026-12-23): setup on the lit stage. Ids and handlers are the same as before; only the look changed,
+// the sample battle replaced the Welcome screen, and the crest is chosen on the ready screen.
+const setStage = (h, x, cls = '') => rstage(h, `<div class="on">${x}</div>`).replace('class="rstage"', `class="rstage ${cls}"`);
+const crestCell = c => `<span class="cr">${c}</span>`;
 function setupView(){
-  const st = S.setupStep || 'welcome';
-  if (st === 'welcome' && clipStep) return clipView();
-  if (st === 'welcome') {
-    // Handoff 84 (Matthew 2026-12-09): sample battle card (illustration only), three steps, buttons at the bottom.
-    // Handoff 99 (Matthew 2026-12-13): the three rule rows moved to the turn screen; one line under the sample battle. Handoff 102: centered, flex spacer on top, Pat's crest is a wolf.
-    return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
-    <div style="flex:1"></div>
-    <div class="wlBrand" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:0">${crown(26)}<span class="d" style="font-size:20px">Conquer Your Screen Time</span></div>
-    <div style="height:30px;flex:none"></div>
-    <h1 class="wlH" style="text-align:center;font-size:40px;margin:0 0 26px;line-height:1.05;letter-spacing:-1px">Beat your friends.<br>Claim the crown.</h1>
-    <div class="card" aria-hidden="true" style="display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;padding:26px 10px 22px;border-color:rgba(201,165,74,.35);margin:0;pointer-events:none">
-      <div style="display:flex;flex-direction:column;align-items:center"><div style="display:flex">${crestSvg(myCrest(), 'Y', 'gold', 46)}</div><div class="faint" style="margin-top:6px;line-height:18px">You</div><div style="height:38px;display:flex;align-items:center"><b class="d" style="font-size:32px;line-height:1">820</b></div><div class="faint" style="line-height:18px">soldiers</div></div>
-      <div class="d" style="color:var(--gold);font-size:18px;text-align:center">vs</div>
-      <div style="display:flex;flex-direction:column;align-items:center"><div style="opacity:.4;display:flex">${crestSvg({color:'sapphire', emblem:'wolf'}, 'P', 'iron', 46)}</div><div class="faint" style="margin-top:6px;line-height:18px">Pat</div><div style="height:38px;display:flex;align-items:center">${seal(34)}</div><div class="faint" style="color:var(--gold);line-height:18px">Revealed at 8 AM</div></div>
-    </div>
-    <p class="dim s15" style="text-align:center;margin:16px 10px 0">A daily battle for your time, against the friends you choose.</p>
-    <div style="flex:1;min-height:20px"></div>
-    <button class="main" style="margin:0" onclick="go('wake')">Start playing</button>
-    ${S.showCode ? `<div class="stack" style="margin-top:12px"><label for="wcode" class="faint">Your friend's 6-letter code</label>
-      <input type="text" class="code" id="wcode" maxlength="11" placeholder="e.g. 7Q4KXM" autocomplete="off" autocapitalize="characters">
-      <p class="faint" id="err" style="color:var(--red);margin:0"></p>
-      <button id="go" onclick="welcomeJoin()">Continue</button></div>`
-      : `<div style="text-align:center;margin-top:6px"><button class="link" onclick="pasteCode(true)">I have a code from a friend</button></div>`}
-    <p class="faint" style="text-align:center;margin:4px 0 10px">Free to play. Ages 13 and up.</p></div>`;
-  }
+  const st = S.setupStep || 'welcome', sm = smallScreen();
+  if (st === 'welcome') return clipStep ? clipView() : samplePlain();
   if (st === 'invited') return invitedView();
   // Handoff 99: the wake-up call and the turn. The answer stays in this screen's memory only: never saved, sent or logged (Lawyer).
-  if (st === 'wake') return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
-    <div style="flex:1;max-height:70px"></div>
-    <p class="lbl gold" style="margin:0 0 8px">Before we begin</p>
-    <h1 style="font-size:34px;line-height:1.1;margin:0">How many hours a day are you on your phone?</h1>
-    <p class="dim s15" style="margin:10px 0 0">Your best guess. Only you see this.</p>
-    <div style="flex:1;max-height:56px"></div>
-    <div style="text-align:center"><span class="d" id="wkh" style="font-size:88px;line-height:1">${wakeHours}</span><span class="d" style="font-size:26px;margin-left:8px">${wakeHours === 1 ? 'hour' : 'hours'} a day</span></div>
-    <input class="wk" type="range" min="1" max="10" step="1" value="${wakeHours}" aria-label="Hours a day on your phone" oninput="wakeSet(this.value)" style="background:${wakeFill()}">
-    <div class="spread faint" style="margin-top:8px"><span>1</span><span>10+</span></div>
-    <div class="card" style="text-align:center;margin:30px 0 0;padding:18px 16px;border-color:rgba(196,80,94,.45);background:linear-gradient(180deg,rgba(138,36,51,.22),rgba(138,36,51,.08))">
-      <p class="dim" style="margin:0;font-size:16px">That's about</p>
-      <div class="d" id="wkd" style="font-size:52px;line-height:1.05;margin-top:4px;color:#f4ecdc">${wakeDaysText()}</div>
-      <p class="dim" style="margin:2px 0 0;font-size:16px">on your phone every year.</p>
-      <p class="faint" style="margin:10px 0 0;font-size:12.5px">Estimate based on your answer.</p></div>
-    <div style="flex:1;min-height:20px"></div>
-    <button class="main" style="margin:0 0 14px" onclick="go('turn')">Continue</button></div>`;
+  if (st === 'wake') return `<div class="su"><p class="lbl gold">Before we begin</p><h1>How many hours a day are you on your phone?</h1><p class="sub">Your best guess. Only you see this.</p>
+    ${setStage(sm ? 128 : 206, crestCell(`<span class="forged bignum" id="wkh">${wakeHours}</span>`))}
+    <div class="d ctr" id="wku" style="font-size:23px;margin-top:-4px">${wakeUnit()}</div>
+    <div style="margin:${sm ? 12 : 26}px 4px 0"><input class="wk" type="range" min="1" max="10" step="1" value="${wakeHours}" aria-label="Hours a day on your phone" oninput="wakeSet(this.value)" style="background:${wakeFill()}">
+      <div class="spread faint" style="margin-top:14px"><span>1</span><span>10+</span></div></div>
+    <div class="fill"></div>
+    <div class="dayc"><p>That's about</p><div class="d" id="wkd">${wakeDaysText()}</div><p>on your phone every year.</p><p class="faint">Estimate based on your answer.</p></div>
+    <div class="fill"></div><button class="main" onclick="go('turn')">Continue</button></div>`;
   if (st === 'turn') { const inv = inviter();
-    return `<div class="wkbg"></div><div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
-    <div style="flex:1"></div><div style="text-align:center">
-      <div style="display:flex;justify-content:center">${seal(96)}</div>
-      <div class="d" style="font-size:64px;line-height:1;margin:26px 0 0;color:#f4ecdc">${wakeDays()} ${wakeDays() === 1 ? 'day' : 'days'}.</div>
-      <h1 style="font-size:32px;line-height:1.12;margin:12px 6px 0">Let's win them back, one battle at a time.</h1>
-      <p class="dim s15" style="margin:18px 12px 0">Every day, you and ${inv ? esc(inv.name) : 'your friends'} get 1,000 soldiers. Whoever keeps the most takes the crown.</p></div>
-    <div style="flex:1.2"></div>
-    <button class="main" style="margin:0 0 14px" onclick="go('connect')">Raise my army</button></div>`; }
-  if (st === 'connect') {
-    // Handoff 91 (Matthew 2026-12-10): Step 1 of 3, gold shield, one line, three promises, Apple asks next. Fits one screen.
-    const G = '#c9a54a', svg = b => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${G}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
-    const ic = [svg('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
-      svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/>'),
-      svg('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/>')];
-    const row = (i, t) => `<div class="csRow" style="display:flex;gap:14px;align-items:center;margin-top:14px"><div style="flex:none;width:40px;height:40px;border-radius:20px;border:1.5px solid rgba(201,165,74,.45);display:flex;align-items:center;justify-content:center">${i}</div><b style="font-size:15px;line-height:1.3">${t}</b></div>`;
-    const shield = `<svg class="csShield" width="64" height="72" viewBox="0 0 20 22" aria-hidden="true"><defs><linearGradient id="csg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc8e"/><stop offset="1" stop-color="#8a6d2c"/></linearGradient></defs><path d="M10 1.5l7.5 2.7v6.1c0 5-3.4 8.3-7.5 10.2-4.1-1.9-7.5-5.2-7.5-10.2V4.2z" fill="rgba(201,165,74,.08)" stroke="url(#csg)" stroke-width="1.3"/><path d="M6.6 11l2.4 2.4 4.6-4.8" fill="none" stroke="url(#csg)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
-    <p class="lbl" style="margin-top:28px">Step 1 of 3</p>
-    <div style="flex:1"></div>
-    <div style="display:flex;justify-content:center">${shield}</div>
-    <h1 style="text-align:center;margin:18px 0 6px">Connect Screen Time</h1>
-    <p class="dim s15" style="text-align:center;margin:0 6px">Conquer uses Apple's Screen Time to count your time on social media, video and games.</p>
-    <div style="margin:12px 4px 0">
-      ${row(ic[0], 'Your apps and minutes stay on this phone')}
-      ${row(ic[1], 'Friends only see your daily army total')}
-      ${row(ic[2], 'We never see which apps you use')}
-    </div>
-    <div style="flex:1.3;min-height:24px"></div>
-    <p class="faint" style="text-align:center;margin:0 0 10px">Apple will ask for permission next.</p>
-    <button class="main" style="margin:0 0 14px" onclick="connectST()">Continue</button>
-    ${S.stDenied ? '<p class="faint" style="text-align:center;margin:0 0 10px">Screen Time wasn\'t allowed. You can turn it on in Settings › Screen Time, then try again.</p>' : ''}</div>`;
-  }
+    return `<div class="su"><div class="fill" style="flex:.5"></div>
+    ${setStage(sm ? 190 : 300, `<img src="crests/swords-576.webp" alt="" style="width:${sm ? 250 : 350}px;margin:0 -60px ${sm ? -38 : -53}px">`)}
+    <div class="ctr"><div class="forged" style="font-size:${sm ? 58 : 72}px;line-height:1.05;padding-bottom:.14em;margin:6px 0 -.14em;letter-spacing:-1.5px">${wakeDays()} ${wakeDays() === 1 ? 'day' : 'days'}.</div>
+      <h1 style="${sm ? '' : 'font-size:31px;'}margin:8px 0 0">Let's win them back,<br>one battle at a time.</h1>
+      <p class="sub" style="margin-top:14px">Every day, you and ${inv ? esc(inv.name) : 'your friends'} get 1,000 soldiers. Whoever keeps the most takes the crown.</p></div>
+    <div class="fill"></div><button class="main" onclick="go('connect')">Raise my army</button></div>`; }
+  if (st === 'connect') return `<div class="su"><p class="lbl">Step 1 of 3</p><div class="fill" style="max-height:20px"></div>
+    ${setStage(sm ? 150 : 236, `<img src="setup/shield.webp" alt="" style="width:${sm ? 124 : 186}px;margin-bottom:-2px">`)}
+    <h1>Connect Screen Time</h1><p class="sub">Conquer uses Apple's Screen Time to count your time on social media, video and games.</p>
+    <div style="margin:${sm ? 6 : 18}px 6px 0">${[['phone', 'Your apps and minutes stay on this phone'], ['people', 'Friends only see your daily army total'], ['eye', 'We never see which apps you use']]
+      .map(([n, x]) => `<div class="pr"><img src="setup/${n}.webp" alt=""><b>${x}</b></div>`).join('')}</div>
+    <div class="fill"></div><p class="faint ctr" style="margin:0 0 10px">${S.stDenied ? 'Screen Time wasn\'t allowed. You can turn it on in Settings › Screen Time, then try again.' : 'Apple will ask for permission next.'}</p>
+    <button class="main" onclick="connectST()">Continue</button></div>`;
   if (st === 'tiers') {
     // Handoff 83 (Matthew 2026-12-08): one line, the cost, and a picture of Apple's list with the right rows ticked (not tappable).
-    const t = TIERS[setupTier], red = t.id === 'red', last = setupTier === TIERS.length - 1;
+    const t = TIERS[setupTier], red = t.id === 'red', last = setupTier === TIERS.length - 1, tint = red ? '#e0707f' : '#e7a06a';
     const tick = '<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#0a84ff"/><path d="M6.5 11.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const empty = '<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10.2" fill="none" stroke="#5a5a5e" stroke-width="1.6"/></svg>';
     const sep = 'border-top:.5px solid rgba(255,255,255,.12);', hd = 'font:600 12px -apple-system,Inter,sans-serif;color:rgba(255,255,255,.4);letter-spacing:.04em';
-    const row = (name, on, i, chev = true) => `<div style="display:flex;align-items:center;gap:12px;padding:0 14px;height:44px;${i ? sep : ''}${on ? `background:${red ? 'rgba(138,36,51,.28)' : 'rgba(196,120,60,.22)'};` : ''}">${on ? tick : empty}<span style="flex:1;font:${on ? 600 : 400} 16px -apple-system,Inter,sans-serif;color:${on ? '#fff' : 'rgba(255,255,255,.55)'}">${name}</span>${on ? `<span style="font:700 11px Inter,sans-serif;letter-spacing:.12em;color:${red ? '#e0707f' : '#e7a06a'}">TICK</span>` : ''}${chev ? '<span style="color:rgba(255,255,255,.3);font-size:18px">›</span>' : ''}</div>`;
+    const row = (name, on, i, chev = true) => `<div style="display:flex;align-items:center;gap:12px;padding:0 14px;height:44px;${i ? sep : ''}${on ? `background:${red ? 'rgba(138,36,51,.28)' : 'rgba(196,120,60,.22)'};` : ''}">${on ? tick : empty}<span style="flex:1;font:${on ? 600 : 400} 16px -apple-system,Inter,sans-serif;color:${on ? '#fff' : 'rgba(255,255,255,.55)'}">${name}</span>${on ? `<span style="font:700 11px Inter,sans-serif;letter-spacing:.12em;color:${tint}">TICK</span>` : ''}${chev ? '<span style="color:rgba(255,255,255,.3);font-size:18px">›</span>' : ''}</div>`;
     const list = red
       ? [['All Apps & Categories', 0], ['Social', 1], ['Games', 0], ['Entertainment', 1], ['Creativity', 0], ['Education', 0]].map((r, i) => row(r[0], r[1], i)).join('')
         + '<div style="position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,rgba(28,28,30,0),#1c1c1e)"></div>'
@@ -1250,54 +1234,91 @@ function setupView(){
         + `<div style="padding:14px 14px 8px;${hd};${sep}">THEN SEARCH</div>`
         + `<div style="margin:0 10px 8px;height:36px;border-radius:10px;background:#2c2c2e;display:flex;align-items:center;gap:8px;padding:0 10px;font:400 16px -apple-system,Inter,sans-serif;color:#fff"><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="5.2" fill="none" stroke="#8e8e93" stroke-width="1.8"/><path d="M10.8 10.8L14.5 14.5" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round"/></svg>Safari<span style="width:1.5px;height:19px;background:#0a84ff;margin-left:-6px"></span></div>`
         + row('Safari', 1, 1, false);
-    return `
-    <p class="lbl" style="margin-top:32px">Step ${setupTier+2} of ${TIERS.length+1}</p>
-    <h1>Pick your ${t.name} apps</h1>
-    <p class="dim s15">${red ? "Tick these two in Apple's list. Everyone plays with the same costs." : 'Tick these two, then search for Safari and tick it too.'}</p>
-    <div style="display:flex;align-items:center;gap:8px;margin:14px 0 12px"><span class="dot" style="background:${t.fill}"></span><b class="num" style="color:${t.color};font-size:18px">−${t.cost} soldiers</b><span class="faint">per 15 min</span></div>
-    <div aria-hidden="true" style="position:relative;border-radius:14px;overflow:hidden;background:#1c1c1e;border:1px solid rgba(255,255,255,.08);pointer-events:none">
+    // On a small screen the cost is one line of text instead of the shield, so nothing scrolls.
+    return `<div class="su"><p class="lbl">Step ${setupTier + 2} of ${TIERS.length + 1}</p>
+    ${sm ? setStage(26, '', 'low') : setStage(136, crestCell(crest({color:red ? 'oxblood' : 'copper', cost:t.cost, rim:'iron'}, 100)))}
+    <p class="ctr" role="img" aria-label="Minus ${t.cost} soldiers per 15 minutes" style="margin:${sm ? -14 : -4}px 0 0;font-size:15px;color:${tint}"><b>${sm ? '−' + t.cost + ' ' : ''}soldiers</b> <span class="dim">per 15 min</span></p>
+    <h1 style="${sm ? '' : 'font-size:31px;'}margin-top:2px;white-space:nowrap">Pick your ${t.name} apps</h1>
+    <p class="sub" style="margin-top:6px">${red ? "Tick these two in Apple's list. Everyone plays with the same costs." : 'Tick these two, then search for Safari and tick it too.'}</p>
+    <div aria-hidden="true" style="position:relative;border-radius:14px;overflow:hidden;background:#1c1c1e;border:1px solid rgba(255,255,255,.08);pointer-events:none;margin-top:12px;flex:none">
       <div style="padding:9px 14px 7px;${hd}">APPLE'S LIST</div>${list}</div>
-    <p class="faint" style="margin-top:16px"><b style="color:var(--free)">Free:</b> calls, Maps, work, school, reading, fitness and everything else.</p>
-    ${S.tickWrong ? `<p class="faint" style="color:var(--red)">That doesn't look right. Tick only the ones listed, then tap Done.</p>` : ''}
-    <div style="height:8px"></div>
-    <button class="main" onclick="pickTier()">${S.tickWrong ? 'Try again' : 'Open Apple\'s list'}</button>
-    <p class="faint" style="text-align:center;margin-top:12px">${last ? 'Last step' : 'Next: ' + TIERS[setupTier+1].name + ' apps'}</p>`;
+    <p class="faint" style="margin:9px 2px 0;font-size:12.5px;line-height:1.35">${S.tickWrong ? '<span style="color:#e0707f">That doesn\'t look right. Tick only the ones listed, then tap Done.</span>' : '<b style="color:var(--free)">Free:</b> calls, Maps, work, school, reading, fitness and everything else.'}</p>
+    <div class="fill" style="min-height:9px"></div><button class="main" onclick="pickTier()">${S.tickWrong ? 'Try again' : 'Open Apple\'s list'}</button>
+    <p class="faint ctr" style="margin:7px 0 0;line-height:1.2">${last ? 'Last step' : 'Next: ' + TIERS[setupTier + 1].name + ' apps'}</p></div>`;
   }
   if (st === 'ready') {
-    // Handoff 88 (Matthew 2026-12-09): your army is ready, a preview of the invite, then challenge a friend or explore first.
-    // Handoff 89: a player who joined from a friend's invite sees that first battle instead of the invite preview.
+    // Handoff 88: your army is ready, then challenge a friend or explore first. Handoff 89: a player who joined from a
+    // friend's invite sees that first battle. Handoff 171: the crest is chosen here.
     const inv = [...rivals()].sort((a, b) => (b.made || '').localeCompare(a.made || ''))[0], later = !!(inv && inv.startDay && inv.startDay > today());
-    setTimeout(readyCount, 60);
-    return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
-    <div style="flex:1;max-height:30px"></div>
-    <div style="text-align:center" class="suTop">
-      <div style="display:flex;justify-content:center">${crestSvg(myCrest(), 'Y', 'gold', 72)}</div>
-      <p class="lbl gold" style="margin-top:14px">You're set up</p>
-      <div class="d suNum" id="readynum" style="line-height:1;margin-top:6px">${reduced() ? '1,000' : '0'}</div>
-      <div class="faint" style="margin-top:2px">soldiers</div><h1 style="margin:12px 0 0;font-size:28px">Your army is ready</h1>
-      <p class="dim s15" style="margin:10px 8px 0">Counting starts now. Every minute off Red and Orange apps keeps your soldiers in the fight.</p>
-    </div>
-    <div style="flex:1;min-height:16px;max-height:24px"></div>
-    ${inv ? `<p class="faint" style="text-align:center;margin:0 0 8px">Your first battle</p>
-    <div class="card suCard" style="text-align:center;padding:18px 16px 16px;border-color:rgba(201,165,74,.35);margin:0">
-      <div style="display:flex;align-items:center;justify-content:center;gap:22px">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">${crestSvg(myCrest(), 'Y', 'gold', 52)}<b style="font-size:14px">You</b></div>
-        <span class="d gold" style="font-size:20px">vs</span>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0">${crestSvg(crestOf(inv), initial(inv.name), 'iron', 52)}<b class="clip" style="font-size:14px;max-width:120px">${esc(inv.name)}</b></div></div>
-      <b class="d" style="font-size:20px;display:block;margin-top:12px">Your battle with ${esc(inv.name)} starts ${later ? 'tomorrow' : 'today'}</b>
-      <div class="faint" style="margin-top:4px">See who won at 8 AM ${later ? 'the day after' : 'tomorrow'}.</div></div>
-    <div style="flex:1;min-height:20px"></div>
-    <button class="main" style="margin:0" onclick="finishSetup()">To battle</button>
-    <div style="text-align:center;margin:6px 0 10px"><button class="link" onclick="finishSetup();newInvite()">Challenge another friend</button></div></div>` : `
-    <p class="faint" style="text-align:center;margin:0 0 8px">What your friend gets</p>
-    <div class="card" aria-hidden="true" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-color:rgba(201,165,74,.35);margin:0;pointer-events:none">
-      <div style="flex:none;display:flex">${seal(52)}</div>
-      <div class="grow"><b class="d" style="font-size:18px;line-height:1.25;display:block">I challenge you. Come take my crown.</b><div class="faint" style="font-size:12.5px;margin-top:4px">Sealed invite link · always free</div></div></div>
-    <div style="flex:1;min-height:20px"></div>
-    <button class="main" style="margin:0" onclick="finishSetup();newInvite()">Challenge a friend</button>
-    <div style="text-align:center;margin:6px 0 10px"><button class="link" onclick="finishSetup()">Explore first</button></div></div>`}`;
+    const w = readyCrestW(), h = w * 1.125 + (sm ? 16 : inv ? 30 : 40), c = myCrest();
+    if (!inv) setTimeout(readyCount, 60);
+    return `<div class="su"><p class="lbl gold">You're set up</p><h1>Your army is ready</h1>
+    ${setStage(h, `<span class="cr" id="bigcrest">${crest({...c, rim:'gold'}, w)}</span>${inv ? `<b class="d gold" style="font-size:24px;align-self:center;margin:0 18px">vs</b><span class="cr">${crest({...crestOf(inv), letter:initial(inv.name), rim:'iron'}, w)}</span>` : ''}`)}
+    ${inv ? `<div class="d ctr" style="font-size:${sm ? 20 : 23}px;line-height:1.25;margin-top:4px;text-wrap:balance">Your battle with ${esc(inv.name)} starts ${later ? 'tomorrow' : 'today'}</div><p class="sub" style="margin-top:4px">1,000 soldiers each.<br>See who won at 8 AM ${later ? 'the day after' : 'tomorrow'}.</p>`
+      : `<div class="ctr" style="margin-top:2px"><span class="d" id="readynum" style="font-size:${sm ? 34 : 44}px;line-height:1.05">${reduced() ? '1,000' : '0'}</span> <span class="dim">soldiers</span></div><p class="sub" style="margin-top:4px">Counting starts now. Every minute off Red and Orange apps keeps your soldiers in the fight.</p>`}
+    <p class="lbl gold" style="margin:${sm ? 6 : 16}px 0 ${sm ? 7 : 11}px">Choose your crest</p>
+    <div class="em12">${['crown', ...EMBLEM_LIST].map(e => `<button class="${e === c.emblem ? 'on' : ''}" aria-pressed="${e === c.emblem}" data-e="${e}" onclick="pickCrest('emblem','${e}')"><i>${crest({color:c.color, emblem:e, rim:'gold'}, sm ? 36 : 44)}</i><span>${emblemWord(e)}</span></button>`).join('')}</div>
+    <div class="sw7" style="margin-top:${sm ? 8 : 13}px">${Object.keys(CREST_COLORS).map(k => `<button class="${k === c.color ? 'on' : ''}" aria-pressed="${k === c.color}" aria-label="${k}" data-c="${k}" onclick="pickCrest('color','${k}')" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[k][0]},${CREST_COLORS[k][1]})"></button>`).join('')}</div>
+    <div class="fill" style="min-height:10px"></div>
+    <button class="main" onclick="${inv ? 'finishSetup()' : 'newInvite(true)'}">${inv ? 'To battle' : 'Challenge a friend'}</button>
+    <div class="ctr" style="margin:2px 0 0"><button class="link" onclick="${inv ? 'newInvite(true)' : 'finishSetup()'}">${inv ? 'Challenge another friend' : 'Explore first'}</button></div></div>`;
   }
   return '';
+}
+const readyCrestW = () => smallScreen() ? 86 : rivals().length ? 130 : 166;
+// Changes the page in place, so the row of emblems stays where it was scrolled to.
+function pickCrest(part, v){
+  const {color, emblem} = {...myCrest(), [part]:v}, sm = smallScreen(); S.myCrest = {color, emblem}; save(); fx('light');
+  $('#bigcrest').innerHTML = crest({color, emblem, rim:'gold'}, readyCrestW());
+  document.querySelectorAll('.em12 button,.sw7 button').forEach(b => { const on = b.dataset.e === emblem || b.dataset.c === color; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    if (part === 'color' && b.dataset.e) b.firstElementChild.innerHTML = crest({color, emblem:b.dataset.e, rim:'gold'}, sm ? 36 : 44); });
+}
+
+// ---------- the sample battle (handoff 171) ----------
+// The first screen: the real reveal with fixed numbers, for a player who wasn't invited. Nothing from it is saved. The page
+// under it says the same words without 3D, for a phone that can't run the scene (sceneBad), and holds the box for a friend's code.
+const SAMPLE = {me:{color:'oxblood', emblem:'crown'}, pat:{color:'sapphire', emblem:'wolf'}, tap:'You each had 1,000 soldiers. Who kept more?',
+  won:'Apps captured 180 of your soldiers<br>and 360 of Pat\'s.', next:'Every morning at 8, you\'ll find out who won.'};
+let sampleWon = false;
+const brandRow = () => `<div class="brandrow">${crown(20)}<span class="d">Conquer Your Screen Time</span></div>`;
+const sampleVs = () => `<div class="vsrow d"><span>You${crest({...SAMPLE.me, rim:'iron'}, 62)}</span><em>vs</em><span>${crest({...SAMPLE.pat, rim:'iron'}, 62)}Pat</span></div>`;
+const sampleFoot = () => `<button class="quiet" onclick="go('wake')">Start playing</button><button class="link" style="margin-top:8px" onclick="pasteCode(true)">I have a code from a friend</button><p class="faint" style="margin:4px 0 0;font-size:12.5px">Free to play. Ages 13 and up.</p>`;
+function samplePlain(){
+  const sm = smallScreen(), head = `<div class="ctr" style="padding-top:${sm ? 4 : 22}px">${brandRow()}<h1 style="font-size:${sm ? 32 : 40}px;margin-top:${sm ? 8 : 12}px">Beat your friends.<br>Claim the crown.</h1></div>`;
+  if (S.showCode) return `<div class="su">${head}<div class="fill"></div>${setStage(sm ? 130 : 220, crestCell(crown(sm ? 120 : 180)), 'mid')}
+    <div class="stack" style="margin-top:${sm ? 14 : 24}px"><label for="wcode" class="faint">Your friend's 6-letter code</label>
+      <input type="text" class="code" id="wcode" maxlength="11" placeholder="e.g. 7Q4KXM" autocomplete="off" autocapitalize="characters">
+      <p class="faint" id="err" style="color:var(--red);margin:0"></p>
+      <button class="main" id="go" style="margin-top:12px" onclick="welcomeJoin()">Continue</button></div>
+    <div class="fill"></div><div class="ctr"><button class="link" onclick="go('wake')">Start playing</button><p class="faint" style="margin:4px 0 0;font-size:12.5px">Free to play. Ages 13 and up.</p></div></div>`;
+  if (sampleWon) return `<div class="su"><p class="lbl gold">Sample battle</p><div class="fill" style="max-height:60px"></div>${setStage(sm ? 170 : 240, crestCell(crowned(crest({...SAMPLE.me, rim:'gold'}, sm ? 120 : 168), sm ? 120 : 168, true)))}
+    <h1 class="forged" style="font-size:${sm ? 34 : 40}px;padding-bottom:.14em">You defeated Pat</h1>
+    <div class="armies" style="margin-top:10px"><div><span class="lbl">You</span><b class="d" style="color:#ecd283">820</b></div><div><span class="lbl">Pat</span><b class="d dim">640</b></div></div>
+    <p class="sub" style="color:#e6cb86">${SAMPLE.won}</p><p class="sub" style="font-size:14px">${SAMPLE.next}</p>
+    <div class="fill"></div><button class="oxbtn" onclick="go('wake')">Start playing</button></div>`;
+  return `<div class="su">${head}<div class="fill"></div><p class="lbl gold" style="margin-bottom:${sm ? 6 : 12}px">Sample battle</p>${sampleVs()}
+    ${setStage(sm ? 160 : 260, `<button aria-label="Break the seal" onclick="sampleBreak()" style="background:none;padding:0;width:auto"><img src="setup/seal.webp" alt="" width="${sm ? 146 : 230}" style="margin-bottom:-14px"></button>`, 'mid')}
+    <div class="d ctr gold" style="font-size:26px;margin-top:6px">Tap to break the seal</div><p class="sub" style="margin:4px 0 ${sm ? 8 : 12}px;font-size:15px;text-wrap:wrap">${SAMPLE.tap}</p>
+    <div class="fill"></div><div class="ctr">${sampleFoot()}</div></div>`;
+}
+function sampleBreak(){ sampleWon = true; fx('seal'); render(); }
+// Opens the scene over the first screen, and closes it as soon as setup is anywhere else.
+function samplePlace(){
+  const want = !S.setup && (S.setupStep || 'welcome') === 'welcome' && !clipStep && !S.showCode && !sceneBad && !!window.WebGL2RenderingContext;
+  if (want === !!$('#reveal .hook')) return;
+  if (!want) { sceneStop(); const r = $('#reveal'); if (r) r.remove(); return; }
+  sceneStop(); sampleWon = false;
+  const at = (y, h) => `<div style="top:${y}px">${h}</div>`;
+  sceneShow({hook:true, label:'SAMPLE BATTLE', a:820, b:640, me:sCrest(SAMPLE.me, 'Y'), name:'Pat', nameT:'Pat', op:sCrest(SAMPLE.pat, 'P'), win:true, title:'You defeated Pat',
+    sub:sLine('g', SAMPLE.won) + sLine('', SAMPLE.next), foot:`<div class="rfoot ox">${sBtn('Start playing', "go('wake')", true)}</div>`,
+    onTap(){ sampleWon = true; const k = $('.hook'); if (k) k.classList.add('gone'); }}, render);
+  // Its words are here at once, while the picture is still being drawn.
+  const box = $('#reveal .rbox'), k = Math.min(innerWidth / 402, innerHeight / 874);
+  box.insertAdjacentHTML('beforeend', `<div class="hook">${at(54, brandRow())}<h1 style="top:88px">Beat your friends.<br>Claim the crown.</h1>
+    ${at(205, '<p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3.4px;color:#c8ab6c;text-shadow:0 1px 8px #000">SAMPLE BATTLE</p>')}${at(231, sampleVs())}
+    ${at(584, '<div class="d" style="font-size:26px;color:#f0d68f;text-shadow:0 2px 14px #000">Tap to break the seal</div>')}
+    ${at(622, `<p style="margin:0;font-size:15.5px;color:#c9bfa6;text-shadow:0 1px 8px #000">${SAMPLE.tap}</p>`)}
+    <div class="foot" style="transform:scale(${Math.min(1.16, Math.max(1, .92 / k)).toFixed(3)})">${sampleFoot()}</div></div>`);
 }
 // Handoff 154: the first screen after downloading, once, when the clipboard probably holds a web link (asked without reading it,
 // so iOS shows no prompt). Apple's own Paste button is laid over #pasteslot; pasting with it needs no permission alert either.
@@ -1308,17 +1329,15 @@ async function clipCheck(){
   if (r.link) { S.clipAsked = true; clipStep = true; save(); }
 }
 function clipView(){
-  return `<div style="min-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
-    <div style="flex:1"></div>
-    <div style="text-align:center"><div style="display:flex;justify-content:center;filter:drop-shadow(0 0 22px rgba(201,165,74,.45))">${crown(140)}</div>
-      <div class="d" style="font-size:17px;margin-top:30px">Conquer Your Screen Time</div>
-      <h1 style="font-size:38px;line-height:1.08;margin:14px 0 0">Did a friend challenge you?</h1>
-      <p class="dim s15" style="margin:14px 20px 0">Paste their invite and your battle is set.</p></div>
-    <div style="flex:1.1;min-height:16px"></div>
-    <p class="faint" id="err" style="text-align:center;margin:0 0 10px">${esc(clipErr)}</p>
+  const sm = smallScreen();
+  return `<div class="su"><div class="fill"></div>${setStage(sm ? 170 : 250, crestCell(crown(sm ? 150 : 196)))}
+    <div class="d ctr" style="font-size:17px;margin-top:10px">Conquer Your Screen Time</div>
+    <h1 style="font-size:${sm ? 33 : 38}px;margin-top:12px">Did a friend challenge you?</h1>
+    <p class="sub">Paste their invite and your battle is set.</p><div class="fill"></div>
+    <p class="faint ctr" id="err" style="margin:0 0 10px">${esc(clipErr)}</p>
     <div id="pasteslot" style="height:56px;flex:none"></div>
-    <p class="faint" style="text-align:center;margin:10px 0 0">Or open their invite again and tap "I already have the app".</p>
-    <div style="text-align:center;margin:10px 0 14px"><button class="link" onclick="clipDone();render()">No, start playing</button></div></div>`;
+    <p class="sub faint" style="font-size:13px;margin-top:10px">Or open their invite again and tap "I already have the app".</p>
+    <div class="ctr"><button class="link" onclick="clipDone();render()">No, start playing</button></div></div>`;
 }
 function clipDone(){ clipStep = false; clipErr = ''; }
 // Puts Apple's button over the slot, or takes it away on every other screen. It answers with the invite's code only, never the text.
@@ -1350,33 +1369,28 @@ async function openInvite(code){
 }
 // The friend's shield is sapphire here and in the rivalry, unless another rival already has that color.
 function inviteColor(){ const used = Object.values(S.crests || {}).map(c => c.color); return used.includes('sapphire') ? CREST_ORDER.find(c => !used.includes(c)) || 'sapphire' : 'sapphire'; }
-function inviteCrest(name){ return crest({color:inviteColor(), letter:name && name.trim() ? initial(name) : '?', rim:'iron'}, 134); }
+function inviteCrest(name){ return crest({color:inviteColor(), letter:name && name.trim() ? initial(name) : '?', rim:'iron'}, 128); }
 function invitedView(){
-  const sword = r => `<g transform="rotate(${r})"><path d="M0 -136 L7 -122 L6 30 L0 30Z" fill="#8f866d"/><path d="M0 -136 L-7 -122 L-6 30 L0 30Z" fill="#efe7d3"/><path d="M0 -122V28" stroke="#5c5544" stroke-width="1"/><path d="M-25 30 L-20 25 H20 L25 30 L20 37 H-20Z" fill="#c9a54a"/><path d="M-20 25H20L25 30H-25Z" fill="#ecd283"/><rect x="-4.5" y="37" width="9" height="26" rx="2" fill="#5a1a24"/><path d="M-4.5 44h9M-4.5 51h9M-4.5 57h9" stroke="#2c0b11" stroke-width="1.5"/><path d="M0 62 L7 69 L0 76 L-7 69Z" fill="#c9a54a"/><path d="M0 62 L7 69 H-7Z" fill="#ecd283"/></g>`;
-  const page = S.setup;
-  return `${page ? '<button class="back" onclick="delete S.pendingCode;save();closePage()">‹ Back</button>' : ''}<div style="min-height:calc(100dvh - ${page ? 170 : 44}px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column">
-    <div aria-hidden="true" style="position:relative;height:300px;flex:none;margin:0 -20px;pointer-events:none">
-      <div style="position:absolute;inset:-60px 0 -40px;background:radial-gradient(ellipse 58% 50% at 50% 46%,rgba(226,160,70,.30),rgba(138,36,51,.16) 52%,transparent 76%)"></div>
-      <svg style="position:absolute;left:50%;top:0;margin-left:-160px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))" width="320" height="300" viewBox="-160 -190 320 300">${sword(-38)}${sword(38)}</svg>
-      <div style="position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;filter:drop-shadow(0 0 18px rgba(226,180,80,.6))">${crown(96)}</div>
-      <div style="position:absolute;left:50%;margin-left:-164px;top:120px;transform:rotate(-7deg);filter:drop-shadow(0 12px 16px rgba(0,0,0,.75))">${crestSvg(myCrest(), '', 'gold', 134)}</div>
-      <div id="invcrest" style="position:absolute;left:50%;margin-left:30px;top:120px;transform:rotate(7deg);filter:drop-shadow(0 12px 16px rgba(0,0,0,.75))">${inviteCrest('')}</div></div>
-    <div style="text-align:center;position:relative"><p class="lbl gold" style="margin:14px 0 0">A friend challenged you</p>
-      <h1 style="font-size:40px;margin:8px 0 0">Challenge accepted?</h1>
-      <p class="dim" style="font-size:16.5px;line-height:1.45;margin:12px 6px 0">You each get 1,000 soldiers today. Social and video apps capture them. The stronger army takes the crown.</p></div>
-    <label class="faint" for="fname" style="display:block;margin:22px 0 6px">What do you call your friend? (optional)</label>
+  const page = S.setup, sm = smallScreen();   // as a page it has a back button above and the tabs below
+  return `${page ? '<button class="back" onclick="delete S.pendingCode;save();closePage()">‹ Back</button>' : ''}<div class="su"${page ? ' style="min-height:calc(100dvh - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin-bottom:0"' : ''}>
+    <div class="rstage" aria-hidden="true" style="height:${sm ? 170 : 276}px"><img class="lamp" src="weapons/stage.webp" alt="">
+      <div class="duel"${sm ? ' style="transform:scale(.62)"' : ''}><img src="crests/swords-576.webp" alt="" style="width:372px;left:-21px;top:-34px"><div style="top:0;left:0;right:0;display:flex;justify-content:center">${crown(92)}</div>
+        <div style="left:4px;top:112px;transform:rotate(-6deg)">${crest({...myCrest(), rim:'gold'}, 128)}</div><div id="invcrest" style="right:4px;top:112px;transform:rotate(6deg)">${inviteCrest('')}</div></div></div>
+    <p class="lbl gold" style="margin-top:12px">A friend challenged you</p><h1 style="font-size:${sm ? 31 : 37}px;margin-top:6px">Challenge accepted?</h1>
+    <p class="sub">You each get 1,000 soldiers today. Social and video apps capture them. The stronger army takes the crown.</p>
+    <label class="faint" for="fname" style="display:block;margin:${sm ? 10 : 20}px 0 6px">What do you call your friend? (optional)</label>
     <input type="text" id="fname" maxlength="20" placeholder="Name or nickname" autocomplete="off" enterkeyhint="done" oninput="$('#invcrest').innerHTML = inviteCrest(this.value)" onkeydown="if (event.key === 'Enter') this.blur()">
     <p class="faint" style="margin:6px 0 0;font-size:12.5px">Only you see this.</p>
-    <p class="faint" id="err" style="color:var(--red);margin:6px 0 0"></p>
-    <div style="flex:1;min-height:14px"></div>
-    <button class="main" id="go" style="margin-bottom:0" onclick="claimSeat()">Accept the challenge</button>
-    <p class="faint" style="text-align:center">Free to play. Ages 13 and up.</p></div>`;
+    <p class="faint" id="err" style="color:var(--red);margin:4px 0 0"></p>
+    <div class="fill" style="min-height:8px"></div><button class="main" id="go" onclick="claimSeat()">Accept the challenge</button>
+    <p class="faint ctr" style="margin:8px 0 0">Free to play. Ages 13 and up.</p></div>`;
 }
 let wakeHours = 4;
 const wakeDays = () => Math.round(wakeHours * 365 / 24);
 const wakeDaysText = () => { const n = wakeDays(); return n + (n === 1 ? ' full day' : ' full days'); };
-const wakeFill = () => { const p = ((wakeHours - 1) / 9 * 100).toFixed(1); return `linear-gradient(90deg,#c9a54a 0 ${p}%,rgba(255,255,255,.12) ${p}%)`; };
-function wakeSet(v){ wakeHours = +v; $('#wkh').textContent = v; $('#wkh').nextElementSibling.textContent = (wakeHours === 1 ? 'hour' : 'hours') + ' a day'; $('#wkd').textContent = wakeDaysText(); $('input.wk').style.background = wakeFill(); }
+const wakeUnit = () => (wakeHours === 1 ? 'hour' : 'hours') + ' a day';
+const wakeFill = () => { const p = ((wakeHours - 1) / 9 * 100).toFixed(1); return `linear-gradient(90deg,#8d6b28,#ecd283 ${p}%,#1b1a1d ${p}%)`; };
+function wakeSet(v){ wakeHours = +v; $('#wkh').textContent = v; $('#wku').textContent = wakeUnit(); $('#wkd').textContent = wakeDaysText(); $('input.wk').style.background = wakeFill(); }
 function go(step){ S.setupStep = step; save(); render(); }
 // The invite page tells a new player to copy their code, then "it offers to paste your code". Reading the clipboard
 // only on this tap means iOS asks for paste permission only then. Takes a bare code or the whole invite link.
@@ -1437,7 +1451,12 @@ function readyCount(){
     if (!document.getElementById('readynum')) return; el.textContent = fmt(v); if (t < 1) requestAnimationFrame(step); else fx('tap'); };
   requestAnimationFrame(step);
 }
-function finishSetup(){ S.setup = true; delete S.setupStep; if (!S.setupAt) S.setupAt = nowSec(); save(); refresh(); }
+// The first orders (handoff 171) start here, only for someone who sets up for the first time.
+function finishSetup(){
+  S.setup = true; delete S.setupStep;
+  if (!S.setupAt) { S.setupAt = nowSec(); if (!S.restored) S.orders = {}; }
+  save(); render(); refresh();
+}
 
 // ---------- Today ----------
 // Today (handoff section 30): My army in soldiers, Red and Orange rows that open their category, then weapons, then missions.
@@ -1458,7 +1477,7 @@ function newYearCard(){
 const todayWide = () => Math.min(innerWidth, 480) / 393;
 const neverRival = () => !S.matches.some(m => m.startDay);
 function todayView(){
-  const pts = todayMin.points, counting = armyCounting, k = todayWide(), first = neverRival();
+  const pts = todayMin.points, counting = armyCounting || armyWait, k = todayWide(), first = neverRival();
   const at = armyMarching && window.Army ? Army.time() : null; let row = 0;
   const come = h => h && at != null ? `<div class="tcome" style="animation-delay:${(.62 + row++ * .11 - at).toFixed(2)}s">${h}</div>` : h;
   return `
@@ -1472,14 +1491,89 @@ function todayView(){
   ${counting || !(todayMin.red || todayMin.orange) ? '' : come(`<div class="tcaps">${TIERS.map(t => { const min = todayMin[t.id] || 0;
     return `<button onclick="openTier('${t.id}')"><span class="dot" style="background:${t.fill}"></span><span><b style="color:${t.id === 'red' ? '#d8606d' : '#d98f52'}">${fmt(Math.floor(min / STEP) * t.cost)} captured <i>›</i></b><span class="faint">${t.name} apps · ${hms(min)}</span></span></button>`; }).join('')}</div>`)}
   ${come((first ? '' : notifyBar() + grantChip()) + scoreBanner() + (first ? '' : newYearCard()) + (tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''))}
-  ${first ? come(firstRivalCard()) : come(todayBattle() || rivalToday() || nextRivalCard()) + come(advisorCard()) + come(todayMissions()) + come(todayWeapons())}
+  ${first ? come(firstMorning()) + come(ordersCard()) + come(firstRivalCard()) : come(todayBattle()) + come(ordersCard()) + come(rivalToday() || nextRivalCard()) + come(advisorCard()) + come(todayMissions()) + come(todayWeapons())}
   </div>
   ${!IS_APP ? demoTools() : ''}`;
 }
+// ---------- first orders (handoff 171) ----------
+// S.orders: the orders done so far, and heard:'off' when Apple's answer was Don't Allow. It is there only for players who set
+// up in this version, and is deleted once everything is done. A done order stays done.
+function orderDone(){
+  const o = S.orders, was = JSON.stringify(o), sen = (W && W.sentry) || {};
+  if (S.matches.some(m => m.startDay || m.active || !m.unsent)) o.challenge = 1;
+  if (sen.mode === 'all' || (sen.mode === 'one' && sen.apps)) o.sentry = 1;
+  if (nStatus === 'on') o.heard = 1; else if (nStatus === 'off' && o.heard !== 1) o.heard = 'off';
+  if (medals()) o.medal = 1;
+  if (JSON.stringify(o) !== was) save();
+  return o;
+}
+function ordersCard(){
+  if (!S.orders) return '';
+  const o = orderDone(), all = ['challenge', 'sentry', 'heard', 'medal'].filter(k => o[k] !== 'off'), left = all.filter(k => !o[k]);
+  if (!left.length) { delete S.orders; save(); return ''; }
+  const [now, ...then] = left, w = smallScreen() ? 76 : 88;
+  const ms = missionsToday(), q = ms.find(m => m.state === 'open' && (m.note || m.bar != null) && m.note !== 'Checking…') || ms.find(m => m.sub === 'Checking…'), qk = q ? QUEST_KIND[q.id] : 'hold', ql = q && q.gap ? questLine(q) : '';
+  const say = {
+    challenge: ['Challenge a friend', 'The day they join, your first battle begins.', `<div class="tvs" style="margin-bottom:8px">${crestSvg(myCrest(), 'Y', 'gold', 58)}<span class="d gold">vs</span>${unknownSlot()}</div>`,
+      '<button class="oxbtn" onclick="orderGo(\'challenge\')">Challenge a friend</button><button class="link" onclick="openJoin()">I have a code from a friend</button>'],
+    sentry: ['Post your Sentry', 'Guard the app that takes the most soldiers.', `<img src="weapons/sentry-576.webp" alt="" width="${w}" height="${w}">`, 'Choose one app to guard'],
+    heard: ['Hear who won', 'A notification at 8 AM.', `<img src="setup/seal.webp" alt="" width="${w}" height="${w}">`, 'Turn on battle result alerts'],
+    medal: ['Win your first medal', q ? esc(q.name) + '.' + (ql && ql !== 'Checking…' ? ' ' + ql + '.' : '') : 'Tomorrow brings new side quests.', medal(qk, false, 96), 'See my side quests']};
+  const [t, d, pic, btn] = say[now];
+  return `<div class="card tfirst ord"><div class="top1"><span class="lbl">Your first orders</span><span>${all.length + 1 - left.length} of ${all.length + 1} done</span></div>${pic}<b class="d">${t}</b><p class="dim">${d}</p>
+    ${btn[0] === '<' ? btn : `<button class="main" onclick="orderGo('${now}')">${btn}</button>`}
+    ${then.map(k => `<button class="or" onclick="orderGo('${k}')"><i></i><b class="grow">${say[k][0]}</b><span class="faint" aria-hidden="true">›</span></button>`).join('')}</div>`;
+}
+function orderGo(k){
+  if (k === 'challenge') newInvite(true);
+  else if (k === 'medal') openArmory('missions');
+  else if (k === 'heard') notifyPrimer('order', rivals()[0] || waiting()[0]);
+  else if (dynasty()) openArmory('sentry');   // with Dynasty the Sentry guards every target
+  else sentryPost();
+}
+// The Sentry in three lines, then its own picker. "Later" goes back and the order stays.
+function sentryPost(){
+  const sm = smallScreen(), w = sm ? 150 : 190;
+  fullPage('First orders', setStage(w + (sm ? 20 : 44), `<img src="weapons/sentry-576.webp" alt="" width="${w}" height="${w}" style="margin-bottom:-6px">`), 'Post your Sentry',
+    'Which app takes the most of your time? Your Sentry will stand guard over it.',
+    `<div class="steps3">${['You tap the app.', 'The Sentry holds you for five seconds.', 'Turn back, or go in for 15 minutes.'].map((x, i) => `<div class="beat"><span class="d">${i + 1}</span>${x}</div>`).join('')}</div>`,
+    '<button class="main" onclick="sentryPostPick()">Choose one app to guard</button><div class="ctr" style="margin:4px 0 0"><button class="link" onclick="fullClose()">Later</button></div>');
+}
+async function sentryPostPick(){ await sentryPick(); if (orderDone().sentry) fullClose(); }
+// One full screen over the app, in the look of setup.
+function fullPage(kick, stage, h, sub, body, foot){
+  closeSheet(); const old = $('#reveal'); if (old) old.remove();
+  const o = document.createElement('div'); o.className = 'reveal full'; o.id = 'reveal';
+  o.innerHTML = `<div class="su"><p class="lbl gold">${kick}</p>${stage}<div class="d ctr" style="font-size:${smallScreen() ? 30 : 34}px;line-height:1.12;text-wrap:balance">${h}</div>${sub ? `<p class="sub" style="font-size:16.5px">${sub}</p>` : ''}${body}<div class="fill" style="min-height:14px"></div>${foot}</div>`;
+  document.body.appendChild(o);
+}
+function fullClose(){ const o = $('#reveal.full'); if (o) o.remove(); render(); }
+
+// ---------- the first morning (handoff 171) ----------
+// From 8 AM, while a challenge is waiting and nobody has ever joined: how yesterday went. Not a battle, so yesterday's total is
+// read on its own, kept in S.yday on this phone only, never in S.mine (which is what gets sent and counted).
+async function yesterdayTotal(){
+  const y = addDays(today(), -1), since = (tierInfo && tierInfo.since) || '';
+  if ((S.yday || {}).d === y || !waiting().length || !since || since > y) return;
+  const mm = await ST.friendsMinutes({day:y}).catch(() => null);
+  if (mm && !mm.none) S.yday = {d:y, p:mm.points};
+}
+const firstMorningOn = () => neverRival() && new Date().getHours() >= REVEAL_HOUR && (S.yday || {}).d === addDays(today(), -1) && waiting().some(m => !m.unsent);
+function firstMorning(){
+  if (!firstMorningOn()) return '';
+  const w = waiting().filter(m => !m.unsent), one = w.length === 1, n = esc(listNames(w.map(m => m.name)));
+  return `<div class="card tfirst ord"><div class="top1"><span class="lbl">Yesterday</span></div>
+    <div class="tvs" style="margin-bottom:8px">${crestSvg(myCrest(), 'Y', 'gold', 54)}<span class="d gold">vs</span>${w.slice(0, 3).map(m => crestSvg(crestOf(m), initial(m.name), 'iron', 54)).join('')}</div>
+    <b class="d">Your army stood ${fmt(S.yday.p)} strong</b><p class="dim s15">${n} ${one ? 'hasn\'t' : 'haven\'t'} joined yet. Your first battle begins the day they do.</p>
+    <button class="oxbtn" onclick="${one ? `shareInvite('${w[0].code}', true)` : 'openPage(\'invites\')'}">${one ? `Send ${n} the challenge again` : 'Send the challenge again'}</button>
+    <button class="link" onclick="newInvite()">Challenge another friend</button></div>`;
+}
+const unknownSlot = () => `<svg width="58" height="65" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 L59 9 V32 C59 50 47 62 32 69 C17 62 5 50 5 32 V9 Z" fill="rgba(255,255,255,.03)" stroke="#8d8268" stroke-width="1.6" stroke-dasharray="4 4"/><text x="32" y="45" text-anchor="middle" font-family="'Playfair Display'" font-weight="700" font-size="26" fill="#b5ad99">?</text></svg>`;
 function firstRivalCard(){
   const w = waiting();
+  if (firstMorningOn() || (S.orders && !orderDone().challenge)) return '';   // said by the card above
   if (w.length) return `<div class="card tfirst"><b class="d">Waiting for ${esc(listNames(w.map(m => m.name)))}</b><p class="dim s15">Your rivalry starts the day they join with your code.</p><button class="oxbtn" onclick="openPage('invites')">See your challenges</button></div>`;
-  return `<div class="card tfirst"><div class="tvs">${crestSvg(myCrest(), 'Y', 'gold', 58)}<span class="d gold">vs</span><svg width="58" height="65" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 L59 9 V32 C59 50 47 62 32 69 C17 62 5 50 5 32 V9 Z" fill="rgba(255,255,255,.03)" stroke="#8d8268" stroke-width="1.6" stroke-dasharray="4 4"/><text x="32" y="45" text-anchor="middle" font-family="'Playfair Display'" font-weight="700" font-size="26" fill="#b5ad99">?</text></svg></div>
+  return `<div class="card tfirst"><div class="tvs">${crestSvg(myCrest(), 'Y', 'gold', 58)}<span class="d gold">vs</span>${unknownSlot()}</div>
     <b class="d">Your army needs a rival</b><p class="dim s15">Challenge a friend. The day they join, your first battle begins.</p>
     ${Net.on() ? `<button class="oxbtn" onclick="openPage('invites')">Challenge a friend</button><button class="link" onclick="openJoin()">I have a code from a friend</button>` : ''}</div>`;
 }
@@ -2186,9 +2280,23 @@ async function cancelInvite(code, btn){
     await endMatch(m); repaint(); refresh();
   } catch(e) { btn.disabled = false; toast(netErr(e)); }
 }
-function newInvite(){
+// again: from the ready screen and the first orders. An invite made there but never sent is used again, so closing the share
+// sheet or the app on the way doesn't leave a second one behind.
+function newInvite(again){
+  if (!S.setup && rivalryCount() >= maxRivals()) finishSetup();
   if (!roomForOne()) return;
-  nameSheet('Who\'s it for?', 'Make the invite', async name => { const m = await createMatch(name); repaint(); shareInvite(m.code); }, true);
+  const left = again && waiting().find(m => m.unsent);
+  nameSheet('Who\'s it for?', 'Make the invite', async name => {
+    const m = left || await createMatch(name); m.name = name; if (!left) m.unsent = true; save();
+    repaint(); shareInvite(m.code); }, true);
+  if (left) { $('#fname').value = left.name; $('#go').disabled = false; }
+}
+// Setup ends here when the challenge was sent from the ready screen; then the one ask about the 8 AM notification.
+function inviteSent(code, nudge){
+  const m = S.matches.find(x => x.code === code); if (m) { delete m.unsent; save(); }
+  if (!S.setup) finishSetup();
+  if (nudge) { if (!$('#page')) render(); return; }
+  notifyMoment('sent', m);
 }
 // The suggested message and a link to the invite page, which Messages shows as the cream card with the wax seal.
 // The page has no names and no price; the code rides in the link. Wording: design handoff section 16.
@@ -2196,9 +2304,9 @@ const INVITE_URL = 'https://conqueryourscreentime.github.io/conquer/invite.html?
 // nudge: re-sending a waiting invite never brings the notification ask back (playtest P23).
 async function shareInvite(code, nudge){
   const text = (newYear() ? 'New year, new rivalry. ' : '') + 'I challenge you. Come take my crown.', url = INVITE_URL + code;
-  try { if (navigator.share) { await navigator.share({text, url}); if (!nudge) notifyMoment('sent'); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({text, url}); inviteSent(code, nudge); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Paste it into a message.'); } catch(e) { toast('Your code is ' + code); }
-  if (!nudge) notifyMoment('sent');
+  inviteSent(code, nudge);
 }
 function openJoin(){
   if (!roomForOne()) return;
@@ -2246,28 +2354,27 @@ async function notifyMoment(kind, m){
 // Handoff 97: the second chance is the first 8 AM result, won or lost (not only the first crown).
 function firstResult(day, won){ if (S.firstResult) return; S.firstResult = day; save(); notifyMoment(won ? 'firstwin' : 'firstresult'); }
 function notifyPending(){ const p = S.nPending; if (!p || $('#reveal')) return; S.nPending = null; save(); notifyMoment(p.kind, S.matches.find(x => x.code === p.code)); }
+// Apple HIG (pre-alert screens): one button, worded "Continue", that always opens Apple's alert; no Not now / close.
+// 'sent' and 'order' (the first order, tapped) show what the morning notification says (handoff 171); the others keep their words.
 function notifyPrimer(kind, m){
-  // Apple HIG (pre-alert screens): one button, worded "Continue", that always opens Apple's alert; no Not now / close.
-  closeSheet();
-  const o = document.createElement('div'); o.className = 'reveal nprime'; o.id = 'reveal';
-  const vs = (kind === 'accepted' || kind === 'joined') && m;
-  const top = vs
-    ? `<div class="crestvs">${`<span class="crestav glow">${crestSvg(myCrest(), 'Y', 'gold', 84)}</span>`}<em style="margin-top:30px">vs</em>${crestSvg(crestOf(m), initial(m.name), 'iron', 84)}</div>${kind === 'accepted' ? `<p class="lbl gold" style="margin-top:14px">${esc(m.name).toUpperCase()} ACCEPTED YOUR CHALLENGE</p>` : ''}`
-    : `${seal(150)}<p class="lbl gold" style="margin-top:18px">${kind === 'firstwin' ? 'YOUR FIRST CROWN' : kind === 'firstresult' ? 'YOUR FIRST BATTLE' : 'CHALLENGE SENT'}</p>`;
+  const sm = smallScreen(), vs = (kind === 'accepted' || kind === 'joined') && m, tell = kind === 'sent' || kind === 'order', w = sm ? 100 : 130, k = sm ? 170 : 216;
+  const stage = vs ? setStage(w * 1.125 + (sm ? 40 : 70), `<span class="cr">${crest({...myCrest(), rim:'gold'}, w)}</span><b class="d gold" style="font-size:24px;align-self:center;margin:0 18px">vs</b><span class="cr">${crest({...crestOf(m), letter:initial(m.name), rim:'iron'}, w)}</span>`)
+    : setStage(sm ? 180 : 250, `<img src="setup/seal.webp" alt="" width="${k}" style="margin-bottom:-14px">`);
+  const kick = kind === 'sent' ? 'Challenge sent' : kind === 'order' ? 'First orders' : kind === 'firstwin' ? 'Your first crown' : kind === 'firstresult' ? 'Your first battle' : kind === 'accepted' ? esc(m.name) + ' accepted your challenge' : 'Challenge accepted';
   // Handoff 97 (Matthew 2026-12-11): an invited player is asked right after joining.
-  const h = vs && kind === 'joined' ? `You've joined ${esc(m.name)}'s battle.` : kind === 'sent' ? 'Know the moment the seal breaks.' : 'Want to know who wins each morning?';
-  const sub = vs && kind === 'joined' ? 'Know the moment the seal breaks.' : 'Your battle results are ready at 8 AM.';
-  o.innerHTML = `<div class="stage">${top}<div class="d" style="font-size:32px;line-height:1.15;margin:12px 0 10px">${h}</div><p class="dim s15" style="margin:0">${sub}</p><p class="faint" style="margin:6px 0 0">Choose when you're alerted in Settings.</p></div>
-    <div style="width:100%;max-width:400px" class="stack"><button class="main" onclick="notifyYes()">Continue</button></div>`;
-  document.body.appendChild(o);
+  const h = tell ? 'Hear who won at 8&nbsp;AM' : kind === 'joined' && vs ? `You've joined ${esc(m.name)}'s battle.` : 'Want to know who wins each morning?';
+  const sub = tell ? 'Every morning, one notification tells you the results are in. Open it to find out who won.' : kind === 'joined' && vs ? 'Know the moment the seal breaks.' : 'Your battle results are ready at 8 AM.';
+  fullPage(kick, stage, h, sub, tell
+    ? `<div class="pnote"><span>${crown(28)}</span><span class="grow"><span class="spread"><b>Conquer</b><span class="faint">8:00 AM</span></span><span style="display:block;margin-top:1px">Your battle with ${m ? esc(m.name) : 'your friend'} is sealed. Break the seal to see who won.</span></span></div>`
+    : '<p class="faint ctr" style="margin:6px 0 0">Choose when you\'re alerted in Settings.</p>', '<button class="main" onclick="notifyYes()">Continue</button>');
 }
 async function notifyYes(){
-  const o = $('#reveal'); if (o) o.remove();
+  const b = $('#reveal .main'); if (b) b.disabled = true;   // the page stays under Apple's pop-up, so Today is seen with nothing over it
   S.notify = {on:true}; S.nAnswered = true; save();
   // Apple's own pop-up appears here, the first time. With no rival yet there's nothing to schedule, so ask right away.
   if (!rivals().length) { const r = await ST.notifySchedule({hour:S.notifyHour || REVEAL_HOUR, items:[]}).catch(() => ({granted:false})); if (!r.granted) { S.notify.on = false; save(); } }
   else await applyNotify();
-  await readNotify(); render();
+  await readNotify(); fullClose();
 }
 function notifyBar(){
   if (nStatus !== 'off' || Date.now() - (S.nBarHid || 0) < 7 * 86400000) return '';
@@ -3554,7 +3661,8 @@ function redProof(from){ return !!(WH && WH.redOn && WH.redSince && WH.redSince 
 // just now, the day's Red total is complete: if it's still under a quest's limit, the quest is won. (iOS 17.4 and later.)
 function redLater(){ return !!(WH && WH.pastCounts && WH.redOn && WH.redSince && nowSec() - WH.redSince >= GRACE && WH.readAt && nowSec() - WH.readAt < 300); }
 // Day one (handoff 85): the day Conquer was set up. setupAt(): when, in seconds (0 if this phone never recorded it).
-function dayOne(){ return !!(tierInfo && tierInfo.since && tierInfo.since >= today()); }
+// Before the phone has answered (the first moments after setup), the time setup finished decides, so no quest is won too early.
+function dayOne(){ return tierInfo ? !!(tierInfo.since && tierInfo.since >= today()) : (S.setupAt || 0) >= new Date().setHours(0, 0, 0, 0) / 1000; }
 function setupAt(){ const a = (tierInfo && tierInfo.sinceAt) || 0; return a > 0 ? a : (dayOne() && S.setupAt) || 0; }
 const hmTag = min => { const h = Math.floor(min / 60), m = min % 60; return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm'; };
 function missionsToday(){

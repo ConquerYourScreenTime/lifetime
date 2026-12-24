@@ -7,12 +7,12 @@ const WeaponStage = (() => {
   const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x, io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const bounce = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .62 ? ei(x / .62) : 1 - .055 * Math.sin((x - .62) / .38 * Math.PI) * (1 - (x - .62) / .38 * .35);
 
-  // hit: when the stage turns gold. end: when nothing moves any more (the flag never stops; calm: when it only waves). feel: haptics, [when, kind].
+  // hit: when the stage turns gold. end: when nothing moves any more (the flag never stops). feel: haptics, [when, kind].
   const SHOW = {
     fortress:{hit:1.18, end:2.4, feel:[[.15, 'tap'], [.35, 'tap'], [.55, 'tap'], [.75, 'tap'], [.95, 'tap'], [1.18, 'heavy']]},
     banish:{hit:.52, end:1.5, feel:[[.42, 'heavy'], [.6, 'light']]},
     sentry:{hit:1.05, end:2, feel:[[.34, 'light'], [.56, 'light'], [.78, 'light']]},
-    ceasefire:{hit:.25, calm:1.1, end:Infinity, feel:[[.25, 'light']]},
+    ceasefire:{hit:.25, end:Infinity, feel:[[.25, 'light']]},
     treasury:{hit:.6, end:1.6, feel:[[.6, 'heavy']]},
     herald:{hit:.45, end:2.8, feel:[[.45, 'light'], [.75, 'light'], [1.05, 'light']]},
     advisor:{hit:.62, end:2.6, feel:[[.92, 'light']]},

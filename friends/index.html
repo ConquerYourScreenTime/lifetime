@@ -366,7 +366,11 @@ a.ul{color:inherit;text-decoration:underline}
 .arm .dot{width:6px;height:6px;border-radius:3px;background:#ecd283;box-shadow:0 0 6px rgba(236,210,131,.8)}
 @media (max-height:900px){.arm{--s:160px;--sh:160px}.arm .ctrl{margin-top:14px}.arm .body{margin-top:12px}.arm .all button{height:80px;gap:4px}.arm .all .wimg{width:50px;height:50px}.arm .all>div{padding-top:8px;row-gap:4px}}
 @media (max-height:830px){.arm{--s:146px;--sh:144px}.arm .all button{height:76px}.arm .ctrl{margin-top:12px}}
-@media (max-height:740px){.arm .sub{font-size:14px;white-space:nowrap}.arm{--s:132px;--sh:128px;--hh:44px}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:46px}.arm .arow{min-height:50px;padding-top:5px;padding-bottom:5px}.arm .note{margin-top:6px}.arm .ctrl{margin-top:8px}.arm .nm{font-size:29px}.arm .body{margin-top:8px}.arm .all{padding-top:6px}.arm .all button{height:70px;gap:2px;padding-top:3px}.arm .all .wimg{width:44px;height:44px}.arm .all>div{padding-top:5px;row-gap:0}.arm .locks{margin-top:0;padding:5px 12px 0;line-height:1.2}.arm .hours{font-size:40px}.arm .trow{height:42px}.arm .trow+.all{margin-top:8px}.arm .ctrl{padding-bottom:6px}.arm .body>.main,.arm .body>.oxbtn,.arm .body .ghost,.arm .two{margin-top:8px}.arm .two .ghost{margin-top:0}}
+@media (max-height:740px){.arm .sub{font-size:14px;white-space:nowrap}.arm{--s:132px;--sh:128px;--hh:44px}.arm .body>.main,.arm .body>.oxbtn,.arm .ghost{height:46px}.arm .arow{min-height:50px;padding-top:5px;padding-bottom:5px}.arm .note{margin-top:2px}.arm .ctrl{margin-top:8px}.arm .nm{font-size:29px}.arm .body{margin-top:8px}.arm .all{padding-top:6px}.arm .all button{height:70px;gap:2px;padding-top:3px}.arm .all .wimg{width:44px;height:44px}.arm .all>div{padding-top:5px;row-gap:0}.arm .locks{margin-top:0;padding:5px 12px 0;line-height:1.2}.arm .hours{font-size:40px}.arm .trow{height:42px}.arm .trow+.all{margin-top:8px}.arm .ctrl{padding-bottom:6px}.arm .body>.main,.arm .body>.oxbtn,.arm .body .ghost,.arm .two{margin-top:8px}.arm .two .ghost{margin-top:0}}
+/* Handoff 189: the four weapons with more controls, with Dynasty. Their controls sit closer, so the weapon can be bigger. */
+.arm.busy .body>.main,.arm.busy .ghost{height:48px}.arm.busy .picks.p3d button{height:52px}.arm.busy .arow{min-height:52px;padding-top:6px;padding-bottom:6px}
+.arm.busy .hours{font-size:40px;margin-top:-8px}.arm.busy .under{margin-top:3px}.arm.busy .body:has(.hours){margin-top:8px}
+@media (max-height:740px){.arm.busy .body>.main,.arm.busy .ghost{height:46px}.arm.busy .picks.p3d button{height:50px}.arm.busy .arow{min-height:50px}.arm.busy .hours{font-size:36px;margin-top:-5px}.arm.busy .under{margin-top:2px}.arm.busy .body:has(.hours){margin-top:5px}}
 /* Handoff 165 (Matthew 2026-12-22): the "Your targets" sheet. */
 .sheet.tsheet{background:#141417;border-top:1px solid rgba(201,165,74,.35);border-radius:28px 28px 0 0;position:relative;text-align:center;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.tsheet .x{position:absolute;right:16px;top:16px;width:34px;height:34px}
 .tsheet>img{display:block;margin:0 auto 4px}.tsheet h2{font-size:28px;line-height:1.15;margin:0}.tsheet>.dim{margin:4px 0 16px}.tsheet .lbl{margin:18px 0 9px}.tsheet>.link{position:relative;z-index:2;display:block;margin:4px auto 0;font-weight:500}
@@ -668,10 +672,9 @@ const fakeST = {
   async weaponListPick({weapon} = {}){ const d = this._d(); if (!weapon || !d.wlist) d.wlist = {apps:4, cats:1, webs:1, open:2, max:50}; else (d.wl = d.wl || {})[weapon] = {apps:3, cats:0, webs:0, max:50}; save(); return {picked:true}; },
   async weaponOpenPick({weapon} = {}){ const d = this._d(), l = weapon && d.wl && d.wl[weapon] ? d.wl[weapon] : d.wlist; if (l && l.cats) l.open = l.open ? 0 : 2; save(); return {picked:true}; },
   async weaponListReset({weapon}){ const d = this._d(); if (d.wl) delete d.wl[weapon]; save(); return {}; },
-  async sentryFromList({i}){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
   async weaponStatus(){ const w = this._w(); return {...w, passes: (this._d().passes || []).filter(p => p.until > nowSec()).sort((a, b) => a.until - b.until), list: this._list(), lists: this._lists(), fortress: this._d().wall > Date.now()/1000 ? this._d().wall : 0, ceasePending:false, ceaseOn:false, treasuryOut:false}; },
   async weaponsResume(){ return {}; },
-  async sentryPick(){ const w = this._w(); w.sentry = {mode: w.sentry.mode === 'all' ? 'all' : 'one', apps:1, since:today()}; save(); return {picked:true}; },
+  async sentryPick(){ const w = this._w(), d = this._d(); w.sentry = {mode:'one', apps:1, since:today()}; d.wlist = d.wlist || {apps:1, cats:0, webs:0, max:50}; save(); return {picked:true}; },
   async sentrySet({mode}){ this._w().sentry.mode = mode; save(); return {}; },
   async sentryTiming(o){ const w = this._w(); w.timing = Object.assign({ready:3.6, enter:5}, w.timing, o || {}); save(); return w.timing; },
   async askRating(){},
@@ -3072,7 +3075,7 @@ async function loadWeapons(){
 async function openArmory(weapon, from){
   pageState.weapon = weapon || null;
   openPage('armory', from);
-  WeaponStage.load(); turn = stood = grown = null;
+  WeaponStage.load(); turn = stood = null;
   await loadWeapons();
   if (!pageState.weapon) pageState.weapon = armoryFirst();
   repaint();
@@ -3137,21 +3140,24 @@ const WEAPON_LINE = {sentry:'Five seconds to think before a target opens.', fort
   ceasefire:'Your apps stand down at set times, every day.', banish:'One tap, and your targets are gone until morning.',
   treasury:'A daily allowance for your targets.', herald:'A midday check-in on your army.', advisor:'Your week in review, every Monday.'};
 const unlocked = id => dynasty() || !!WEAPONS.find(w => w.id === id).free;
+// A weapon's words and controls: its name, one line, then the big number and the buttons.
+const armLine = (id, st) => st.status ? `<div class="stt">${st.status}</div>` : `<div class="sub">${st.says || WEAPON_LINE[id]}</div>`;
+const armBody = st => `<div class="body">${st.big ? `<div class="hours">${st.big}</div><div class="under">${st.under}</div>` : ''}${st.body}</div>${st.foot || ''}`;
+const armCtrl = (id, line, body = '') => `<div class="ctrl"><div class="nm" role="heading" aria-level="2">${TITLE[id] || SHORT[id]}</div>${line}${body}</div>`;
 function armoryView(){
   if (pageState.weapon === 'missions') return missionsPage();
   if (pageState.weapon === 'titles') return titlesPage();
   const id = pageState.weapon || armoryFirst(), open = unlocked(id), st = W ? stageOf(id) : {body:'<p class="note">Loading…</p>'}, lit = !open || !!st.lit;
-  const line = st.status ? `<div class="stt">${st.status}</div>` : `<div class="sub">${WEAPON_LINE[id]}</div>`;
-  const body = `<div class="body">${st.big ? `<div class="hours">${st.big}</div><div class="under">${st.under}</div>` : ''}${st.body}</div>${st.foot || ''}`;
+  const line = armLine(id, st), body = armBody(st);
   const t = turned(id, W && open ? lit : null, line, line + body), film = t && t.film, pic = open ? stagePic(id, lit) : [id + '-864'];
   const img = (p, cls = '') => `<img class="${cls}${p[1] ? ' wide' : ''}" src="weapons/${p[0]}.webp" alt="" decoding="sync">`;
   // While it turns on, the old words stay until the stage lights up. A weapon with a switch keeps its controls; only the line changes.
   const swap = (now, was) => film ? `<div class="swap"><div class="was" inert aria-hidden="true">${was}</div><div class="now">${now}</div></div>` : now;
   queueMicrotask(stageShow);
-  return `<div class="arm${lit ? ' lit' : ''}${film ? ' film' : t ? ' fade' : ''}" style="--b:${FLOOR[id]}${id === 'herald' ? ';--up:14px' : ''}${t ? `;--hit:${WeaponStage.SHOW[id].hit}s;--ago:${(performance.now() - t.at) / 1000}s` : ''}"><div class="light"></div>
+  return `<div class="arm${armBusy(id) ? ' busy' : ''}${lit ? ' lit' : ''}${film ? ' film' : t ? ' fade' : ''}" style="--b:${FLOOR[id]}${id === 'herald' ? ';--up:14px' : ''}${t ? `;--hit:${WeaponStage.SHOW[id].hit}s;--ago:${(performance.now() - t.at) / 1000}s` : ''}"><div class="light"></div>
     <h1>My Armory</h1>${grantChip(true)}
     <div class="stage" aria-hidden="true">${img(pic, 'big3d')}${t && !film ? img(stagePic(id, !lit), 'big3d gone') : ''}<div class="shine">${img(pic)}</div></div>
-    <div class="ctrl"><div class="nm" role="heading" aria-level="2">${TITLE[id] || SHORT[id]}</div>${st.big ? swap(line + body, t && t.all) : swap(line, t && t.line) + body}</div>${W && open && WNAME[id] ? targetsRow(id) : ''}
+    ${st.big ? armCtrl(id, swap(line + body, t && t.all)) : armCtrl(id, swap(line, t && t.line), body)}${hasTargets(id) ? targetsRow(id) : ''}
     <div class="all"><div>${WEAPON_ART.map(k => rowItem(k, k === id)).join('')}</div></div></div>`;
 }
 // ---------- Turning on and off (handoff 162) ----------
@@ -3174,13 +3180,13 @@ function turned(id, on, line, all){
 }
 const FEEL = {ceasefire:'seal', advisor:'seal', herald:'tap'};   // when there is no film
 // The film: a canvas over the still picture, the lights, and the haptics. One canvas, put back whenever the page is drawn again.
-let show = null, showRaf = 0; const calm = () => !show || performance.now() - show.at > 1000 * (WeaponStage.SHOW[show.id].calm || WeaponStage.SHOW[show.id].end); const showCv = document.createElement('canvas'); showCv.className = 'show';
+let show = null, showRaf = 0; const showCv = document.createElement('canvas'); showCv.className = 'show';
 function stageShow(){
   cancelAnimationFrame(showRaf); armFit();
   const stage = $('.arm .stage'), arm = stage && stage.parentElement, light = arm && arm.querySelector('.light');
   if (!show || !stage) { showCv.remove(); if (!stage) show = null; return; }
   const {id, at} = show, how = WeaponStage.SHOW[id], pic = stage.querySelector('.big3d'), w = 2 * Math.ceil(Math.min(innerWidth, 480) / 2), dpr = Math.min(devicePixelRatio || 1, 3);
-  let g, s = 0, last = 0, held = !calm();
+  let g, s = 0, last = 0;
   const place = () => {
     s = pic.offsetWidth; const k = s / 184, up = stage.getBoundingClientRect().top - light.getBoundingClientRect().top + stage.offsetHeight, h = up + 100 * k;   // up: from the top of the page to the floor
     if (showCv.width !== Math.round(w * dpr) || showCv.height !== Math.round(h * dpr)) { showCv.width = Math.round(w * dpr); showCv.height = Math.round(h * dpr); }
@@ -3190,9 +3196,8 @@ function stageShow(){
   place(); stage.append(showCv); arm.classList.add('film');
   const draw = now => {
     const u = Math.max(0, (now - at) / 1000);
-    if (u > how.end) { show = null; showCv.remove(); arm.classList.remove('film'); light.style.cssText = ''; armFit(); return; }
+    if (u > how.end) { show = null; showCv.remove(); arm.classList.remove('film'); light.style.cssText = ''; return; }
     showRaf = requestAnimationFrame(draw);
-    if (held && calm()) { held = false; armFit(); }
     if (pic.offsetWidth !== s) place();
     if (u > 3 && now - last < 30) return; last = now;   // the waving flag needs only 30 frames a second
     const {lit, bump} = WeaponStage.frame(showCv, id, u, g);
@@ -3202,23 +3207,30 @@ function stageShow(){
   };
   draw(performance.now());
 }
-// Handoff 178: the weapon grows into the empty room above "Your targets" (or above the row), so nothing below it moves.
-// grown: how much bigger it is now than the size in the stylesheet, in points. A film keeps its size until it is over.
-let grown = null, growRaf = 0;
+// Handoffs 178 and 189: two sizes. Small: the four weapons with more controls, with Dynasty (and the Sentry there while a pass
+// shows its own row). Big: all the others. On or off never changes it. Each is the biggest that leaves room for the tallest page of
+// its group, worked out once per screen size.
+const armSizes = {}, ARM_BIG = ['sentry', 'herald', 'advisor'];
+const armBusy = id => dynasty() && (!ARM_BIG.includes(id) || (id === 'sentry' && !!openPasses().length));
 function armFit(){
-  cancelAnimationFrame(growRaf);
-  const arm = $('.arm'); if (!arm) { grown = null; return; }
+  const arm = $('.arm'); if (!arm) return;
+  const small = arm.classList.contains('busy'), key = [innerWidth, innerHeight, dynasty(), small].join();
   arm.style.removeProperty('--s'); arm.style.removeProperty('--sh');
-  const css = getComputedStyle(arm), s = parseFloat(css.getPropertyValue('--s')), sh = parseFloat(css.getPropertyValue('--sh')), row = arm.querySelector('.trow');
-  const room = Math.floor((row || arm.querySelector('.all')).getBoundingClientRect().top - arm.querySelector('.ctrl').getBoundingClientRect().bottom);
-  const set = g => { grown = g; arm.style.setProperty('--s', s + g + 'px'); arm.style.setProperty('--sh', sh + g + 'px'); };
-  const fits = Math.max(0, Math.min(room - (row ? 22 : 16), 104)), from = grown === null ? fits : Math.max(0, Math.min(grown, room)), to = calm() ? fits : from;
-  if (from === to || reduced()) { set(to); if (!W) grown = null; return; }
-  const t0 = performance.now();
-  const step = now => { const x = Math.min(1, Math.max(0, now - t0) / 250); set(Math.round(from + (to - from) * x * x * (3 - 2 * x))); syncGuards(); if (x < 1) growRaf = requestAnimationFrame(step); };
-  step(t0);
+  const css = getComputedStyle(arm), px = k => parseFloat(css.getPropertyValue(k));
+  const g = armSizes[key] = armSizes[key] || armGrow(arm, parseFloat(css.minHeight) - px('--hh') - px('--sh') - arm.querySelector('.all>div').offsetHeight, small);
+  arm.style.setProperty('--s', px('--s') + g + 'px'); arm.style.setProperty('--sh', px('--sh') + g + 'px');
 }
-addEventListener('resize', armFit); document.fonts.ready.then(armFit);
+// How many points bigger than the stylesheet's size, given the room for a weapon's words, controls and "Your targets".
+function armGrow(arm, room, small){
+  const real = W, soon = nowSec() + 3600, box = document.createElement('div'); let most = 0;
+  box.className = small ? 'arm busy' : 'arm'; box.style.cssText = `position:absolute;visibility:hidden;min-height:0;margin:0;width:${arm.offsetWidth}px`; arm.parentNode.appendChild(box);
+  const on = {sentry:{mode:dynasty() ? 'all' : 'one', apps:1}, fortress:soon, banish:soon, ceaseOn:true, ceaseEnds:soon, treasury:60, treasuryNow:60, herald:true};
+  try {
+    for (W of [{}, on]) for (const id of WEAPON_ART) { if (dynasty() && small === ARM_BIG.includes(id)) continue; const st = stageOf(id); box.innerHTML = armCtrl(id, armLine(id, st), armBody(st)) + (hasTargets(id) ? targetsRow(id) : '') + '<div class="all"></div>'; most = Math.max(most, box.offsetHeight); }
+  } finally { W = real; box.remove(); }
+  return Math.max(0, Math.min(104, Math.floor(room - most) - (small ? 11 : 16)));
+}
+addEventListener('resize', armFit); document.fonts.ready.then(() => { for (const k in armSizes) delete armSizes[k]; armFit(); });
 // One weapon in the row: a gold dot when it is on, a small crown when it needs Dynasty.
 function rowItem(k, cur){
   const open = unlocked(k), on = open && !!W && weaponState(k).on;
@@ -3229,7 +3241,8 @@ const arow = (title, line, right, tap) => `<${tap ? `button onclick="${tap}"` : 
 const ghost = (t, fn) => `<button class="ghost" onclick="${fn}">${t}</button>`;
 const mainBtn = (t, fn) => `<button class="main" onclick="${fn}">${t}</button>`;
 const textCtx = document.createElement('canvas').getContext('2d'), textWidth = (t, font) => { textCtx.font = font + ' ' + getComputedStyle(document.documentElement).getPropertyValue('--text'); return textCtx.measureText(t).width; };
-// Handoff 163: "Your targets", in the same place on every weapon that locks apps. Opens that weapon's targets.
+// Handoff 163: "Your targets", in the same place on every weapon that locks apps. Opens that weapon's targets. Dynasty only (189).
+const hasTargets = id => !!W && dynasty() && !!WNAME[id];
 function targetsRow(id){
   const wn = WNAME[id], l = (W.lists && W.lists[wn]) || W.list || {}, n = [[l.apps, 'app', 'apps'], [l.cats, 'category', 'categories'], [l.webs, 'site', 'sites']].filter(x => x[0]);
   const all = n.map(x => plural(...x)).join(', '), name = l.own ? 'Custom targets' : 'Your targets';
@@ -3259,15 +3272,16 @@ function stageOf(id){
     }
   }
 }
-// Dynasty (Matthew 2026-11-28): the Sentry guards every target, on or off. Free play: one app, picked from the targets.
+// Dynasty (Matthew 2026-11-28): the Sentry guards every target, on or off. Free play: one app, any app.
 function sentryStage(s){
   const sen = s.sentry || {}, dy = dynasty(), ps = openPasses(), on = dy ? sen.mode === 'all' : sen.mode === 'one' && !!sen.apps, held = (s.holds || {})[today()];
   const status = ps.length ? 'Pass open' : on ? 'On guard' + (held ? ' · Held ' + (held === 1 ? 'once' : held + ' times') : '') : '';
   const pass = ps.length ? `<button class="arow" onclick="passSheet()"><span class="row grow" style="gap:12px;min-width:0">${guardBox('pass', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('pass', 0, 'title', 'height:20px;font-size:16px')}<span class="faint">Guarded again at ${clock(ps[0].until)}</span></span></span><span class="d">${passLeft(ps[0])} ›</span></button>` : '';
   if (dy) return {lit:on, status, body:pass + arow('Guard all your targets', '', swt(on, "sentryMode(this.checked ? 'all' : 'off')"))};
-  const app = sen.apps ? `<div class="arow"><span class="row grow" style="gap:12px;min-width:0">${guardBox('sentry', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('sentry', 0, 'title', 'height:22px;font-size:16px')}</span></span>${swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')")}</div>` : '';
-  return {lit:on, status, body:pass + app + (sen.apps ? ghost('Change the app', 'sentryChoose()') : mainBtn('Choose one app to guard', 'sentryChoose()')),
-    foot:`<button class="locks" onclick="openGold('', 'sentry')">Guard all your targets with Dynasty ›</button>`};
+  // Free play (handoff 189): the app's own row changes it, in Apple's list. The switch works by itself.
+  const app = sen.apps ? `<div class="arow" onclick="if(!event.target.closest('.sw'))sentryPick()"><button class="plain row grow" style="gap:12px;min-width:0;padding:0;text-align:left;color:inherit;font:inherit">${guardBox('sentry', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('sentry', 0, 'title', 'height:20px;font-size:16px')}<span class="faint">Tap to change</span></span></button>${swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')")}</div>` : '';
+  return {lit:on, status, body:pass + app + (sen.apps ? '' : mainBtn('Choose one app to guard', 'sentryPick()')),
+    foot:ps.length ? '' : `<button class="locks" onclick="openGold('', 'sentry')">Guard more apps with Dynasty ›</button>`};
 }
 function passSheet(){ sheet(`<i hidden data-again="pass"></i><h2 style="margin:0">The Sentry</h2>${passesCard()}<button class="link" style="width:100%" onclick="closeSheet()">Done</button>`); }
 // When a ceasefire next starts, by its days.
@@ -3278,14 +3292,14 @@ function ceaseStart(c){
 }
 function ceaseStage(s){
   const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT, starts = list.map((c, i) => ({c, i, d:ceaseStart(c)}));
-  const next = starts.filter(x => x.c.on && x.d).sort((a, b) => a.d - b.d)[0], note = s.ceasePending ? '<p class="note">Your changes start tomorrow.</p>' : '';
+  const next = starts.filter(x => x.c.on && x.d).sort((a, b) => a.d - b.d)[0], note = s.ceasePending ? 'Your changes start tomorrow.' : '';
   if (s.ceaseOn) { const c = ceaseNow(list), end = s.ceaseEnds ? secMin(s.ceaseEnds) : c ? c.end : 0;
-    return {lit:true, status:'Ceasefire in force', big:'until ' + hmClock(end), under:`${c ? esc(c.name) + ' ceasefire. ' : ''}Your targets stand down.`, body:`<div class="two">${ghost('End it early', 'ceaseEndEarly()') + ghost("Edit ›", "ceaseAll()")}</div>` + note}; }
+    return {lit:true, status:'Ceasefire in force', big:'until ' + hmClock(end), under:note || `${c ? esc(c.name) + ' ceasefire. ' : ''}Your targets stand down.`, body:`<div class="two">${ghost('End it early', 'ceaseEndEarly()') + ghost("Edit ›", "ceaseAll()")}</div>`}; }
   const x = next || starts[0], more = list.length - 1, ds = next && dayStr(next.d);
   const when = !next ? '' : (ds === today() ? '' : ds === addDays(today(), 1) ? 'tomorrow ' : weekday(ds) + ' ') + 'at ' + hhmm(next.c.start);
-  return {lit:!!next, status:next ? 'Next ' + when : '',
+  return {lit:!!next, says:note, status:next && !note ? 'Next ' + when : '',
     body:`<div class="arow" onclick="if(!event.target.closest('.sw'))ceaseOpen(${x.i})"><button class="plain grow" style="min-width:0;padding:0;text-align:left;color:inherit;font:inherit"><b>${esc(x.c.name)}</b><span class="faint">${hhmm(x.c.start)} to ${hhmm(x.c.end)}, ${ceaseDaysSay(x.c)}</span></button>${swt(x.c.on, `ceaseEdit(${x.i},'on',this.checked)`)}</div>
-      <div class="two">${list.length < 6 ? ghost('Add a ceasefire', 'ceaseOpen(null)') : ''}${more ? ghost(more + ' more ›', 'ceaseAll()') : ''}</div>` + note};
+      <div class="two">${list.length < 6 ? ghost('Add a ceasefire', 'ceaseOpen(null)') : ''}${more ? ghost(more + ' more ›', 'ceaseAll()') : ''}</div>`};
 }
 const ceaseDaysSay = c => { const t = ceaseDaysText(c); return t === 'Every day' ? 'every day' : t; };
 // All of them, with the day drawn as a strip.
@@ -3305,10 +3319,10 @@ const TREASURY = [[30, '30', 'min', '30 minutes'], [60, '1', 'hour', '1 hour'], 
 const treasuryPicks = fn => `<div class="picks p3d">${TREASURY.map(([v, n, u]) => `<button class="${v === (pageState.allow || (W && W.treasury) || 60) ? 'on' : ''}" onclick="pageState.allow=${v};${fn}"><b class="d">${n}</b><span>${u}</span></button>`).join('')}</div>`;
 const treasuryBtn = () => { const v = pageState.allow || W.treasury || 60; return mainBtn('Set ' + (TREASURY.find(x => x[0] === v) || [0, 0, 0, hmLong(v)])[3] + ' per day', `closeSheet();treasurySet(${v})`); };
 function treasuryStage(s){
-  const tm = s.treasury || 0, now = s.treasuryNow || 0, note = tm !== now ? '<p class="note">Your change starts tomorrow.</p>' : '';
+  const tm = s.treasury || 0, now = s.treasuryNow || 0, note = tm !== now ? 'Your change starts tomorrow.' : '';   // in place of the small line, so the weapon keeps its size (189)
   if (!tm && !now) return {body:treasuryPicks('repaint()') + treasuryBtn()};
-  if (s.treasuryOut) return {lit:true, status:'The Treasury is closed', big:'Spent', under:'Your targets are locked until midnight.', body:ghost('Open the treasury for today', 'treasuryOpenEarly()') + note};
-  return {lit:!!now, status:now ? 'The Treasury is guarded' : 'Starts tomorrow', big:hmShort2(now || tm), under:'per day, then your targets lock until midnight.', body:ghost('Change the allowance', 'treasurySheet()') + note};
+  if (s.treasuryOut) return {lit:true, status:'The Treasury is closed', big:'Spent', under:note || 'Your targets are locked until midnight.', body:ghost('Open the treasury for today', 'treasuryOpenEarly()')};
+  return {lit:!!now, status:now ? 'The Treasury is guarded' : 'Starts tomorrow', big:hmShort2(now || tm), under:note || 'per day, then your targets lock until midnight.', body:ghost('Change the allowance', 'treasurySheet()')};
 }
 function treasurySheet(){
   sheet(`<i hidden data-again="treasury"></i><div class="stack"><h2 style="margin:0">Your daily allowance</h2>${treasuryPicks('treasurySheet()')}<div>${treasuryBtn()}</div>
@@ -3416,21 +3430,6 @@ async function pickWeaponList(weapon, then){
   if (then && hasList()) openWeapon(then);
 }
 async function weaponListReset(weapon){ await ST.weaponListReset({weapon}).catch(() => {}); await loadWeapons(); repaint(); }
-// The Sentry's one app (free play), chosen from the weapons list.
-async function sentryChoose(){
-  if (!hasList()) { await pickWeaponList(); if (!hasList()) return; }
-  const a = W.list.apps || 0;
-  if (!a) { toast('Add an app to your targets first.'); return; }
-  sheet(`<h2>Guard which app?</h2><p class="faint" style="margin-top:0">Pick one of your targets, the one you open without thinking. After the wait, you choose: hold the line, or enter for 15 minutes.</p>
-    <div class="card glist" style="padding:2px 14px">${Array.from({length:a}, (_, i) => `<button class="grow-g rowbtn" onclick="sentryFromList(${i})">${guardBox('list', i, 'icon')}<div class="grow" style="min-width:0">${guardBox('list', i, 'title', 'height:22px')}</div></button>`).join('')}</div>
-    <button class="link" style="width:100%" onclick="closeSheet()">Cancel</button>`);
-}
-async function sentryFromList(i){
-  closeSheet();
-  const r = await ST.sentryFromList({i}).catch(() => ({picked:false}));
-  if (r.picked) toast('The Sentry stands guard.');
-  await loadWeapons(); repaint();
-}
 // Sends the boxes' places on screen to the phone. A box that is covered (by a sheet, say) or off screen is left out.
 let guardQueued = false;
 // Starts as "shown": if the page reloaded (iOS does this to a backgrounded web view), labels from before can still be on the

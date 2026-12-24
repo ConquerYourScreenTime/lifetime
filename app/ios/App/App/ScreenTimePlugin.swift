@@ -95,7 +95,6 @@ public class ScreenTimePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "weaponOpenPick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryCheck", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sentryClosePasses", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "sentryFromList", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "weaponListReset", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "messageCompose", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "askRating", returnType: CAPPluginReturnPromise),
@@ -1315,15 +1314,17 @@ extension ScreenTimePlugin {
     // The Sentry's one guarded app (free play). Picked only in Apple's list.
     @objc func sentryPick(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            var saved = FamilyActivitySelection()
-            if let old = Weapons.selection("sentry-sel") { saved = old }
-            let picker = WeaponPickerView(selection: saved, title: "Pick one app to guard") { picked in
+            // Apple's list opens with nothing ticked, so one tick changes the app: no need to untick the old one first.
+            let picker = WeaponPickerView(selection: FamilyActivitySelection(), title: "Pick one app to guard") { picked in
                 self.bridge?.viewController?.dismiss(animated: true)
                 guard let picked = picked else { call.resolve(["picked": false]); return }
                 if picked.applicationTokens.count != 1 || !picked.categoryTokens.isEmpty { call.resolve(["picked": false, "count": picked.applicationTokens.count + picked.categoryTokens.count]); return }
-                if let data = try? JSONEncoder().encode(picked) { Weapons.d?.set(data, forKey: "sentry-sel") }
+                if let data = try? JSONEncoder().encode(picked) {
+                    Weapons.d?.set(data, forKey: "sentry-sel")
+                    if Weapons.targets("") == nil { Weapons.d?.set(data, forKey: "wlist") }   // no targets yet: this app starts the list (handoff 189)
+                }
                 Weapons.d?.set(Weapons.dayString(), forKey: "sentry-since")
-                if Weapons.d?.string(forKey: "sentry-mode") == nil || Weapons.d?.string(forKey: "sentry-mode") == "off" { Weapons.d?.set("one", forKey: "sentry-mode") }
+                Weapons.d?.set("one", forKey: "sentry-mode")
                 Weapons.applySentry()
                 call.resolve(["picked": true])
             }
@@ -1431,19 +1432,6 @@ extension ScreenTimePlugin {
         guard Weapons.weaponNames.contains(w) else { call.resolve(); return }
         Weapons.d?.removeObject(forKey: "wlist-" + w); Weapons.d?.removeObject(forKey: "wlist-open-" + w)
         Self.work.async { Weapons.relockActive(); call.resolve() }
-    }
-    // The Sentry's one app, chosen from the weapons list by its place in it (the order the page shows).
-    @objc func sentryFromList(_ call: CAPPluginCall) {
-        let i = call.getInt("i") ?? -1
-        guard let s = Weapons.targets("") else { call.reject("No list"); return }
-        let apps = GuardOrder.apps(s)
-        guard i >= 0, i < apps.count else { call.reject("No such app"); return }
-        var one = FamilyActivitySelection(); one.applicationTokens = [apps[i]]
-        if let data = try? JSONEncoder().encode(one) { Weapons.d?.set(data, forKey: "sentry-sel") }
-        Weapons.d?.set(Weapons.dayString(), forKey: "sentry-since")
-        if Weapons.d?.string(forKey: "sentry-mode") == nil || Weapons.d?.string(forKey: "sentry-mode") == "off" { Weapons.d?.set("one", forKey: "sentry-mode") }
-        Weapons.applySentry()
-        call.resolve(["picked": true])
     }
     // Playtest P1: the Sentry never asks for notifications itself. Only the app's own "Notify me" screen (handoff 50)
     // spends Apple's one-time ask; if notifications are off, the Sentry ready banner simply doesn't show.

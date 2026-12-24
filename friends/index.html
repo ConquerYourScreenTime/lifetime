@@ -511,6 +511,8 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .wday .wt{font-size:29px;line-height:1.15;color:#ecd283;margin-top:6px;text-wrap:balance}.wday .pline2{font:700 20px/1.3 var(--display);margin:12px 0 0}
 @media (max-height:740px){.wdays b{font-size:40px}.wday .wn{top:0}.wday .wn span{font-size:104px}.wday .wc{bottom:34px}.wday .wt{font-size:25px}.wkeep.log{margin-top:6px}.wkeep.log button{padding:4px 0}.wkeep.log+.main{margin-top:8px!important}.lg:has(.wkeep) .who{margin-top:0}.lg:has(.wkeep) .cal>:is(div,button){height:39px}}
 .wkeep{text-align:center}.wkeep.log{margin-top:16px}.wkeep p{margin:0 0 2px;font-size:14px;color:var(--faint)}.wkeep button{all:unset;cursor:pointer;color:#e3c877;font-size:min(15px,3.68vw);white-space:nowrap;font-weight:600;padding:10px 0}.wkeep.mile button{padding:14px 6px 4px}
+.accd{background:#0d0d0f;overflow:hidden}.accd .rv{width:100%;max-width:480px;flex:1;display:flex;flex-direction:column}.accd .rstage{margin:22px -24px 0}.accd .lamp{filter:brightness(1.4);-webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}.accd .duel{top:14px}.accd .at{font-size:38px;line-height:1.12;color:#ecd283;margin-top:18px;text-wrap:balance}.accd .as{font-size:17px;line-height:1.45;color:var(--dim);margin:12px 0 0}
+@media (max-height:740px){.accd .rstage{margin-top:12px}.accd .at{font-size:32px;margin-top:10px}.accd .as{font-size:16px;margin-top:8px}}
 .qwin{background:#0d0d0f;overflow:hidden}.qwin .rv{width:100%;max-width:480px;flex:1;display:flex;flex-direction:column;position:relative}.qwin .rstage{margin:0 -24px;overflow:visible}.qwin .lamp{filter:brightness(1.35);-webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
 .qwin .qwlit{position:absolute;left:50%;top:56%;width:640px;height:640px;margin:-320px;border-radius:50%;pointer-events:none}
 .qwin.qwdawn .qwlit{background:radial-gradient(closest-side,rgba(255,176,84,.62),rgba(214,112,34,.3) 42%,transparent)}.qwin.qwvigil .qwlit{background:radial-gradient(closest-side,rgba(120,170,255,.5),rgba(38,89,168,.34) 42%,transparent)}.qwin.qwhold .qwlit{background:radial-gradient(closest-side,rgba(236,92,92,.46),rgba(163,32,47,.32) 42%,transparent)}
@@ -1460,7 +1462,7 @@ function setupView(){
     <div class="em12">${['crown', ...EMBLEM_LIST].map(e => `<button class="${e === c.emblem ? 'on' : ''}" aria-pressed="${e === c.emblem}" data-e="${e}" onclick="pickCrest('emblem','${e}')"><i>${crest({color:c.color, emblem:e, rim:'gold'}, sm ? 36 : 44)}</i><span>${emblemWord(e)}</span></button>`).join('')}</div>
     <div class="sw7" style="margin-top:${sm ? 8 : 13}px">${Object.keys(CREST_COLORS).map(k => `<button class="${k === c.color ? 'on' : ''}" aria-pressed="${k === c.color}" aria-label="${k}" data-c="${k}" onclick="pickCrest('color','${k}')" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[k][0]},${CREST_COLORS[k][1]})"></button>`).join('')}</div>
     <div class="fill" style="min-height:10px"></div>
-    <button class="main" onclick="${inv ? 'finishSetup()' : 'newInvite(true)'}">${inv ? 'To battle' : 'Challenge a friend'}</button>
+    <button class="main" onclick="${inv ? 'acceptFirst()' : 'newInvite(true)'}">${inv ? 'To battle' : 'Challenge a friend'}</button>
     <div class="ctr" style="margin:2px 0 0"><button class="link" onclick="${inv ? 'newInvite(true)' : 'finishSetup()'}">${inv ? 'Challenge another friend' : 'Explore first'}</button></div></div>`;
   }
   return '';
@@ -1619,10 +1621,47 @@ async function claimSeat(){
     const code = S.pendingCode, color = inviteColor();
     await joinMatch(code, ($('#fname').value || '').trim() || 'Your friend');
     (S.crests = S.crests || {})[code] = {color, emblem:null}; delete S.pendingCode; save();
-    if (S.setup) { closePage(); askNotify(); notifyMoment('joined', S.matches.find(x => x.code === code)); refresh(); }
-    else { const to = joinBack || 'wake'; joinBack = ''; go(to); }
+    if (S.setup) { closePage(); joined(code); }
+    else { S.accept = code; save(); const to = joinBack || 'wake'; joinBack = ''; go(to); }
   }
   catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
+}
+// ---------- Handoff 197 (Matthew 2026-12-24): "Challenge accepted", for the player who joined, once per battle ----------
+// Someone already set up sees it right after joining, and the notification ask waits behind it. A new player sees it after "To battle",
+// before Today, so the army's first march is seen.
+function joined(code){
+  const m = S.matches.find(x => x.code === code);
+  showAccepted(m); askNotify(); notifyMoment('joined', m); refresh();
+}
+function acceptFirst(){
+  const m = S.matches.find(x => x.code === S.accept); delete S.accept; save();
+  if (!m || !showAccepted(m)) finishSetup();
+}
+function acceptDone(){ if (S.setup) closeReveal(); else { $('#reveal').remove(); finishSetup(); } }
+function showAccepted(m){
+  if (m.demo || m.startDay < today()) return false;   // App Review's demo battle, or a battle that was already on
+  const old = $('#reveal'); if (old) old.remove();
+  const sm = smallScreen(), n = m.name === 'Your friend' ? 'your friend' : esc(m.name), o = document.createElement('div'); o.className = 'reveal accd'; o.id = 'reveal';
+  o.innerHTML = `<div class="rv"><p class="lbl gold">You're in</p>
+    <div class="rstage" aria-hidden="true" style="height:${sm ? 268 : 400}px"><img class="lamp" src="weapons/stage.webp" alt=""><div class="duel"${sm ? ' style="transform:scale(.88);top:-2px"' : ''}><img src="crests/swords-576.webp" alt="" style="width:420px;left:-45px;top:-30px"><div style="top:0;left:0;right:0;display:flex;justify-content:center">${crown(108)}</div>
+      <div style="left:-8px;top:132px;transform:rotate(-6deg)">${crest({...myCrest(), rim:'gold'}, 146)}</div><div style="right:-8px;top:132px;transform:rotate(6deg)">${crest({...crestOf(m), letter:initial(m.name), rim:'iron'}, 146)}</div></div></div>
+    <div class="d at">Challenge accepted</div><p class="as">Your battle with ${n} starts ${m.startDay > today() ? 'tomorrow' : 'today'}.<br>Send word that you accepted.</p>
+    <span class="grow"></span><div class="stack"><button class="main" onclick="tellAccepted(this)">Tell ${n}</button><button class="link" onclick="acceptDone()">Skip</button></div></div>`;
+  document.body.appendChild(o);
+  return true;
+}
+// The share sheet with a picture and these words. Messages takes both; nothing in them names a player, a score or a code. Closing the
+// sheet without sending stays here.
+async function tellAccepted(b){
+  b.disabled = true;
+  let r = null;
+  try {
+    const pic = await (await fetch('setup/accepted.jpg')).blob();
+    const png = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(pic); });
+    r = await ST.messageCompose({png, text:'I accept. May the best army win.', sheet:true});
+  } catch (e) { toast('The share sheet did not open. Try again.'); }
+  if (!b.isConnected) return;
+  b.disabled = false; if (r && r.sent) acceptDone();
 }
 async function connectST(){
   const r = await ST.authorize().catch(() => ({authorized:false}));
@@ -2615,7 +2654,7 @@ async function doJoin(){
   const code = cleanCode($('#fcode').value);
   if (code.length !== 6) { $('#err').textContent = 'Codes have 6 letters and numbers.'; return; }
   const b = $('#go'); b.disabled = true;
-  try { await joinMatch(code, ($('#fname').value || '').trim() || 'Your friend'); closeSheet(); closePage(); askNotify(); notifyMoment('joined', S.matches.find(x => x.code === code)); refresh(); }
+  try { await joinMatch(code, ($('#fname').value || '').trim() || 'Your friend'); closeSheet(); closePage(); joined(code); }
   catch(e) { b.disabled = false; $('#err').textContent = netErr(e); }
 }
 function addPractice(){

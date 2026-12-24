@@ -41,6 +41,9 @@ p{margin:6px 0}
 .tpage{position:relative}.tarmy{text-align:center;margin-top:12px}.tarmy .lbl{color:#cdb67c}
 .tnum{font-family:var(--display);font-weight:700;line-height:1;font-variant-numeric:lining-nums tabular-nums;margin-top:4px;color:#f8f1de;text-shadow:0 2px 18px rgba(0,0,0,.65)}
 .tof{font-size:15px;color:#cfc3a6;margin-top:4px;text-shadow:0 1px 6px #000}
+/* While the troops rally: a light runs along a gold bar. It waits a moment, so a quick count never flashes it. */
+.tload{position:relative;width:172px;height:6px;margin:13px auto 0;border-radius:3px;overflow:hidden;background:rgba(201,165,74,.2);box-shadow:0 0 0 1px rgba(201,165,74,.28),0 1px 8px rgba(0,0,0,.6);animation:tload .3s .2s both}@keyframes tload{from{opacity:0}}
+.tload i{position:absolute;inset:0 auto 0 0;width:46%;border-radius:3px;background:linear-gradient(90deg,rgba(201,165,74,0),#c9a54a 45%,#f8ebc0 72%,rgba(248,235,192,0));animation:tsweep 1.25s cubic-bezier(.45,.1,.55,.9) infinite}@keyframes tsweep{from{transform:translateX(-100%)}to{transform:translateX(218%)}}
 .tcaps{display:flex;gap:14px;padding:0 2px 2px}.tcaps button{flex:1;min-width:0;width:auto;background:none;border:0;border-radius:0;margin:0;padding:0;text-align:left;display:flex;gap:9px;align-items:flex-start;font-weight:400}.tcaps button+button{border-left:1px solid rgba(236,228,208,.12);padding-left:14px}
 .tcaps .dot{width:9px;height:9px;margin-top:7px;flex:none}.tcaps b{display:block;font:700 min(19px,5vw)/1.15 var(--display);font-variant-numeric:lining-nums;white-space:nowrap}.tcaps b i{font:400 15px var(--text);color:var(--faint)}.tcaps .faint{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
 .tfirst{margin-top:0;padding:20px 18px 12px;text-align:center;border-color:rgba(201,165,74,.4)}.tfirst>b{font-size:24px;display:block;line-height:1.2}.tfirst p{margin:6px 0 16px}.tfirst .oxbtn{margin:0}.tfirst .link{color:#ecd283;margin-top:4px}.tvs{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px}.tvs span{font-size:18px}
@@ -452,6 +455,7 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .rlist{width:100%;border-radius:20px;padding:4px 16px;margin:18px 0 8px;text-align:left}
 .rlist .mrow{padding:11px 0}
 @media (prefers-reduced-motion: reduce){
+  .tload i{width:100%;background:#c9a54a;animation:fade 1.2s ease-in-out infinite alternate}
   .bf-cf{display:none}.bf-bob{animation:none}.bf-pop,.bf-up{animation:none}
   .swords .sl{animation:none;transform:rotate(-40deg)}.swords .sr{animation:none;transform:rotate(40deg)}
   .sealwrap .bf-l,.sealwrap .bf-r{transition:none}.bf-open .bf-l,.bf-open .bf-r{transform:none}
@@ -1505,7 +1509,7 @@ function todayView(){
   <div class="tarmy" role="img" aria-label="${counting ? 'My army. Rallying your troops' : `My army, ${fmt(pts)} of ${fmt(BANK)} soldiers`}" style="${k < .9 ? 'margin-top:0;' : ''}height:${Math.round(403 * k - (k < .9 ? 86 : 98))}px">
     <span class="lbl">My army</span>
     <div class="tnum" id="armynum" style="font-size:${Math.round(k < .9 ? 58 : 82 * Math.min(1, k))}px${counting ? ';opacity:.12' : ''}">${counting || at != null ? '0' : fmt(pts)}</div>
-    <div class="tof">${counting ? 'Rallying your troops' : `of ${fmt(BANK)} soldiers`}</div></div>
+    <div class="tof">${counting ? 'Rallying your troops' : `of ${fmt(BANK)} soldiers`}</div>${counting ? '<div class="tload"><i></i></div>' : ''}</div>
   ${!(todayMin.red || todayMin.orange) ? '' : come(`<div class="tcaps"${counting ? ' style="visibility:hidden"' : ''}>${TIERS.map(t => { const min = todayMin[t.id] || 0;
     return `<button onclick="openTier('${t.id}')"><span class="dot" style="background:${t.fill}"></span><span><b style="color:${t.id === 'red' ? '#d8606d' : '#d98f52'}">${fmt(Math.floor(min / STEP) * t.cost)} captured <i>›</i></b><span class="faint">${t.name} apps · ${hms(min)}</span></span></button>`; }).join('')}</div>`, true)}
   ${come((first ? '' : notifyBar() + grantChip()) + scoreBanner() + (first ? '' : newYearCard()) + (tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''))}

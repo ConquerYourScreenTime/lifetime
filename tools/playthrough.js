@@ -37,6 +37,7 @@ add('Lifetime, subscription still running', {dynasty:true, life:true, rivals:[['
 // The first days after setup (handoff 171): the first orders, one after the other, and the first morning without the friend.
 add('first orders, nothing done', {orders:{}, day:0});
 add('first orders, challenge sent', {orders:{}, day:0, waiting:1});
+add('first orders, challenge sent, Dynasty', {orders:{}, day:0, waiting:1, dynasty:true});
 add('first orders, joined a friend', {orders:{}, day:0, rivals:[['Your friend', 0, wins]]});
 add('first orders, no notifications', {orders:{challenge:1, sentry:1, heard:'off'}, day:0, waiting:1});
 add('first orders, results waiting', {orders:{challenge:1}, seen:false, rivals:[['Katie', 1, wins]]});

@@ -1516,7 +1516,7 @@ function ordersCard(){
   const say = {
     challenge: ['Challenge a friend', 'The day they join, your first battle begins.', `<div class="tvs" style="margin-bottom:8px">${crestSvg(myCrest(), 'Y', 'gold', 58)}<span class="d gold">vs</span>${unknownSlot()}</div>`,
       '<button class="oxbtn" onclick="orderGo(\'challenge\')">Challenge a friend</button><button class="link" onclick="openJoin()">I have a code from a friend</button>'],
-    sentry: ['Post your Sentry', 'Guard the app that takes the most soldiers.', `<img src="weapons/sentry-576.webp" alt="" width="${w}" height="${w}">`, 'Choose one app to guard'],
+    sentry: ['Post your Sentry', dynasty() ? 'Guard all your targets at once.' : 'Guard the app that takes the most soldiers.', `<img src="weapons/sentry-576.webp" alt="" width="${w}" height="${w}">`, dynasty() ? 'Post my Sentry' : 'Choose one app to guard'],
     heard: ['Hear who won', 'A notification at 8 AM.', `<img src="setup/seal.webp" alt="" width="${w}" height="${w}">`, 'Turn on battle result alerts'],
     medal: ['Win your first medal', q ? esc(q.name) + '.' + (ql && ql !== 'Checking…' ? ' ' + ql + '.' : '') : 'Tomorrow brings new side quests.', medal(qk, false, 96), 'See my side quests']};
   const [t, d, pic, btn] = say[now];

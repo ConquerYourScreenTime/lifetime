@@ -466,7 +466,7 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 .reveal{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(40px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center;overflow:hidden auto;animation:fade .3s}
 @media (max-height:700px){.reveal{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.reveal .stack>button{padding-top:11px;padding-bottom:11px}}
 .reveal .stage>*{max-width:100%}
-.dawn{position:fixed;inset:0;z-index:40;background:#0d0d0f}.dawn img{position:absolute;left:50%;top:50%;width:23.34vh;transform:translate(-50.0%,-52.3%)}
+#dawn{position:fixed;inset:0;z-index:40;background:#0d0d0f}#dawn img{position:absolute;left:50%;top:50%;width:23.34vh;transform:translate(-50.0%,-52.3%)}
 .reveal.scene{padding:0;background:#080605;overflow:hidden}.rbox{position:absolute;width:402px;height:874px;transform-origin:0 0;text-align:center;color:var(--ink)}
 .rtap{position:absolute;inset:0;z-index:6;width:100%;height:100%;margin:0;padding:0;background:none;border:0;border-radius:0}
 .rfoot button{margin:0;width:100%;min-height:56px;border-radius:15px;font-size:17px;font-weight:600;color:#f0dda6;background:linear-gradient(180deg,#33261a,#1d150e 55%,#17100a);box-shadow:inset 0 0 0 1px rgba(214,176,92,.62),inset 0 1.5px 0 1px rgba(255,232,170,.20),0 10px 26px rgba(0,0,0,.6)}
@@ -1273,7 +1273,7 @@ async function dawn(){
   if (!dawnDue() && waiting().length) await readMornings().catch(() => {});   // a first rival may have joined overnight
   if (!dawnDue()) { dawnOn = false; return; }
   const born = Date.now(), pause = ms => new Promise(ok => setTimeout(ok, ms)), o = document.createElement('div');
-  o.className = 'dawn'; o.id = 'dawn'; o.innerHTML = `<img src="${crownSrc('gold', 65)}" alt="">`; document.body.appendChild(o);
+  o.id = 'dawn'; o.innerHTML = `<img src="${crownSrc('gold', 65)}" alt="">`; document.body.appendChild(o);
   sceneScript().catch(() => {});
   try {
     const unsure = await readMornings().catch(() => waiting().length > 0);

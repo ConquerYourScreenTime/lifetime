@@ -102,6 +102,14 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .offer{margin:16px 0 0;padding:14px 16px 12px;border-color:rgba(201,165,74,.5);background:radial-gradient(120% 130% at 100% 0%,rgba(138,36,51,.42),transparent 62%),var(--card)}.offer .d{font-size:18.5px;letter-spacing:-.2px;line-height:1.25;white-space:nowrap}.offer .faint{font-size:12.5px;line-height:1.4}.offer .slots{display:flex;justify-content:space-between;margin:13px 2px 10px}.offer .slots>*{flex:none}
 .arms{position:relative;flex:none;width:114px;height:68px;--f:66px}.arms .wp{position:absolute;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.five{display:flex;justify-content:center;gap:14px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 .rpin{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;padding:22px max(20px,calc(50vw - 220px)) 12px;background:linear-gradient(transparent,var(--bg) 24px);text-align:center;pointer-events:none}.rpin button{margin:0;pointer-events:auto}.rpin .link{margin-top:2px}.rgap{height:78px}.rgap.two{height:118px}
+/* Handoff 172: All time without Dynasty. The crown stands between the crests; the price and the button stay put. */
+.pitch .rstage .on{align-items:flex-end;left:8px;right:8px}.pitch .rstage .on>img{flex:none;filter:drop-shadow(0 8px 9px rgba(0,0,0,.6))}.pitch .side{flex:1;display:flex}.pitch .side.me{justify-content:center}
+.pitch .cr{position:relative;line-height:0;filter:drop-shadow(0 5px 6px rgba(0,0,0,.6))}.pitch .cr:first-child{z-index:2}.pitch .cr:nth-child(2){z-index:1}.pitch .cr+.cr{margin-left:-22px}
+.pitch .rhead .lbl{margin:0 0 4px}.pitch .rhead>.d{font-size:30px;white-space:nowrap}.pitch .rhead .dim{margin-top:6px;font-size:15.5px;line-height:1.42}.pitch .rhead .dim b{color:#ecd283}
+.pitch .also{border-top:1px solid rgba(236,228,208,.1);margin-top:18px;padding-top:15px;text-align:center}.pitch .also>b{display:block;font-size:16.5px;margin-bottom:10px}
+.pitch .cells{display:flex;gap:2px}.pitch .cells>div{flex:1;min-width:0}.pitch .cells img{width:58px;height:58px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.pitch .cells i{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-top:4px}
+.pitch .rgap{height:118px}.pitch .rpin{padding-top:14px;background:linear-gradient(transparent,var(--bg) 12px)}.pitch .rpin .price{margin:0 0 8px;font-size:16px}.pitch .rpin .faint{margin:6px 0 0;font-size:12.5px}
+@media (max-height:740px){.pitch .cr+.cr{margin-left:-16px}.pitch .rhead>.d{font-size:26px}.pitch .rhead .dim{font-size:14.5px}.pitch .also{margin-top:9px;padding-top:9px}.pitch .also>b{font-size:15px;margin-bottom:5px}.pitch .cells img{width:40px;height:40px}.pitch .rpin .main{padding:13px}.pitch .rgap{height:104px}}
 body.hasbar:has(.rpin) .toast{bottom:calc(158px + env(safe-area-inset-bottom))}
 @media (max-width:389px){.offer .d{font-size:17px}.beat{font-size:15px;gap:12px}}
 @media (max-height:880px){.beat{padding:5px 0}}
@@ -1908,7 +1916,7 @@ function matchesView(){
   const noneYet = !rs.some(m => Object.keys(S.res[m.code] || {}).some(d => pair(m, d)));
   const pitch = tab === 'all' && !dynasty(), wait = waiting();
   return `<div class="rv">${rtop('Your rivals', true)}
-    ${noneYet ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pageState.tab='${t[0]}';repaint()">${t[1]}</button>`).join('')}</div>`}
+    ${noneYet ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pickTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`}
     ${pitch ? goldPitch() : `${tab === 'all' ? '' : sealNow(rs)}${rivalBoard(rs, tab)}
     ${tab === 'all' ? reignExtras() : wait.length ? `<p class="lbl" style="margin:22px 0 8px">Waiting to join</p><div class="card" style="padding:4px 16px">${wait.map(waitRow).join('').replace('border-top:1px solid rgba(236,228,208,.06)', 'border-top:0')}</div>` : ''}
     ${ranksEnd()}${rpin()}`}</div>`;
@@ -1946,17 +1954,25 @@ function firstRivalView(){
     <div style="margin:${w < 124 ? 8 : 18}px 0 0">${beat(crown(34), 'Each day, you both get 1,000 soldiers.')}${beat(tiers, 'Red and Orange apps capture them.')}${beat(seal(36), 'At 8 AM, the stronger army wins.')}</div>
     ${grantCard()}${rpin()}</div>`;
 }
+// All time, without Dynasty (handoff 172, Matthew 2026-12-23): the gold crown nobody holds yet, the crowns won in the open 30 days,
+// what Dynasty adds, and Apple's yearly price. The button opens the Dynasty page and never buys. Two rivals or more: one rival is their own page.
 function goldPitch(){
-  const w = smallScreen() ? 80 : 128;
-  return `${rstage(w + 30, `<div class="on" style="filter:drop-shadow(0 0 22px rgba(201,165,74,.4))">${crown(w)}</div>`)}
-    <div class="rhead"><p class="lbl gold" style="margin:0 0 2px">Dynasty</p><div class="d">Who rules all time?</div>
-    <p class="dim s15">Free play keeps the last 30 days. With Dynasty, every rival gets an all-time crown that keeps counting for as long as you play.</p></div>
-    <div style="margin:14px 0">
-      <div class="perk"><span>✦</span><div>An all-time crown with each rival</div></div>
-      <div class="perk"><span>✦</span><div>Every weapon against screen time</div></div>
-      <div class="perk"><span>✦</span><div>Your record book</div></div></div>
-    <p class="faint" style="text-align:center">Counting starts the day you join. Dynasty never changes who wins.</p>
-    <button class="main" style="margin-top:8px" onclick="openGold('record')">See Dynasty</button>${grantCard()}`;
+  const s = smallScreen(), w = s ? 112 : 164, z = s ? 38 : 50, rs = rivals(), open = resultDay(), Y = dynPlans && dynPlans.year;
+  const shield = (c, l, x) => `<span class="cr">${crestSvg(c, l, 'iron', x)}</span>`;
+  let won = 0; for (const m of rs) for (let d = addDays(open, -29); d <= open; d = addDays(d, 1)) if (dayWon(pair(m, d))) won++;
+  return `<div class="pitch">${rstage(w * .78 + (s ? 22 : 32), `<div class="on"><span class="side me">${shield(myCrest(), 'Y', s ? 46 : 66)}</span>
+      <img src="setup/crown.webp" alt="Gold crown" width="${w}" height="${w}" style="margin:${-w * .1}px -4px ${-w * .16}px"><span class="side">${rs.slice(0, 3).map(m => shield(crestOf(m), initial(m.name), z)).join('')}</span></div>`)}
+    <div class="rhead"><p class="lbl gold">${capWord(rs.length)} all-time crowns unclaimed</p><div class="d">Keep every crown you win</div>
+      <p class="dim">${won > 2 ? `You took <b>${won} crowns</b> in the last 30 days.<br>Free play stops there.` : 'Free play shows the last 30 days.'}<br>Dynasty keeps every crown from today on.</p></div>
+    <div class="also"><b>Plus five more weapons and up to 12 rivals</b><div class="cells">${[['fortress', 'Fortress'], ['banish', 'Banish'], ['ceasefire', 'Ceasefire'], ['treasury', 'Treasury'], ['herald', 'Herald']].map(([k, n]) => `<div><img src="weapons/${k}-192.webp" alt=""><i>${n}</i></div>`).join('')}</div></div>
+    ${grantCard()}<div class="rgap"></div>
+    <div class="rpin">${Y ? `<p class="price"><b>${Y.price} per year</b>${Y.month ? ` <span class="dim">· just ${Y.month} a month</span>` : ''}</p>` : ''}
+      <button class="main gold-btn" onclick="openGold('record')">Get Dynasty</button><p class="faint">Cancel any time. Dynasty never changes who wins.</p></div></div>`;
+}
+// Apple's prices are asked for when All time opens. Until they come, the price line is simply not there.
+function pickTab(t){
+  pageState.tab = t; repaint();
+  if (t === 'all' && !dynasty() && !dynPlans) loadPlans().then(ok => ok && repaint());
 }
 
 // ---------- Your crowns (free: the last 30 days, per rival) ----------

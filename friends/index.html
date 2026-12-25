@@ -2714,7 +2714,7 @@ async function applyNotify(){
 let widgetPics = {}, widgetDrawing = false;
 const widgetPic = (name, draw) => { widgetPics[name] = draw; return name; };
 // Raise this when any crest art changes: the widgets keep drawn pictures by name, so a new name has them drawn again.
-const CREST_DRAWN = 2;   // 2: the grizzly bear (handoff 202)
+const CREST_DRAWN = 3;   // 2: the grizzly bear; 3: silver wolf, colored stag, bull, boar and owl (handoff 205)
 const crestPicName = (o, w) => widgetPic(['crest' + CREST_DRAWN, o.color, o.emblem || 'x' + (o.letter.codePointAt(0) || 0).toString(16), o.rim, w].join('-'), async () => (await crestCanvas(o, w)).toDataURL('image/png'));
 const shieldName = (o, on) => widgetPic(['shield' + CREST_DRAWN, o.emblem || 'x' + (o.letter.codePointAt(0) || 0).toString(16), on ? 'on' : 'off'].join('-'), async () => (await shieldCanvas(o, on)).toDataURL('image/png'));
 function widgetInfo(){

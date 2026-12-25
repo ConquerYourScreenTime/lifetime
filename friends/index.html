@@ -182,7 +182,7 @@ input.wk::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;bo
 .sealedc{border:1px solid rgba(138,36,51,.55);background:radial-gradient(60% 120% at 0 50%,rgba(138,36,51,.28),transparent 70%),var(--card)}
 button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
 .crestav{display:inline-flex;flex:none;line-height:0}.crestav svg{overflow:visible}.crestav.glow svg{filter:drop-shadow(0 0 7px rgba(232,205,126,.45))}
-button.crestbtn:active{opacity:.75}button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
+button.crestbtn:active{opacity:.75}.crestbtn>svg{display:block}button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
 .cprev{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0}
 .cswatch{display:flex;justify-content:space-between}.cswatch button{width:36px;height:36px;border-radius:50%;padding:0;margin:0;border:2px solid transparent;flex:none}.cswatch button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;margin:0;color:var(--dim);font-size:12px;width:auto}
@@ -2098,8 +2098,9 @@ const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
 // Handoff 168 (Matthew 2026-12-23): the Armory's lit stage behind the title and the crests, and a crown in every battle.
 const smallScreen = () => innerHeight <= 740;
 // A crest with the crown pinned to it while it leads, and the gold rim that goes with it.
-// Handoff 207 (Matthew 2026-12-25): your own crest on the lit stage opens the crest picker, like your rival's.
-function myWorn(w, lead){ return `<button class="crestbtn" aria-label="Edit your crest and title" onclick="crestSheet('me')">${worn(myCrest(), 'Y', w, lead)}</button>`; }
+// Handoff 207 (Matthew 2026-12-25): your own crest on Rivals opens the crest picker, like your rival's.
+const myBtn = pic => `<button class="crestbtn" aria-label="Edit your crest and title" onclick="crestSheet('me')">${pic}</button>`;
+function myWorn(w, lead){ return myBtn(worn(myCrest(), 'Y', w, lead)); }
 function worn(c, letter, w, lead){ const d = Math.round(w * .44);
   return `<span class="worn">${crestSvg(c, letter, lead ? 'gold' : 'iron', w)}${lead ? `<i style="width:${d}px;height:${d}px">${crown(Math.round(d * .66), 'gold')}</i>` : ''}</span>`; }
 const rstage = (h, inner) => `<div class="rstage" style="height:${h}px"><img class="lamp" src="weapons/stage.webp" alt="">${inner}</div>`;
@@ -2137,7 +2138,7 @@ function sealedCard(){
       <button class="small" style="padding:8px 14px;margin:0" onclick="shareInvite('${m.code}', true)">Nudge</button></div>${pageState.wd === m.code ? `<div style="text-align:center">${wd(m)}</div>` : ''}</div>`).join('')}</div>`;
   return `<div class="card advg" style="text-align:center;padding:22px 18px 18px;margin-top:14px">
     <div style="display:flex;align-items:center;justify-content:center;gap:18px">
-      <div style="width:110px"><div style="display:flex;justify-content:center">${crestSvg(mc, 'Y', 'gold', 70)}</div><div class="faint" style="font-size:12px;margin-top:6px">You</div></div>
+      <div style="width:110px"><div style="display:flex;justify-content:center">${myBtn(crestSvg(mc, 'Y', 'gold', 70))}</div><div class="faint" style="font-size:12px;margin-top:6px">You</div></div>
       <div class="d" style="font-size:26px;color:var(--gold)">vs</div>
       <div style="width:110px"><div style="display:flex;justify-content:center;height:80px;align-items:center">${seal(66)}</div><div class="faint" style="font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${one ? name : plural(w.length, 'friend', 'friends')}</div></div></div>
     <div class="d" style="font-size:26px;line-height:1.2;margin-top:16px">${one ? `Waiting for ${name} to join` : `Waiting for ${w.length} friends to join`}</div>

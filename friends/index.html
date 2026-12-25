@@ -529,7 +529,9 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
   .tload i{width:100%;background:#c9a54a;animation:fade 1.2s ease-in-out infinite alternate}
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
-</style>
+.offer .slots.tap{margin:9px -6px 6px;justify-content:space-between}.slots.tap>button{flex:1 1 0;min-width:0;width:auto;margin:0;padding:5px 0 4px;background:none;border:0;border-radius:12px;font-weight:400;display:block;color:inherit}.slots.tap>button:active{background:rgba(236,210,131,.12)}
+.slots.tap>button>span{display:flex;align-items:center;justify-content:center}.slots.tap i{display:block;font:500 12px/1.3 var(--text);color:#cfc6b0;margin-top:5px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slots.tap .add i{color:#ecd283}
+.bsheet{text-align:center}.bsheet .pic{display:flex;justify-content:center;margin:-22px 0 12px}.bsheet h2{margin:0;font-size:25px;text-wrap:balance}.bsheet .dim{margin:6px 0 10px}.ghostn.red{background:transparent;border:1px solid rgba(201,80,90,.55);color:var(--red)}</style>
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -2874,8 +2876,33 @@ function grantCard(){
   const slot = `<svg width="${w}" height="${Math.round(w * 1.125)}" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2 L60 9 V38 C60 55 47 65 32 71 C17 65 4 55 4 38 V9Z" fill="rgba(0,0,0,.25)" stroke="#c9a54a" stroke-opacity=".75" stroke-width="1.8" stroke-dasharray="5 4"/><path d="M32 27v18M23 36h18" stroke="#ecd283" stroke-width="2.4" stroke-linecap="round"/></svg>`;
   return `<div class="card offer"><div class="row" style="gap:4px"><div class="grow" style="min-width:0"><p class="lbl gold" style="margin:0 0 4px">Raise your banner</p><div class="d">${!got.length ? GRANT_NEED + ' rivals earn' : left === 1 ? '1 more rival earns' : left + ' more rivals earn'} you a<br>free week of Dynasty</div></div><div class="arms">${fiveWeapons(.34)}</div></div>
     ${!rivals().length ? '<p class="faint" style="margin:7px 0 0">The week ends on its own. Nothing to cancel.</p>'
-      : `<div class="slots">${got.map(m => crestSvg(crestOf(m), initial(m.name), 'iron', w)).join('')}${wait.map(m => `<span style="opacity:.45">${crestSvg(crestOf(m), initial(m.name), 'iron', w)}</span>`).join('')}${slot.repeat(left - wait.length)}</div>
+      : `<div class="slots tap">${bannerSlots(got, wait, left, w, slot)}</div>
     <p class="faint" style="margin:0;text-align:center">A rival counts after your first battle together.<br>The week ends on its own. Nothing to cancel.</p>`}</div>`;
+}
+// Handoff 206 (Matthew 2026-12-25): every place in the row can be tapped: a rival tells when they count, a seal is an invite not answered yet, a plus sends a new one.
+function bannerSlots(got, wait, left, w, slot){
+  const inv = waiting().slice(0, left - wait.length), room = rivalryCount() < maxRivals(), h = Math.round(w * 1.125);
+  const b = (pic, name, tap, say, cls = '') => `<button class="${cls}" aria-label="${say}" onclick="${tap}"><span style="height:${h}px">${pic}</span><i>${name}</i></button>`;
+  return got.map(m => b(crestSvg(crestOf(m), initial(m.name), 'iron', w), esc(m.name), `bannerRival('${m.code}')`, esc(m.name) + ', counts')).join('')
+    + wait.map(m => b(`<span style="opacity:.45">${crestSvg(crestOf(m), initial(m.name), 'iron', w)}</span>`, esc(m.name), `bannerRival('${m.code}')`, esc(m.name) + ', first battle not finished')).join('')
+    + inv.map(m => b(seal(w - 2), esc(m.name), `bannerInvite('${m.code}')`, 'Waiting for ' + esc(m.name) + ' to join')).join('')
+    + (room ? b(slot, 'Invite', 'newInvite()', 'Invite a friend', 'add') : '').repeat(left - wait.length - inv.length);
+}
+function bannerRival(code){
+  const m = rivals().find(x => x.code === code); if (!m) return;
+  const nm = esc(m.name), got = grantRivals(), on = got.includes(m), left = GRANT_NEED - got.length, here = rivals().length === 1;
+  sheet(`<div class="stack bsheet">${sheetTop('')}<div class="pic">${crestSvg(crestOf(m), initial(m.name), 'iron', 96)}</div>
+    <h2>${on ? nm + ' counts toward your free week' : nm + ' counts after your first battle'}</h2>
+    <p class="dim s15">${on ? `${left === 1 ? '1 more rival earns' : left + ' more rivals earn'} you a free week of Dynasty.` : m.startDay === today() ? 'It ends tonight. The seal breaks tomorrow at 8 AM.' : 'The seal breaks at 8 AM the next morning.'}</p>
+    ${here ? '' : `<button class="oxbtn" onclick="closeSheet();pageState.rival='${code}';openPage('rival')">See your battle</button>`}</div>`);
+}
+function bannerInvite(code, sure){
+  const m = waiting().find(x => x.code === code); if (!m) return closeSheet();
+  const nm = esc(m.name);
+  sheet(`<div class="stack bsheet">${sheetTop('')}<div class="pic">${seal(92)}</div><h2>Waiting for ${nm} to join</h2>
+    <p class="dim s15">${sentWhen(m)}. Your battle starts the day ${nm} joins.</p>
+    ${sure ? `<p class="s15" style="margin:0 0 10px">Withdraw your challenge to ${nm}?</p><button class="ghostn red" onclick="cancelInvite('${code}', this).then(() => waiting().some(x => x.code === '${code}') || closeSheet())">Withdraw</button><button class="link" onclick="bannerInvite('${code}')">Keep it</button>`
+      : `<button class="oxbtn" onclick="shareInvite('${code}', true)">Nudge ${nm}</button><button class="link" style="color:var(--faint)" onclick="bannerInvite('${code}', true)">Withdraw challenge</button>`}</div>`);
 }
 // 2. The unlock moment, the first time the fifth rival finishes a battle.
 function grantCheck(){

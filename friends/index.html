@@ -2050,7 +2050,7 @@ function closeSheet(){ const o = $('#sheet'); if (o) { o.remove(); setTimeout(me
 // need: the name is required (handoff 66: "Make the invite" stays off until a name is typed; no "Your friend" fallback).
 function nameSheet(title, action, fn, need){
   sheet(`<div class="stack"><h2>${title}</h2><label class="faint" for="fname">What do you call them? Only you see this.</label>
-    <input type="text" id="fname" maxlength="20" placeholder="${need ? 'Their name' : 'Sam'}" autocomplete="off"><p class="faint" id="err" style="color:var(--red);margin:0"></p>
+    <input type="text" id="fname" maxlength="20" placeholder="Their name" autocomplete="off"><p class="faint" id="err" style="color:var(--red);margin:0"></p>
     <button class="main" id="go"${need ? ' disabled' : ''}>${action}</button><button class="link" onclick="closeSheet()">Cancel</button></div>`);
   const nm = () => ($('#fname').value || '').trim();
   if (need) $('#fname').oninput = () => { $('#go').disabled = !nm(); };
@@ -2593,7 +2593,7 @@ function openJoin(){
   if (!roomForOne()) return;
   sheet(`<div class="stack"><h2>Join a friend</h2><label class="faint" for="fcode">Their 6-letter code</label>
     <input type="text" class="code" id="fcode" maxlength="11" autocomplete="off" autocapitalize="characters">
-    <label class="faint" for="fname">What do you call them? Only you see this.</label><input type="text" id="fname" maxlength="20" placeholder="Sam" autocomplete="off">
+    <label class="faint" for="fname">What do you call them? Only you see this.</label><input type="text" id="fname" maxlength="20" placeholder="Their name" autocomplete="off">
     <p class="faint" id="err" style="color:var(--red);margin:0"></p><button class="main" id="go" onclick="doJoin()">Join</button><button class="link" onclick="closeSheet()">Cancel</button></div>`);
 }
 async function doJoin(){

@@ -1929,7 +1929,7 @@ function tierAdvice(id, byDay, past, hours, total, hot){
   if ((hours[at] + hours[at + 1]) / total >= .4 && !used('fortress')) return {w:'fortress', h:`Toughest stretch: ${twoHours(at)}`, t:'Fortress locks your target apps for an hour or more, whenever you choose.', b:get('Raise the drawbridge', 'Fortress')};
   const spare = save(min => Math.max(0, min - 60));
   if (id === 'red' && over.length >= 3 && !used('treasury')) return {w:'treasury', h:`Red passed an hour on ${over.length} days`,
-    t: spare ? `An allowance of 1 hour per day${spare}.` : 'An allowance of 1 hour per day locks your target apps once it runs out.', est:!!spare, b:get('Set my allowance', 'Treasury')};
+    t: spare ? `An allowance of 1 hour per day${spare}.` : '1 hour per day, then your target apps lock.', est:!!spare, b:get('Set my allowance', 'Treasury')};
   if (total >= 6 && (free ? !all : !used('sentry'))) return {w:'sentry', h:'Strikes come all day long', t: free ? 'With Dynasty, the Sentry guards all your target apps, not just one.' : 'The Sentry stands guard at every target app.', b:get('Post my Sentry', 'the full Sentry')};
   return null;
 }

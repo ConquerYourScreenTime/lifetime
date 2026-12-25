@@ -257,7 +257,7 @@ body.hasbar .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:hidden auto}
 .page .app{padding-top:calc(8px + env(safe-area-inset-top))}
 body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:50;font-size:15px;width:max-content;max-width:90vw}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:50;font-size:15px;width:max-content;max-width:90vw}
 .sw{position:relative;width:51px;height:31px;flex:none}
 .sw input{opacity:0;width:0;height:0;position:absolute}
 .sw i{position:absolute;inset:0;border-radius:16px;background:#3a3a40;transition:background .2s}
@@ -531,7 +531,8 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .offer .slots.tap{margin:9px -6px 6px;justify-content:space-between}.slots.tap>button{flex:1 1 0;min-width:0;width:auto;margin:0;padding:5px 0 4px;background:none;border:0;border-radius:12px;font-weight:400;display:block;color:inherit}.slots.tap>button:active{background:rgba(236,210,131,.12)}
 .slots.tap>button>span{display:flex;align-items:center;justify-content:center}.slots.tap i{display:block;font:500 12px/1.3 var(--text);color:#cfc6b0;margin-top:5px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slots.tap .add i{color:#ecd283}
-.bsheet{text-align:center}.bsheet .pic{display:flex;justify-content:center;margin:-22px 0 12px}.bsheet h2{margin:0;font-size:25px;text-wrap:balance}.bsheet .dim{margin:6px 0 10px}.ghostn.red{background:transparent;border:1px solid rgba(201,80,90,.55);color:var(--red)}</style>
+.bsheet{text-align:center}.bsheet .pic{display:flex;justify-content:center;margin:-22px 0 12px}.bsheet h2{margin:0;font-size:25px;text-wrap:balance}.bsheet .dim{margin:6px 0 10px}.ghostn.red{background:transparent;border:1px solid rgba(201,80,90,.55);color:var(--red)}.ways.solo{border-bottom:1px solid rgba(236,228,208,.09);margin-bottom:16px}
+.wrow{display:flex;align-items:center;gap:12px;border-top:1px solid rgba(236,228,208,.09);padding:8px 0}.wrow button.grow,.wrow button.chev{background:none;border:0;margin:0;width:auto;font-weight:400;text-align:left;color:var(--ink);min-width:0;padding:6px 0}.wrow button.chev{padding:10px 2px;color:var(--faint)}.wrow .faint{display:block;font-size:13px}.wrow .small{margin:0}</style>
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -2116,6 +2117,15 @@ function ranksEnd(){
   const n = rivalryCount(), max = maxRivals(), inv = waiting().length;
   return `<p class="faint" style="text-align:center;margin:14px 0 0">${!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty.` : n >= max ? `${n} of ${n} rivals. Your ranks are full.` : `${rivals().length} of ${max} rivals${inv ? ', ' + plural(inv, 'invite', 'invites') + ' waiting' : ''}. Your one army fights in every rivalry.`}</p>`;
 }
+// Handoff 208 (Matthew 2026-12-25): friends invited who haven't joined yet, once there's a rival: one row. One friend opens that invite, several open the list.
+const waitTap = () => waiting().length > 1 ? 'pendingSheet()' : `bannerInvite('${waiting()[0].code}')`;
+const waitSays = () => { const w = waiting(); return w.length > 1 ? [`Waiting for ${w.length} friends`, esc(listNames(w.map(m => m.name)))] : [`Waiting for ${esc(w[0].name)} to join`, sentWhen(w[0])]; };
+function waitWay(){ if (!waiting().length) return ''; const [t, l] = waitSays();
+  return `<button class="wway" onclick="${waitTap()}"><i>${seal(42)}</i><span class="grow"><b class="d clip">${t}</b><span class="dim s15 clip">${l}</span></span><span class="chev">›</span></button>`; }
+function pendingSheet(){
+  const w = waiting(); if (!w.length) return closeSheet();
+  sheet(`<div class="stack">${sheetTop('Waiting to join')}<p class="dim s15" style="margin:0 0 6px">Each battle starts the day that friend joins.</p>${w.map(m => `<div class="wrow">${seal(38)}<button class="grow" aria-label="${esc(m.name)}, ${sentWhen(m)}. Open" onclick="bannerInvite('${m.code}')"><b class="clip">${esc(m.name)}</b><span class="faint">${sentWhen(m)}</span></button><button class="small" onclick="shareInvite('${m.code}', true)">Nudge</button><button class="chev" aria-hidden="true" tabindex="-1" onclick="bannerInvite('${m.code}')">›</button></div>`).join('')}</div>`);
+}
 // Above the stage: results waiting to be opened, or before 8 AM yesterday's sealed ones.
 function sealNow(rs){
   const open = resultDay(), y = addDays(today(), -1), one = rs.length === 1;
@@ -2192,11 +2202,11 @@ function matchesView(){
   const isYest = open === addDays(today(), -1);
   const tabs = [['day', isYest ? 'Yesterday' : weekday(open)],['week', lastWk ? 'Last week' : 'This week'],['m30','30 days'],['all','All time']];
   const noneYet = !rs.some(m => Object.keys(S.res[m.code] || {}).some(d => pair(m, d)));
-  const pitch = tab === 'all' && !dynasty(), wait = waiting();
+  const pitch = tab === 'all' && !dynasty();
   return `<div class="rv">${rtop('Your rivals', true)}
     ${noneYet ? '' : `<div class="tabs">${tabs.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="pickTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`}
     ${pitch ? goldPitch() : `${tab === 'all' ? '' : sealNow(rs)}${rivalBoard(rs, tab)}
-    ${tab === 'all' ? reignExtras() : wait.length ? `<p class="lbl" style="margin:22px 0 8px">Waiting to join</p><div class="card" style="padding:4px 16px">${wait.map(waitRow).join('').replace('border-top:1px solid rgba(236,228,208,.06)', 'border-top:0')}</div>` : ''}
+    ${tab === 'all' ? reignExtras() : ''}
     ${ranksEnd()}${rpin()}`}</div>`;
 }
 // Two rivals or more: your crest with the crowns you hold, then every battle once, the leader wearing the crown.
@@ -2221,7 +2231,7 @@ function rivalBoard(rs, tab){
   const sec = (t, a, g) => a.length ? `${t ? `<p class="lbl${g ? ' gold' : ''}" style="margin:${sm ? 14 : 18}px 0 2px">${t}</p>` : ''}${a.map(row).join('')}` : '';
   return `${rstage(Math.round(S1 * 1.125) + 40, `<div class="on">${myWorn(S1, top)}</div>`)}
     <div class="rhead"><div class="d">${led.length ? `You ${past ? 'won' : 'lead'} <span class="gold">${led.length} of ${has.length}</span>` : `${plural(has.length || rs.length, 'crown', 'crowns')} to win`}</div><p class="dim s15">${line}</p></div>
-    ${grantCard()}${sec(past ? 'You won' : 'You lead', led, true)}${sec('To conquer', chase)}${rest.length ? `<div style="margin-top:${led.length || chase.length ? 30 : 8}px">${sec('', rest)}</div>` : ''}`;
+    ${waiting().length ? `<div class="ways solo">${waitWay()}</div>` : ''}${grantCard()}${sec(past ? 'You won' : 'You lead', led, true)}${sec('To conquer', chase)}${rest.length ? `<div style="margin-top:${led.length || chase.length ? 30 : 8}px">${sec('', rest)}</div>` : ''}`;
 }
 // Before the first rival: your crest against an empty shield, and the battle in three lines.
 function firstRivalView(){
@@ -2286,7 +2296,7 @@ function rivalView(){
     <div class="armies">${army('You', wk.a, d > 0 || shared)}${army(nm, wk.b, shared)}</div>
     <div class="rhead" style="margin-top:${sm ? 4 : 8}px"><b class="${d > 0 || shared ? 'gold' : ''}">${say}</b><p class="dim s15" style="margin-top:2px">${sub}</p></div>
     <div class="wk top">${strip}</div>
-    <div class="ways">${m.startDay && m.startDay <= open ? row(seal(42), 'The Chronicle', chapter ? `Week ${chapter.no}: ${chapter.title}` : 'The war begins', "openPage('chronicle')") : ''}
+    <div class="ways">${one ? waitWay() : ''}${m.startDay && m.startDay <= open ? row(seal(42), 'The Chronicle', chapter ? `Week ${chapter.no}: ${chapter.title}` : 'The war begins', "openPage('chronicle')") : ''}
       ${log.last ? row(crown(40, log.wins >= log.losses ? 'gold' : 'pewter'), 'Battle log', `${log.wins}–${log.losses} · ${champSay(m)}`, `logSheet('${m.code}')`) : ''}
       ${ever ? row(crown(40, lead >= 0 ? 'gold' : 'pewter'), 'All-time crown', !ever.n ? 'Up for grabs' : lead ? `${lead > 0 ? 'You lead' : nm + ' leads'} by ${fmt(Math.abs(lead))}` : 'Level', `allTimeSheet('${m.code}')`)
         : row(crown(40, 'pewter'), 'All-time crown', 'See who holds it with Dynasty', "openGold('record')")}</div>
@@ -2885,15 +2895,16 @@ function grantCard(){
 // Handoff 206 (Matthew 2026-12-25): every place in the row can be tapped: a rival tells when they count, a seal is an invite not answered yet, a plus sends a new one.
 function bannerSlots(got, wait, left, w, slot){
   const inv = waiting().slice(0, left - wait.length), room = rivalryCount() < maxRivals(), h = Math.round(w * 1.125);
+  const nm = m => esc(m.name === 'Your friend' ? 'Friend' : m.name);   // the row has room for one short word
   const b = (pic, name, tap, say, cls = '') => `<button class="${cls}" aria-label="${say}" onclick="${tap}"><span style="height:${h}px">${pic}</span><i>${name}</i></button>`;
-  return got.map(m => b(crestSvg(crestOf(m), initial(m.name), 'iron', w), esc(m.name), `bannerRival('${m.code}')`, esc(m.name) + ', counts')).join('')
-    + wait.map(m => b(`<span style="opacity:.45">${crestSvg(crestOf(m), initial(m.name), 'iron', w)}</span>`, esc(m.name), `bannerRival('${m.code}')`, esc(m.name) + ', first battle not finished')).join('')
-    + inv.map(m => b(seal(w - 2), esc(m.name), `bannerInvite('${m.code}')`, 'Waiting for ' + esc(m.name) + ' to join')).join('')
+  return got.map(m => b(crestSvg(crestOf(m), initial(m.name), 'iron', w), nm(m), `bannerRival('${m.code}')`, esc(m.name) + ', counts')).join('')
+    + wait.map(m => b(`<span style="opacity:.45">${crestSvg(crestOf(m), initial(m.name), 'iron', w)}</span>`, nm(m), `bannerRival('${m.code}')`, esc(m.name) + ', first battle not finished')).join('')
+    + inv.map(m => b(seal(w - 2), nm(m), `bannerInvite('${m.code}')`, 'Waiting for ' + esc(m.name) + ' to join')).join('')
     + (room ? b(slot, 'Invite', 'newInvite()', 'Invite a friend', 'add') : '').repeat(left - wait.length - inv.length);
 }
 function bannerRival(code){
-  const m = rivals().find(x => x.code === code); if (!m) return;
-  const nm = esc(m.name), got = grantRivals(), on = got.includes(m), left = GRANT_NEED - got.length, here = rivals().length === 1;
+  const m = S.matches.find(x => x.code === code); if (!m) return;   // a rivalry that ended still counts, but has no battle to see
+  const nm = esc(m.name), got = grantRivals(), on = got.includes(m), left = GRANT_NEED - got.length, here = m.ended || rivals().length === 1;
   sheet(`<div class="stack bsheet">${sheetTop('')}<div class="pic">${crestSvg(crestOf(m), initial(m.name), 'iron', 96)}</div>
     <h2>${on ? nm + ' counts toward your free week' : nm + ' counts after your first battle'}</h2>
     <p class="dim s15">${on ? `${left === 1 ? '1 more rival earns' : left + ' more rivals earn'} you a free week of Dynasty.` : m.startDay === today() ? 'It ends tonight. The seal breaks tomorrow at 8 AM.' : 'The seal breaks at 8 AM the next morning.'}</p>

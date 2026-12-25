@@ -1742,7 +1742,7 @@ function ordersCard(){
   const say = {
     challenge: ['Challenge a friend', 'The day they join, your first battle begins.', `<div class="tvs" style="margin-bottom:8px">${crestSvg(myCrest(), 'Y', 'gold', 58)}<span class="d gold">vs</span>${unknownSlot()}</div>`,
       '<button class="oxbtn" onclick="orderGo(\'challenge\')">Challenge a friend</button><button class="link" onclick="openJoin()">I have a code from a friend</button>'],
-    sentry: ['Post your Sentry', dynasty() ? 'Guard all your targets at once.' : 'Guard the app that takes the most soldiers.', `<img src="weapons/sentry-576.webp" alt="" width="${w}" height="${w}">`, dynasty() ? 'Post my Sentry' : 'Choose one app to guard'],
+    sentry: ['Post your Sentry', dynasty() ? 'Guard all your target apps at once.' : 'Guard the app that takes the most soldiers.', `<img src="weapons/sentry-576.webp" alt="" width="${w}" height="${w}">`, dynasty() ? 'Post my Sentry' : 'Choose one app to guard'],
     heard: ['Hear who won', 'A notification at 8 AM.', `<img src="setup/seal.webp" alt="" width="${w}" height="${w}">`, 'Turn on battle result alerts'],
     medal: ['Win your first medal', q ? esc(q.name) + '.' + (ql && ql !== 'Checking…' ? ' ' + ql + '.' : '') : 'Tomorrow brings new side quests.', medal(qk, false, 96), 'See my side quests']};
   const [t, d, pic, btn] = say[now];
@@ -1926,11 +1926,11 @@ function tierAdvice(id, byDay, past, hours, total, hot){
   const saved = save((min, i) => STEP * byDay[i].reduce((a, n, h) => a + (h >= from || h < 7 ? n : 0), 0)), all = W && W.sentry && W.sentry.mode === 'all';
   if (late / total >= .3 && !used('ceasefire')) return {w:'ceasefire', h:`${from < 21 ? 'Evenings' : 'Late nights'} cost you ${late / total >= .5 ? 'most' : 'soldiers'}`,
     t:`A Ceasefire from ${hour12(from)}${saved ? saved + '.' : ' puts your apps to rest every night.'}`, est:!!saved, b:get('Schedule a Ceasefire', 'Ceasefire')};
-  if ((hours[at] + hours[at + 1]) / total >= .4 && !used('fortress')) return {w:'fortress', h:`Toughest stretch: ${twoHours(at)}`, t:'Fortress locks your targets for an hour or more, whenever you choose.', b:get('Raise the drawbridge', 'Fortress')};
+  if ((hours[at] + hours[at + 1]) / total >= .4 && !used('fortress')) return {w:'fortress', h:`Toughest stretch: ${twoHours(at)}`, t:'Fortress locks your target apps for an hour or more, whenever you choose.', b:get('Raise the drawbridge', 'Fortress')};
   const spare = save(min => Math.max(0, min - 60));
   if (id === 'red' && over.length >= 3 && !used('treasury')) return {w:'treasury', h:`Red passed an hour on ${over.length} days`,
-    t: spare ? `An allowance of 1 hour per day${spare}.` : 'An allowance of 1 hour per day locks your targets once it runs out.', est:!!spare, b:get('Set my allowance', 'Treasury')};
-  if (total >= 6 && (free ? !all : !used('sentry'))) return {w:'sentry', h:'Strikes come all day long', t: free ? 'With Dynasty, the Sentry guards all your targets, not just one.' : 'The Sentry stands guard at every target.', b:get('Post my Sentry', 'the full Sentry')};
+    t: spare ? `An allowance of 1 hour per day${spare}.` : 'An allowance of 1 hour per day locks your target apps once it runs out.', est:!!spare, b:get('Set my allowance', 'Treasury')};
+  if (total >= 6 && (free ? !all : !used('sentry'))) return {w:'sentry', h:'Strikes come all day long', t: free ? 'With Dynasty, the Sentry guards all your target apps, not just one.' : 'The Sentry stands guard at every target app.', b:get('Post my Sentry', 'the full Sentry')};
   return null;
 }
 // The Lawyer's words for every estimate (2026-12-24): the most it could have been, rounded down. '' when it's too little to name.
@@ -2463,8 +2463,8 @@ function goldPick(p){ goldPlan = p; fx('tap'); goldRedraw(); }
 const stageWeapon = (id, s, x, y, z) => `<img class="wp" src="${weaponSrc(id, s)}" alt="" style="width:${s}px;left:calc(50% + ${x - s / 2}px);top:calc(var(--f) + ${y - s}px);z-index:${z}">`;
 const fiveWeapons = k => [['ceasefire', 122, -78, -32, 0], ['herald', 112, 76, -46, 0], ['banish', 98, -122, -2, 1], ['treasury', 84, 114, 2, 2], ['fortress', 138, 0, 4, 1]].map(([id, s, x, y, z]) => stageWeapon(id, s * k, x * k, y * k, z)).join('');
 // From a locked weapon: its own headline (handoff 167.1). The Royal Advisor is free, so it has none.
-const GOLD_WEAPON = {fortress:['Raise the Fortress.', 'Lock your targets until the gates open.'], ceasefire:['Call a Ceasefire.', 'Your targets stand down at set times.'], banish:['Banish your targets.', 'One tap, and they\'re gone until morning.'],
-  treasury:['Guard your Treasury.', 'Set a daily allowance for your targets.'], herald:['Hear the Herald.', 'A midday check-in on your army.'], sentry:['Guard every target.', 'The Sentry watches them all, not just one app.']};
+const GOLD_WEAPON = {fortress:['Raise the Fortress.', 'Lock your target apps until the gates open.'], ceasefire:['Call a Ceasefire.', 'Your target apps stand down at set times.'], banish:['Banish your target apps.', 'One tap, and they\'re gone until morning.'],
+  treasury:['Guard your Treasury.', 'Set a daily allowance for your target apps.'], herald:['Hear the Herald.', 'A midday check-in on your army.'], sentry:['Guard every target.', 'The Sentry watches them all, not just one app.']};
 function goldArt(from, weapon){
   const k = innerHeight <= 740 ? .66 : 1;
   if (from === 'record') return `<div class="cw">${crown(k < 1 ? 80 : 128, 'gold')}</div>`;
@@ -2476,7 +2476,7 @@ function goldArt(from, weapon){
 function goldWords(){
   // A free week's record carries over when the player subscribes, so "from today" is only for a first Dynasty.
   const had = !!S.dynastySince, book = 'All-time crown and record book';
-  const B = {lock:['Lock your targets', 'For hours, overnight, or on a schedule.'], five:['Five more weapons', 'Lock targets for hours, overnight and more.'], sentry:['The Sentry on every target', 'Free play guards one app.'], rivals:['Up to 12 rivals', 'Free play holds 6.'],
+  const B = {lock:['Lock your target apps', 'For hours, overnight, or on a schedule.'], five:['Five more weapons', 'Lock target apps for hours or overnight.'], sentry:['The Sentry on every target app', 'Free play guards one app.'], rivals:['Up to 12 rivals', 'Free play holds 6.'],
     book:[book, had ? 'Free play shows the last 30 days.' : goldFrom === 'record' ? 'Counting from the day you start Dynasty.' : 'Counts from today. Free play shows 30 days.']};
   const [h, s, list] = goldFrom === 'keep' ? ['Keep your Dynasty.', grantActive() ? `Your free week ends ${new Date(S.grant.end).toLocaleDateString('en-US', {weekday:'long'})}.` : 'Your free week has ended.', ['lock', 'sentry', 'book', 'rivals']]
     : goldFrom === 'record' ? ['Keep your crowns.', 'Free play shows the last 30 days. Dynasty keeps every crown from today on.', ['book', 'five', 'sentry']]
@@ -3253,7 +3253,7 @@ function weaponLine(id){
   const ps = openPasses();
   if (id === 'sentry' && ps.length) return [`<span style="color:var(--ink)">Pass open · ${passLeft(ps[0])} left</span>`, ps.length > 1 ? ps.length + ' passes' : '1 pass', true];
   switch (id) {
-    case 'sentry': return sen.mode === 'all' ? ['Guarding all your targets', 'On', true]
+    case 'sentry': return sen.mode === 'all' ? ['Guarding all your target apps', 'On', true]
       : dy ? ['The Sentry is off', 'Off']
       : sen.mode === 'one' && sen.apps ? ['A 5-second pause before one app', 'On', true] : ['A 5-second pause before one app', 'Off'];
     case 'missions': { const m = missionsToday(); return ['Daily goals that earn medals', m.filter(x => x.state === 'done').length + ' of 3 today']; }
@@ -3261,12 +3261,12 @@ function weaponLine(id){
       return s.fortress > nowSec() ? ['Drawbridge up · ' + fortLeft(s.fortress) + ' left', `<span class="faint" style="display:block;font-size:12px;font-weight:400">Gates open</span><b class="gold s15">${clock(s.fortress)}</b>`, true] : ['Raise the drawbridge for up to 8 hours', '']; }
     case 'ceasefire': {
       const on = (s.cease || []).filter(c => c.on);
-      if (s.ceaseOn) return ['Your targets are locked for now', 'On now', true];
-      return [on.length ? on.map(c => c.name).join(' and ') + (on.length === 1 ? ' hours' : '') : 'Your apps stand down at set times', on.length ? 'Next ' + hhmm(nextCease(on)) : 'Off'];
+      if (s.ceaseOn) return ['Your target apps are locked for now', 'On now', true];
+      return [on.length ? on.map(c => c.name).join(' and ') + (on.length === 1 ? ' hours' : '') : 'Your target apps stand down at set times', on.length ? 'Next ' + hhmm(nextCease(on)) : 'Off'];
     }
-    case 'banish': return s.banish > nowSec() ? ['Your targets are locked', 'Until ' + clock(s.banish), true] : ['Lock your targets until morning', ''];
-    case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your targets lock after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - (s.treasuryUsed || 0)) + ' min left'])
-      : ['A daily allowance for your targets', 'Off'];
+    case 'banish': return s.banish > nowSec() ? ['Your target apps are locked', 'Until ' + clock(s.banish), true] : ['Lock your target apps until morning', ''];
+    case 'treasury': return s.treasuryNow ? (s.treasuryOut ? ['Allowance spent', 'Locked till midnight', true] : ['Your target apps lock after ' + hm(s.treasuryNow) + ' a day', Math.max(0, s.treasuryNow - (s.treasuryUsed || 0)) + ' min left'])
+      : ['A daily allowance for your target apps', 'Off'];
     case 'advisor': return ['Your week in review', 'Report Monday'];
     case 'herald': return ['A midday check-in on your army', s.herald ? hhmm(s.heraldAt) : 'Off'];
   }
@@ -3283,9 +3283,9 @@ function fortLeft(until){ const l = Math.max(0, Math.round((until - nowSec()) / 
 // Where each picture meets the floor, as a share of its height. The Herald's trumpet floats a little above it.
 const FLOOR = {sentry:.945, fortress:.945, banish:.962, ceasefire:.985, treasury:.93, herald:.86, advisor:.955};
 const TITLE = {sentry:'The Sentry', advisor:'Royal Advisor'};
-const WEAPON_LINE = {sentry:'Five seconds to think before a target opens.', fortress:'Lock your targets until the gates open.',
-  ceasefire:'Your apps stand down at set times, every day.', banish:'One tap, and your targets are gone until morning.',
-  treasury:'A daily allowance for your targets.', herald:'A midday check-in on your army.', advisor:'Your week in review, every Monday.'};
+const WEAPON_LINE = {sentry:'Five seconds to think before a target app opens.', fortress:'Lock your target apps until the gates open.',
+  ceasefire:'Your target apps stand down at set times.', banish:'One tap banishes your target apps until morning.',
+  treasury:'A daily allowance for your target apps.', herald:'A midday check-in on your army.', advisor:'Your week in review, every Monday.'};
 const unlocked = id => dynasty() || !!WEAPONS.find(w => w.id === id).free;
 // A weapon's words and controls: its name, one line, then the big number and the buttons.
 const armLine = (id, st) => st.status ? `<div class="stt">${st.status}</div>` : `<div class="sub">${st.says || WEAPON_LINE[id]}</div>`;
@@ -3407,7 +3407,7 @@ function stageOf(id){
       if (s.fortress > nowSec()) return {lit:true, status:'The drawbridge is up', big:`<span data-left="${s.fortress}">${fortLeft(s.fortress)}</span>`, under:'Gates open at ' + clock(s.fortress), body:ghost('Lower the drawbridge', 'leaveWall()')};
       return {body:`<div class="picks four p3d">${[1, 2, 4].map(n => `<button class="${!(pageState.fort || {}).custom && (pageState.fort || {n:2}).n === n ? 'on' : ''}" onclick="pageState.fort={n:${n}};repaint()"><b class="d">${n}</b><span>${n === 1 ? 'hour' : 'hours'}</span></button>`).join('')}${fortTile()}</div>` + mainBtn('Raise the drawbridge', 'raiseWall()')};
     case 'banish':
-      if (s.banish > nowSec()) return {lit:true, status:'Your targets are banished', big:'until ' + hmClock(secMin(s.banish)), under:'Gone until morning.', body:ghost('Call them back', 'banishBack()')};
+      if (s.banish > nowSec()) return {lit:true, status:'Your target apps are banished', big:'until ' + hmClock(secMin(s.banish)), under:'Gone until morning.', body:ghost('Call them back', 'banishBack()')};
       return {body:arow('Morning starts at', '', `<span class="d">${hhmm2(s.morning || 420)} ›</span>`, 'morningSheet()') + mainBtn('Banish until ' + hhmm(s.morning || 420), 'banishNow()')};
     case 'ceasefire': return ceaseStage(s);
     case 'treasury': return treasuryStage(s);
@@ -3424,7 +3424,7 @@ function sentryStage(s){
   const sen = s.sentry || {}, dy = dynasty(), ps = openPasses(), on = dy ? sen.mode === 'all' : sen.mode === 'one' && !!sen.apps, held = (s.holds || {})[today()];
   const status = ps.length ? 'Pass open' : on ? 'On guard' + (held ? ' · Held ' + (held === 1 ? 'once' : held + ' times') : '') : '';
   const pass = ps.length ? `<button class="arow" onclick="passSheet()"><span class="row grow" style="gap:12px;min-width:0">${guardBox('pass', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('pass', 0, 'title', 'height:20px;font-size:16px')}<span class="faint">Guarded again at ${clock(ps[0].until)}</span></span></span><span class="d">${passLeft(ps[0])} ›</span></button>` : '';
-  if (dy) return {lit:on, status, body:pass + arow('Guard all your targets', '', swt(on, "sentryMode(this.checked ? 'all' : 'off')"))};
+  if (dy) return {lit:on, status, body:pass + arow('Guard all your target apps', '', swt(on, "sentryMode(this.checked ? 'all' : 'off')"))};
   // Free play (handoff 189): the app's own row changes it, in Apple's list. The switch works by itself.
   const app = sen.apps ? `<div class="arow" onclick="if(!event.target.closest('.sw'))sentryPick()"><button class="plain row grow" style="gap:12px;min-width:0;padding:0;text-align:left;color:inherit;font:inherit">${guardBox('sentry', 0, 'icon', 'width:36px;height:36px;border-radius:9px;flex:none')}<span class="grow" style="min-width:0">${guardBox('sentry', 0, 'title', 'height:20px;font-size:16px')}<span class="faint">Tap to change</span></span></button>${swt(sen.mode !== 'off', "sentryMode(this.checked ? 'one' : 'off')")}</div>` : '';
   return {lit:on, status, body:pass + app + (sen.apps ? '' : mainBtn('Choose one app to guard', 'sentryPick()')),
@@ -3441,7 +3441,7 @@ function ceaseStage(s){
   const list = s.cease && s.cease.length ? s.cease : CEASE_DEFAULT, starts = list.map((c, i) => ({c, i, d:ceaseStart(c)}));
   const next = starts.filter(x => x.c.on && x.d).sort((a, b) => a.d - b.d)[0], note = s.ceasePending ? 'Your changes start tomorrow.' : '';
   if (s.ceaseOn) { const c = ceaseNow(list), end = s.ceaseEnds ? secMin(s.ceaseEnds) : c ? c.end : 0;
-    return {lit:true, status:'Ceasefire in force', big:'until ' + hmClock(end), under:note || `${c ? esc(c.name) + ' ceasefire. ' : ''}Your targets stand down.`, body:`<div class="two">${ghost('End it early', 'ceaseEndEarly()') + ghost("Edit ›", "ceaseAll()")}</div>`}; }
+    return {lit:true, status:'Ceasefire in force', big:'until ' + hmClock(end), under:note || `${c ? esc(c.name) + ' ceasefire. ' : ''}Your target apps stand down.`, body:`<div class="two">${ghost('End it early', 'ceaseEndEarly()') + ghost("Edit ›", "ceaseAll()")}</div>`}; }
   const x = next || starts[0], more = list.length - 1, ds = next && dayStr(next.d);
   const when = !next ? '' : (ds === today() ? '' : ds === addDays(today(), 1) ? 'tomorrow ' : weekday(ds) + ' ') + 'at ' + hhmm(next.c.start);
   return {lit:!!next, says:note, status:next && !note ? 'Next ' + when : '',
@@ -3468,8 +3468,8 @@ const treasuryBtn = () => { const v = pageState.allow || W.treasury || 60; retur
 function treasuryStage(s){
   const tm = s.treasury || 0, now = s.treasuryNow || 0, note = tm !== now ? 'Your change starts tomorrow.' : '';   // in place of the small line, so the weapon keeps its size (189)
   if (!tm && !now) return {body:treasuryPicks('repaint()') + treasuryBtn()};
-  if (s.treasuryOut) return {lit:true, status:'The Treasury is closed', big:'Spent', under:note || 'Your targets are locked until midnight.', body:ghost('Open the treasury for today', 'treasuryOpenEarly()')};
-  return {lit:!!now, status:now ? 'The Treasury is guarded' : 'Starts tomorrow', big:hmShort2(now || tm), under:note || 'per day, then your targets lock until midnight.', body:ghost('Change the allowance', 'treasurySheet()')};
+  if (s.treasuryOut) return {lit:true, status:'The Treasury is closed', big:'Spent', under:note || 'Your target apps are locked until midnight.', body:ghost('Open the treasury for today', 'treasuryOpenEarly()')};
+  return {lit:!!now, status:now ? 'The Treasury is guarded' : 'Starts tomorrow', big:hmShort2(now || tm), under:note || 'per day, then target apps lock until midnight.', body:ghost('Change the allowance', 'treasurySheet()')};
 }
 function treasurySheet(){
   sheet(`<i hidden data-again="treasury"></i><div class="stack"><h2 style="margin:0">Your daily allowance</h2>${treasuryPicks('treasurySheet()')}<div>${treasuryBtn()}</div>
@@ -3547,7 +3547,7 @@ function guardSheet(wn, all){
   const tile = i => `<div>${guardBox(key, i, 'icon')}${guardBox(key, i, 'title', 'flex:1;min-width:0;height:20px;font-size:15px')}</div>`, more = !all && n > 8;
   const edit = (label, w) => `<button class="main" onclick="closeSheet();pickWeaponList(${w ? `'${w}'` : ''})">${label}</button>`;
   sheet(`<button class="ib x" onclick="closeSheet()" aria-label="Close">×</button><img src="weapons/target-240.webp" alt="" decoding="sync" width="78" height="78">
-    <h2>${l.own ? LIST_WNAMES[id] + ' targets' : 'Your targets'}</h2><p class="dim s15">${l.own ? `Only ${the} aims at these.` : 'What your weapons aim at.'}</p>
+    <h2>${l.own ? LIST_WNAMES[id] + ' targets' : 'Your targets'}</h2><p class="dim s15">${l.own ? `Only ${the} aims at these.` : 'The apps your weapons aim at.'}</p>
     <div class="tiles2">${Array.from({length:more ? 8 : n}, (_, i) => tile(i)).join('')}</div>${more ? `<button class="link" onclick="guardSheet('${wn}', true)">Show all ${n}</button>` : ''}
     ${l.own ? '' : `<p class="lbl">Aimed at by</p><div class="aims">${aimedBy()}</div>`}${keptOpen(l.own ? wn : '', l)}
     <div class="pin">${l.own ? edit('Edit these targets', wn) : edit('Edit your targets')}</div>
@@ -3699,7 +3699,7 @@ function ceaseDelete(){
 }
 function ceaseDeleteNow(){ const i = ceaseDraft.i, list = ceaseList(); list.splice(i, 1); ceaseDraft = null; closeSheet(); saveCease(list); }
 // ---------- Early exits (handoff 43): every lock can be lifted, after a 10-second wait (handoff 117.1) ----------
-const banishBack = () => waitSheet({lbl:'Your targets are banished', big:S.banAt ? 'Banished for ' + heldFor(S.banAt) : '', q:'Call them back early?', line:'Your apps return from exile in {t}', btn:'Call them back', act:() => ST.banishStop()});
+const banishBack = () => waitSheet({lbl:'Your target apps are banished', big:S.banAt ? 'Banished for ' + heldFor(S.banAt) : '', q:'Call them back early?', line:'Your apps return from exile in {t}', btn:'Call them back', act:() => ST.banishStop()});
 const ceaseEndEarly = () => { const l = W.cease && W.cease.length ? W.cease : CEASE_DEFAULT, c = ceaseNow(l);
   let since = 0; if (c) { const d = new Date(), now = d.getHours() * 60 + d.getMinutes(); since = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000 + c.start * 60 - (c.start > now ? 86400 : 0); }
   waitSheet({lbl:'Ceasefire in force', big:since ? 'Ceasefire held for ' + heldFor(since) : '', q:'End this ceasefire early?', line:'The ceasefire ends in {t}. ' + ceaseAgain(l), btn:c && c.start >= 1080 ? 'End it for tonight' : 'End it for now', act:() => ST.ceaseEndNow()}); };
@@ -3942,15 +3942,15 @@ function advisorPlan(wk){
   const two = h => h === b || h === b + 1, block = sum(L.hrs, two), day = [...L.days].sort((x, y) => y.lost - x.lost)[0], over = wk.days.filter(d => (wk.day(d).red || 0) > 60).length;
   const cease = (start, end) => ({w:'ceasefire', name:'Ceasefire', own:'Set a Ceasefire for ' + hour12(start), tap:`advisorCease(${start * 60},${end * 60})`, full:ceaseListFull()});
   const p = late / T >= .3 ? {h:`${from < 21 ? 'Evenings' : 'Late nights'} cost you ${late / T >= .5 ? 'most' : 'soldiers'}`, say:`After ${hour12(from)}, the enemy captured ${of(late)}.`, hot:isLate,
-      counsel:`Finish by ${hour12(from)}, and those soldiers stay yours.`, does:`Locks your targets from ${hour12(from)} on its own.`, ...cease(from, 7), held:ceaseHolds(L, isLate)}
+      counsel:`Finish by ${hour12(from)}, and those soldiers stay yours.`, does:`Locks your target apps from ${hour12(from)} on its own.`, ...cease(from, 7), held:ceaseHolds(L, isLate)}
     : block / T >= .4 ? {h:`Most strikes came from ${twoHours(b)}`, say:`Those two hours cost you ${of(block)}.`, hot:two,
-      counsel:`Fill ${twoHours(b)} with something you enjoy, and win those hours back.`, does:`Locks your targets from ${twoHours(b)}, every day you choose.`, ...cease(b, b + 2), held:ceaseHolds(L, two)}
+      counsel:`Fill ${twoHours(b)} with something you enjoy, and win those hours back.`, does:`Locks your target apps from ${twoHours(b)}, every day you choose.`, ...cease(b, b + 2), held:ceaseHolds(L, two)}
     : day.lost / T >= .4 ? {h:`${weekday(day.d)} was the hard battle`, say:`That one day cost you ${of(day.lost)}.`, counsel:`Win back ${weekday(day.d)}, and your whole week grows stronger.`,
-      w:'fortress', name:'Fortress', does:'When a day starts to slip, it locks your targets for as long as you choose.', own:'See Fortress', tap:"openWeapon('fortress')", held:s.fortress > nowSec()}
+      w:'fortress', name:'Fortress', does:'When a day starts to slip, it locks your target apps for as long as you choose.', own:'See Fortress', tap:"openWeapon('fortress')", held:s.fortress > nowSec()}
     : over >= 3 ? {h:`Red passed an hour on ${over} days`, say:'No single hour did it. It added up slowly.', hot:none, counsel:'Keep Red under an hour per day, and your army grows.',
-      w:'treasury', name:'Treasury', does:'Gives your targets a daily allowance of 1 hour, then locks them until midnight.', own:'Set my allowance', tap:'advisorAllowance()', held:s.treasury > 0 && s.treasury <= 60}
-    : {h:'Strikes came all day long', say:'No single hour or day did it. Many small ones did.', hot:none, counsel: free ? 'Rest one Red app this week, and keep more soldiers.' : 'Post your Sentry at every target, and hold the line.',
-      w:'sentry', name: free ? 'The Sentry, at every gate' : 'The Sentry', does: free ? 'Free guards one app. With Dynasty it guards all your targets.' : 'Five seconds to think before any target opens.', own:'Post my Sentry', tap:"openWeapon('sentry')", held:sen.mode === 'all'};
+      w:'treasury', name:'Treasury', does:'Gives your target apps a daily allowance of 1 hour, then locks them until midnight.', own:'Set my allowance', tap:'advisorAllowance()', held:s.treasury > 0 && s.treasury <= 60}
+    : {h:'Strikes came all day long', say:'No single hour or day did it. Many small ones did.', hot:none, counsel: free ? 'Rest one Red app this week, and keep more soldiers.' : 'Post your Sentry at every target app, and hold the line.',
+      w:'sentry', name: free ? 'The Sentry, at every gate' : 'The Sentry', does: free ? 'Free guards one app. With Dynasty it guards all your target apps.' : 'Five seconds to think before any target app opens.', own:'Post my Sentry', tap:"openWeapon('sentry')", held:sen.mode === 'all'};
   p.L = L;
   if (!(sen.mode === 'all' || sen.mode === 'one' && sen.apps)) return {...p, counsel:'Post your Sentry at your top Red app, and hold the line.', w:'sentry', name:'The Sentry', does:'Five seconds to think before it opens. Free every day.', btn:'Post the Sentry', tap:"openWeapon('sentry')"};
   if (!free) return p.held ? {...p, w:'', counsel:`Your ${p.name.replace('The ', '')} is already on it. Hold the line.`} : p.full ? {...p, w:''} : {...p, btn:p.own};

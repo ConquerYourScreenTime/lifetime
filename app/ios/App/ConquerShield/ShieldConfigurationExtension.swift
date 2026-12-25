@@ -71,8 +71,8 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private func build(_ token: ApplicationToken?, category: ActivityCategoryToken?, name: String?, web: WebDomainToken? = nil) -> ShieldConfiguration {
         switch Weapons.why(token, category: category, web: web) {
         // Handoff 59 titles and lines.
-        case .fortress(let u): return locked("ShieldFortress", "Fortress holds", "Your targets are locked until \(Weapons.clock(u)).")
-        case .banish(let u): return locked("ShieldBanish", "Banished", name.map { "\($0) is banished until \(Weapons.clock(u))." } ?? "Your targets are banished until \(Weapons.clock(u)).")
+        case .fortress(let u): return locked("ShieldFortress", "Fortress holds", "Your target apps are locked until \(Weapons.clock(u)).")
+        case .banish(let u): return locked("ShieldBanish", "Banished", name.map { "\($0) is banished until \(Weapons.clock(u))." } ?? "Your target apps are banished until \(Weapons.clock(u)).")
         case .ceasefire(let u): let who = name.flatMap { $0.isEmpty ? nil : $0 } ?? "This app"   // 59.6: tailored to the guarded app
             return locked("ShieldCeasefire", "Ceasefire in force", u.map { "\(who) stands down until \(Weapons.clock($0))." } ?? "\(who) stands down for now.")   // 71.1
         case .treasury: return locked("ShieldTreasury", "The Treasury is closed", "Today's time is spent. It reopens at midnight.")

@@ -547,7 +547,11 @@ input.tm::-webkit-calendar-picker-indicator{display:none}
 // Privacy: minutes per tier stay on this phone. Only the day's points total goes online, after the day ends,
 // once per match, tied to an anonymous player ID and the match code. No names: you name your rivals on your own phone.
 // =====================================================================================
-const IS_APP = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+// Test builds (Matthew 2026-12-25): Settings can play setup again as a new player. The page reloads with its own save, the pretend
+// Screen Time below and no server, so the player's own battles, apps and weapons are never touched. Closing the app also ends it.
+const REPLAY = (() => { try { return sessionStorage.getItem('conquer-replay') === '1'; } catch(e){ return false; } })();
+const IS_APP = NATIVE && !REPLAY;
 const CFG = window.FRIENDS_CONFIG || {};
 const BANK = 1000, STEP = 15, REVEAL_HOUR = 8, MAX_RIVALS = 6, KEEP_DAYS = 40;
 const TIERS = [
@@ -557,7 +561,7 @@ const TIERS = [
 // How many of each Apple should report back: Safari is an app, the rest are categories.
 TIERS[0].want = {categories:2, apps:0}; TIERS[1].want = {categories:2, apps:1};
 const PICK_TICKS = {red:['Social','Entertainment'], orange:['Games','Shopping & Food','Safari (search for it)']};
-const KEY = 'blip-friends';
+const KEY = REPLAY ? 'conquer-replay-save' : 'blip-friends';
 const AV_COLORS = ['#5b6b8a','#7a5b8a','#5b8a7a','#8a6a5b','#6a7a5b','#8a5b64'];
 const PRACTICE_NAMES = ['Pat','Robin','Casey','Jamie','Drew','Quinn','Avery','Riley','Morgan','Sage','Blake','Rowan'];   // T2-P10: 12, one per rival slot
 
@@ -633,7 +637,7 @@ const ICON = {
 // ---------- native bridge (no bundler, talk to the bridge directly) ----------
 function nativePlugin(name){
   const C = window.Capacitor;
-  if (!IS_APP || !C) return null;
+  if (!NATIVE || !C) return null;
   if (C.registerPlugin) return C.registerPlugin(name);
   if (!C.nativePromise) return (C.Plugins && C.Plugins[name]) || null;
   nativePlugin.cache = nativePlugin.cache || {};
@@ -702,8 +706,12 @@ const fakeST = {
   async heraldSet({on, at}){ const w = this._w(); w.herald = on; if (at) w.heraldAt = at; save(); return {on}; },
   async redHours({days}){ const out = {}; for (let i = 0; i < days; i++) { const d = addDays(today(), -i), m = this._d().min[d] || {}; out[d] = {red:m.red || (i ? 30 + (i * 17) % 60 : 0), orange:m.orange || 0, hours: i ? {[String(19 + i % 4)]: 30 + (i * 17) % 60} : {}}; } return {days:out, redLast:0, redOn:true, pastCounts:true, redSince:nowSec() - 86400 * 3, readAt:nowSec()}; },
 };
-const ST = nativePlugin('ScreenTime') || fakeST;
-const Prefs = nativePlugin('Preferences');
+const ST = (!REPLAY && nativePlugin('ScreenTime')) || fakeST;
+const Prefs = REPLAY ? null : nativePlugin('Preferences');
+if (REPLAY && NATIVE) fakeST.haptic = o => nativePlugin('ScreenTime').haptic(o);   // the only thing a replay asks the phone for
+function replayClear(){ ['conquer-replay-save', 'conquer-fake-keychain', 'conquer-fake-icloud'].forEach(k => localStorage.removeItem(k)); }
+function replayStart(){ replayClear(); sessionStorage.setItem('conquer-replay', '1'); location.reload(); }
+function replayEnd(){ replayClear(); sessionStorage.removeItem('conquer-replay'); location.reload(); }
 
 // ---------- save ----------
 let S = null;
@@ -871,6 +879,11 @@ const Net = {
   dec(doc){ if (!doc || !doc.fields) return null; const o = {}; for (const k in doc.fields) { const v = doc.fields[k]; o[k] = 'integerValue' in v ? Number(v.integerValue) : 'booleanValue' in v ? v.booleanValue : 'stringValue' in v ? v.stringValue : v.timestampValue; } o._name = doc.name; return o; },
   mask(keys){ return keys.map(k => 'updateMask.fieldPaths=' + k).join('&'); },
 };
+// In a replay the server is pretend: any 6-letter code is a friend's open invite, and nothing is sent.
+if (REPLAY) {
+  Net.signIn = async () => { S.me = S.me || {uid:'replay'}; };
+  Net.call = async (method, path) => method === 'GET' && /^matches\/\w+$/.test(path) ? Net.enc({a:S.matches.some(m => path.endsWith(m.code)) ? 'replay' : 'friend', b:'', startDay:'', ended:false}) : method === 'GET' ? null : {};
+}
 // ---------- history protection, part 1 (Game Mechanics plan, 2026-11-30) ----------
 // iCloud Keychain keeps the anonymous sign-in, so a new or reset iPhone on the same Apple ID gets the same army back.
 // The synced item lives in the player's own iCloud Keychain (end-to-end encrypted by Apple), never on our server.
@@ -1351,7 +1364,7 @@ function render(){
 // (sandbox receipt), so S.testflight alone would show reviewers the test tools, including the free Dynasty switch.
 // Set it back to false for TestFlight-only builds that need the test tools.
 const STORE_BUILD = false;
-function testMode(){ return !IS_APP || (!STORE_BUILD && S.testflight); }
+function testMode(){ return !REPLAY && (!IS_APP || (!STORE_BUILD && S.testflight)); }
 
 // ---------- welcome, invitation and setup ----------
 // Handoff 171 (Matthew 2026-12-23): setup on the lit stage. Ids and handlers are the same as before; only the look changed,
@@ -1699,7 +1712,7 @@ function todayView(){
   ${come((first ? '' : notifyBar() + grantChip()) + scoreBanner() + (first ? '' : newYearCard()) + (tierInfo && tierInfo.pending ? '<p class="faint">Your app color changes start tomorrow.</p>' : ''))}
   ${first ? come(firstMorning()) + come(ordersCard()) + come(firstRivalCard()) : come(todayBattle()) + come(ordersCard()) + come(rivalToday() || nextRivalCard()) + come(advisorCard()) + come(todayMissions()) + come(todayWeapons())}
   </div>
-  ${!IS_APP ? demoTools() : ''}`;
+  ${!IS_APP && !REPLAY ? demoTools() : ''}`;
 }
 // ---------- first orders (handoff 171) ----------
 // S.orders: the orders done so far, and heard:'off' when Apple's answer was Don't Allow. It is there only for players who set
@@ -2585,6 +2598,7 @@ const INVITE_URL = 'https://conqueryourscreentime.github.io/conquer/invite.html?
 // nudge: re-sending a waiting invite never brings the notification ask back (playtest P23).
 async function shareInvite(code, nudge){
   const text = (newYear() ? 'New year, new rivalry. ' : '') + 'I challenge you. Come take my crown.', url = INVITE_URL + code;
+  if (REPLAY) { toast('Replay: the share sheet opens here. Nothing is sent.'); inviteSent(code, nudge); return; }
   try { if (navigator.share) { await navigator.share({text, url}); inviteSent(code, nudge); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Paste it into a message.'); } catch(e) { toast('Your code is ' + code); }
   inviteSent(code, nudge);
@@ -4977,6 +4991,7 @@ function settingsView(){
       ${setRow('', '<span style="color:#d4606e">Delete my data</span>', '', 'confirmDelete()')}</div>
     ${testMode() ? `<p class="lbl">Test builds</p><div class="grp">
       ${setRow('', 'Dynasty (test builds)', setSwitch('Dynasty, test builds', dynasty(), 'S.dynastyTest=this.checked;if(this.checked&&!S.dynastySince)S.dynastySince=today();save();loadWeapons().then(()=>{render();if($(\'#page\'))repaint();})'))}
+      ${setRow('', 'Replay setup as a new player', CHEV, 'replayStart()')}
       ${setRow('', 'Sentry check (test builds)', CHEV, 'sentryCheck()')}
       ${S.dawnLog ? setRow('', `Last seal: ${(S.dawnLog.ms / 1000).toFixed(1)}s, ${S.dawnLog.here ? 'results ready' : 'results fetched'}`, '') : ''}
       ${sentryTimingRow('ready', 'Banner after')}
@@ -5109,6 +5124,7 @@ function demoDays(n){
 
 // ---------- start ----------
 (async function start(){
+  if (REPLAY) document.body.insertAdjacentHTML('beforeend', '<button onclick="replayEnd()" style="position:fixed;z-index:60;right:12px;top:calc(6px + env(safe-area-inset-top));width:auto;margin:0;padding:6px 12px;border-radius:14px;background:rgba(32,30,34,.92);border:1px solid rgba(201,165,74,.5);color:#ecd283;font-size:12.5px;font-weight:600">End replay</button>');
   load(); await restore();
   if (armyKnown()) { todayMin = S.army.m; }   // opened earlier today: the last count holds the places on the page
   await deviceId().catch(()=>{});

@@ -131,7 +131,7 @@ input.code{text-transform:uppercase;letter-spacing:4px;font-variant-numeric:tabu
 .beat{display:flex;align-items:center;gap:14px;padding:9px 0;font-size:16px;line-height:1.3}.beat>span{flex:none;width:42px;display:flex;justify-content:center}
 .offer{margin:16px 0 0;padding:14px 16px 12px;border-color:rgba(201,165,74,.5);background:radial-gradient(120% 130% at 100% 0%,rgba(138,36,51,.42),transparent 62%),var(--card)}.offer .d{font-size:18.5px;letter-spacing:-.2px;line-height:1.25;white-space:nowrap}.offer .faint{font-size:12.5px;line-height:1.4}.offer .slots{display:flex;justify-content:space-between;margin:13px 2px 10px}.offer .slots>*{flex:none}
 .arms{position:relative;flex:none;width:114px;height:68px;--f:66px}.arms .wp{position:absolute;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}.five{display:flex;justify-content:center;gap:14px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
-.rpin{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;padding:22px max(20px,calc(50vw - 220px)) 12px;background:linear-gradient(transparent,var(--bg) 24px);text-align:center;pointer-events:none}.rpin button{margin:0;pointer-events:auto}.rpin .link{margin-top:2px}.rpin:has(.pair){padding-top:14px;padding-bottom:10px;background:linear-gradient(transparent,var(--bg) 14px)}.rpin .pair{display:flex;gap:10px}.rpin .pair button{height:50px;min-height:0;padding-top:0;padding-bottom:0}.rpin .pair .oxbtn{flex:1;min-width:0}.rpin .pair .codeb{flex:0 0 37%;padding:0 6px;font-size:16px;white-space:nowrap;background:#2a2a31;color:var(--ink);border:1px solid rgba(236,228,208,.1)}.rgap{height:78px}.rgap.two{height:118px}
+.rpin{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;padding:22px max(20px,calc(50vw - 220px)) 12px;background:linear-gradient(transparent,var(--bg) 24px);text-align:center;pointer-events:none}.rpin button{margin:0;pointer-events:auto}.rpin .link{margin-top:2px}.rpin:has(.pair){padding-top:14px;padding-bottom:10px;background:linear-gradient(transparent,var(--bg) 14px)}.rpin .pair{display:flex;gap:10px}.rpin .pair button{height:50px;min-height:0;padding-top:0;padding-bottom:0}.rpin .pair .oxbtn{flex:1;min-width:0}.rpin .pair .codeb{flex:0 0 37%;padding:0 6px;font-size:16px;white-space:nowrap;background:#2a2a31;color:var(--ink);border:1px solid rgba(236,228,208,.1)}.rgap{height:78px}.rgap.two{height:118px}.ghostn{height:50px;margin:0;padding:0 10px;background:transparent;color:var(--ink);border:1px solid rgba(201,165,74,.5);font-weight:600}
 /* Handoff 172: All time without Dynasty. The crown stands between the crests; the price and the button stay put. */
 .pitch .rstage .on{align-items:flex-end;left:8px;right:8px}.pitch .rstage .on>img{flex:none;margin:0 1px -3px;filter:drop-shadow(0 8px 9px rgba(0,0,0,.6))}.pitch .side{flex:1;display:flex}.pitch .side.me{justify-content:center}
 .pitch .cr{position:relative;line-height:0;filter:drop-shadow(0 5px 6px rgba(0,0,0,.6))}.pitch .cr:first-child{z-index:2}.pitch .cr:nth-child(2){z-index:1}.pitch .cr+.cr{margin-left:-22px}
@@ -2096,11 +2096,11 @@ function worn(c, letter, w, lead){ const d = Math.round(w * .44);
   return `<span class="worn">${crestSvg(c, letter, lead ? 'gold' : 'iron', w)}${lead ? `<i style="width:${d}px;height:${d}px">${crown(Math.round(d * .66), 'gold')}</i>` : ''}</span>`; }
 const rstage = (h, inner) => `<div class="rstage" style="height:${h}px"><img class="lamp" src="weapons/stage.webp" alt="">${inner}</div>`;
 const rtop = (title, share) => `<div class="rtop"><h1>${title}</h1>${share ? `<button class="ib" aria-label="Share my conquest" onclick="conquestSheet()"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#ecd283" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 13V2M5 5.5 9 1.5l4 4"/><path d="M5.5 9H3.5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 3.5 18h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 9h-2"/></svg></button>` : ''}</div>`;
-// The button above the tab bar. Full ranks: no button.
+// The buttons above the tab bar, also while friends haven't joined yet (handoff 204). Full ranks: no buttons.
 function rpin(){
   if (!Net.on() || rivalryCount() >= maxRivals()) return '';
-  if (!rivals().length) return `<div class="rgap two"></div><div class="rpin"><button class="oxbtn" onclick="newInvite()">Challenge a friend</button><button class="link" style="color:#ecd283" onclick="openJoin()">I have a code from a friend</button></div>`;
-  return `<div class="rgap"></div><div class="rpin"><div class="pair"><button class="oxbtn" onclick="newInvite()">Challenge a rival</button><button class="codeb" aria-label="I have a code from a friend" onclick="openJoin()">I have a code</button></div></div>`;
+  if (!rivals().length && !waiting().length) return `<div class="rgap two"></div><div class="rpin"><button class="oxbtn" onclick="newInvite()">Challenge a friend</button><button class="link" style="color:#ecd283" onclick="openJoin()">I have a code from a friend</button></div>`;
+  return `<div class="rgap"></div><div class="rpin"><div class="pair"><button class="oxbtn" onclick="newInvite()">Challenge a ${rivals().length ? 'rival' : 'friend'}</button><button class="codeb" aria-label="I have a code from a friend" onclick="openJoin()">I have a code</button></div></div>`;
 }
 // How the list ends: how many rivals you hold.
 function ranksEnd(){
@@ -2117,7 +2117,7 @@ function sealNow(rs){
 }
 // Handoff 87 (Matthew 2026-12-09): the Rivals tab before the first battle: the sealed challenge, invite another, nudge, your ranks.
 // Handoff 138 (Matthew 2026-12-15): waiting for your first rival. A face-off against a wax seal (their shield is still sealed),
-// Nudge as the main button, each waiting challenge can be withdrawn right here (one inline confirm, no dialog),
+// Nudge outlined under the pinned red button (handoff 204), each waiting challenge can be withdrawn right here (one inline confirm, no dialog),
 // and the 12 empty shields are gone: the free-week reminder line takes their place.
 function sealedCard(){
   const w = [...waiting()].sort((a, b) => (b.made || '').localeCompare(a.made || '')), one = w.length === 1, last = w[0], name = esc(last.name), mc = myCrest();
@@ -2134,8 +2134,7 @@ function sealedCard(){
       <div style="width:110px"><div style="display:flex;justify-content:center;height:80px;align-items:center">${seal(66)}</div><div class="faint" style="font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${one ? name : plural(w.length, 'friend', 'friends')}</div></div></div>
     <div class="d" style="font-size:26px;line-height:1.2;margin-top:16px">${one ? `Waiting for ${name} to join` : `Waiting for ${w.length} friends to join`}</div>
     <p class="dim s15" style="margin:6px 4px 16px">${one ? `${sent(last)}. Your first battle starts the day ${name} joins. The seal breaks at 8 AM the next morning.` : 'Your first battle starts the day the first one joins. The seal breaks at 8 AM the next morning.'}</p>
-    ${Net.on() ? `${one ? `<button class="oxbtn" style="margin:0" onclick="shareInvite('${last.code}', true)">Nudge ${name}</button>` : ''}
-    <div style="margin-top:${one ? 10 : 0}px"><button class="link" style="color:#ecd283;font-weight:600" onclick="newInvite()">Challenge another friend</button></div>
+    ${Net.on() ? `${one ? `<button class="ghostn" onclick="shareInvite('${last.code}', true)">Nudge ${name}</button>` : ''}
     ${one ? wd(last) : rowsW}` : ''}</div>`;
 }
 // ---------- Handoff 196 (Matthew 2026-12-24): days of battle with each rival ----------
@@ -2176,7 +2175,7 @@ function showWarDays(m, n){
 }
 function matchesView(){
   const rs = rivals();
-  if (!rs.length) return waiting().length ? `${backBar('Your rivals')}${sealedCard()}${grantCard()}<p class="faint" style="text-align:center;margin-top:14px">Your one army fights in every rivalry.</p>` : firstRivalView();
+  if (!rs.length) return waiting().length ? `${backBar('Your rivals')}${sealedCard()}${grantCard()}<p class="faint" style="text-align:center;margin-top:14px">Your one army fights in every rivalry.</p>${rpin()}` : firstRivalView();
   if (rs.length === 1) { pageState.rival = rs[0].code; return rivalView(); }
   const tab = pageState.tab, open = resultDay(), lastWk = weekStart(open) < weekStart(today());
   // Monday (and Tuesday before 8 AM): the newest results still belong to last week, so the tab says Last week.
@@ -2532,7 +2531,7 @@ function invitesView(){
   const fine = `<p class="faint" style="text-align:center;margin-top:10px">${dynasty() ? 'Hold up to 12 at once with Dynasty.' : 'Hold up to 6 at once, or 12 with Dynasty.'}<br>Invites are always free.</p>`;
   // Handoff 145 (Matthew 2026-12-16): challenges sent but nobody has joined yet: the same sealed face-off as the Rivals tab (138).
   if (room && !lapsed && !rivals().length && waiting().length) return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="dim s15">Each friend who joins becomes a rivalry of its own.</p>
-    ${sealedCard()}${how}${dotsLine('margin:18px 4px 0')}${fine}`;
+    ${sealedCard()}${how}${dotsLine('margin:18px 4px 0')}${fine}${rpin()}`;
   // Handoff 144 (Matthew 2026-12-16): first visit, nobody yet. Face-off hero, gold button up top, slots as one slim line.
   if (n === 0) {
     return `${backBtn('Rivals', "openPage('matches')")}<h1>Challenge friends</h1><p class="dim s15">Each friend who joins becomes a rivalry of its own.</p>

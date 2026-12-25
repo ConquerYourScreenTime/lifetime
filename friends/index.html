@@ -709,6 +709,10 @@ const fakeST = {
 const ST = (!REPLAY && nativePlugin('ScreenTime')) || fakeST;
 const Prefs = REPLAY ? null : nativePlugin('Preferences');
 if (REPLAY && NATIVE) fakeST.haptic = o => nativePlugin('ScreenTime').haptic(o);   // the only thing a replay asks the phone for
+if (REPLAY) for (const [m, says] of [['authorize', 'permission pop-up'], ['tierPick', 'app list'], ['notifySchedule', 'notification pop-up']]) {
+  const real = fakeST[m]; let told = false;
+  fakeST[m] = function(o){ if (!told || m === 'tierPick') toast(`Replay: Apple's ${says} opens here.`); told = true; return real.call(this, o); };
+}
 function replayClear(){ ['conquer-replay-save', 'conquer-fake-keychain', 'conquer-fake-icloud'].forEach(k => localStorage.removeItem(k)); }
 function replayStart(){ replayClear(); sessionStorage.setItem('conquer-replay', '1'); location.reload(); }
 function replayEnd(){ replayClear(); sessionStorage.removeItem('conquer-replay'); location.reload(); }
@@ -2659,7 +2663,7 @@ function notifyPrimer(kind, m){
   const sub = tell ? 'Every morning, one notification tells you the results are in. Open it to find out who won.' : 'Your battle results are ready at 8 AM.';
   fullPage(kick, stage, h, sub, tell
     ? `<div class="pnote"><span>${crown(28)}</span><span class="grow"><span class="spread"><b>Conquer</b><span class="faint">8:00 AM</span></span><span style="display:block;margin-top:1px">Your battle with ${m ? esc(m.name) : 'your friend'} is sealed. Break the seal to see who won.</span></span></div>`
-    : '<p class="faint ctr" style="margin:6px 0 0">Choose when you\'re alerted in Settings.</p>', '<button class="main" onclick="notifyYes()">Continue</button>');
+    : '<p class="faint ctr" style="margin:6px 0 0">Choose when you\'re alerted in Settings.</p>', '<p class="faint ctr" style="margin:0 0 10px">Apple will ask for permission next.</p><button class="main" onclick="notifyYes()">Continue</button>');
 }
 async function notifyYes(){
   const b = $('#reveal .main'); if (b) b.disabled = true;   // the page stays under Apple's pop-up, so Today is seen with nothing over it

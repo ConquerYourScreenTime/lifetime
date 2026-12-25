@@ -182,7 +182,7 @@ input.wk::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;bo
 .sealedc{border:1px solid rgba(138,36,51,.55);background:radial-gradient(60% 120% at 0 50%,rgba(138,36,51,.28),transparent 70%),var(--card)}
 button.oxbtn{background:var(--redfill);color:#fff;border-color:transparent}
 .crestav{display:inline-flex;flex:none;line-height:0}.crestav svg{overflow:visible}.crestav.glow svg{filter:drop-shadow(0 0 7px rgba(232,205,126,.45))}
-button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
+button.crestbtn:active{opacity:.75}button.crestbtn{background:none;border:0;padding:0;width:auto;margin:0;cursor:pointer;flex:none}
 .cprev{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0}
 .cswatch{display:flex;justify-content:space-between}.cswatch button{width:36px;height:36px;border-radius:50%;padding:0;margin:0;border:2px solid transparent;flex:none}.cswatch button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}.cgrid button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;margin:0;color:var(--dim);font-size:12px;width:auto}
@@ -809,7 +809,7 @@ function crestSheet(code){
     <div class="cswatch">${Object.keys(CREST_COLORS).map(c => `<button class="${d.color === c ? 'on' : ''}" style="background:radial-gradient(circle at 38% 30%,${CREST_COLORS[c][0]},${CREST_COLORS[c][1]})" aria-label="${c}" onclick="crestDraft.color='${c}';crestSheet('${code}')"></button>`).join('')}</div>
     <p class="lbl" style="margin:8px 0 0">Emblem</p>
     <div class="cgrid">${ems.map(e => `<button class="${d.emblem === e ? 'on' : ''}" onclick="crestDraft.emblem=${e ? `'${e}'` : 'null'};crestSheet('${code}')"><i>${crestSvg({color:d.color, emblem:e}, letter, me ? 'gold' : rim, 48)}</i><span>${label(e)}</span></button>`).join('')}</div>
-    <p class="faint" style="margin:14px 0 0;text-align:center">${me ? 'Your crest always wears a gold rim. It\'s your house.' : 'Only you see the name and crest you choose.'}</p>
+    ${me ? '' : '<p class="faint" style="margin:14px 0 0;text-align:center">Only you see the name and crest you choose.</p>'}
     ${!me && curTab() === 'settings' ? `<button class="danger" style="margin-top:18px" onclick="crestDraft=null;confirmEnd('${code}')">End rivalry</button>` : ''}
     ${!me && curTab() === 'matches' ? '<p class="faint" style="margin:6px 0 0;text-align:center">To end this rivalry, go to Settings.</p>' : ''}</div>`);
 }
@@ -2098,6 +2098,8 @@ const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
 // Handoff 168 (Matthew 2026-12-23): the Armory's lit stage behind the title and the crests, and a crown in every battle.
 const smallScreen = () => innerHeight <= 740;
 // A crest with the crown pinned to it while it leads, and the gold rim that goes with it.
+// Handoff 207 (Matthew 2026-12-25): your own crest on the lit stage opens the crest picker, like your rival's.
+function myWorn(w, lead){ return `<button class="crestbtn" aria-label="Edit your crest and title" onclick="crestSheet('me')">${worn(myCrest(), 'Y', w, lead)}</button>`; }
 function worn(c, letter, w, lead){ const d = Math.round(w * .44);
   return `<span class="worn">${crestSvg(c, letter, lead ? 'gold' : 'iron', w)}${lead ? `<i style="width:${d}px;height:${d}px">${crown(Math.round(d * .66), 'gold')}</i>` : ''}</span>`; }
 const rstage = (h, inner) => `<div class="rstage" style="height:${h}px"><img class="lamp" src="weapons/stage.webp" alt="">${inner}</div>`;
@@ -2216,7 +2218,7 @@ function rivalBoard(rs, tab){
     return `<button class="rr${rs.length > 6 ? ' many' : ''}" aria-label="${nm}, ${(by.startsWith('You') ? 'you' + by.slice(3) : by) + (num ? ' ' + num : '')}" onclick="pageState.rival='${r.m.code}';openPage('rival')">${worn(mc, 'Y', Z, r.won)}
       <span class="grow"><b class="clip">${nm}</b>${ttl ? `<span class="rtitle">${ttl}</span>` : ''}<span class="by${r.won ? ' g' : ''}">${by}${num ? ` <b class="d">${num}</b>` : ''}</span></span>${worn(crestOf(r.m), initial(r.m.name), Z, r.d < 0 || r.won && !r.d)}</button>`; };
   const sec = (t, a, g) => a.length ? `${t ? `<p class="lbl${g ? ' gold' : ''}" style="margin:${sm ? 14 : 18}px 0 2px">${t}</p>` : ''}${a.map(row).join('')}` : '';
-  return `${rstage(Math.round(S1 * 1.125) + 40, `<div class="on">${worn(mc, 'Y', S1, top)}</div>`)}
+  return `${rstage(Math.round(S1 * 1.125) + 40, `<div class="on">${myWorn(S1, top)}</div>`)}
     <div class="rhead"><div class="d">${led.length ? `You ${past ? 'won' : 'lead'} <span class="gold">${led.length} of ${has.length}</span>` : `${plural(has.length || rs.length, 'crown', 'crowns')} to win`}</div><p class="dim s15">${line}</p></div>
     ${grantCard()}${sec(past ? 'You won' : 'You lead', led, true)}${sec('To conquer', chase)}${rest.length ? `<div style="margin-top:${led.length || chase.length ? 30 : 8}px">${sec('', rest)}</div>` : ''}`;
 }
@@ -2225,7 +2227,7 @@ function firstRivalView(){
   const sm = smallScreen(), w = sm ? 96 : innerHeight < 880 ? 108 : 124, tiers = (g => `<svg width="32" height="35" viewBox="0 0 64 70" aria-hidden="true">${g.d}${VART.palette(g)}</svg>`)(forgeDefs(true));
   const empty = `<svg width="${w}" height="${Math.round(w * 1.125)}" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2 L60 9 V38 C60 55 47 65 32 71 C17 65 4 55 4 38 V9Z" fill="rgba(255,255,255,.03)" stroke="#b5ad99" stroke-width="1.4" stroke-dasharray="4 3.4"/><text x="32" y="45" text-anchor="middle" font-family="'Playfair Display'" font-weight="700" font-size="28" fill="#b5ad99">?</text></svg>`;
   const beat = (ic, s) => `<div class="beat"><span>${ic}</span>${s}</div>`;
-  return `<div class="rv">${rtop('Your rivals')}${rstage(Math.round(w * 1.125) + 46, `<div class="on" style="gap:22px">${worn(myCrest(), 'Y', w, false)}<b class="d gold" style="font-size:26px">vs</b>${empty}</div>`)}
+  return `<div class="rv">${rtop('Your rivals')}${rstage(Math.round(w * 1.125) + 46, `<div class="on" style="gap:22px">${myWorn(w, false)}<b class="d gold" style="font-size:26px">vs</b>${empty}</div>`)}
     <div class="rhead"><div class="d" style="font-size:${sm ? 25 : 28}px;white-space:nowrap">Who will you conquer first?</div><p class="dim s15">Your first result lands at 8 AM after a full day.</p></div>
     <div style="margin:${w < 124 ? 8 : 18}px 0 0">${beat(crown(34), 'Each day, you both get 1,000 soldiers.')}${beat(tiers, 'Red and Orange apps capture them.')}${beat(seal(36), 'At 8 AM, the stronger army wins.')}</div>
     ${grantCard()}${rpin()}</div>`;
@@ -2279,7 +2281,7 @@ function rivalView(){
   return `<div class="rv${one ? ' one' : ''}">${rs.length > 1 || cameFrom() ? backBtn('Rivals', "openPage('matches')") : ''}
     ${rtop('You vs ' + nm, one)}
     ${sealNow([m])}
-    ${rstage(Math.round(w * 1.125) + 58, `<div class="on two"><span>${worn(mc, 'Y', w, d > 0 || shared)}</span>${warDays(m) ? `<span class="wdays"><b>${fmt(warDays(m))}</b><i>${warDays(m) === 1 ? 'day' : 'days'}<br>of battle</i></span>` : '<b class="d gold" style="font-size:24px">vs</b>'}<span><button class="crestbtn" aria-label="Edit ${nm}'s name or crest" onclick="crestSheet('${m.code}')">${worn(crestOf(m), initial(m.name), w, d < 0 || shared)}</button></span></div>`)}
+    ${rstage(Math.round(w * 1.125) + 58, `<div class="on two"><span>${myWorn(w, d > 0 || shared)}</span>${warDays(m) ? `<span class="wdays"><b>${fmt(warDays(m))}</b><i>${warDays(m) === 1 ? 'day' : 'days'}<br>of battle</i></span>` : '<b class="d gold" style="font-size:24px">vs</b>'}<span><button class="crestbtn" aria-label="Edit ${nm}'s name or crest" onclick="crestSheet('${m.code}')">${worn(crestOf(m), initial(m.name), w, d < 0 || shared)}</button></span></div>`)}
     <div class="armies">${army('You', wk.a, d > 0 || shared)}${army(nm, wk.b, shared)}</div>
     <div class="rhead" style="margin-top:${sm ? 4 : 8}px"><b class="${d > 0 || shared ? 'gold' : ''}">${say}</b><p class="dim s15" style="margin-top:2px">${sub}</p></div>
     <div class="wk top">${strip}</div>

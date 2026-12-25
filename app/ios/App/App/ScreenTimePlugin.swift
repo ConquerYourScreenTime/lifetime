@@ -1557,15 +1557,19 @@ extension ScreenTimePlugin {
             call.resolve(["tomorrow": !first])
         }
     }
-    // Allowance in minutes (30, 60 or 120; 0 = off). Same rule: first setting now, changes from tomorrow.
+    // Allowance in minutes (30, 60 or 120; 0 = off). Turning it on starts now; a change, or turning it off, starts tomorrow.
+    // Until 2026-12-25 only the very first allowance started now, so turning it on again showed "Starts tomorrow".
     @objc func treasurySet(_ call: CAPPluginCall) {
         let m = [0, 30, 60, 120].contains(call.getInt("minutes") ?? 0) ? (call.getInt("minutes") ?? 0) : 60
         let d = Weapons.d
-        let first = d?.object(forKey: "treasury-min") == nil
         Self.work.async {
-            if first { d?.set(m, forKey: "treasury-min"); Weapons.startTreasury() }
-            else { d?.set(m, forKey: "treasury-next"); d?.set(Weapons.dayString(), forKey: "treasury-next-day") }
-            call.resolve(["tomorrow": !first])
+            let now = Weapons.treasuryMinutes, later = now > 0 && m != now
+            if later { d?.set(m, forKey: "treasury-next"); d?.set(Weapons.dayString(), forKey: "treasury-next-day") }
+            else {
+                d?.removeObject(forKey: "treasury-next"); d?.removeObject(forKey: "treasury-next-day")   // a change that was waiting
+                if m != now { d?.set(m, forKey: "treasury-min"); Weapons.startTreasury() }
+            }
+            call.resolve(["tomorrow": later])
         }
     }
     // "Side quest won" banner from the background judge. Uses notifications only if already allowed.

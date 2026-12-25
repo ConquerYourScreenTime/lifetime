@@ -696,7 +696,7 @@ const fakeST = {
   async banishStart(){ const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(7, 0, 0, 0); this._w().banish = t / 1000; save(); return {until: t / 1000}; },
   async banishMorning({minutes}){ this._w().morning = minutes; save(); return {}; },
   async ceaseSet({list}){ const w = this._w(), first = !w.cease.length; w.cease = list; save(); return {tomorrow: !first}; },
-  async treasurySet({minutes}){ const w = this._w(); w.treasury = minutes; if (!w.treasuryNow) w.treasuryNow = minutes; save(); return {tomorrow:false}; },
+  async treasurySet({minutes}){ const w = this._w(), later = w.treasuryNow > 0 && minutes !== w.treasuryNow; w.treasury = minutes; if (!later) w.treasuryNow = minutes; save(); return {tomorrow:later}; },
   async advisorPush({on}){ return {on}; },
   async questBanner({on}){ return {on}; },
   async heraldSet({on, at}){ const w = this._w(); w.herald = on; if (at) w.heraldAt = at; save(); return {on}; },
@@ -3800,6 +3800,7 @@ async function treasurySet(min){
   try { const r = await ST.treasurySet({minutes:min}); if (r.tomorrow) toast('Saved. It changes from tomorrow.'); }
   catch(e) { toast('That didn\'t save. Try again.'); }
   pageState.allow = 0;
+  if (min && W && !W.treasury && stood && stood.id === 'treasury') stood.on = false;   // turned off and on again the same day: it never stopped, but the coin still drops
   await loadWeapons(); repaint();
 }
 const hmShort2 = min => { const h = Math.floor(min / 60), m = min % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + ' min'; };

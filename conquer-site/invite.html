@@ -6,7 +6,7 @@
 <title>A challenge for the crown · Conquer Your Screen Time</title>
 <meta property="og:title" content="Hear ye, hear ye: a challenge for the crown">
 <meta property="og:description" content="“I can conquer my screen time better than you. Prove me wrong.”">
-<meta property="og:image" content="https://conqueryourscreentime.github.io/conquer/invite-card.jpg">
+<meta property="og:image" content="https://conqueryourscreentime.github.io/conquer/invite-card-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="1200">
 <meta property="og:type" content="website">
@@ -40,13 +40,30 @@ small{color:#9a937f;font-size:13px;margin-top:14px}
 .glow{position:relative;display:flex;justify-content:center;margin-top:26px}
 .glow:before{content:"";position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(201,165,74,.16),rgba(201,165,74,0) 62%)}
 .glow svg{position:relative}
+/* 212: the letter between two armies; the button always in reach */
+main{padding-top:0}
+.hero{position:relative;width:calc(100% + 32px);margin:0 -16px;aspect-ratio:1/.82;overflow:hidden}
+.hero img{position:absolute;left:0;top:-13.5%;width:100%;height:auto;border-radius:0;display:block}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(#0d0d0f 0,rgba(13,13,15,0) 12%,rgba(13,13,15,0) 84%,#0d0d0f 100%),linear-gradient(90deg,#0d0d0f 0,rgba(13,13,15,0) 7%,rgba(13,13,15,0) 93%,#0d0d0f 100%)}
+h1.big{font-size:29px;line-height:1.16;margin:6px 0 0;text-wrap:balance}
+.rules{width:100%;margin:14px 0 0;padding:0;list-style:none;text-align:left}
+.rules li{display:flex;align-items:center;gap:16px;padding:11px 0;border-top:1px solid rgba(236,228,208,.1)}
+.rules li:last-child{border-bottom:1px solid rgba(236,228,208,.1)}
+.rules b{flex:0 0 92px;font:700 32px/1 'Playfair Display',Georgia,serif;font-variant-numeric:lining-nums;color:#ecd283;text-align:right;white-space:nowrap}
+.rules span{font-size:16px;line-height:1.4;color:#d9d2c0;text-wrap:pretty}
+p.priv{font-size:15px;margin:20px 0 0;text-wrap:balance}
+#ready h1.big{margin-bottom:10px}
+.ask{font-size:30px;margin:34px 0 0}
+.bar{position:sticky;bottom:0;width:calc(100% + 32px);margin:22px -16px 0;box-sizing:border-box;padding:22px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(13,13,15,0),#0d0d0f 24px);z-index:2}
+.bar .ab{margin:0}.bar .kc{text-wrap:balance;margin-top:9px}
+.ab{background:#8a2433;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 </style>
 </head>
 <body>
 <main>
 <div id="gone" style="display:none;width:100%;padding-top:30vh"><h1>This challenge was withdrawn.</h1></div>
 <div id="live" style="width:100%;display:flex;flex-direction:column;align-items:center">
-<img src="invite-card.jpg" alt="Hear ye, hear ye. A challenge for the crown: “I can conquer my screen time better than you. Prove me wrong.”">
+<div class="hero"><img src="invite-hero.jpg" width="1206" height="1206" alt="Hear ye, hear ye. A challenge for the crown: “I can conquer my screen time better than you. Prove me wrong.”"></div>
 <!-- Android interest (Matthew 2026-12-16, design v5): Android visitors ask for Conquer; one vote per browser, optional email. -->
 <div id="andr" style="display:none;width:100%;flex-direction:column;align-items:center">
 <h1>Want Conquer on Android?</h1>
@@ -85,13 +102,18 @@ small{color:#9a937f;font-size:13px;margin-top:14px}
 </div>
 <!-- Handoff 154 (Matthew 2026-12-21): one button; it copies the whole invite link, then opens the App Store. -->
 <div id="ios" style="width:100%;flex:1;display:flex;flex-direction:column;align-items:center">
-<h1 class="big">Do you accept?</h1>
-<p class="lead">You each get 1,000 soldiers per day. Social and video apps capture them. The stronger army takes the crown.</p>
-<div style="flex:1"></div>
-<button class="ab" id="accept" type="button">Accept the challenge</button>
-<div class="kc" id="copies" style="margin-top:10px">Copies your invite and opens the App Store.</div>
+<h1 class="big">Scroll less than your friend and you win.</h1>
+<ul class="rules">
+<li><b>1,000</b><span>You each start the day with 1,000 soldiers.</span></li>
+<li><b>−160</b><span>An hour on social media or video costs you 160.</span></li>
+<li><b>−80</b><span>An hour of games, shopping or web browsing costs you 80.</span></li>
+<li><b>8 AM</b><span>Whoever has more left at the end of the day wins, and you both find out at 8 the next morning.</span></li>
+</ul>
+<p class="priv">Friends see how many soldiers you have left, never your apps.</p>
+<h1 class="ask">Do you accept?</h1>
+<div class="bar"><button class="ab" id="accept" type="button">Accept the challenge</button>
+<div class="kc" id="copies">Free on the App Store. Then tap Paste to join your battle.</div></div>
 <a class="tl own" id="own" href="#">I already have the app</a>
-<div style="flex:.6"></div>
 <small>Free to play. Ages 13 and up.</small>
 <div class="and" id="andline">On Android? <a href="#" id="onand">Let us know</a></div>
 </div>
@@ -115,7 +137,7 @@ var byId=function(i){return document.getElementById(i);};
 function showPart(id){['andr','raised','ios','ready'].forEach(function(x){byId(x).style.display=x===id?'flex':'none';});window.scrollTo(0,0);}
 [].forEach.call(document.querySelectorAll('.own'),function(a){a.href='conquer://join/'+c;if(!IOS||!c)a.style.display='none';});
 if(IOS)byId('andline').style.display='none';
-if(!c)byId('copies').textContent='Opens the App Store.';
+if(!c)byId('copies').textContent='Free on the App Store.';
 function copyOld(t){
   var a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);
   a.select();a.setSelectionRange(0,t.length);try{document.execCommand('copy');}catch(e){}a.remove();

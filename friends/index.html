@@ -617,7 +617,7 @@ const crownImg = (kind, w) => `<image href="${crownSrc(kind, w)}" x="8" y="11" w
 async function crownPic(kind){ const i = new Image(); i.src = crownSrc(kind, 576); await i.decode(); return i; }   // for pictures drawn on a canvas
 // Loaded once at launch and kept, so a crest's three pictures always appear together, never as an empty shield, and the menu never has empty spots.
 const launchPics = [...[1, 64].flatMap(w => CREST_ART.map(n => crestSrc(n, w))), ...['gold', 'pewter'].flatMap(k => [1, 64, 65].map(w => crownSrc(k, w))),
-  ...['today', 'swords', 'settings'].map(n => `menu/${n}.webp`), 'setup/seal-192.webp', 'setup/seal.webp'].map(src => { const i = new Image(); i.src = src; return i; });
+  ...['today', 'swords', 'settings'].map(n => `menu/${n}.webp`), 'setup/seal-192.webp', 'setup/seal.webp', 'chronicle/quill-192.webp'].map(src => { const i = new Image(); i.src = src; return i; });
 const picsLoaded = Promise.all(launchPics.map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })));
 const crown = (w, kind = 'gold') => `<svg width="${w}" height="${Math.round(w*68/84)}" viewBox="8 11 84 68" aria-hidden="true">${kind === 'gold' || kind === 'pewter' ? crownImg(kind, w) : crownPolys(kind)}</svg>`;   // or any flat color
 // The 3D wax seal, in the same box as the crowns and crests beside it (its picture has air around it).
@@ -2296,7 +2296,7 @@ function rivalView(){
     <div class="armies">${army('You', wk.a, d > 0 || shared)}${army(nm, wk.b, shared)}</div>
     <div class="rhead" style="margin-top:${sm ? 4 : 8}px"><b class="${d > 0 || shared ? 'gold' : ''}">${say}</b><p class="dim s15" style="margin-top:2px">${sub}</p></div>
     <div class="wk top">${strip}</div>
-    <div class="ways">${one ? waitWay() : ''}${m.startDay && m.startDay <= open ? row(seal(42), 'The Chronicle', chapter ? `Week ${chapter.no}: ${chapter.title}` : 'The war begins', "openPage('chronicle')") : ''}
+    <div class="ways">${one ? waitWay() : ''}${m.startDay && m.startDay <= open ? row('<img src="chronicle/quill-192.webp" alt="" decoding="sync" width="44" height="44" style="display:block">', 'The Chronicle', chapter ? `Week ${chapter.no}: ${chapter.title}` : 'The war begins', "openPage('chronicle')") : ''}
       ${log.last ? row(crown(40, log.wins >= log.losses ? 'gold' : 'pewter'), 'Battle log', `${log.wins}–${log.losses} · ${champSay(m)}`, `logSheet('${m.code}')`) : ''}
       ${ever ? row(crown(40, lead >= 0 ? 'gold' : 'pewter'), 'All-time crown', !ever.n ? 'Up for grabs' : lead ? `${lead > 0 ? 'You lead' : nm + ' leads'} by ${fmt(Math.abs(lead))}` : 'Level', `allTimeSheet('${m.code}')`)
         : row(crown(40, 'pewter'), 'All-time crown', 'See who holds it with Dynasty', "openGold('record')")}</div>

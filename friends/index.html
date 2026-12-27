@@ -2446,9 +2446,12 @@ function dynPill(){
 let goldPlan = 'year', goldFrom = '', goldWeapon = '', dynPlans = null, dynPlansFailed = false;
 async function loadPlans(){
   const r = await ST.dynastyPlans().catch(() => null), p = r && r.plans;
-  dynPlansFailed = !(p && p.year && p.month); if (!dynPlansFailed) dynPlans = p;
+  if (p && p.year && p.month) dynPlans = p;
+  dynPlansFailed = !dynPlans;   // prices Apple already gave since this launch stay on the page if a later ask fails
   return !dynPlansFailed;
 }
+// Apple's prices, asked for once the app has opened and settled, so the Dynasty page has them when it opens (Matthew 2026-12-27).
+function warmPlans(){ if (!dynasty() && !dynPlans) loadPlans(); }
 const fullDate = t => new Date(t).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
 function openGold(from, weapon){
   goldFrom = from || ''; goldWeapon = weapon || ''; goldPlan = 'year';
@@ -2458,7 +2461,11 @@ function openGold(from, weapon){
   document.body.appendChild(o);
   goldPrices();
 }
-async function goldPrices(){ dynPlansFailed = false; goldRedraw(); await loadPlans(); goldRedraw(); }
+async function goldPrices(){
+  dynPlansFailed = false; goldRedraw();
+  const was = JSON.stringify(dynPlans); await loadPlans();
+  if (dynPlansFailed || JSON.stringify(dynPlans) !== was) goldRedraw();   // the same prices again: leave the buttons alone, one may be pressed
+}
 function goldRedraw(){ const b = $('.dy .dbuy'); if (b) b.innerHTML = goldBuy(); }
 function goldPick(p){ goldPlan = p; fx('tap'); goldRedraw(); }
 // The five Dynasty weapons together, standing on --f (the floor of the light) around the middle.
@@ -5190,7 +5197,7 @@ function demoDays(n){
     if (IS_APP && s && s.authorized === false) { S.setup = false; S.setupStep = 'connect'; save(); render(); return; }
     await syncNative();
     applyNotify().catch(()=>{});
-    first.then(refresh);
+    first.then(refresh).finally(() => setTimeout(warmPlans, 3000));
     openLinked(link); openLinked();
     dynastyRefresh();
   }

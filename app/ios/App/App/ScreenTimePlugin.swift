@@ -1977,6 +1977,14 @@ final class ComposeDelegate: NSObject, MFMessageComposeViewControllerDelegate {
 enum Dynasty {
     static let ids = ["month": "io.github.gamesbyvidal.lifetime.dynasty.month", "year": "io.github.gamesbyvidal.lifetime.dynasty.yearly"]
     static var updates: Task<Void, Never>?
+    // What Apple sells, kept from the last time the prices were read, so the button goes straight to Apple's sheet.
+    @MainActor static var products: [String: Product] = [:]
+    @MainActor static func keep(_ list: [Product]) { for p in list { products[p.id] = p } }
+    @MainActor static func product(_ id: String) async throws -> Product? {
+        if let p = products[id] { return p }
+        keep(try await Product.products(for: [id]))
+        return products[id]
+    }
     // Renewals, refunds and purchases made elsewhere (Ask to Buy, another device) arrive here; finish them so Apple stops resending.
     static func listen() {
         guard updates == nil else { return }
@@ -2017,7 +2025,9 @@ extension ScreenTimePlugin {
         Task {
             do {
                 var out: [String: Any] = [:]
-                for p in try await Product.products(for: Array(Dynasty.ids.values)) {
+                let list = try await Product.products(for: Array(Dynasty.ids.values))
+                await Dynasty.keep(list)
+                for p in list {
                     out[Dynasty.plan(p.id)] = ["price": p.displayPrice, "value": NSDecimalNumber(decimal: p.price).doubleValue,
                                                "month": (p.price / 12).formatted(p.priceFormatStyle)]
                 }
@@ -2037,7 +2047,7 @@ extension ScreenTimePlugin {
         guard let id = Dynasty.ids[call.getString("plan") ?? ""] else { call.reject("Unknown plan"); return }
         Task {
             do {
-                guard let product = try await Product.products(for: [id]).first else { call.reject("Dynasty isn't available from Apple right now."); return }
+                guard let product = try await Dynasty.product(id) else { call.reject("Dynasty isn't available from Apple right now."); return }
                 switch try await product.purchase() {
                 case .success(let result):
                     guard case .verified(let t) = result else { call.reject("Apple couldn't confirm the purchase."); return }

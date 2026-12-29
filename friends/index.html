@@ -2828,6 +2828,7 @@ async function ageCheck(buying){
   const was = S.age, st = was && was.status;
   if (st && !['unavailable', 'not-required'].includes(st) && !(buying && st === 'minor')) return was;
   const r = await ST.ageCheck().catch(() => null);
+  if (r && r.status && r.status !== 'unavailable') ageAt = Date.now();
   if (r && r.status && (st !== 'minor' || ['adult', 'minor'].includes(r.status))) { S.age = {status:r.status, by:r.by || ''}; save(); }
   return S.age || {status:'unavailable'};
 }
@@ -2835,15 +2836,18 @@ function ageDaily(){ if (!IS_APP || S.ageDay === today()) return; S.ageDay = tod
 function buyBlocked(){ return !!(S.age && S.age.status === 'minor' && S.age.by !== 'guardian'); }
 // Apple's answer can take many seconds, so the page asks as it opens and the button uses that answer (Matthew 2026-12-29).
 // A known minor is asked at the button only: Apple's question shouldn't come up for just looking at the page.
-let ageEarly = null, buying = false;
-function ageAhead(){ ageEarly = S.age && S.age.status === 'minor' ? null : {at:Date.now(), got:ageCheck(true)}; }
+// Lawyer 2026-12-29: only a real answer from this visit counts, for 10 minutes; leaving the app drops it.
+let ageEarly = null, ageAt = 0, ageLeft = 0, buying = false;
+function ageAhead(){ ageEarly = S.age && S.age.status === 'minor' ? null : ageCheck(true); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) ageLeft = Date.now(); else if (Date.now() - ageLeft > 3000) ageAt = 0; });
 async function buyDynasty(){
   if (buying) return;
   buying = true; goldRedraw();
   try { await buyNow(); } finally { buying = false; goldRedraw(); }
 }
 async function buyNow(){
-  await (ageEarly && Date.now() - ageEarly.at < 10 * 60 * 1000 ? ageEarly.got : ageCheck(true));
+  await ageEarly;
+  if (!ageEarly || Date.now() - ageAt > 10 * 60 * 1000) await ageCheck(true);
   if (buyBlocked()) { toast(AGE_BLOCK_LINE); return; }
   const keep = goldFrom === 'keep', plan = goldPlan;
   let r = null;

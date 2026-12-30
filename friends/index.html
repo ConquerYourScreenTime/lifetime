@@ -713,11 +713,16 @@ const fakeST = {
 };
 const ST = (!REPLAY && nativePlugin('ScreenTime')) || fakeST;
 const Prefs = REPLAY ? null : nativePlugin('Preferences');
-if (REPLAY && NATIVE) fakeST.haptic = o => nativePlugin('ScreenTime').haptic(o);   // the only thing a replay asks the phone for
-if (REPLAY) for (const [m, says] of [['authorize', 'permission pop-up'], ['tierPick', 'app list'], ['notifySchedule', 'notification pop-up']]) {
+if (REPLAY && NATIVE) fakeST.haptic = o => nativePlugin('ScreenTime').haptic(o);   // a replay asks the phone only for haptics and Apple's app list
+if (REPLAY) for (const [m, says] of [['authorize', 'permission pop-up'], ['notifySchedule', 'notification pop-up']]) {
   const real = fakeST[m]; let told = false;
-  fakeST[m] = function(o){ if (!told || m === 'tierPick') toast(`Replay: Apple's ${says} opens here.`); told = true; return real.call(this, o); };
+  fakeST[m] = function(o){ if (!told) toast(`Replay: Apple's ${says} opens here.`); told = true; return real.call(this, o); };
 }
+// Apple's real list opens in a replay too (Matthew 2026-12-30), empty at first. practice: the phone keeps those picks apart, and nothing counts them.
+if (REPLAY && NATIVE) { const real = fakeST.tierPick, opened = {};
+  fakeST.tierPick = async function(o){ const fresh = !opened[o.tier]; opened[o.tier] = true;
+    const r = await nativePlugin('ScreenTime').tierPick({...o, stage:false, practice:true, fresh});
+    if (r.picked) await real.call(this, o); return r; }; }
 function replayClear(){ ['conquer-replay-save', 'conquer-fake-keychain', 'conquer-fake-icloud'].forEach(k => localStorage.removeItem(k)); }
 function replayStart(){ replayClear(); sessionStorage.setItem('conquer-replay', '1'); location.reload(); }
 function replayEnd(){ replayClear(); sessionStorage.removeItem('conquer-replay'); location.reload(); }

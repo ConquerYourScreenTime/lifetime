@@ -760,7 +760,11 @@ extension ScreenTimePlugin {
             var saved = FamilyActivitySelection(includeEntireCategory: true)
             // stage: the Settings "Red and Orange apps" flow (handoff 61) keeps picks aside until the player taps Save.
             let stage = call.getBool("stage") ?? false
-            let key = stage && d?.data(forKey: "tier-try-" + tier) != nil ? "tier-try-" + tier
+            // practice: "Replay setup as a new player" in test builds (Matthew 2026-12-30). Apple's real list, but the picks stay in
+            // their own place that nothing counts, so the player's own apps and rivals aren't touched. fresh: starts empty.
+            let practice = call.getBool("practice") ?? false
+            if practice && call.getBool("fresh") ?? false { for k in ["practice-", "pick-own-practice-"] { d?.removeObject(forKey: k + tier) } }
+            let key = practice ? "practice-" + tier : stage && d?.data(forKey: "tier-try-" + tier) != nil ? "tier-try-" + tier
                 : d?.data(forKey: "tier-next-" + tier) != nil ? "tier-next-" + tier : "tier-" + tier
             if let data = d?.data(forKey: key), let old = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) { saved = old }
             let picker = TierPickerView(selection: saved, title: titles[tier]!, tier: tier, ticks: ticks, wantCategories: wantCategories, wantApps: wantApps,
@@ -768,10 +772,11 @@ extension ScreenTimePlugin {
                 self.bridge?.viewController?.dismiss(animated: true)
                 guard let picked = picked, let data = try? JSONEncoder().encode(picked) else { call.resolve(["picked": false]); return }
                 // Before the first start, picks apply right away. After that, they apply from tomorrow.
-                let later = d?.bool(forKey: "friends-ready") == true
-                let to = (stage ? "tier-try-" : later ? "tier-next-" : "tier-") + tier
+                let later = !practice && d?.bool(forKey: "friends-ready") == true
+                let to = (practice ? "practice-" : stage ? "tier-try-" : later ? "tier-next-" : "tier-") + tier
                 if ok { d?.removeObject(forKey: "pick-own-" + to) } else { d?.set(own, forKey: "pick-own-" + to) }
-                if stage { d?.set(data, forKey: "tier-try-" + tier) }
+                if practice { d?.set(data, forKey: to) }
+                else if stage { d?.set(data, forKey: "tier-try-" + tier) }
                 else if later { d?.set(data, forKey: "tier-next-" + tier); d?.set(Friends.dayString(), forKey: "tier-next-day") }
                 else { d?.set(data, forKey: "tier-" + tier) }
                 call.resolve(["picked": true, "tomorrow": later, "categories": picked.categoryTokens.count, "apps": picked.applicationTokens.count, "ok": ok])

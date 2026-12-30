@@ -666,28 +666,32 @@ private struct TierPickerView: View {
     let ticks: [String]
     let wantCategories: Int
     let wantApps: Int
-    let done: (FamilyActivitySelection?, Bool) -> Void
+    let done: (FamilyActivitySelection?, Bool, Int) -> Void
     // With includeEntireCategory, iPhone lists each app of a ticked category in applicationTokens too, so the raw app
     // count can't tell whether Safari was ticked (Matthew 2026-12-09: "All set" before ticking Safari). Instead count
-    // the apps ticked on their own: a change of exactly one app while the categories stay the same.
+    // the apps ticked on their own: a change in apps while the categories stay the same. A ticked category's apps may
+    // arrive a moment after it, so nothing counts in the first second after a category changed.
     @State private var extra: Int
     @State private var lastCats: Int
     @State private var lastApps: Int
-    init(selection: FamilyActivitySelection, title: String, tier: String, ticks: [String], wantCategories: Int, wantApps: Int,
-         done: @escaping (FamilyActivitySelection?, Bool) -> Void) {
+    @State private var catsAt = Date.distantPast
+    init(selection: FamilyActivitySelection, title: String, tier: String, ticks: [String], wantCategories: Int, wantApps: Int, own: Int?,
+         done: @escaping (FamilyActivitySelection?, Bool, Int) -> Void) {
         let c = selection.categoryTokens.count, a = selection.applicationTokens.count
         _selection = State(initialValue: selection)
         self.title = title; self.tier = tier; self.ticks = ticks
         self.wantCategories = wantCategories; self.wantApps = wantApps; self.done = done
-        // A saved pick that passed before is taken as having its apps ticked.
-        _extra = State(initialValue: c == wantCategories && a >= wantApps ? wantApps : 0)
+        // A saved pick that passed before is taken as having its apps ticked. One that didn't pass brings its own count
+        // along (a friend of Matthew's, 2026-12-30: after a try without Safari, the next try said Safari was ticked, and ticking it failed).
+        _extra = State(initialValue: own ?? (c == wantCategories && a >= wantApps ? wantApps : 0))
         _lastCats = State(initialValue: c); _lastApps = State(initialValue: a)
     }
     private var cats: Int { selection.categoryTokens.count }
-    private var matches: Bool { cats == wantCategories && extra == wantApps }
+    private var matches: Bool { cats == wantCategories && (wantApps == 0 ? extra == 0 : extra >= wantApps) }
     private func track(_ s: FamilyActivitySelection) {
         let c = s.categoryTokens.count, a = s.applicationTokens.count
-        if c == lastCats && abs(a - lastApps) == 1 { extra = max(0, extra + a - lastApps) }
+        if c != lastCats { catsAt = Date() }
+        else if a < lastApps || Date().timeIntervalSince(catsAt) > 1 { extra = max(0, extra + a - lastApps) }
         lastCats = c; lastApps = a
     }
     private var tierColor: Color { tier == "red" ? ConquerStyle.red : ConquerStyle.orange }
@@ -729,10 +733,10 @@ private struct TierPickerView: View {
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { done(nil, false) }.foregroundColor(ConquerStyle.dim)
+                    Button("Cancel") { done(nil, false, 0) }.foregroundColor(ConquerStyle.dim)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: { done(selection, matches) }) { Text("Done").fontWeight(.semibold) }.foregroundColor(ConquerStyle.ivory)
+                    Button(action: { done(selection, matches, extra) }) { Text("Done").fontWeight(.semibold) }.foregroundColor(ConquerStyle.ivory)
                 }
             }
         }
@@ -759,11 +763,14 @@ extension ScreenTimePlugin {
             let key = stage && d?.data(forKey: "tier-try-" + tier) != nil ? "tier-try-" + tier
                 : d?.data(forKey: "tier-next-" + tier) != nil ? "tier-next-" + tier : "tier-" + tier
             if let data = d?.data(forKey: key), let old = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) { saved = old }
-            let picker = TierPickerView(selection: saved, title: titles[tier]!, tier: tier, ticks: ticks, wantCategories: wantCategories, wantApps: wantApps) { picked, ok in
+            let picker = TierPickerView(selection: saved, title: titles[tier]!, tier: tier, ticks: ticks, wantCategories: wantCategories, wantApps: wantApps,
+                                        own: d?.object(forKey: "pick-own-" + key) as? Int) { picked, ok, own in
                 self.bridge?.viewController?.dismiss(animated: true)
                 guard let picked = picked, let data = try? JSONEncoder().encode(picked) else { call.resolve(["picked": false]); return }
                 // Before the first start, picks apply right away. After that, they apply from tomorrow.
                 let later = d?.bool(forKey: "friends-ready") == true
+                let to = (stage ? "tier-try-" : later ? "tier-next-" : "tier-") + tier
+                if ok { d?.removeObject(forKey: "pick-own-" + to) } else { d?.set(own, forKey: "pick-own-" + to) }
                 if stage { d?.set(data, forKey: "tier-try-" + tier) }
                 else if later { d?.set(data, forKey: "tier-next-" + tier); d?.set(Friends.dayString(), forKey: "tier-next-day") }
                 else { d?.set(data, forKey: "tier-" + tier) }
@@ -785,7 +792,7 @@ extension ScreenTimePlugin {
     }
     @objc func tierCancel(_ call: CAPPluginCall) {
         let d = UserDefaults(suiteName: Self.group)
-        for t in Friends.tiers { d?.removeObject(forKey: "tier-try-" + t) }
+        for t in Friends.tiers { d?.removeObject(forKey: "tier-try-" + t); d?.removeObject(forKey: "pick-own-tier-try-" + t) }
         call.resolve([:])
     }
     // How many apps and categories each tier has (counts only; Apple never tells us which).

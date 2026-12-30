@@ -30,6 +30,9 @@ add('rival whose results are late', {rivals:[['Katie', 9, wins]], late:true});
 add('a rivalry that ended', {rivals:[['Katie', 9, wins], ['Sam', 9, wins]], ended:1});
 add('the only rivalry ended', {rivals:[['Katie', 9, wins]], ended:1});
 add('Dynasty ended with nine rivals', {rivals:Array.from({length:9}, (_, i) => ['Rival ' + (i + 1), 12, [20 - i * 8]]), paid:true});
+add('full ranks, one rival and five waiting', {waiting:5, rivals:[['Katie', 20, wins]]});
+add('full ranks, free week over', {weekOver:true, rivals:Array.from({length:6}, (_, i) => ['Rival ' + (i + 1), 12, [20 - i * 8]])});
+add('full ranks, six waiting', {waiting:6});
 add('free week running', {rivals:Array.from({length:5}, (_, i) => ['Rival ' + (i + 1), 12, [20 - i * 8]]), grant:true});
 add('very long names', {rivals:[['Bartholomewthegreat1', 9, wins], ['Wwwwwwwwwwwwwwwwwwww', 0, wins]]});
 add('one rival, all weapons on', {dynasty:true, rivals:[['Katie', 20, wins]], weapons:true});
@@ -78,12 +81,13 @@ function seed(o){
   });
   if (o.day != null) { d.since = addDays(today(), -o.day); S.setupAt = nowSec() - o.day * 86400 - 1800; d.min[today()] = {red:0, orange:15}; }
   if (o.orders) S.orders = o.orders;
-  for (let i = 0; i < o.waiting; i++) { S.matches.push({code:'WAITS' + 'ABC'[i], name: o.long && !i ? 'Bartholomewthegreat1' : 'Lee', role:'a', active:false, startDay:'', made:addDays(today(), -1)}); DOCS['matches/WAITS' + 'ABC'[i]] = {fields:{a:{stringValue:'me'}, b:{stringValue:''}, startDay:{stringValue:''}, ended:{booleanValue:false}}}; }
+  for (let i = 0; i < o.waiting; i++) { S.matches.push({code:'WAITS' + 'ABCDEF'[i], name: o.long && !i ? 'Bartholomewthegreat1' : 'Lee', role:'a', active:false, startDay:'', made:addDays(today(), -1)}); DOCS['matches/WAITS' + 'ABCDEF'[i]] = {fields:{a:{stringValue:'me'}, b:{stringValue:''}, startDay:{stringValue:''}, ended:{booleanValue:false}}}; }
   DOCS['matches/JOINME'] = {fields:{a:{stringValue:'friend'}, b:{stringValue:''}, startDay:{stringValue:''}, ended:{booleanValue:false}}};
   if (o.dynasty) { d.dyn = S.dyn = {active:true, plan:'year', expires:Date.now() + 3e10, since:Date.now() - 30 * 864e5}; S.dynastySince = addDays(today(), -30); S.everPaid = true; S.dynWas = true; }
   if (o.paying) d.dyn = S.dyn = {active:true, plan:'year', expires:Date.now() + 7e9, since:Date.now() - 864e5, sub:{renews:true}};
   if (o.paid) { S.everPaid = true; S.dynastySince = addDays(today(), -30); }
   if (o.grant) { S.grantClaimed = today(); S.grant = {start:Date.now() - 2 * 864e5, end:Date.now() + 5 * 864e5}; }
+  if (o.weekOver) { S.grantClaimed = addDays(today(), -9); S.grant = {start:Date.now() - 9 * 864e5, end:Date.now() - 2 * 864e5}; }
   if (o.weapons) { const w = fakeST._w(); d.wlist = {apps:4, cats:1, webs:1, open:2, max:50}; w.sentry = {mode:'all', apps:3, since:today()}; w.banish = nowSec() + 36e3; w.cease = [{name:'Evening', on:true, start:1200, end:1320, days:'all'}]; w.treasury = w.treasuryNow = 60; w.herald = true; d.wall = nowSec() + 5400; }
   if (o.unsent) S.matches.forEach(m => m.unsent = true);
   S.seen = o.seen === true ? resultDay() : addDays(resultDay(), -(o.seen || 1));

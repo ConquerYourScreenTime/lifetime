@@ -2108,19 +2108,18 @@ function worn(c, letter, w, lead){ const d = Math.round(w * .44);
   return `<span class="worn">${crestSvg(c, letter, lead ? 'gold' : 'iron', w)}${lead ? `<i style="width:${d}px;height:${d}px">${crown(Math.round(d * .66), 'gold')}</i>` : ''}</span>`; }
 const rstage = (h, inner) => `<div class="rstage" style="height:${h}px"><img class="lamp" src="weapons/stage.webp" alt="">${inner}</div>`;
 const rtop = (title, share) => `<div class="rtop"><h1>${title}</h1>${share ? `<button class="ib" aria-label="Share my conquest" onclick="conquestSheet()"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#ecd283" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 13V2M5 5.5 9 1.5l4 4"/><path d="M5.5 9H3.5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 3.5 18h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 9h-2"/></svg></button>` : ''}</div>`;
-const twelveBtn = (cls = '') => `<button class="${cls}oxbtn"${cls ? ' style="margin-top:16px"' : ''} onclick="openGold('rivals')">Take on 12 rivals with Dynasty</button>`;
-// The buttons above the tab bar, also while friends haven't joined yet (handoff 204).
-// Full ranks: the way to 12 rivals (handoff 214), or no button with Dynasty.
+// The buttons above the tab bar, also while friends haven't joined yet (handoff 204). Full ranks: no buttons.
 function rpin(){
-  if (!Net.on()) return '';
-  if (rivalryCount() >= maxRivals()) return dynasty() ? '' : `<div class="rgap"></div><div class="rpin">${twelveBtn()}</div>`;
+  if (!Net.on() || rivalryCount() >= maxRivals()) return '';
   if (!rivals().length && !waiting().length) return `<div class="rgap two"></div><div class="rpin"><button class="oxbtn" onclick="newInvite()">Challenge a friend</button><button class="link" style="color:#ecd283" onclick="openJoin()">I have a code from a friend</button></div>`;
   return `<div class="rgap"></div><div class="rpin"><div class="pair"><button class="oxbtn" onclick="newInvite()">Challenge a ${rivals().length ? 'rival' : 'friend'}</button><button class="codeb" aria-label="I have a code from a friend" onclick="openJoin()">I have a code</button></div></div>`;
 }
+// Full ranks without Dynasty (handoff 214). It sits at the end of the page and never floats: Matthew doesn't want it to feel like an ad.
+const twelveBtn = st => `<button class="main oxbtn" style="${st}" onclick="openGold('rivals')">Take on 12 rivals with Dynasty</button>`;
 // How the list ends: how many rivals you hold.
 function ranksEnd(){
   const n = rivalryCount(), max = maxRivals(), inv = waiting().length;
-  return `<p class="faint" style="text-align:center;margin:14px 0 0">${!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty.` : n >= max ? `${n} of ${n} rivals. Your ranks are full.` : `${rivals().length} of ${max} rivals${inv ? ', ' + plural(inv, 'invite', 'invites') + ' waiting' : ''}. Your one army fights in every rivalry.`}</p>`;
+  return `<p class="faint" style="text-align:center;margin:14px 0 0">${!dynasty() && n > MAX_RIVALS ? `${n} rivalries · 6 without Dynasty.` : n >= max ? `${n} of ${n} rivals. Your ranks are full.` : `${rivals().length} of ${max} rivals${inv ? ', ' + plural(inv, 'invite', 'invites') + ' waiting' : ''}. Your one army fights in every rivalry.`}</p>${Net.on() && !dynasty() && n >= max ? twelveBtn('margin:16px 0 6px') : ''}`;
 }
 // Handoff 208 (Matthew 2026-12-25): friends invited who haven't joined yet, once there's a rival: one row. One friend opens that invite, several open the list.
 const waitTap = () => waiting().length > 1 ? 'pendingSheet()' : `bannerInvite('${waiting()[0].code}')`;
@@ -2590,7 +2589,7 @@ function invitesView(){
       <div style="text-align:center"><button class="link" onclick="openJoin()">I have a code from a friend</button></div>
       ${testMode() ? `<div style="text-align:center"><button class="link" onclick="addPractice()">Test builds: add a pretend rival</button></div>` : ''}
       <p class="faint" style="text-align:center">Each code works once. Invites are always free.</p>`
-    : dynasty() ? '' : twelveBtn('main ')}
+    : dynasty() ? '' : twelveBtn('margin-top:16px')}
     ${how}`;
 }
 function roomForOne(){ if (rivalryCount() >= maxRivals()) { if ($('#page') && $('#page').dataset.view === 'invites') repaint(); else openPage('invites'); return false; } return true; }

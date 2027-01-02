@@ -1144,10 +1144,19 @@ async function readMornings(){
     if (x.me != null && S.mine[day] == null) S.mine[day] = x.me; }
   return waiting().length > 0 && joinsDay !== today();
 }
-// One read per match fetches every total the rival has sent (the server keeps 40 days).
-async function fetchRival(m){
-  const list = await Net.call('GET', 'matches/' + m.code + '/days', null, 'pageSize=300');
-  for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) rivalDay(m, d); else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
+// Only the days on one side of a date ('days' or 'salutes' of one match). The server counts every record it hands over (50,000 a
+// day are free), and reading all 40 days each time cost a long-time player with 3 rivals about 300 a day.
+async function dayDocs(m, coll, op, day){
+  const r = await Net.call('POST', 'matches/' + m.code + ':runQuery', {structuredQuery:{from:[{collectionId:coll}],
+    where:{fieldFilter:{field:{fieldPath:'day'}, op, value:{stringValue:day}}}}});
+  return (Array.isArray(r) ? r : []).map(x => x.document).filter(Boolean);
+}
+// from: the first day still missing. Left out (a new phone getting its battles back), all days come. After days away it also goes
+// back to a week before the last read, so the days in between aren't skipped.
+async function fetchRival(m, from){
+  if (!from || !m.readOn) from = ''; else if (m.readOn < addDays(today(), -1)) from = [from, addDays(m.readOn, -7)].sort()[0];
+  for (const doc of await dayDocs(m, 'days', 'GREATER_THAN_OR_EQUAL', from || '')) { const d = Net.dec(doc); if (!d) continue; if (d.uid === m.other) rivalDay(m, d); else if (d.uid === S.me.uid && (S.mine[d.day] == null || !scoresHere(d.day))) S.mine[d.day] = d.points; }
+  m.readOn = today();
 }
 async function endMatch(m){
   if (m.role !== 'p' && Net.on()) await Net.call('PATCH', 'matches/' + m.code, Net.enc({ended:true}), Net.mask(['ended']));
@@ -1185,10 +1194,8 @@ async function trimOld(){
   const cutoff = addDays(today(), -KEEP_DAYS);
   if (Net.on() && S.me) for (const m of rivals()) {
     if (m.role === 'p') continue;
-    const list = await Net.call('GET', 'matches/' + m.code + '/days', null, 'pageSize=300').catch(() => null);
-    for (const doc of (list && list.documents) || []) { const d = Net.dec(doc); if (d.uid === S.me.uid && d.day < cutoff) await Net.call('DELETE', doc.name.split('/documents/')[1]).catch(()=>{}); }
-    const sal = await Net.call('GET', 'matches/' + m.code + '/salutes', null, 'pageSize=300').catch(() => null);
-    for (const doc of (sal && sal.documents) || []) { const d = Net.dec(doc); if (d.uid === S.me.uid && d.day < cutoff) await Net.call('DELETE', doc.name.split('/documents/')[1]).catch(()=>{}); }
+    for (const coll of ['days', 'salutes']) for (const doc of await dayDocs(m, coll, 'LESS_THAN', cutoff).catch(() => []))
+      if (Net.dec(doc).uid === S.me.uid) await Net.call('DELETE', doc.name.split('/documents/')[1]).catch(()=>{});
   }
   // Dynasty keeps its own history on this phone from the reign's first day (the server still keeps only 40 days).
   const keep = dynasty() ? reignSince() : cutoff, lc = keep < cutoff ? keep : cutoff;
@@ -1302,7 +1309,7 @@ async function dawn(){
       await Net.token();   // once, before everything asks for it
       const asked = dawnMissing();
       await Promise.all([ST.tierStatus().then(t => { tierInfo = t; }), checkMatches(), checkScorer(), ...asked.map(fetchRival)]);
-      await Promise.all(dawnMissing().filter(m => !asked.includes(m)).map(fetchRival));   // a friend who joined just now
+      await Promise.all(dawnMissing().filter(m => !asked.includes(m)).map(m => fetchRival(m, addDays(resultDay(), -6))));   // a friend who joined just now
       await readMine(); return true;
     })().catch(() => false);
     if (await Promise.race([read, pause(2000)]) && S.setup) {
@@ -1331,13 +1338,13 @@ async function refresh(){
       for (const m of rivals()) {
         const sent = S.sentTo[m.code] = S.sentTo[m.code] || {};
         const from = [addDays(today(), m.role === 'p' ? -KEEP_DAYS : -7), m.startDay, since].filter(Boolean).sort().pop();
-        let missing = false;
+        let missing = '';
         for (let d = from; d < today(); d = addDays(d, 1)) {
           if (m.role === 'p') { if (them(m, d) == null) (S.res[m.code] = S.res[m.code] || {})[d] = practiceDay(m, d); continue; }
           if (S.mine[d] != null && !sent[d] && scoresHere(d)) { try { await sendDay(m, d, S.mine[d]); sent[d] = true; } catch(e) { offline = true; } }
-          if (them(m, d) == null || (S.mine[d] == null && !scoresHere(d))) missing = true;
+          if (them(m, d) == null || (S.mine[d] == null && !scoresHere(d))) missing = missing || d;
         }
-        if (missing && m.role !== 'p') await fetchRival(m).catch(() => { offline = true; });
+        if (missing && m.role !== 'p') await fetchRival(m, missing).catch(() => { offline = true; });
       }
       dynTick(); advisorPushSync(); trimOld().catch(()=>{});
       await fetchSalutes().catch(()=>{});
